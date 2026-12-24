@@ -502,6 +502,27 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .wg-attack-title{font-size:12.5px}
 .wg-attack-note{font-size:10.5px}
 
+/* ---------- official meet grade badges (SG / G1 / G2 / G3 / 一般) ---------- */
+.grd{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--num);font-weight:700;font-size:9.5px;line-height:1.55;letter-spacing:.03em;padding:0 4px;border-radius:4px;white-space:nowrap;vertical-align:middle;border:1px solid transparent}
+.grd-sg{color:#1a1405;background:linear-gradient(135deg,#FFF6D8 0%,#F7E3A1 26%,#D4AF37 62%,#F9E7AD 100%);border-color:#F7E3A1;box-shadow:0 1px 7px rgba(212,175,55,.5),inset 0 1px 0 rgba(255,255,255,.65)}
+.grd-g1{color:#fff;background:linear-gradient(135deg,#FF5E62 0%,#D7263D 46%,#9E0A20 100%);border-color:rgba(255,150,150,.55);box-shadow:0 1px 6px rgba(215,38,61,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.grd-g2{color:#fff;background:linear-gradient(135deg,#9B7BFF 0%,#6A4CE0 46%,#2F2F9E 100%);border-color:rgba(170,150,255,.55);box-shadow:0 1px 6px rgba(106,76,224,.4),inset 0 1px 0 rgba(255,255,255,.26)}
+.grd-g3{color:#fff;background:linear-gradient(135deg,#54B0FA 0%,#1E7BD6 48%,#0E4F99 100%);border-color:rgba(140,200,255,.55);box-shadow:0 1px 6px rgba(30,123,214,.4),inset 0 1px 0 rgba(255,255,255,.26)}
+.grd-ippan{color:#A7ADBB;background:rgba(255,255,255,.035);border-color:rgba(164,172,190,.42);font-family:var(--sans);font-weight:600;letter-spacing:.02em}
+.vt-badges{display:flex;align-items:center;gap:2px;min-width:0;width:100%}
+.vt-badges .vt-day{align-self:auto}
+.vt-badges .grd{font-size:10px;line-height:1.55;padding:0 4px}
+.vt-badges .grd-ippan{font-size:9px;padding:0 3px}
+.rnav-grd{align-self:center}
+.rnav-grd.grd,.rnav-grd .grd{font-size:10.5px;line-height:1.6;padding:0 5px}
+.rc-ven .grd{font-size:9.5px;line-height:1.55;padding:0 4px;align-self:center;letter-spacing:.03em}
+.rc-ven .grd-ippan{font-size:9px;font-family:var(--sans)}
+@media (max-width:639.98px){
+  .rnav-grd.grd,.rnav-grd .grd{font-size:11px;padding:0 5px}
+  .rc-ven .grd{font-size:10px}
+  .rc-ven .grd-ippan{font-size:9.5px}
+}
+
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -810,9 +831,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">戸田</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" aria-label="江戸川 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" data-grade="一般" aria-label="江戸川 一般 初日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">江戸川</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-day">初日</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>16:00</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -823,71 +844,71 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">多摩川</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" aria-label="浜名湖 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" data-grade="一般" aria-label="浜名湖 一般 最終日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">浜名湖</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-yusho">優勝戦</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>15:58</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="07" aria-label="蒲郡 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="07" data-grade="一般" aria-label="蒲郡 一般 初日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
-  <span class="vt-day is-day">初日</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>20:30</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="08" aria-label="常滑 4日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="08" data-grade="一般" aria-label="常滑 一般 4日目 全12レース表示">
   <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-day">4日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">4日目</span></span>
   <span class="vt-time">12R <b>16:03</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" aria-label="津 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" aria-label="津 一般 最終日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-yusho">優勝戦</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>16:10</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="10" aria-label="三国 2日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="10" data-grade="一般" aria-label="三国 一般 2日目 全12レース表示">
   <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
-  <span class="vt-day is-day">2日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time">12R <b>14:27</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" aria-label="びわこ 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" aria-label="びわこ 一般 最終日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-yusho">優勝戦</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>15:51</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">住之江</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="13" aria-label="尼崎 3日目 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="13" data-grade="一般" aria-label="尼崎 一般 3日目 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">尼崎</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-day">3日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>16:06</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">鳴門</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race" data-jcd="15" aria-label="丸亀 3日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="15" data-grade="一般" aria-label="丸亀 一般 3日目 全12レース表示">
   <span class="vt-top"><b class="vt-name">丸亀</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
-  <span class="vt-day is-day">3日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>20:40</b></span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">児島</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="17" aria-label="宮島 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="17" data-grade="一般" aria-label="宮島 一般 初日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">宮島</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-day">初日</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>15:30</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="18" aria-label="徳山 3日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" aria-label="徳山 一般 3日目 全12レース表示">
   <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
-  <span class="vt-day is-day">3日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>14:19</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" aria-label="下関 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" aria-label="下関 一般 最終日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
-  <span class="vt-day is-yusho">優勝戦</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>20:35</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -898,19 +919,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">芦屋</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race" data-jcd="22" aria-label="福岡 初日 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="22" data-grade="一般" aria-label="福岡 一般 初日 全12レース表示">
   <span class="vt-top"><b class="vt-name">福岡</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
-  <span class="vt-day is-day">初日</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>16:31</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" aria-label="唐津 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" aria-label="唐津 G3 最終日 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
-  <span class="vt-day is-yusho">優勝戦</span>
+  <span class="vt-badges"><span class="grd grd-g3">G3</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>14:10</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="24" aria-label="大村 2日目 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="24" data-grade="一般" aria-label="大村 一般 2日目 全12レース表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
-  <span class="vt-day is-day">2日目</span>
+  <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time">12R <b>20:45</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
     </div>
@@ -987,6 +1008,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         <div class="rnav-top">
           <span class="rnav-jcd" id="rnav-jcd"></span>
           <span class="rnav-name" id="rnav-name"></span>
+          <span class="grd rnav-grd" id="rnav-grd"></span>
           <span class="rnav-meet" id="rnav-meet"></span>
         </div>
         <div class="r12" id="r12" role="group" aria-label="1R〜12R レース切替"></div>
@@ -1566,6 +1588,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   var rnav = document.getElementById('rnav');
   var rnavJcd = document.getElementById('rnav-jcd');
   var rnavName = document.getElementById('rnav-name');
+  var rnavGrd = document.getElementById('rnav-grd');
   var rnavMeet = document.getElementById('rnav-meet');
   var r12 = document.getElementById('r12');
   var raceCard = document.getElementById('race-card');
@@ -1577,6 +1600,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  // official meet grade (SG / G1 / G2 / G3 / 一般)
+  function gradeKey(g) {
+    var u = String(g == null ? '' : g).trim().toUpperCase();
+    if (u.indexOf('SG') === 0) return 'sg';
+    if (u.indexOf('PG1') === 0 || u === 'G1') return 'g1';
+    if (u.indexOf('PG2') === 0 || u === 'G2') return 'g2';
+    if (u.indexOf('G3') === 0) return 'g3';
+    return 'ippan';
+  }
+  function gradeLabel(g) {
+    var u = String(g == null ? '' : g).trim().toUpperCase();
+    if (u.indexOf('SG') === 0) return 'SG';
+    if (u.indexOf('PG1') === 0) return 'G1';
+    if (u.indexOf('PG2') === 0) return 'G2';
+    if (u === 'G1' || u === 'G2' || u === 'G3') return u;
+    return '一般';
+  }
+  function gradeBadge(g, extraCls) {
+    return '<span class="grd grd-' + gradeKey(g) + (extraCls ? ' ' + extraCls : '') + '">' + esc(gradeLabel(g)) + '</span>';
   }
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
@@ -1954,6 +1997,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   function renderNav(d, rno) {
     if (rnavJcd) rnavJcd.textContent = d.jcd;
     if (rnavName) rnavName.textContent = d.name;
+    if (rnavGrd) {
+      rnavGrd.className = 'grd grd-' + gradeKey(d.grade) + ' rnav-grd';
+      rnavGrd.textContent = gradeLabel(d.grade);
+      rnavGrd.setAttribute('aria-label', '開催グレード ' + gradeLabel(d.grade));
+    }
     if (rnavMeet) rnavMeet.textContent = (d.title || '') + ' ・ ' + (d.day || '') + ' ・ ' + (d.kind || '');
     var featR = d.feat ? d.feat.r : -1;
     var h = '';
@@ -2010,7 +2058,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var meetLine = (race.c || '') + (race.d ? ' ' + race.d : '') + ' ・ ' + (d.title || '');
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '" data-jcd="' + jcd + '" data-r="' + rno + '">' +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
-      '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span></h3>' +
+      '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
       '<div class="rc-head-r">' + (feat ? '<span class="rc-cat">👑 無料予想</span>' : '') +
       '<span class="rc-close"><small>締切予定</small><b>' + esc(race.t) + '</b></span></div></div>' +
