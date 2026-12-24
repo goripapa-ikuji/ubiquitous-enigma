@@ -450,6 +450,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hero-sub{margin-top:5px;font-size:10.5px;letter-spacing:.05em;color:var(--ink-2);line-height:1.5;text-shadow:0 2px 10px rgba(0,0,0,.75)}
 @media (min-width:760px){.hero-sub{font-size:13px;letter-spacing:.06em}}
 
+/* ---------- hero access counter: 漆黒ガラス × 極細シャンパンゴールド枠 (今日 / 累計) ---------- */
+.hero-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:3px}
+.hero-title-row h1{margin-top:0;min-width:0}
+.pv-counter{position:relative;flex:0 0 auto;display:inline-flex;align-items:stretch;padding:4px 10px 4px 9px;border-radius:12px;border:1px solid transparent;
+  background:linear-gradient(165deg,rgba(20,23,34,.76) 0%,rgba(7,9,14,.88) 100%) padding-box,linear-gradient(135deg,rgba(252,240,196,.95) 0%,rgba(212,175,55,.42) 24%,rgba(107,84,24,.6) 50%,rgba(245,215,127,.8) 76%,rgba(168,134,43,.36) 100%) border-box;
+  -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);
+  box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 20px rgba(212,175,55,.08)}
+.pv-counter::before{content:"";position:absolute;left:8px;right:8px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(252,240,196,.9) 50%,transparent);pointer-events:none}
+.pv-counter::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.4) 50%,transparent);pointer-events:none}
+.pv-ic{display:inline-flex;align-items:center;align-self:center;margin-right:7px;color:var(--gold-hi);opacity:.92;filter:drop-shadow(0 0 5px rgba(245,215,127,.4))}
+.pv-ic svg{width:13px;height:13px;display:block}
+.pv-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:36px;line-height:1}
+.pv-k{font-family:var(--sans);font-size:7.5px;font-weight:700;letter-spacing:.14em;line-height:1;margin-bottom:2px;color:var(--gold-hi);opacity:.82;white-space:nowrap}
+.pv-v{display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;letter-spacing:.01em;line-height:1;min-width:2.2ch;text-align:center;white-space:nowrap;
+  background:linear-gradient(180deg,#FFF8E1 0%,#F7DF95 38%,#E2BF55 66%,#B89432 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pv-v.is-on{animation:pvIn .55s ease-out both}
+@keyframes pvIn{0%{opacity:0;transform:translateY(2px)}100%{opacity:1;transform:none}}
+.pv-bar{flex:0 0 auto;width:1px;margin:2px 7px;background:linear-gradient(180deg,rgba(245,215,127,0),rgba(245,215,127,.65) 50%,rgba(245,215,127,0))}
+@media (prefers-reduced-motion:reduce){.pv-v.is-on{animation:none}}
+@media (min-width:900px){
+  .hero-title-row{margin-top:4px;gap:10px 18px}
+  .pv-counter{padding:5px 14px 5px 12px;border-radius:14px}
+  .pv-ic{margin-right:9px}
+  .pv-ic svg{width:15px;height:15px}
+  .pv-cell{min-width:46px}
+  .pv-k{font-size:8.5px;letter-spacing:.16em;margin-bottom:3px}
+  .pv-v{font-size:19px}
+  .pv-bar{margin:3px 9px}
+}
+
 
 /* ---------- 4-tab main bar (sticky, 1 row on mobile) ---------- */
 .mtab-in{grid-template-columns:1fr 1.14fr .92fr .82fr;gap:3px;padding:5px 0}
@@ -882,6 +912,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .mtab{font-size:10.2px;letter-spacing:-.03em;gap:1px}
   .mtab span{font-size:.8em}
   .mtab-ic{font-size:.96em}
+  .pv-counter{padding:3px 7px 3px 6px;border-radius:10px}
+  .pv-ic{margin-right:5px}
+  .pv-ic svg{width:11px;height:11px}
+  .pv-cell{min-width:30px}
+  .pv-k{font-size:7px;letter-spacing:.1em}
+  .pv-v{font-size:12.5px}
+  .pv-bar{margin:2px 5px}
+}
+@media (max-width:339.98px){
+  .hero h1{font-size:18px}
 }
 @media (max-width:374.98px){
   .sbtn{font-size:12.5px}
@@ -921,7 +961,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="hero-bg" role="img" aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"></div>
   <div class="hero-in">
     <p class="hero-eyebrow"><b>2026.12.25 FRI</b><i></i><span>年末開催 ・ 全15場</span></p>
-    <h1>全場データ<span class="h1-x gold-text">×</span>厳選予想</h1>
+    <div class="hero-title-row">
+      <h1>全場データ<span class="h1-x gold-text">×</span>厳選予想</h1>
+      <div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
+        <span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.6 5.2 12 5.2 22.2 12 22.2 12 18.4 18.8 12 18.8 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></span>
+        <span class="pv-cell"><span class="pv-k">今日</span><span class="pv-v" id="pv-today">—</span></span>
+        <span class="pv-bar" aria-hidden="true"></span>
+        <span class="pv-cell"><span class="pv-k">累計</span><span class="pv-v" id="pv-total">—</span></span>
+      </div>
+    </div>
     <p class="hero-sub">全15場180R公式データ ・ 厳選5点無料予想 ・ 水面攻略</p>
     <ul class="hero-chips">
       <li><b>15</b>場開催</li>
@@ -2568,6 +2616,38 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   refreshTileTimes();
   setInterval(refreshTileTimes, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshTileTimes(); });
+})();
+
+/* ---------- access counter (Abacus: 今日 = JST日別キー / 累計 = mansyu-boat) ---------- */
+(function () {
+  var box = document.getElementById('pv-counter');
+  if (!box) return;
+  var todayEl = document.getElementById('pv-today');
+  var totalEl = document.getElementById('pv-total');
+  var ABACUS = 'https://abacus.jasoncameron.dev/hit/';
+  var jstDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
+
+  function fmt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function hit(key) {
+    return fetch(ABACUS + encodeURIComponent(key) + '/visits', { cache: 'no-store', mode: 'cors', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('abacus ' + r.status); return r.json(); })
+      .then(function (j) {
+        var v = Number(j && j.value);
+        if (!isFinite(v) || v < 0) throw new Error('abacus bad value');
+        return v;
+      });
+  }
+  function show(el, v) {
+    if (!el) return;
+    el.textContent = fmt(v);
+    el.classList.add('is-on');
+  }
+
+  // 今日分（JST日付キー）と累計を並行取得。失敗した側は「—」のまま（レイアウトは保持）
+  hit('mansyu-boat-d-' + jstDate).then(function (v) { show(todayEl, v); }).catch(function () {});
+  hit('mansyu-boat').then(function (v) { show(totalEl, v); }).catch(function () {});
 })();
 </script>
 </body>
