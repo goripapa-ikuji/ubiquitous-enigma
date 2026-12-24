@@ -321,6 +321,11 @@ h1,h2,p{margin:0;}
 
   /* ===== Abacus 無料カウンタ ===== */
   fetch('https://abacus.jasoncameron.dev/hit/goripapa-ikuji.github.io/goripapa-kids-music', {cache:'no-store'}).catch(function(){});
+  /* 今日のプレイ数（JST日付キー） */
+  (function(){
+    var jstD = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Tokyo'}).format(new Date());
+    fetch('https://abacus.jasoncameron.dev/hit/goripapa-ikuji.github.io/goripapa-kids-music-d-' + jstD, {cache:'no-store'}).catch(function(){});
+  })();
 
   /* ===== やさしい おと エンジン（サイン波・三角波 + ローパス + 短め減衰・ちいさめ音量） ===== */
   var AC = window.AudioContext || window.webkitAudioContext;

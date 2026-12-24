@@ -198,29 +198,35 @@ img{max-width:100%;}
   background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.20) 50%, transparent 70%);
   transform:translateX(-120%);animation:shine 4.2s ease-in-out infinite;
 }
-.visit-plate .vp-lbl{display:inline-flex;align-items:center;gap:6px;font-size:15.5px;text-shadow:0 0 12px rgba(62,230,255,.6);}
+.visit-plate .vp-item{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;}
+.visit-plate .vp-lbl{display:inline-flex;align-items:center;gap:5px;font-size:14px;text-shadow:0 0 12px rgba(62,230,255,.6);}
 .visit-plate .vp-num{
-  font-family:var(--latin);font-weight:900;font-size:clamp(28px,7.4vw,38px);line-height:1;color:#fff;
+  font-family:var(--latin);font-weight:900;font-size:clamp(21px,6vw,32px);line-height:1;color:#fff;
   font-variant-numeric:tabular-nums;letter-spacing:.02em;
   text-shadow:0 0 8px #fff, 0 0 18px var(--cyan), 0 0 36px rgba(62,230,255,.8);
 }
-.visit-plate .vp-sub{font-family:var(--pix);font-size:10px;letter-spacing:.14em;color:#bdb6dc;}
+.visit-plate .vp-unit{font-size:12.5px;color:#c5bfe2;}
+.visit-plate .vp-sep{font-size:20px;font-weight:900;color:#8fd8ff;opacity:.75;}
+.visit-plate .vp-sub{flex-basis:100%;text-align:center;font-family:var(--pix);font-size:10px;letter-spacing:.14em;color:#bdb6dc;}
 .visit-plate.is-offline{border-color:rgba(255,212,59,.5);box-shadow:0 0 22px rgba(255,212,59,.16);}
 .is-loading .vp-num,.is-loading .pc-num{opacity:.55;}
 
 .play-count{
-  display:flex;align-items:center;justify-content:center;gap:6px;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 5px;
   margin:0 0 12px;padding:8px 12px;border-radius:999px;
   border:1px solid var(--acc);background:rgba(255,255,255,.045);
   font-size:15.5px;font-weight:800;letter-spacing:.06em;color:#fff;line-height:1.25;
   box-shadow:0 0 18px -6px var(--glow);
 }
 .play-count .pc-ico{font-size:19px;line-height:1;}
+.play-count .pc-item{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;}
+.play-count .pc-lbl{font-size:14px;color:#e7e3fb;}
 .play-count .pc-num{
-  font-family:var(--latin);font-weight:900;font-size:26px;line-height:1;color:var(--acc);
+  font-family:var(--latin);font-weight:900;font-size:21px;line-height:1;color:var(--acc);
   font-variant-numeric:tabular-nums;text-shadow:0 0 14px var(--glow);
 }
-.play-count .pc-unit{font-size:14px;color:#c5bfe2;}
+.play-count .pc-unit{font-size:13px;color:#c5bfe2;}
+.play-count .pc-sep{font-size:16px;font-weight:900;color:#a7a2c9;opacity:.8;}
 .play-count.is-offline{border-style:dashed;}
 
 .scroll-hint{
@@ -519,10 +525,11 @@ img{max-width:100%;}
     </h1>
     <p class="logo-jp">― ゲームセンターゴリラ ―</p>
     <p class="lead">スマホでもPCでも、開いた瞬間そのまま遊べる。<br>俺がつくったゲームを集めたアーケードへようこそ。</p>
-    <div class="visit-plate is-loading" id="visitPlate" aria-label="累計アクセス数">
-      <span class="vp-lbl"><span aria-hidden="true">👀</span> 累計アクセス:</span>
-      <b class="vp-num" id="visitCount">…</b>
-      <span class="vp-sub" aria-hidden="true">TOTAL VISITS</span>
+    <div class="visit-plate is-loading" id="visitPlate" aria-label="アクセス数（今日／累計）">
+      <span class="vp-item"><span class="vp-lbl"><span aria-hidden="true">👀</span> 今日:</span><b class="vp-num" id="visitToday">…</b><span class="vp-unit">回</span></span>
+      <span class="vp-sep" aria-hidden="true">／</span>
+      <span class="vp-item"><span class="vp-lbl">累計:</span><b class="vp-num" id="visitCount">…</b><span class="vp-unit">回</span></span>
+      <span class="vp-sub" aria-hidden="true">TODAY / TOTAL VISITS</span>
     </div>
     <a class="btn-main" href="#kids"><span class="ico" aria-hidden="true">▼</span> ゲームをえらぶ</a>
     <div class="catnav" aria-label="ねんれいべつ カテゴリー">
@@ -597,7 +604,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">✨</span><div><b>おまかせ演奏つき：</b>「きらきらぼし」「ちょうちょう」を じどうで えんそう</div></li>
               <li><span class="fi" aria-hidden="true">🍌</span><div><b>ゴリ♪・バナナマラカス♪：</b>どうぶつボタンに ゴリの こえと バナナの シェイカーも！</div></li>
             </ul>
-            <div class="play-count is-loading" id="playCountKMusicBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKMusic">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountKMusicBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountKMusicToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountKMusic">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../kids-music/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -620,7 +627,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリラ・バナナ・りんごも：</b>「ちゃいろの ゴリラ は どれかな？」に チャレンジ！</div></li>
               <li><span class="fi" aria-hidden="true">🌸</span><div><b>まちがえても やさしい：</b>やわらかい おとで なんどでも チャレンジできる</div></li>
             </ul>
-            <div class="play-count is-loading" id="playCountKColorsBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKColors">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountKColorsBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountKColorsToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountKColors">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../kids-colors/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -643,7 +650,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリラバーガーなど 8メニュー：</b>ダブルチーズに バナナバーガーも あるよ</div></li>
               <li><span class="fi" aria-hidden="true">🥤</span><div><b>おまけは バナナスムージー：</b>わたすと おきゃくさんが 大喜び！</div></li>
             </ul>
-            <div class="play-count is-loading" id="playCountKBurgerBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKBurger">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountKBurgerBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountKBurgerToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountKBurger">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../kids-burger/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -666,7 +673,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">🖍️</span><div><b>タップで ポンポンぬりえ：</b>10いろ＋けす で なんどでも ぬりなおせる</div></li>
               <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリパパ親子の え：</b>なかよし・バナナ・おうち の 3まい</div></li>
             </ul>
-            <div class="play-count is-loading" id="playCountKDiffBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKDiff">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountKDiffBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountKDiffToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountKDiff">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../kids-diff/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -707,7 +714,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">🗺️</span><div><b>クエストは全3章。</b>草原のスライム討伐 → 洞窟の魔物退治 → 大魔王ゾンビ討伐</div></li>
             </ul>
             <div class="ctrl"><b>操作</b><span>スマホ：画面下のボタンで移動・攻撃・回避・必殺技・回復<br>PC：WASD／矢印キーで移動、Z・J・Spaceで攻撃、Xで必殺技、Shiftで回避</span></div>
-            <div class="play-count is-loading" id="playCountQuestBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountQuest">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountQuestBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountQuestToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountQuest">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../tenchan-quest/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -733,7 +740,7 @@ img{max-width:100%;}
               <li><span class="fi" aria-hidden="true">👑</span><div><b>ステージ3には巨大ボス大魔王ゾンビが出現！</b>爆風でHPを削れ（怒らせると毒ガス注意）</div></li>
             </ul>
             <div class="ctrl"><b>操作</b><span>スマホ：画面下の十字キーで移動、赤いBOMBボタンで爆弾設置<br>PC：矢印キー・WASDで移動、Space・Xで爆弾設置</span></div>
-            <div class="play-count is-loading" id="playCountBomberBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountBomber">…</b><span class="pc-unit">回</span></div>
+            <div class="play-count is-loading" id="playCountBomberBox" aria-label="プレイ数（今日／累計）"><span class="pc-ico" aria-hidden="true">🔥</span><span class="pc-item"><span class="pc-lbl">今日</span><b class="pc-num" id="playCountBomberToday">…</b><span class="pc-unit">回</span></span><span class="pc-sep" aria-hidden="true">/</span><span class="pc-item"><span class="pc-lbl">累計</span><b class="pc-num" id="playCountBomber">…</b><span class="pc-unit">回</span></span></div>
             <a class="play" href="../"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -885,41 +892,57 @@ img{max-width:100%;}
     if (s.v == null && !s.p) return null;
     return (s.v != null ? s.v : 0) + (s.p || 0);
   }
-  window.GorillaCounter = { hit: hit, get: get, peek: peek, keys: KEYS, namespace: NS };
+  // ===== 今日（JST）の日付キー: 例 goripapa-kids-music-d-2026-12-25 =====
+  function jstDate(){
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
+    } catch (e) {
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+    }
+  }
+  var TODAY = jstDate();
+  function dayKey(key){ return key + '-d-' + TODAY; }
+
+  window.GorillaCounter = { hit: hit, get: get, peek: peek, keys: KEYS, namespace: NS, today: TODAY, dayKey: dayKey };
 
   function fmt(n){ try { return Number(n).toLocaleString('ja-JP'); } catch (e) { return String(n); } }
-  function paint(boxId, numId, r){
-    var box = document.getElementById(boxId), num = document.getElementById(numId);
-    if (num) { num.textContent = fmt(r.value); num.classList.remove('is-loading'); }
-    if (box) { box.classList.remove('is-loading'); box.classList.toggle('is-offline', !r.online); }
+  function paintPair(boxId, todayId, totalId, todayRes, totalRes){
+    var bt = document.getElementById(todayId), ba = document.getElementById(totalId);
+    if (bt) bt.textContent = fmt(todayRes.value);
+    if (ba) ba.textContent = fmt(totalRes.value);
+    var box = document.getElementById(boxId);
+    if (box) { box.classList.remove('is-loading'); box.classList.toggle('is-offline', !(todayRes.online && totalRes.online)); }
   }
   var P = window.GorillaCounter;
 
-  // 端末にキャッシュがあれば先に表示（APIが遅い・落ちていても画面が空にならない）
-  var cached = [
-    ['visitPlate', 'visitCount', P.keys.visits],
-    ['playCountQuestBox', 'playCountQuest', P.keys.quest],
-    ['playCountBomberBox', 'playCountBomber', P.keys.bomber],
-    ['playCountKMusicBox', 'playCountKMusic', P.keys.kmusic],
-    ['playCountKColorsBox', 'playCountKColors', P.keys.kcolors],
-    ['playCountKBurgerBox', 'playCountKBurger', P.keys.kburger],
-    ['playCountKDiffBox', 'playCountKDiff', P.keys.kdiff]
+  // 表示するカウンター定義（mode: hit = ページを開くたびに +1 / get = 取得のみ）
+  var COUNTERS = [
+    { box: 'visitPlate', todayId: 'visitToday', totalId: 'visitCount', key: P.keys.visits, mode: 'hit' },
+    { box: 'playCountQuestBox', todayId: 'playCountQuestToday', totalId: 'playCountQuest', key: P.keys.quest, mode: 'get' },
+    { box: 'playCountBomberBox', todayId: 'playCountBomberToday', totalId: 'playCountBomber', key: P.keys.bomber, mode: 'get' },
+    { box: 'playCountKMusicBox', todayId: 'playCountKMusicToday', totalId: 'playCountKMusic', key: P.keys.kmusic, mode: 'get' },
+    { box: 'playCountKColorsBox', todayId: 'playCountKColorsToday', totalId: 'playCountKColors', key: P.keys.kcolors, mode: 'get' },
+    { box: 'playCountKBurgerBox', todayId: 'playCountKBurgerToday', totalId: 'playCountKBurger', key: P.keys.kburger, mode: 'get' },
+    { box: 'playCountKDiffBox', todayId: 'playCountKDiffToday', totalId: 'playCountKDiff', key: P.keys.kdiff, mode: 'get' }
   ];
-  cached.forEach(function(t){
-    var n = P.peek(t[2]);
-    var el = document.getElementById(t[1]);
-    if (n != null && el) el.textContent = fmt(n);
+
+  // 端末にキャッシュがあれば先に表示（APIが遅い・落ちていても画面が空にならない）
+  COUNTERS.forEach(function(c){
+    var total = P.peek(c.key), today = P.peek(P.dayKey(c.key));
+    var et = document.getElementById(c.todayId), ea = document.getElementById(c.totalId);
+    if (et && today != null) et.textContent = fmt(today);
+    if (ea && total != null) ea.textContent = fmt(total);
   });
 
-  // ゲームセンターゴリラ全体のアクセス数: ページを開くたびに +1
-  P.hit(P.keys.visits).then(function(r){ paint('visitPlate', 'visitCount', r); });
-  // 各ゲームのプレイ数: 取得のみ（カウントは各ゲームページで加算）
-  P.get(P.keys.quest).then(function(r){ paint('playCountQuestBox', 'playCountQuest', r); });
-  P.get(P.keys.bomber).then(function(r){ paint('playCountBomberBox', 'playCountBomber', r); });
-  P.get(P.keys.kmusic).then(function(r){ paint('playCountKMusicBox', 'playCountKMusic', r); });
-  P.get(P.keys.kcolors).then(function(r){ paint('playCountKColorsBox', 'playCountKColors', r); });
-  P.get(P.keys.kburger).then(function(r){ paint('playCountKBurgerBox', 'playCountKBurger', r); });
-  P.get(P.keys.kdiff).then(function(r){ paint('playCountKDiffBox', 'playCountKDiff', r); });
+  // 今日分と累計を並行して取得（訪問数だけは hit で加算、各ゲームのプレイ数は get のみ）
+  COUNTERS.forEach(function(c){
+    var pToday = c.mode === 'hit' ? P.hit(P.dayKey(c.key)) : P.get(P.dayKey(c.key));
+    var pTotal = c.mode === 'hit' ? P.hit(c.key) : P.get(c.key);
+    Promise.all([pToday, pTotal]).then(function(r){
+      paintPair(c.box, c.todayId, c.totalId, r[0], r[1]);
+    });
+  });
 })();
 </script>
 </body>

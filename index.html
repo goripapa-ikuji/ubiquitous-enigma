@@ -3384,5 +3384,12 @@
   run();
 })();
 </script>
+<script>
+/* ===== 今日のプレイ回数カウント（Abacus・JST日付キー） ===== */
+(function(){
+  var jstD = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Tokyo'}).format(new Date());
+  fetch('https://abacus.jasoncameron.dev/hit/goripapa-ikuji.github.io/goripapa-bomber-plays-d-' + jstD, {cache:'no-store'}).catch(function(){});
+})();
+</script>
 </body>
 </html>
