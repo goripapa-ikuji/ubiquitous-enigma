@@ -177,13 +177,6 @@ img{max-width:100%;}
 .safety .safety-text b{font-size:clamp(16.5px,4.5vw,20px);font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 0 14px rgba(125,242,90,.45);text-wrap:balance;}
 .safety .safety-text span{font-size:clamp(13.5px,3.8vw,16px);font-weight:700;color:#d3ffc2;}
 .safety .safety-line{display:inline-block;}
-.stats{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center;}
-.stat{
-  min-width:88px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;
-  background:rgba(255,255,255,.035);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;
-}
-.stat b{font-family:var(--latin);font-weight:900;font-size:27px;color:#fff;text-shadow:0 0 14px rgba(62,230,255,.6);}
-.stat span{font-family:var(--pix);font-size:10px;letter-spacing:.1em;color:#bdb6dc;}
 /* ---------- LIVE COUNTERS ---------- */
 .visit-plate{
   position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
@@ -494,8 +487,6 @@ img{max-width:100%;}
   .card-art{height:176px;}
   .card-body{padding:20px 18px 22px;}
   .lead{line-height:1.8;}
-  .stats{gap:10px;}
-  .stat{min-width:92px;padding:9px 14px;}
   .pill{font-size:13px;padding:8px 14px;}
   .safety{padding:13px 15px;gap:10px;margin-top:20px;}
   .sec-head{margin-bottom:36px;}
@@ -531,11 +522,6 @@ img{max-width:100%;}
       <span class="vp-item"><span class="vp-lbl">累計:</span><b class="vp-num" id="visitCount">…</b><span class="vp-unit">回</span></span>
       <span class="vp-sub" aria-hidden="true">TODAY / TOTAL VISITS</span>
     </div>
-    <a class="btn-main" href="#kids"><span class="ico" aria-hidden="true">▼</span> ゲームをえらぶ</a>
-    <div class="catnav" aria-label="ねんれいべつ カテゴリー">
-      <a class="k" href="#kids">👶 幼児向け<small>1〜5さい</small></a>
-      <a class="g" href="#games">🎒 小学生・みんな向け</a>
-    </div>
     <div class="safety" role="note" aria-label="安心して遊べる宣言">
       <span class="safety-ico" aria-hidden="true">🛡️</span>
       <span class="safety-text">
@@ -543,10 +529,10 @@ img{max-width:100%;}
         <span><span class="safety-line">お子様とも安全・安心に</span><span class="safety-line">完全無料で遊べます</span></span>
       </span>
     </div>
-    <div class="stats" aria-label="サイト情報">
-      <div class="stat"><b>6</b><span>TITLES</span></div>
-      <div class="stat"><b>0</b><span>INSTALL</span></div>
-      <div class="stat"><b>∞</b><span>RETRY</span></div>
+    <a class="btn-main" href="#kids"><span class="ico" aria-hidden="true">▼</span> ゲームをえらぶ</a>
+    <div class="catnav" aria-label="ねんれいべつ カテゴリー">
+      <a class="k" href="#kids">👶 幼児向け<small>1〜5さい</small></a>
+      <a class="g" href="#games">🎒 小学生・みんな向け</a>
     </div>
   </div>
   <div class="scroll-hint" aria-hidden="true">▼ SCROLL ▼</div>
