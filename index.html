@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0818">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>大魔王FUMIYA〜人類ゾンビ化計画〜</title>
+<title>💣 ゴリパパボンバー 〜大魔王ゾンビ化計画〜</title>
 <style>
   :root{
     --bg0:#07050f; --panel:#171231; --line:rgba(255,255,255,.12);
@@ -189,7 +189,7 @@
   </header>
   <main class="stage" id="stage">
     <div class="boss-hud hidden" id="bossHud">
-      <div class="boss-hud-top"><span class="boss-hud-name">👑 大魔王FUMIYA</span><span class="boss-hud-hp" id="bossHpText">HP 5/5</span></div>
+      <div class="boss-hud-top"><span class="boss-hud-name">👑 大魔王ゾンビ</span><span class="boss-hud-hp" id="bossHpText">HP 5/5</span></div>
       <div class="boss-hud-track"><div class="boss-hud-fill" id="bossHpFill"></div></div>
     </div>
     <canvas id="cv"></canvas>
@@ -211,7 +211,7 @@
   'use strict';
 
   /* =========================================================
-     BOMBER FUMIYA  -  single-file arcade action game
+     GORIPAPA BOMBER  -  single-file arcade action game
      ========================================================= */
 
   // ---------- constants ----------
@@ -225,7 +225,7 @@
   var MAX_LIVES = 3;
   var BASE_SPEED = 4.25;
   var STEP_SPEED = 0.5;
-  var HI_KEY = 'bomberFumiyaHi';
+  var HI_KEY = 'goripapaBomberHi';
   var INTRO_TIME = 1.5;
   var DYING_TIME = 1.05;
 
@@ -761,12 +761,12 @@
     + '<ellipse cx="74" cy="102" rx="18" ry="9" fill="#ffffff" opacity=".22" transform="rotate(-24 74 102)"/>'
     + '<path d="M39 108 L40 93 Q45 76 67 72 Q84 68 100 72 Q116 68 133 72 Q155 76 160 93 L161 108 L150 97 L142 112 L132 99 L122 114 L112 101 L100 116 L88 101 L78 114 L68 99 L58 112 L50 98 Z" fill="url(#zShirt)" stroke="#231a3a" stroke-width="3.5" stroke-linejoin="round"/>'
     + '<ellipse cx="70" cy="87" rx="10" ry="5" fill="#34221a" opacity=".5"/>'
-    + '<g transform="rotate(-5 100 113)"><rect x="67" y="102" width="66" height="23" rx="4" fill="#fffbe8" stroke="#2a1a10" stroke-width="2.6"/><text x="100" y="119.5" text-anchor="middle" font-size="15" font-weight="900" font-family="Arial Black, Arial, sans-serif" fill="#d61f1f">FUMIYA</text></g>'
+    + '<g transform="rotate(-5 100 113)"><rect x="67" y="102" width="66" height="23" rx="4" fill="#fffbe8" stroke="#2a1a10" stroke-width="2.6"/><text x="100" y="119.5" text-anchor="middle" font-size="15" font-weight="900" font-family="Arial Black, Arial, sans-serif" fill="#d61f1f">ゾンビ</text></g>'
     + '<g transform="translate(0,10)">'
     + '<circle cx="100" cy="50" r="34" fill="#22361a"/>'
     + '<circle cx="100" cy="50" r="31" fill="url(#zHead)"/>'
-    + '<circle cx="68" cy="52" r="7" fill="#5d8f3a" stroke="#22361a" stroke-width="3"/>'
-    + '<circle cx="132" cy="52" r="7" fill="#5d8f3a" stroke="#22361a" stroke-width="3"/>'
+    + '<circle cx="67" cy="52" r="9" fill="#5d8f3a" stroke="#22361a" stroke-width="3"/><circle cx="67" cy="52" r="4" fill="#86bf52"/>'
+    + '<circle cx="133" cy="52" r="9" fill="#5d8f3a" stroke="#22361a" stroke-width="3"/><circle cx="133" cy="52" r="4" fill="#86bf52"/>'
     + '<ellipse cx="116" cy="34" rx="9" ry="6" fill="#6e4a22" opacity=".9"/>'
     + '<path d="M94 19 q-4 -8 2 -12 M104 18 q5 -8 11 -9 M114 22 q7 -5 11 -2" fill="none" stroke="#1a1410" stroke-width="3" stroke-linecap="round"/>'
     + '<ellipse cx="88" cy="48" rx="12" ry="13" fill="#f6f0bf" stroke="#22361a" stroke-width="3"/>'
@@ -775,7 +775,7 @@
     + '<circle cx="88" cy="47" r="2" fill="#fff"/><circle cx="113" cy="49" r="1.5" fill="#fff"/>'
     + '<path d="M74 36 L96 42 M126 38 L108 43" fill="none" stroke="#22361a" stroke-width="4" stroke-linecap="round"/>'
     + '<ellipse cx="100" cy="70" rx="14" ry="8" fill="#2a0c12" stroke="#22361a" stroke-width="3"/>'
-    + '<rect x="93" y="63" width="5" height="5" rx="1" fill="#f2edd0"/><rect x="103" y="63" width="5" height="5" rx="1" fill="#f2edd0"/>'
+    + '<rect x="93" y="63" width="5" height="5" rx="1" fill="#f2edd0"/><rect x="103" y="63" width="5" height="5" rx="1" fill="#f2edd0"/><path d="M88 69 L94 69 L91 80 Z" fill="#fff8e1"/><path d="M106 69 L112 69 L109 80 Z" fill="#fff8e1"/>'
     + '<path d="M111 76 q2 7 -1 12" fill="none" stroke="#c9f59a" stroke-width="4.5" stroke-linecap="round"/>'
     + '<circle cx="109.5" cy="91" r="4.2" fill="#c9f59a"/>'
     + '</g>'
@@ -783,7 +783,7 @@
     + '<g><ellipse cx="164" cy="75" rx="5.4" ry="4.1" fill="#14101c"/><circle cx="166.5" cy="73.5" r="1.3" fill="#ff5a5a"/><ellipse cx="158.5" cy="70.5" rx="4.2" ry="1.9" fill="#eaf2ff" opacity=".82" transform="rotate(-32 158.5 70.5)"/><ellipse cx="168.5" cy="69.5" rx="4.2" ry="1.9" fill="#eaf2ff" opacity=".82" transform="rotate(28 168.5 69.5)"/></g>'
     + '<g><path d="M88 34 L100 48 L112 34 Z" fill="#fff8e1" stroke="#d61f1f" stroke-width="3" stroke-linejoin="round"/>'
     + '<rect x="54" y="4" width="92" height="30" rx="8" fill="#fff8e1" stroke="#d61f1f" stroke-width="3.5"/>'
-    + '<text x="100" y="27" text-anchor="middle" font-size="17" font-weight="900" font-family="Arial Black, Arial, sans-serif" fill="#d61f1f">FUMIYA</text></g>'
+    + '<text x="100" y="27" text-anchor="middle" font-size="17" font-weight="900" font-family="Arial Black, Arial, sans-serif" fill="#d61f1f">ゴリ〜</text></g>'
     + '</svg>';
 
   var EMBLEM_SVG = ''
@@ -889,7 +889,7 @@
       html = '<div class="dq-scene">' + SCENE_SVG + '</div>'
         + '<div class="ov ov-title">'
         + EMBLEM_SVG
-        + '<h1 class="dq-logo"><span class="dq-logo-wrap"><span class="dq-logo-back" aria-hidden="true">大魔王FUMIYA</span><span class="dq-logo-front">大魔王FUMIYA</span></span><span class="dq-logo-sub">〜人類ゾンビ化計画〜</span></h1>'
+        + '<h1 class="dq-logo"><span class="dq-logo-wrap"><span class="dq-logo-back" aria-hidden="true">ゴリパパボンバー</span><span class="dq-logo-front">ゴリパパボンバー</span></span><span class="dq-logo-sub">〜大魔王ゾンビ化計画〜</span></h1>'
         + '<div class="dq-hero-glow">' + ZOMBIE_SVG + '</div>'
         + '<div class="dq-window dq-commands">'
         + '<button class="dq-cmd sel" type="button" data-action="start"><span class="cur">▶</span>ぼうけんにでる</button>'
@@ -904,10 +904,10 @@
         + '<div class="dq-window dq-howto">'
         + '<div class="dq-howto-title">〜 あそびかた 〜</div>'
         + '<ul>'
-        + '<li>💣 <b>ボム</b>を置いて <i>ゾンビFUMIYA</i> を爆破せよ！</li>'
+        + '<li>💣 <b>ボム</b>を置いて <i>腐敗ゾンビ</i> を爆破せよ！</li>'
         + '<li>🧱 ブロックを壊すと <b>🔥火力</b> / <b>💣ボム数</b> / <b>👟スピード</b> が手に入る</li>'
-        + '<li>🚪 ゲートは <i>ゾンビFUMIYA 全滅</i> まで開かない。<br>全滅させてゲートに入れば ステージクリア！</li>'
-        + '<li>👑 3の倍数ステージには <i>大魔王FUMIYA</i> が出現！<br>爆風でHPを削って撃破せよ（怒ったら毒ガス注意）</li>'
+        + '<li>🚪 ゲートは <i>腐敗ゾンビ 全滅</i> まで開かない。<br>全滅させてゲートに入れば ステージクリア！</li>'
+        + '<li>👑 3の倍数ステージには <i>大魔王ゾンビ</i> が出現！<br>爆風でHPを削って撃破せよ（怒ったら毒ガス注意）</li>'
         + '<li>🕹 左の十字キーで移動 ／ 右の赤い <b>BOMB</b> で設置</li>'
         + '<li>⌨️ PC：矢印キー・WASD で移動 ／ SPACE でボム</li>'
         + '<li>💀 残機は3。焼け死ぬと1ミス（復活後は無敵）</li>'
@@ -920,19 +920,19 @@
     } else if (kind === 'clear') {
       html = '<div class="ov">'
         + '<div class="clear-title">STAGE CLEAR!</div>'
-        + '<p class="clear-sub">ゾンビFUMIYA を 全滅させた！</p>'
+        + '<p class="clear-sub">腐敗ゾンビ を 全滅させた！</p>'
         + '<div class="scorecard">'
         + '<div class="row"><span>STAGE BONUS</span><b>+' + lastBonus + '</b></div>'
         + '<div class="row"><span>SCORE</span><b>' + pad6(G.score) + '</b></div>'
         + '<div class="row"><span>HI-SCORE</span><b>' + pad6(G.hi) + '</b></div>'
         + '</div>'
         + '<button class="btn" type="button" data-action="next">NEXT STAGE ▶</button>'
-        + '<div class="hint">つぎのステージも ゾンビFUMIYA が待っている…</div>'
+        + '<div class="hint">つぎのステージも 腐敗ゾンビ が待っている…</div>'
         + '</div>';
     } else if (kind === 'gameover') {
       html = '<div class="ov">'
         + '<div class="over-title">GAME OVER</div>'
-        + '<p class="over-sub">大魔王FUMIYA に やられた…</p>'
+        + '<p class="over-sub">大魔王ゾンビ に やられた…</p>'
         + '<div class="dq-hero-glow">' + ZOMBIE_SVG.replace('class="dq-title-zombie"', 'class="dq-title-zombie sm"') + '</div>'
         + '<div class="scorecard">'
         + '<div class="row"><span>SCORE</span><b>' + pad6(G.score) + '</b></div>'
@@ -1282,10 +1282,10 @@
     return true;
   }
   var ZOMBIE_LINES = {
-    normal: ['ウゥ…フミヤ…', 'ウゥ…', 'オデ…フミヤ…', 'フミヤ…マテ…'],
-    dash: ['ダッシュ…フミヤ！', 'マテーッ！', 'フミヤダーッ！'],
-    chaser: ['見ツケタ…フミヤ…', 'ニゲルナ…フミヤ…', 'オマエモ…ゾンビ…'],
-    boss: ['グギャァァ！', 'オデ…大魔王…フミヤ…', 'ケシテ…ヤル…フミヤ…']
+    normal: ['ウホォ…ゴリ〜…', 'ウゥ…', 'オデ…ゴリゴリ…', 'ゴリ〜…マテ…'],
+    dash: ['ゴリゴリ！ダッシュ！', 'ウホーッ！', 'ゴリダーッ！'],
+    chaser: ['見ツケタ…ゴリ〜…', 'ニゲルナ…ゴリゴリ…', 'オマエモ…ゾンビ…'],
+    boss: ['グギャァァ！', 'オデ…大魔王…ゴリ〜…', 'ケシテ…ヤル…ゴリゴリ…']
   };
   function enemyDecide(e) {
     var tx = tileOf(e.x), ty = tileOf(e.y);
@@ -1399,7 +1399,7 @@
     comboT = 0.7;
     var pts = 200 * Math.min(4, combo);
     addScore(pts);
-    popup(e.x, e.y - 0.8, 'FUMIYA爆破！ +' + pts, '#ffe066', 0.22, 1.2);
+    popup(e.x, e.y - 0.8, 'ゾンビ爆破！ +' + pts, '#ffe066', 0.22, 1.2);
     Sound.kill();
     spawnGoo(e.x, e.y);
     spawnRing(e.x, e.y, '#9be15d');
@@ -1408,7 +1408,7 @@
   }
 
   // =========================================================
-  //  GIANT BOSS "大魔王FUMIYA" (every 3rd stage)
+  //  GIANT BOSS "大魔王ゾンビ" (every 3rd stage)
   // =========================================================
   function bossCanEnter(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return false;
@@ -1592,7 +1592,7 @@
     var m = makeEnemy(t, c.x + 0.5, c.y + 0.5);
     m.summoned = true;
     enemies.push(m);
-    popup(c.x + 0.5, c.y - 0.35, 'FUMIYA 召喚！', '#9be15d', 0.27, 1.45);
+    popup(c.x + 0.5, c.y - 0.35, 'ゾンビ 召喚！', '#9be15d', 0.27, 1.45);
     spawnSmoke(c.x + 0.5, c.y + 0.5, 8);
     spawnGoo(c.x + 0.5, c.y + 0.5);
     Sound.summon();
@@ -1633,7 +1633,7 @@
     e.dying = { t: 0, dx: 0, dy: 0, vx: 0, vy: 0, z: 0.02, vz: 2.8, rot: 0, vrot: 1.6 };
     addScore(2000);
     popup(e.x, e.y - 1.35, '+2000', '#ffe066', 0.5, 2.0);
-    popup(e.x, e.y - 0.55, '大魔王FUMIYA 撃破！！', '#ffd43b', 0.33, 2.0);
+    popup(e.x, e.y - 0.55, '大魔王ゾンビ 撃破！！', '#ffd43b', 0.33, 2.0);
     // gate opens at once, even if minions are still around
     gateForced = true;
     player.invincible = Math.max(player.invincible, 1.9);
@@ -1764,7 +1764,7 @@
         if (gateUnlocked()) { stageClear(); return; }
         if (G.time - lastGateHint > 2.6) {
           lastGateHint = G.time;
-          popup(player.x, player.y - 0.95, isBossStage(G.stage) && getBoss() && getBoss().alive ? '大魔王FUMIYAを倒せ！' : 'ゾンビFUMIYAを全滅させろ！', '#ffd43b', 0.23, 1.35);
+          popup(player.x, player.y - 0.95, isBossStage(G.stage) && getBoss() && getBoss().alive ? '大魔王ゾンビを倒せ！' : '腐敗ゾンビを全滅させろ！', '#ffd43b', 0.23, 1.35);
         }
       }
     }
@@ -1780,10 +1780,10 @@
       var e = enemies[i];
       if (!e.alive) continue;
       if (e.type === 'boss') {
-        popups.push({ x: e.x, y: e.y - 2.1, text: '👑 大魔王FUMIYA 参上！！', color: '#ff6b6b', size: 0.34, life: 1.9, t: -0.15 });
+        popups.push({ x: e.x, y: e.y - 2.1, text: '👑 大魔王ゾンビ 参上！！', color: '#ff6b6b', size: 0.34, life: 1.9, t: -0.15 });
         continue;
       }
-      var q = { x: e.x, y: e.y - 1.18, text: 'FUMIYA参上！', color: '#ffffff', size: 0.24, life: 1.45, t: -i * 0.13 };
+      var q = { x: e.x, y: e.y - 1.18, text: 'ゴリ〜参上！', color: '#ffffff', size: 0.24, life: 1.45, t: -i * 0.13 };
       popups.push(q);
     }
   }
@@ -2212,7 +2212,7 @@
   }
 
   // =========================================================
-  //  RENDERING - zombie FUMIYA (super fat & filthy)
+  //  RENDERING - 腐敗ゾンビ (super fat & filthy)
   // =========================================================
   var ZS = {
     normal: { hi: '#c9f08c', mid: '#86bf52', lo: '#4c7a2e', edge: '#1d3014', eye: '#ff3b30', eyeGlow: 'rgba(255,59,48,0.95)', shirtA: '#70609a', shirtB: '#3e3462' },
@@ -2245,7 +2245,7 @@
     g.restore();
   }
 
-  // ---- GIANT BOSS: 大魔王FUMIYA (fat, filthy, crowned, 1.9x size) ----
+  // ---- GIANT BOSS: 大魔王ゾンビ (fat, filthy, crowned, 1.9x size) ----
   function drawBoss(g, e, time) {
     var col = ZS_BOSS;
     var dying = !!e.dying;
@@ -2407,13 +2407,15 @@
     g.translate(0.0, -0.12); g.rotate(-0.06);
     if (facingLeft) g.scale(-1, 1);
     rrFill(g, -0.26, -0.1, 0.52, 0.2, 0.045, '#fffbe8', '#1c1208', 0.033);
-    drawFittedText(g, 'FUMIYA', 0, 0.0, 0.13, 0.46, '#d61f1f', 900, F_LATIN);
+    drawFittedText(g, 'ゾンビ', 0, 0.0, 0.13, 0.46, '#d61f1f', 900, F_JP);
     g.restore();
 
-    // ---- head ----
+    // ---- head (ゴリラ寄り大魔王ゾンビ) ----
     var hx = 0.01, hy = -0.44;
-    circle(g, hx - 0.21, hy + 0.02, 0.06); g.fillStyle = col.lo; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
-    circle(g, hx + 0.21, hy + 0.02, 0.06); g.fillStyle = col.lo; g.fill(); g.stroke();
+    circle(g, hx - 0.23, hy + 0.01, 0.082); g.fillStyle = col.lo; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
+    circle(g, hx + 0.23, hy + 0.01, 0.082); g.fillStyle = col.lo; g.fill(); g.stroke();
+    circle(g, hx - 0.23, hy + 0.01, 0.035); g.fillStyle = col.mid; g.fill();
+    circle(g, hx + 0.23, hy + 0.01, 0.035); g.fillStyle = col.mid; g.fill();
     circle(g, hx, hy, 0.225); g.fillStyle = col.edge; g.fill();
     var hg = g.createRadialGradient(hx - 0.075, hy - 0.085, 0.02, hx, hy, 0.25);
     hg.addColorStop(0, col.hi); hg.addColorStop(0.6, col.mid); hg.addColorStop(1, col.lo);
@@ -2440,14 +2442,20 @@
     circle(g, hx - 0.072, hy + 0.005, 0.016); g.fillStyle = '#2a0505'; g.fill();
     circle(g, hx + 0.096, hy + 0.01, 0.013); g.fillStyle = '#2a0505'; g.fill();
     circle(g, hx - 0.085, hy - 0.005, 0.008); g.fillStyle = 'rgba(255,255,255,0.85)'; g.fill();
+    // heavy gorilla brow ridge
+    rrFill(g, hx - 0.19, hy - 0.11, 0.38, 0.06, 0.03, col.lo, null, 0);
     // angry brows
-    g.strokeStyle = col.edge; g.lineWidth = 0.045; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(hx - 0.17, hy - 0.075); g.lineTo(hx - 0.04, hy - 0.04); g.stroke();
-    g.beginPath(); g.moveTo(hx + 0.16, hy - 0.062); g.lineTo(hx + 0.045, hy - 0.032); g.stroke();
+    g.strokeStyle = col.edge; g.lineWidth = 0.05; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 0.175, hy - 0.075); g.lineTo(hx - 0.04, hy - 0.038); g.stroke();
+    g.beginPath(); g.moveTo(hx + 0.165, hy - 0.062); g.lineTo(hx + 0.045, hy - 0.03); g.stroke();
     // mouth
     ell(g, hx + 0.01, hy + 0.12, 0.1, 0.055); g.fillStyle = '#2a0c12'; g.fill(); g.lineWidth = 0.032; g.strokeStyle = col.edge; g.stroke();
     rrFill(g, hx - 0.052, hy + 0.076, 0.035, 0.033, 0.008, '#f2edd0', null, 0);
     rrFill(g, hx + 0.02, hy + 0.076, 0.035, 0.03, 0.008, '#f2edd0', null, 0);
+    // gorilla fangs
+    g.fillStyle = '#fff8e1';
+    g.beginPath(); g.moveTo(hx - 0.082, hy + 0.092); g.lineTo(hx - 0.05, hy + 0.092); g.lineTo(hx - 0.066, hy + 0.15); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(hx + 0.04, hy + 0.092); g.lineTo(hx + 0.072, hy + 0.092); g.lineTo(hx + 0.056, hy + 0.148); g.closePath(); g.fill();
     ell(g, hx + 0.02, hy + 0.145, 0.05, 0.025); g.fillStyle = '#c4455a'; g.fill();
 
     // ---- TONS OF DROOL ----
@@ -2517,7 +2525,7 @@
       drawCrownShape(g, 0.48);
       g.restore();
 
-      // 👑 大魔王FUMIYA red-gold label
+      // 👑 大魔王ゾンビ red-gold label
       var ly = Math.max(0.34, e.y - 1.63 + Math.sin(time * 3 + e.phase) * 0.025);
       g.save();
       g.translate(e.x, ly);
@@ -2526,7 +2534,7 @@
       pathRR(g, -1.24, -0.2, 2.48, 0.4, 0.13); g.fillStyle = 'rgba(28,4,8,0.9)'; g.fill();
       g.lineWidth = 0.055; g.strokeStyle = '#ffd43b'; g.stroke();
       pathRR(g, -1.17, -0.145, 2.34, 0.29, 0.095); g.lineWidth = 0.02; g.strokeStyle = '#c2181f'; g.stroke();
-      drawFittedText(g, '👑 大魔王FUMIYA', 0, 0.008, 0.3, 2.24, '#ffe066', 900, F_JP, '#6b0a0a', 0.075);
+      drawFittedText(g, '👑 大魔王ゾンビ', 0, 0.008, 0.3, 2.24, '#ffe066', 900, F_JP, '#6b0a0a', 0.075);
       g.restore();
     }
   }
@@ -2647,13 +2655,15 @@
     g.translate(0.0, -0.105); g.rotate(-0.06);
     if (facingLeft) g.scale(-1, 1);
     rrFill(g, -0.22, -0.085, 0.44, 0.165, 0.035, '#fffbe8', '#1c1208', 0.03);
-    drawFittedText(g, 'FUMIYA', 0, 0.0, 0.112, 0.39, '#d61f1f', 900, F_LATIN);
+    drawFittedText(g, 'ゾンビ', 0, 0.0, 0.112, 0.39, '#d61f1f', 900, F_JP);
     g.restore();
 
-    // ---- head ----
+    // ---- head (ゴリラ寄りゾンビ) ----
     var hx = 0.01, hy = -0.41;
-    circle(g, hx - 0.195, hy + 0.02, 0.055); g.fillStyle = col.lo; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
-    circle(g, hx + 0.195, hy + 0.02, 0.055); g.fillStyle = col.lo; g.fill(); g.stroke();
+    circle(g, hx - 0.215, hy + 0.01, 0.075); g.fillStyle = col.lo; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
+    circle(g, hx + 0.215, hy + 0.01, 0.075); g.fillStyle = col.lo; g.fill(); g.stroke();
+    circle(g, hx - 0.215, hy + 0.01, 0.032); g.fillStyle = col.mid; g.fill();
+    circle(g, hx + 0.215, hy + 0.01, 0.032); g.fillStyle = col.mid; g.fill();
     circle(g, hx, hy, 0.21); g.fillStyle = col.edge; g.fill();
     var hg = g.createRadialGradient(hx - 0.07, hy - 0.08, 0.02, hx, hy, 0.23);
     hg.addColorStop(0, col.hi); hg.addColorStop(0.6, col.mid); hg.addColorStop(1, col.lo);
@@ -2679,14 +2689,20 @@
     circle(g, hx - 0.068, hy + 0.005, 0.015); g.fillStyle = '#2a0505'; g.fill();
     circle(g, hx + 0.09, hy + 0.01, 0.012); g.fillStyle = '#2a0505'; g.fill();
     circle(g, hx - 0.08, hy - 0.005, 0.007); g.fillStyle = 'rgba(255,255,255,0.85)'; g.fill();
+    // heavy gorilla brow ridge
+    rrFill(g, hx - 0.175, hy - 0.1, 0.35, 0.055, 0.028, col.lo, null, 0);
     // angry brows
-    g.strokeStyle = col.edge; g.lineWidth = 0.04; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(hx - 0.155, hy - 0.068); g.lineTo(hx - 0.04, hy - 0.036); g.stroke();
-    g.beginPath(); g.moveTo(hx + 0.15, hy - 0.058); g.lineTo(hx + 0.045, hy - 0.03); g.stroke();
+    g.strokeStyle = col.edge; g.lineWidth = 0.048; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 0.16, hy - 0.068); g.lineTo(hx - 0.04, hy - 0.034); g.stroke();
+    g.beginPath(); g.moveTo(hx + 0.155, hy - 0.058); g.lineTo(hx + 0.045, hy - 0.028); g.stroke();
     // mouth + drool
     ell(g, hx + 0.01, hy + 0.115, 0.09, 0.048); g.fillStyle = '#2a0c12'; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
     rrFill(g, hx - 0.047, hy + 0.075, 0.032, 0.03, 0.008, '#f2edd0', null, 0);
     rrFill(g, hx + 0.018, hy + 0.075, 0.032, 0.028, 0.008, '#f2edd0', null, 0);
+    // gorilla fangs
+    g.fillStyle = '#fff8e1';
+    g.beginPath(); g.moveTo(hx - 0.072, hy + 0.09); g.lineTo(hx - 0.045, hy + 0.09); g.lineTo(hx - 0.0585, hy + 0.14); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(hx + 0.035, hy + 0.09); g.lineTo(hx + 0.062, hy + 0.09); g.lineTo(hx + 0.0485, hy + 0.138); g.closePath(); g.fill();
     ell(g, hx + 0.02, hy + 0.137, 0.045, 0.022); g.fillStyle = '#c4455a'; g.fill();
     var droolLen = 0.07 + 0.06 * (0.5 + 0.5 * Math.sin(time * 2.2 + e.phase));
     g.strokeStyle = 'rgba(196,244,148,0.95)'; g.lineWidth = 0.036; g.lineCap = 'round';
@@ -2729,7 +2745,7 @@
         circle(g, fx + 0.014, fy - 0.008, 0.012); g.fillStyle = '#ff5a5a'; g.fill();
       }
 
-      // ---- clear FUMIYA name label above head ----
+      // ---- clear ゾンビ name label above head ----
       var ly = e.y - 0.88 + Math.sin(time * 3 + e.phase) * 0.02;
       g.save();
       g.translate(e.x, ly);
@@ -2738,7 +2754,7 @@
       g.beginPath(); g.moveTo(-0.09, 0.15); g.lineTo(0, 0.25); g.lineTo(0.09, 0.15); g.closePath();
       g.fillStyle = '#fff8e1'; g.fill(); g.strokeStyle = '#d61f1f'; g.lineWidth = 0.042; g.lineJoin = 'round'; g.stroke();
       pathRR(g, -0.49, -0.17, 0.98, 0.30, 0.09); g.fillStyle = '#fff8e1'; g.fill(); g.lineWidth = 0.045; g.strokeStyle = '#d61f1f'; g.stroke();
-      drawFittedText(g, 'FUMIYA', 0, -0.018, 0.215, 0.88, '#d61f1f', 900, F_LATIN);
+      drawFittedText(g, 'ゾンビ', 0, -0.018, 0.215, 0.88, '#d61f1f', 900, F_JP);
       g.restore();
     }
   }
@@ -2939,7 +2955,7 @@
     }
   }
 
-  var STAGE_SUBS = ['ぼうけんの はじまり', 'ダッシュする ゾンビ', '追いかけてくる 大魔王の しもべ', 'ゾンビの なかまが ふえた', '大魔王の しろ ふかく', 'FUMIYA 軍団 ぜんいん しゅうげき'];
+  var STAGE_SUBS = ['ぼうけんの はじまり', 'ダッシュする ゾンビ', '追いかけてくる 大魔王の しもべ', 'ゾンビの なかまが ふえた', '大魔王の しろ ふかく', 'ゾンビ 軍団 ぜんいん しゅうげき'];
   function drawIntroBanner(g) {
     var p = clamp(G.stateT / INTRO_TIME, 0, 1);
     var vis = Math.sin(Math.min(1, p * 1.15) * Math.PI);
@@ -2956,7 +2972,7 @@
     g.fillStyle = 'rgba(255,212,59,0.85)';
     g.fillRect(-COLS / 2, -1.04, COLS, 0.05);
     g.fillRect(-COLS / 2, 0.99, COLS, 0.05);
-    var introSub = isBossStage(G.stage) ? '⚠ 大魔王FUMIYA あらわる！' : STAGE_SUBS[Math.min(STAGE_SUBS.length - 1, G.stage - 1)];
+    var introSub = isBossStage(G.stage) ? '⚠ 大魔王ゾンビ あらわる！' : STAGE_SUBS[Math.min(STAGE_SUBS.length - 1, G.stage - 1)];
     drawText(g, 'STAGE ' + G.stage, 0, -0.42, 0.82, '#ffe066', 900, F_ARCADE, 'center', 'rgba(25,12,0,0.95)', 0.16);
     drawText(g, introSub, 0, 0.36, 0.34, isBossStage(G.stage) ? '#ff7b7b' : '#ffffff', 900, F_JP, 'center', 'rgba(10,6,20,0.9)', 0.09);
     drawText(g, 'READY?', 0, 0.76, 0.3, '#7df25a', 900, F_ARCADE, 'center', 'rgba(6,26,4,0.9)', 0.1);
@@ -3235,6 +3251,51 @@
   updateHUD();
   requestAnimationFrame(frame);
 
+})();
+</script>
+
+<script>
+/* ===== プレイ回数カウント（Abacus: 無料・登録不要・CORS対応） ===== */
+(function(){
+  var API = 'https://abacus.jasoncameron.dev';
+  var NS = 'goripapa-ikuji.github.io';
+  var KEY = 'goripapa-bomber-plays';
+  var PREFIX = 'pegasus_count_v1_';
+  function readState(){
+    try {
+      var raw = localStorage.getItem(PREFIX + KEY);
+      if (!raw) return { v: null, p: 0 };
+      var o = JSON.parse(raw);
+      return {
+        v: (o && typeof o.v === 'number' && isFinite(o.v)) ? o.v : null,
+        p: (o && typeof o.p === 'number' && isFinite(o.p)) ? o.p : 0
+      };
+    } catch (e) { return { v: null, p: 0 }; }
+  }
+  function writeState(st){
+    try { localStorage.setItem(PREFIX + KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function run(){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 7000) : null;
+    var opts = { method: 'GET', cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(API + '/hit/' + NS + '/' + KEY, opts).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j || typeof j.value !== 'number' || !isFinite(j.value)) throw new Error('bad response');
+      writeState({ v: j.value, p: 0 });
+      window.__PEGASUS_PLAY_COUNT = j.value;
+    }).catch(function(){
+      var s = readState();
+      var p = (s.p || 0) + 1;
+      writeState({ v: s.v, p: p });
+      window.__PEGASUS_PLAY_COUNT = (s.v != null ? s.v : 0) + p;
+    });
+  }
+  run();
 })();
 </script>
 </body>

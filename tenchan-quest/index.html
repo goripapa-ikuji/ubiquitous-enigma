@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1410">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>⚔️ てんちゃんクエスト</title>
+<title>⚔️ ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜</title>
 <style>
 :root{
   --gold:#ffd54a; --gold-hi:#fff3a6; --gold-dk:#b47a08;
@@ -295,7 +295,7 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
       <div class="chip pot" id="potChip">🧪 ×<b id="potText">3</b></div>
     </div>
     <div class="boss-hud hidden" id="bossHud">
-      <div class="boss-top"><span class="boss-name">👑 大魔王FUMIYA</span><span class="boss-tag" id="bossTag"></span></div>
+      <div class="boss-top"><span class="boss-name">👑 大魔王ゾンビ</span><span class="boss-tag" id="bossTag"></span></div>
       <div class="boss-bar"><i id="bossHpFill"></i></div>
       <div class="boss-parts">
         <div class="part" id="partCrown"><span>👑 魔王冠</span><i><b id="crownFill"></b></i></div>
@@ -4873,7 +4873,7 @@ return smokepuff_16bit;
   })();
 
   /* =========================================================
-     ⚔️ てんちゃんクエスト 〜大魔王FUMIYA討伐伝〜
+     ⚔️ ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜
      single-file 2D action RPG (mobile portrait first)
      ========================================================= */
 
@@ -5267,7 +5267,7 @@ return smokepuff_16bit;
   }
 
   // =========================================================
-  //  HERO PIXEL ART  (てんちゃん: green cute hero)
+  //  HERO PIXEL ART  (ゴリパパ: green cute hero)
   // =========================================================
   var HERO_U = 2.5;
   var HC = {
@@ -5588,7 +5588,7 @@ return smokepuff_16bit;
   }
 
   // =========================================================
-  //  BOSS PIXEL ART  (👑 大魔王FUMIYA)
+  //  BOSS PIXEL ART  (👑 大魔王ゾンビ)
   // =========================================================
   var BOSS_BS = 1.9;
   var BZ = {
@@ -6060,7 +6060,7 @@ return smokepuff_16bit;
   var STAGES = {
     1: { no: 'QUEST 1', name: '草原のスライム討伐', sub: '〜 ぷるぷる軍団を やっつけろ！ 〜', par: 35 },
     2: { no: 'QUEST 2', name: '洞窟の魔物退治', sub: '〜 ゴブリンと骸骨兵の 巣窟へ 〜', par: 50 },
-    3: { no: 'FINAL QUEST', name: '大魔王FUMIYA討伐', sub: '〜 王国に潜む 超巨大最強の魔王 〜', par: 80 }
+    3: { no: 'FINAL QUEST', name: '大魔王ゾンビ討伐', sub: '〜 王国に潜む 超巨大最強の魔王 〜', par: 80 }
   };
 
   var WEAPONS = {
@@ -6808,7 +6808,7 @@ return smokepuff_16bit;
     b.state = 'rageStart'; b.stateT = 0;
     Sound.rage(); addShake(22);
     G.flash = Math.max(G.flash, 0.6); G.flashCol = '200,60,255';
-    addBanner('怒り状態！！', '大魔王FUMIYAが 激おこだ！！', '#ff6b9a', 1.8);
+    addBanner('怒り状態！！', '大魔王ゾンビが 激おこだ！！ ゴリ〜！！', '#ff6b9a', 1.8);
     spawnParticles(b.x, b.y - 100, 34, ['#c04bff', '#ff3b6b', '#ff8ad4'], { up: true, sp: 300 });
     addFx('auraflare', b.x, b.y - 96, { size: 270, dur: 0.8 });
   }
@@ -6826,7 +6826,7 @@ return smokepuff_16bit;
     G.flash = Math.max(G.flash, 0.5); G.flashCol = '255,240,200';
     addShake(20);
     Sound.bossDie(); Sound.roar();
-    addBanner('討伐成功！！', '大魔王FUMIYAを たおした！！', '#ffd54a', 2.2);
+    addBanner('討伐成功！！', '大魔王ゾンビを たおした！！ ウホォ〜！！', '#ffd54a', 2.2);
     enemyShots.length = 0; pools.length = 0;
   }
 
@@ -8021,8 +8021,8 @@ return smokepuff_16bit;
       '<button class="snd t-snd' + (Sound.isMuted() ? ' off' : '') + '" type="button" data-action="mute" aria-label="サウンド切替">' + (Sound.isMuted() ? '🔇' : '🔊') + '</button>' +
       '<div class="logo-wrap">' +
         '<div class="logo-crown" aria-hidden="true">⚔️</div>' +
-        '<h1 class="logo-main"><span class="logo-back" aria-hidden="true">てんちゃんクエスト</span><span class="logo-front">てんちゃんクエスト</span></h1>' +
-        '<div class="logo-sub">〜 大魔王FUMIYA討伐伝 〜</div>' +
+        '<h1 class="logo-main"><span class="logo-back" aria-hidden="true">ゴリパパクエスト</span><span class="logo-front">ゴリパパクエスト</span></h1>' +
+        '<div class="logo-sub">〜 大魔王ゾンビ討伐伝 〜</div>' +
       '</div>' +
       '<div class="wchoose">' +
         '<div class="wlabel">⚔️ じぶんの「得物」をえらぶ</div>' +
@@ -8038,7 +8038,7 @@ return smokepuff_16bit;
         '<div class="qbtns">' +
           '<button class="qbtn" type="button" data-quest="1"><b>1</b>草原スライム</button>' +
           '<button class="qbtn" type="button" data-quest="2"><b>2</b>洞窟の魔物</button>' +
-          '<button class="qbtn bossq" type="button" data-quest="3" aria-label="いきなり大魔王FUMIYA戦">👑<span class="qarr">いきなり<br>大魔王FUMIYA戦</span></button>' +
+          '<button class="qbtn bossq" type="button" data-quest="3" aria-label="いきなり大魔王ゾンビ戦">👑<span class="qarr">いきなり<br>大魔王ゾンビ戦</span></button>' +
         '</div>' +
       '</div>' +
       '<p class="hint" id="titleHint">' + titleHintText() + '</p>' +
@@ -8060,7 +8060,7 @@ return smokepuff_16bit;
     var titleBlock = isFinal
       ? '<div class="final-tag">★ FINAL QUEST ★</div>'
       : '<div class="clear-stage">' + st.no + '　' + st.name + '</div>';
-    var subBlock = isFinal ? '<div class="clear-sub">大魔王FUMIYA 討伐完了！！</div>' : '';
+    var subBlock = isFinal ? '<div class="clear-sub">大魔王ゾンビ 討伐完了！！</div>' : '';
     var nextBtn = isFinal
       ? '<button class="btn red" type="button" data-action="retry"><span aria-hidden="true">↻</span> もう一度 あそぶ</button>'
       : '<button class="btn green" type="button" data-action="next-quest"><span aria-hidden="true">▶</span> ' + (G.stage === 2 ? '最終決戦へ いどむ' : 'クエスト2へ すすむ') + '</button>';
@@ -8077,7 +8077,7 @@ return smokepuff_16bit;
   function gameoverHTML() {
     return '<div class="ov over-ov">' +
       '<div class="over-title">QUEST FAILED…</div>' +
-      '<p class="over-sub">' + (G.stage === 3 ? '大魔王FUMIYAに やられてしまった…' : '魔物たちに やられてしまった…') + '</p>' +
+      '<p class="over-sub">' + (G.stage === 3 ? '大魔王ゾンビに やられてしまった…' : '魔物たちに やられてしまった…') + '</p>' +
       '<div class="fail-art" aria-hidden="true">💀</div>' +
       '<button class="btn red" type="button" data-action="retry"><span aria-hidden="true">↻</span> リトライ</button>' +
       '<button class="btn ghost" type="button" data-action="to-title">タイトルへ もどる</button>' +
@@ -8326,6 +8326,51 @@ return smokepuff_16bit;
 
   init();
 
+})();
+</script>
+
+<script>
+/* ===== プレイ回数カウント（Abacus: 無料・登録不要・CORS対応） ===== */
+(function(){
+  var API = 'https://abacus.jasoncameron.dev';
+  var NS = 'goripapa-ikuji.github.io';
+  var KEY = 'goripapa-quest-plays';
+  var PREFIX = 'pegasus_count_v1_';
+  function readState(){
+    try {
+      var raw = localStorage.getItem(PREFIX + KEY);
+      if (!raw) return { v: null, p: 0 };
+      var o = JSON.parse(raw);
+      return {
+        v: (o && typeof o.v === 'number' && isFinite(o.v)) ? o.v : null,
+        p: (o && typeof o.p === 'number' && isFinite(o.p)) ? o.p : 0
+      };
+    } catch (e) { return { v: null, p: 0 }; }
+  }
+  function writeState(st){
+    try { localStorage.setItem(PREFIX + KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function run(){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 7000) : null;
+    var opts = { method: 'GET', cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(API + '/hit/' + NS + '/' + KEY, opts).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j || typeof j.value !== 'number' || !isFinite(j.value)) throw new Error('bad response');
+      writeState({ v: j.value, p: 0 });
+      window.__PEGASUS_PLAY_COUNT = j.value;
+    }).catch(function(){
+      var s = readState();
+      var p = (s.p || 0) + 1;
+      writeState({ v: s.v, p: p });
+      window.__PEGASUS_PLAY_COUNT = (s.v != null ? s.v : 0) + p;
+    });
+  }
+  run();
 })();
 </script>
 </body>

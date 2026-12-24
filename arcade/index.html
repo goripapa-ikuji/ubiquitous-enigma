@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#060410">
-<meta name="description" content="ゲームセンターペガサス（GAME CENTER PEGASUS）— てんちゃんクエストや大魔王FUMIYAなど、無料で遊べるブラウザゲームを集めたアーケード。スマホもPCも対応、インストール不要！">
+<meta name="description" content="ゲームセンターペガサス（GAME CENTER PEGASUS）— ゴリパパクエストやゴリパパボンバーなど、無料で遊べるブラウザゲームを集めたアーケード。スマホもPCも対応、インストール不要！">
 <meta property="og:title" content="🦄 ゲームセンターペガサス｜GAME CENTER PEGASUS">
-<meta property="og:description" content="てんちゃんクエスト・大魔王FUMIYAなど、無料で遊べるゲームを集めたアーケード。スマホでもPCでもそのまま遊べる！">
+<meta property="og:description" content="ゴリパパクエスト・ゴリパパボンバーなど、無料で遊べるゲームを集めたアーケード。スマホでもPCでもそのまま遊べる！">
 <meta property="og:type" content="website">
 <title>🦄 ゲームセンターペガサス｜GAME CENTER PEGASUS</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦄</text></svg>">
@@ -150,6 +150,45 @@ img{max-width:100%;}
 }
 .stat b{font-family:var(--latin);font-weight:900;font-size:22px;color:#fff;text-shadow:0 0 14px rgba(62,230,255,.6);}
 .stat span{font-family:var(--pix);font-size:8px;letter-spacing:.16em;color:var(--muted);}
+/* ---------- LIVE COUNTERS ---------- */
+.visit-plate{
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+  margin-top:22px;padding:10px 22px;border-radius:999px;
+  border:1px solid rgba(62,230,255,.55);
+  background:linear-gradient(180deg, rgba(62,230,255,.16), rgba(155,107,255,.12));
+  box-shadow:0 0 26px rgba(62,230,255,.22), inset 0 0 18px rgba(62,230,255,.08);
+  font-size:14px;font-weight:900;letter-spacing:.08em;color:#d9f8ff;line-height:1.2;
+}
+.visit-plate::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.20) 50%, transparent 70%);
+  transform:translateX(-120%);animation:shine 4.2s ease-in-out infinite;
+}
+.visit-plate .vp-lbl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;text-shadow:0 0 12px rgba(62,230,255,.6);}
+.visit-plate .vp-num{
+  font-family:var(--latin);font-weight:900;font-size:clamp(24px,6vw,32px);line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  text-shadow:0 0 8px #fff, 0 0 18px var(--cyan), 0 0 36px rgba(62,230,255,.8);
+}
+.visit-plate .vp-sub{font-family:var(--pix);font-size:8px;letter-spacing:.22em;color:var(--muted);}
+.visit-plate.is-offline{border-color:rgba(255,212,59,.5);box-shadow:0 0 22px rgba(255,212,59,.16);}
+.is-loading .vp-num,.is-loading .pc-num{opacity:.55;}
+
+.play-count{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:0 0 12px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--acc);background:rgba(255,255,255,.045);
+  font-size:13px;font-weight:800;letter-spacing:.06em;color:#fff;line-height:1.2;
+  box-shadow:0 0 18px -6px var(--glow);
+}
+.play-count .pc-ico{font-size:15px;line-height:1;}
+.play-count .pc-num{
+  font-family:var(--latin);font-weight:900;font-size:21px;line-height:1;color:var(--acc);
+  font-variant-numeric:tabular-nums;text-shadow:0 0 14px var(--glow);
+}
+.play-count .pc-unit{font-size:12px;color:var(--muted);}
+.play-count.is-offline{border-style:dashed;}
+
 .scroll-hint{
   position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;
   font-family:var(--pix);font-size:8px;letter-spacing:.32em;color:rgba(255,255,255,.4);
@@ -204,7 +243,7 @@ img{max-width:100%;}
 }
 .card:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 30px 70px -24px var(--glow), 0 0 0 1px var(--glow);}
 .card-quest{--acc:#ffd43b; --glow:rgba(255,212,59,.40);}
-.card-fumiya{--acc:#7df25a; --glow:rgba(125,242,90,.36);}
+.card-bomber{--acc:#7df25a; --glow:rgba(125,242,90,.36);}
 
 .card-art{position:relative;height:206px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
 .card-quest .card-art{
@@ -212,7 +251,7 @@ img{max-width:100%;}
     radial-gradient(90% 90% at 50% 42%, rgba(255,212,59,.34), transparent 62%),
     linear-gradient(160deg,#133228 0%,#0d241f 42%,#071310 100%);
 }
-.card-fumiya .card-art{
+.card-bomber .card-art{
   background:
     radial-gradient(90% 90% at 50% 42%, rgba(155,107,255,.44), transparent 62%),
     linear-gradient(160deg,#241247 0%,#170d33 46%,#0a0619 100%);
@@ -246,7 +285,7 @@ img{max-width:100%;}
   padding:8px 11px;border-radius:8px;line-height:1;
 }
 .card-quest .badge{background:var(--gold);color:#241600;box-shadow:0 0 18px rgba(255,212,59,.7);animation:glowPulse 2.2s ease-in-out infinite;}
-.card-fumiya .badge{background:linear-gradient(90deg,#7df25a,#3ee6ff);color:#06120a;box-shadow:0 0 18px rgba(125,242,90,.55);}
+.card-bomber .badge{background:linear-gradient(90deg,#7df25a,#3ee6ff);color:#06120a;box-shadow:0 0 18px rgba(125,242,90,.55);}
 .art-chip{
   position:absolute;z-index:3;left:14px;bottom:12px;
   font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;
@@ -262,7 +301,7 @@ img{max-width:100%;}
 }
 .card h3{margin:0;font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:.02em;line-height:1.3;color:#fff;}
 .card-quest h3{text-shadow:0 0 22px rgba(255,212,59,.5);}
-.card-fumiya h3{text-shadow:0 0 22px rgba(125,242,90,.5);}
+.card-bomber h3{text-shadow:0 0 22px rgba(125,242,90,.5);}
 .sub{margin:2px 0 12px;font-size:14.5px;font-weight:800;color:var(--acc);letter-spacing:.04em;}
 .desc{margin:0 0 14px;font-size:14px;color:#dcd7f3;line-height:1.8;}
 
@@ -299,13 +338,13 @@ img{max-width:100%;}
 .play:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 7px 0 #8a5a00, 0 20px 40px -10px rgba(255,196,0,.7);}
 .play:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a00;}
 .play .tri{font-size:16px;animation:nudge 1.2s ease-in-out infinite;}
-.card-fumiya .play{
+.card-bomber .play{
   color:#04150a;
   background:linear-gradient(180deg,#b8ff8e,#7df25a 52%,#2fc23e);
   box-shadow:0 5px 0 #1a6b22, 0 16px 34px -10px rgba(125,242,90,.5);
 }
-.card-fumiya .play:hover{box-shadow:0 7px 0 #1a6b22, 0 20px 40px -10px rgba(125,242,90,.65);}
-.card-fumiya .play:active{box-shadow:0 2px 0 #1a6b22;}
+.card-bomber .play:hover{box-shadow:0 7px 0 #1a6b22, 0 20px 40px -10px rgba(125,242,90,.65);}
+.card-bomber .play:active{box-shadow:0 2px 0 #1a6b22;}
 
 /* ---------- PLAY STEPS ---------- */
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
@@ -350,6 +389,9 @@ img{max-width:100%;}
 .foot{margin-top:84px;border-top:1px solid var(--line);background:rgba(0,0,0,.28);padding:34px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;}
 .foot-logo{font-family:var(--latin);font-weight:900;font-size:16px;letter-spacing:.16em;color:#fff;text-shadow:0 0 16px rgba(62,230,255,.55);}
 .foot-sub{margin:4px 0 12px;font-size:11px;letter-spacing:.26em;color:var(--muted);}
+.foot-social{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 16px;}
+.foot-social a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-decoration:none;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#eae5ff;transition:border-color .2s ease, color .2s ease;}
+.foot-social a:hover{border-color:var(--cyan);color:#fff;}
 .foot-copy{margin:0;font-family:var(--pix);font-size:7px;letter-spacing:.12em;color:rgba(255,255,255,.42);line-height:1.9;}
 
 /* ---------- REVEAL ---------- */
@@ -367,6 +409,7 @@ img{max-width:100%;}
 @keyframes nudge{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
 @keyframes nudgeDown{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
 @keyframes neonFlicker{0%,93%,100%{opacity:1;}93.6%{opacity:.6;}94.2%{opacity:1;}95%{opacity:.72;}95.6%{opacity:1;}}
+@keyframes shine{0%,55%{transform:translateX(-120%);}85%,100%{transform:translateX(120%);}}
 
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto;}
@@ -404,6 +447,11 @@ img{max-width:100%;}
     </h1>
     <p class="logo-jp">― ゲームセンターペガサス ―</p>
     <p class="lead">スマホでもPCでも、開いた瞬間そのまま遊べる。<br>俺がつくったゲームを集めたアーケードへようこそ。</p>
+    <div class="visit-plate is-loading" id="visitPlate" aria-label="累計アクセス数">
+      <span class="vp-lbl"><span aria-hidden="true">👀</span> 累計アクセス:</span>
+      <b class="vp-num" id="visitCount">…</b>
+      <span class="vp-sub" aria-hidden="true">TOTAL VISITS</span>
+    </div>
     <a class="btn-main" href="#games"><span class="ico" aria-hidden="true">▼</span> ゲームをえらぶ</a>
     <div class="stats" aria-label="サイト情報">
       <div class="stat"><b>2</b><span>TITLES</span></div>
@@ -418,15 +466,15 @@ img{max-width:100%;}
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track">
     <div class="ticker-group">
-      <span>⚔️ NEW GAME「てんちゃんクエスト 〜大魔王FUMIYA討伐伝〜」配信中！</span><span class="sep">◆</span>
-      <span>💣「大魔王FUMIYA 〜人類ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
+      <span>⚔️ NEW GAME「ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜」配信中！</span><span class="sep">◆</span>
+      <span>💣「ゴリパパボンバー 〜大魔王ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
       <span>🕹 FREE PLAY — 無料・インストール不要</span><span class="sep">◆</span>
       <span>📱 スマホでもPCでもOK！</span><span class="sep">◆</span>
       <span>✨ 新作ゲームは随時追加予定！</span><span class="sep">◆</span>
     </div>
     <div class="ticker-group">
-      <span>⚔️ NEW GAME「てんちゃんクエスト 〜大魔王FUMIYA討伐伝〜」配信中！</span><span class="sep">◆</span>
-      <span>💣「大魔王FUMIYA 〜人類ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
+      <span>⚔️ NEW GAME「ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜」配信中！</span><span class="sep">◆</span>
+      <span>💣「ゴリパパボンバー 〜大魔王ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
       <span>🕹 FREE PLAY — 無料・インストール不要</span><span class="sep">◆</span>
       <span>📱 スマホでもPCでもOK！</span><span class="sep">◆</span>
       <span>✨ 新作ゲームは随時追加予定！</span><span class="sep">◆</span>
@@ -445,7 +493,7 @@ img{max-width:100%;}
     </div>
 
     <div class="grid">
-      <!-- ===== GAME 1 : TENCHAN QUEST ===== -->
+      <!-- ===== GAME 1 : GORIPAPA QUEST ===== -->
       <div class="cell reveal">
         <article class="card card-quest">
           <div class="card-art" aria-hidden="true">
@@ -456,23 +504,24 @@ img{max-width:100%;}
           </div>
           <div class="card-body">
             <div class="tags"><span class="tag">2DアクションRPG</span><span class="tag">モンハン風</span><span class="tag">ボスバトル</span></div>
-            <h3>てんちゃんクエスト</h3>
-            <p class="sub">〜 大魔王FUMIYA討伐伝 〜</p>
-            <p class="desc">剣と魔法で駆け抜けるモンハン風2DアクションRPG。3種類の武器を使い分けて、草原と洞窟を攻略し、王国に潜む超巨大最強の大魔王FUMIYAを討伐せよ！</p>
+            <h3>ゴリパパクエスト</h3>
+            <p class="sub">〜 大魔王ゾンビ討伐伝 〜</p>
+            <p class="desc">剣と魔法で駆け抜けるモンハン風2DアクションRPG。3種類の武器を使い分けて、草原と洞窟を攻略し、王国に潜む超巨大最強の大魔王ゾンビを討伐せよ！</p>
             <ul class="feat">
               <li><span class="fi" aria-hidden="true">⚔️</span><div><b>武器は3種類！</b>片手剣（連撃＆ガード）・大剣（溜め強斬り）・魔法剣（遠距離斬撃）</div></li>
-              <li><span class="fi" aria-hidden="true">👑</span><div><b>大魔王FUMIYAは部位破壊あり！</b>魔王冠と腹アーマーをへし折れ！</div></li>
-              <li><span class="fi" aria-hidden="true">🗺️</span><div><b>クエストは全3章。</b>草原のスライム討伐 → 洞窟の魔物退治 → 大魔王FUMIYA討伐</div></li>
+              <li><span class="fi" aria-hidden="true">👑</span><div><b>大魔王ゾンビは部位破壊あり！</b>魔王冠と腹アーマーをへし折れ！</div></li>
+              <li><span class="fi" aria-hidden="true">🗺️</span><div><b>クエストは全3章。</b>草原のスライム討伐 → 洞窟の魔物退治 → 大魔王ゾンビ討伐</div></li>
             </ul>
             <div class="ctrl"><b>操作</b><span>スマホ：画面下のボタンで移動・攻撃・回避・必殺技・回復<br>PC：WASD／矢印キーで移動、Z・J・Spaceで攻撃、Xで必殺技、Shiftで回避</span></div>
+            <div class="play-count is-loading" id="playCountQuestBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountQuest">…</b><span class="pc-unit">回</span></div>
             <a class="play" href="../tenchan-quest/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
       </div>
 
-      <!-- ===== GAME 2 : BOMBER FUMIYA ===== -->
+      <!-- ===== GAME 2 : GORIPAPA BOMBER ===== -->
       <div class="cell reveal">
-        <article class="card card-fumiya">
+        <article class="card card-bomber">
           <div class="card-art" aria-hidden="true">
             <span class="badge">STAGE 3</span>
             <span class="art-big">💣</span>
@@ -481,15 +530,16 @@ img{max-width:100%;}
           </div>
           <div class="card-body">
             <div class="tags"><span class="tag">ボンバーマン風</span><span class="tag">ステージ攻略</span><span class="tag">ボス戦</span></div>
-            <h3>大魔王FUMIYA</h3>
-            <p class="sub">〜 人類ゾンビ化計画 〜</p>
-            <p class="desc">爆弾を仕掛けてゾンビFUMIYAをまとめて殲滅！ ゲートをくぐってステージを進み、3の倍数ステージに待ち受ける巨大ボス大魔王FUMIYAを撃破せよ！</p>
+            <h3>ゴリパパボンバー</h3>
+            <p class="sub">〜 大魔王ゾンビ化計画 〜</p>
+            <p class="desc">爆弾を仕掛けて腐敗ゾンビをまとめて殲滅！ ゲートをくぐってステージを進み、3の倍数ステージに待ち受ける巨大ボス大魔王ゾンビを撃破せよ！</p>
             <ul class="feat">
               <li><span class="fi" aria-hidden="true">💣</span><div><b>レトロなボンバーマン風アクション！</b>十字キーで移動、赤いBOMBボタンで爆弾を設置</div></li>
-              <li><span class="fi" aria-hidden="true">🧟</span><div><b>ゾンビFUMIYAを全滅させるとゲートが開く！</b>ステージをどんどん攻略しよう</div></li>
-              <li><span class="fi" aria-hidden="true">👑</span><div><b>ステージ3には巨大ボス大魔王FUMIYAが出現！</b>爆風でHPを削れ（怒らせると毒ガス注意）</div></li>
+              <li><span class="fi" aria-hidden="true">🧟</span><div><b>腐敗ゾンビを全滅させるとゲートが開く！</b>ステージをどんどん攻略しよう</div></li>
+              <li><span class="fi" aria-hidden="true">👑</span><div><b>ステージ3には巨大ボス大魔王ゾンビが出現！</b>爆風でHPを削れ（怒らせると毒ガス注意）</div></li>
             </ul>
             <div class="ctrl"><b>操作</b><span>スマホ：画面下の十字キーで移動、赤いBOMBボタンで爆弾設置<br>PC：矢印キー・WASDで移動、Space・Xで爆弾設置</span></div>
+            <div class="play-count is-loading" id="playCountBomberBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountBomber">…</b><span class="pc-unit">回</span></div>
             <a class="play" href="../"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
           </div>
         </article>
@@ -551,6 +601,10 @@ img{max-width:100%;}
   <div class="wrap foot-inner">
     <div class="foot-logo">GAME CENTER PEGASUS</div>
     <p class="foot-sub">ゲームセンターペガサス</p>
+    <div class="foot-social" aria-label="ゴリパパ＠育児日記 SNS">
+      <a href="https://x.com/goripapa_ikuji" target="_blank" rel="noopener">𝕏 ゴリパパ＠育児日記</a>
+      <a href="https://www.instagram.com/goripapa_ikuji/" target="_blank" rel="noopener">📸 Instagram</a>
+    </div>
     <p class="foot-copy">© <span id="year">2026</span> GAME CENTER PEGASUS</p>
   </div>
 </footer>
@@ -571,6 +625,98 @@ img{max-width:100%;}
   }
   var y = document.getElementById('year');
   if (y) y.textContent = String(new Date().getFullYear());
+})();
+</script>
+<script>
+/* ===== プレイ回数・アクセス数カウンター（Abacus: 無料・登録不要・CORS対応） ===== */
+(function(){
+  var API = 'https://abacus.jasoncameron.dev';
+  var NS = 'goripapa-ikuji.github.io';
+  var KEYS = { visits: 'pegasus-arcade-visits', bomber: 'goripapa-bomber-plays', quest: 'goripapa-quest-plays' };
+  var PREFIX = 'pegasus_count_v1_';
+
+  function readState(key){
+    try {
+      var raw = localStorage.getItem(PREFIX + key);
+      if (!raw) return { v: null, p: 0 };
+      var o = JSON.parse(raw);
+      return {
+        v: (o && typeof o.v === 'number' && isFinite(o.v)) ? o.v : null,
+        p: (o && typeof o.p === 'number' && isFinite(o.p)) ? o.p : 0
+      };
+    } catch (e) { return { v: null, p: 0 }; }
+  }
+  function writeState(key, s){
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(s)); } catch (e) {}
+  }
+  function request(path){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 7000) : null;
+    var opts = { method: 'GET', cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(API + path, opts).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (r.status === 404) return 0;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (typeof j === 'number') return j;
+      if (!j || typeof j.value !== 'number' || !isFinite(j.value)) throw new Error('bad response');
+      return j.value;
+    });
+  }
+  function hit(key){
+    return request('/hit/' + NS + '/' + key).then(function(v){
+      writeState(key, { v: v, p: 0 });
+      return { value: v, online: true };
+    }).catch(function(){
+      var s = readState(key);
+      var p = (s.p || 0) + 1;
+      writeState(key, { v: s.v, p: p });
+      return { value: (s.v != null ? s.v : 0) + p, online: false };
+    });
+  }
+  function get(key){
+    return request('/get/' + NS + '/' + key).then(function(v){
+      writeState(key, { v: v, p: 0 });
+      return { value: v, online: true };
+    }).catch(function(){
+      var s = readState(key);
+      return { value: (s.v != null ? s.v : 0) + (s.p || 0), online: false };
+    });
+  }
+  function peek(key){
+    var s = readState(key);
+    if (s.v == null && !s.p) return null;
+    return (s.v != null ? s.v : 0) + (s.p || 0);
+  }
+  window.PegasusCounter = { hit: hit, get: get, peek: peek, keys: KEYS, namespace: NS };
+
+  function fmt(n){ try { return Number(n).toLocaleString('ja-JP'); } catch (e) { return String(n); } }
+  function paint(boxId, numId, r){
+    var box = document.getElementById(boxId), num = document.getElementById(numId);
+    if (num) { num.textContent = fmt(r.value); num.classList.remove('is-loading'); }
+    if (box) { box.classList.remove('is-loading'); box.classList.toggle('is-offline', !r.online); }
+  }
+  var P = window.PegasusCounter;
+
+  // 端末にキャッシュがあれば先に表示（APIが遅い・落ちていても画面が空にならない）
+  var cached = [
+    ['visitPlate', 'visitCount', P.keys.visits],
+    ['playCountQuestBox', 'playCountQuest', P.keys.quest],
+    ['playCountBomberBox', 'playCountBomber', P.keys.bomber]
+  ];
+  cached.forEach(function(t){
+    var n = P.peek(t[2]);
+    var el = document.getElementById(t[1]);
+    if (n != null && el) el.textContent = fmt(n);
+  });
+
+  // ペガサス全体のアクセス数: ページを開くたびに +1
+  P.hit(P.keys.visits).then(function(r){ paint('visitPlate', 'visitCount', r); });
+  // 各ゲームのプレイ数: 取得のみ（カウントは各ゲームページで加算）
+  P.get(P.keys.quest).then(function(r){ paint('playCountQuestBox', 'playCountQuest', r); });
+  P.get(P.keys.bomber).then(function(r){ paint('playCountBomberBox', 'playCountBomber', r); });
 })();
 </script>
 </body>
