@@ -17,11 +17,13 @@
     --latin:"Arial Black","Helvetica Neue",Arial,"Hiragino Sans",sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;height:100%;background:#07050f;color:var(--cream);font-family:var(--jp);overflow:hidden;overscroll-behavior:none;}
+  html,body{margin:0;padding:0;height:100%;background:#07050f;color:var(--cream);font-family:var(--jp);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  button{touch-action:manipulation;-webkit-user-select:none;user-select:none;}
   body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#241a4d 0%,#0c0920 55%,#05030e 100%);z-index:-1;}
 
   .game{position:relative;width:100%;max-width:540px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+    touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
     background:radial-gradient(90% 45% at 50% 0%,rgba(116,227,84,.10),transparent 60%),radial-gradient(90% 50% at 50% 100%,rgba(155,107,255,.16),transparent 62%),linear-gradient(180deg,#120e28 0%,#0b081b 100%);
     box-shadow:0 0 60px rgba(0,0,0,.7);}
 
@@ -102,7 +104,7 @@
   .zombie-hero{width:min(42vw,160px);height:auto;display:block;animation:zWobble 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
   .zombie-hero.small{width:min(30vw,108px);}
   @keyframes zWobble{0%,100%{transform:rotate(-3deg) scale(1);}50%{transform:rotate(3deg) scale(1.05);}}
-  .btn{appearance:none;-webkit-appearance:none;border:none;min-height:56px;width:100%;max-width:320px;border-radius:18px;font-family:var(--jp);font-weight:900;font-size:20px;letter-spacing:.05em;color:#0f2408;cursor:pointer;padding:0 18px;
+  .btn{appearance:none;-webkit-appearance:none;border:none;min-height:56px;width:100%;max-width:320px;border-radius:18px;font-family:var(--jp);font-weight:900;font-size:20px;letter-spacing:.05em;color:#0f2408;cursor:pointer;padding:0 18px;touch-action:manipulation;-webkit-user-select:none;user-select:none;
     background:linear-gradient(180deg,#a8ff7a 0%,#5fdc36 55%,#3fb522 100%);
     box-shadow:0 6px 0 #1f6b10,0 12px 26px rgba(116,227,84,.35),inset 0 2px 0 rgba(255,255,255,.55);
     transition:transform .06s ease,box-shadow .06s ease;}
@@ -3191,7 +3193,11 @@
     if (t && t.closest && t.closest('.overlay')) return;
     ev.preventDefault();
   }, { passive: false });
-  document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
+  // iPhone Safari: block pinch-zoom and double-tap zoom gestures
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
+    document.addEventListener(evt, function (ev) { ev.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', function (ev) { ev.preventDefault(); }, { passive: false });
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && G.state === 'playing') {

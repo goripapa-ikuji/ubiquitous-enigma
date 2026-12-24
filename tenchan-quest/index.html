@@ -20,14 +20,14 @@
   --black:"Black Han Sans","Arial Black","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;height:100%;background:#05080a;color:var(--cream);font-family:var(--jp);overflow:hidden;overscroll-behavior:none;}
+html,body{margin:0;padding:0;height:100%;background:#05080a;color:var(--cream);font-family:var(--jp);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(100% 60% at 50% 0%,#1b2c22 0%,#0a1012 55%,#030506 100%);z-index:-1;}
-button{font-family:inherit;}
+button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
 .hidden{display:none !important;}
 
 .game{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#0b1410;
-  box-shadow:0 0 60px rgba(0,0,0,.85);}
+  box-shadow:0 0 60px rgba(0,0,0,.85);touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 
 /* ================= HUD ================= */
@@ -191,7 +191,7 @@ button{font-family:inherit;}
 .wcard:active{transform:scale(.97);}
 
 .btn{appearance:none;-webkit-appearance:none;border:none;width:100%;max-width:350px;min-height:56px;border-radius:16px;
-  padding:8px 14px;font-family:var(--jp);font-weight:900;font-size:19px;letter-spacing:.04em;cursor:pointer;
+  padding:8px 14px;font-family:var(--jp);font-weight:900;font-size:19px;letter-spacing:.04em;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .06s,box-shadow .06s;line-height:1.15;
   text-shadow:0 1px 0 rgba(255,255,255,.25);}
 .btn:active{transform:translateY(4px);}
@@ -8258,6 +8258,12 @@ return smokepuff_16bit;
     computeKeyMove();
   });
   window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // iPhone Safari: block pinch-zoom and double-tap zoom gestures
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
+    document.addEventListener(evt, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
 
   gameEl.addEventListener('pointerdown', function () {
     if (G.state === 'intro') G.introT = Math.max(G.introT, INTRO_DUR - 0.01);
