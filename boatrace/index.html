@@ -570,6 +570,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .rc-ven .grd-ippan{font-size:9.5px}
 }
 
+/* ---------- 買い目チケット: 1点ずつ独立カード（番号バッジ＋大きめ数字）＋シャンパンゴールドのグラデーション枠 ---------- */
+.route .tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin-top:8px;padding:0;list-style:none}
+.tkt{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:6px 10px 6px 9px;border-radius:12px;border:2px solid transparent;background:linear-gradient(180deg,rgba(22,26,40,.97),rgba(9,11,17,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#b38728,#f3dc9b) border-box;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 1px rgba(243,220,155,.10),inset 0 1px 0 rgba(255,255,255,.07)}
+.route-hon .tkt{background:linear-gradient(180deg,rgba(38,32,15,.97),rgba(12,12,11,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#b38728,#f3dc9b) border-box}
+.route-ana .tkt{background:linear-gradient(180deg,rgba(12,34,27,.97),rgba(9,13,13,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#b38728,#f3dc9b) border-box}
+.tkt-no{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-family:var(--num);font-weight:700;font-size:13.5px;line-height:1;color:#1b1404;background:linear-gradient(135deg,#f9e7ad 0%,#e6c766 45%,#b38728 100%);box-shadow:0 2px 8px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.65)}
+.tkt-nums{display:inline-flex;align-items:center;gap:3px;min-width:0}
+.tkt .tb{width:31px;height:31px;border-radius:7px;font-size:17.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 7px rgba(0,0,0,.45)}
+.tkt .tb.b2{box-shadow:inset 0 0 0 1.5px rgba(245,215,127,.75),0 2px 7px rgba(0,0,0,.45)}
+.tkt .t-dash{font-size:15px;line-height:1;color:var(--gold-hi);margin:0 2px;font-weight:700}
+@media (min-width:640px){
+  .tkt{padding:7px 11px 7px 10px;gap:10px}
+  .tkt-no{width:26px;height:26px;font-size:14.5px}
+  .tkt .tb{width:34px;height:34px;font-size:19px}
+}
+
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -801,6 +817,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .ticket{padding:3px 5px}
   .tb{width:26px;height:26px;font-size:15px}
   .t-dash{font-size:13px}
+  .tkt{padding:6px 9px 6px 8px;gap:8px}
+  .tkt-no{width:25px;height:25px;font-size:14px}
+  .tkt .tb{width:32px;height:32px;font-size:18px}
+  .tkt .t-dash{font-size:15px}
+  .route .tickets{gap:7px;margin-top:8px}
   .route{padding:10px 11px}
   .route-title{font-size:14.5px}
   .route-pts{font-size:12px}
@@ -2113,10 +2134,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
   // ---------------------------------------------------------------- 無料予想（厳選10R）
   function ticketChips(list) {
-    return '<ul class="tickets">' + (list || []).map(function (t) {
+    return '<ol class="tickets">' + (list || []).map(function (t, i) {
       var p = String(t).split('-');
-      return '<li class="ticket">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">–</span>') + '</li>';
-    }).join('') + '</ul>';
+      return '<li class="tkt" aria-label="買い目' + (i + 1) + ' ' + esc(p.join('-')) + '">' +
+        '<span class="tkt-no" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<span class="tkt-nums" aria-hidden="true">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">–</span>') + '</span></li>';
+    }).join('') + '</ol>';
   }
 
   function paneBuy(d, race, E, feat) {
@@ -2146,7 +2169,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<div class="route route-hon"><div class="route-head"><span class="route-title">👑 王道本線</span><span class="route-pts">' + feat.tickets.length + '点</span></div>' +
       '<p class="route-desc">◎本命・○対抗を軸に▲単穴・注押さえへ折り返す、的中率重視の厳選3点。</p>' + ticketChips(feat.tickets) + '</div>' +
       '<div class="route route-ana"><div class="route-head"><span class="route-title">⚡ 穴・波乱</span><span class="route-pts">' + feat.ana.length + '点</span></div>' +
-      '<p class="route-desc">モデル採点4〜5番目の2点。中穴・波乱の一撃を狙います。</p>' + ticketChips(feat.ana) + '</div>' +
+      '<p class="route-desc">展開が崩れたときの中穴・波乱を狙う厳選2点。</p>' + ticketChips(feat.ana) + '</div>' +
       '</div>' +
       '<p class="mx-note" style="margin-top:6px">※買い目は厳選5点（👑王道本線3点＋⚡穴・波乱2点／1点100円＝1レース500円）に絞って掲載しています。</p>';
   }
