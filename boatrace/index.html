@@ -544,6 +544,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .route .tb{width:23px;height:23px;font-size:13px}
 @media (max-width:700px){.routes{grid-template-columns:1fr}}
 
+/* official quick links (odds / before info) */
+.rc-official{margin-top:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rc-off-label{font-family:var(--num);font-size:9px;letter-spacing:.16em;color:var(--muted-2);text-transform:uppercase;margin-right:2px;white-space:nowrap}
+.rc-off{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;letter-spacing:.03em;color:var(--gold-pale);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:linear-gradient(135deg,rgba(245,215,127,.11),rgba(212,175,55,.03));transition:border-color .2s,box-shadow .2s,color .2s;white-space:nowrap;line-height:1.5}
+.rc-off:hover{border-color:rgba(245,215,127,.72);color:#fff4cf;box-shadow:0 0 16px rgba(212,175,55,.18)}
+.rc-off i{font-style:normal;font-family:var(--num);font-size:10px;color:var(--gold-hi)}
+@media (max-width:420px){.rc-off{font-size:10px;padding:2px 9px}}
+
 /* rc-buy extras */
 .rc-buy-hint{margin-left:auto;font-size:10.5px;color:#9fe3c0;letter-spacing:.02em;white-space:nowrap}
 @media (max-width:640px){.rc-buy-hint{margin-left:0;width:100%}}
@@ -603,7 +611,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <a class="btn btn-ghost btn-sm" href="#water-guide">15場・水面攻略を見る</a>
         <a class="btn btn-ghost btn-sm" href="#premium">🔥 激アツ有料予想はこちら</a>
       </div>
-      <p class="hero-date"><b>2026年12月25日（金）</b> ／ データ取得：12月25日 00:48時点（公式発表）</p>
+      <p class="hero-date"><b>2026年12月25日（金）</b> ／ データ取得：12月25日 00:51時点（公式発表）</p>
 
       <dl class="hero-stats">
         <div class="hero-stat"><dt>開催場</dt><dd>15<small>場</small></dd></div>
@@ -1405,7 +1413,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="sec-head">
         <span class="sec-eyebrow">Free Predictions</span>
         <h2 class="sec-title">本日の無料予想<span class="sec-title-accent gold-text">10R</span></h2>
-        <p class="sec-lead">公式出走表の実データ（全国勝率・当地勝率・モーター2連率・平均ST・今節成績）に、レーサー検索の<strong>コース別成績・期別成績</strong>を加えて独自分析した厳選10レース。各カードの「📊 詳細データ・ヒートマップ」を開くと、1〜6号艇の視覚比較ヒートマップ・進入想定スリット隊形・展開2パターン買い目（本線／穴・波乱）が確認できます。掲載は締切予定時刻順です。</p>
+        <p class="sec-lead">公式出走表の実データ（全国勝率・当地勝率・モーター2連率・平均ST・今節成績）に、レーサー検索の<strong>コース別成績・期別成績</strong>を加えて独自分析した厳選10レース。各カードの「📊 詳細データ・ヒートマップ」を開くと、1〜6号艇の視覚比較ヒートマップ・進入想定スリット隊形・展開2パターン買い目（本線／穴・波乱）が確認できます。直前の3連単オッズ・展示／直前情報は、各カードの公式ボタンからBOAT RACE公式サイトへ1タップで確認できます。掲載は締切予定時刻順です。</p>
       </div>
 
       <div class="filter-bar" role="group" aria-label="レース絞り込み">
@@ -1430,6 +1438,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-tag">優勝戦</span>
       <span class="rc-time"><small>締切予定</small><strong>14:10</strong></span>
     </div>
+  </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=23&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=23&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
   </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
@@ -1715,6 +1728,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-time"><small>締切予定</small><strong>15:30</strong></span>
     </div>
   </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=17&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=17&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
+  </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
   <span class="pick-label">◎ 本命</span>
@@ -1998,6 +2016,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-tag">優勝戦</span>
       <span class="rc-time"><small>締切予定</small><strong>15:51</strong></span>
     </div>
+  </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=11&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=11&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
   </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
@@ -2283,6 +2306,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-time"><small>締切予定</small><strong>15:58</strong></span>
     </div>
   </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=06&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=06&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
+  </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
   <span class="pick-label">◎ 本命</span>
@@ -2566,6 +2594,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-tag">江戸川選抜</span>
       <span class="rc-time"><small>締切予定</small><strong>16:00</strong></span>
     </div>
+  </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=03&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=03&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
   </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
@@ -2851,6 +2884,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-time"><small>締切予定</small><strong>16:06</strong></span>
     </div>
   </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=13&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=13&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
+  </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
   <span class="pick-label">◎ 本命</span>
@@ -3134,6 +3172,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-tag">優勝戦</span>
       <span class="rc-time"><small>締切予定</small><strong>16:10</strong></span>
     </div>
+  </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=09&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=09&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
   </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
@@ -3419,6 +3462,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-time"><small>締切予定</small><strong>20:30</strong></span>
     </div>
   </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=07&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=07&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
+  </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
   <span class="pick-label">◎ 本命</span>
@@ -3703,6 +3751,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-time"><small>締切予定</small><strong>20:35</strong></span>
     </div>
   </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=19&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=19&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
+  </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
   <span class="pick-label">◎ 本命</span>
@@ -3986,6 +4039,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rc-tag">予選特選</span>
       <span class="rc-time"><small>締切予定</small><strong>20:45</strong></span>
     </div>
+  </div>
+  <div class="rc-official">
+    <span class="rc-off-label">BOAT RACE公式</span>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/odds3t?rno=12&amp;jcd=24&amp;hd=20261225" target="_blank" rel="noopener noreferrer">3連単オッズ <i>↗</i></a>
+    <a class="rc-off" href="https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=12&amp;jcd=24&amp;hd=20261225" target="_blank" rel="noopener noreferrer">展示・直前情報 <i>↗</i></a>
   </div>
   <div class="rc-marks">
     <div class="pick pick-honmei">
@@ -4394,14 +4452,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <li><a href="https://www.boatrace.jp/" target="_blank" rel="noopener noreferrer">BOAT RACE 公式サイト ↗</a></li>
           <li><span>出走表・レーサー検索</span></li>
           <li><span>ボートレース場データ</span></li>
-          <li><span>取得：12月25日 00:48時点</span></li>
+          <li><span>取得：12月25日 00:51時点</span></li>
         </ul>
       </div>
     </div>
 
     <div class="footer-disclaimer">
       <p>※掲載内容はデータに基づく独自の予想であり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>
-      <p>※出走表・締切予定時刻・クラスは、12月25日 00:48時点時点のBOAT RACE公式発表に基づきます。発表後に変更される場合があります。オッズ・確定情報は必ず公式サイトでご確認ください。</p>
+      <p>※出走表・締切予定時刻・クラスは、12月25日 00:51時点時点のBOAT RACE公式発表に基づきます。発表後に変更される場合があります。オッズ・確定情報は必ず公式サイトでご確認ください。</p>
       <p>※水面データはBOAT RACE公式「ボートレース場データ」最近3ヶ月（2026/09/01〜11/30）、選手のコース別成績・期別成績は公式レーサー検索（期別集計 2025/11/01〜2026/04/30）に基づきます。集計・分析は当サイト独自のものであり、取得できない項目は「—」で表示しています。</p>
     </div>
     <div class="footer-bottom">
