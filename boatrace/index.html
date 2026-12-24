@@ -616,6 +616,55 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .tkt .tb{width:34px;height:34px;font-size:19px}
 }
 
+
+/* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
+.rc-result{display:flex;align-items:center;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:11px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
+.rc-result.is-hit{border-color:#F5D77F;box-shadow:inset 0 1px 0 rgba(245,215,127,.22),0 0 0 1px rgba(245,215,127,.32),0 4px 14px rgba(212,175,55,.24)}
+.rc-result .rr-kon{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);padding:1px 6px;border-radius:999px;line-height:1.55}
+.rc-result .rr-order{display:inline-flex;align-items:center;flex-shrink:0}
+.rc-result .rr-dash{font-family:var(--num);font-size:11px;line-height:1;color:var(--gold-hi);margin:0 1.5px;font-weight:700}
+.rc-result .rr-order .boat.xs{width:21px;height:21px;font-size:12px;border-radius:5px;margin:0}
+.rc-result .rr-slash{color:var(--gold-lo);flex-shrink:0}
+.rc-result .rr-g{font-size:10px;color:var(--ink-2);letter-spacing:.02em;flex-shrink:0}
+.rc-result .rr-pay{font-family:var(--num);font-weight:700;font-size:14px;line-height:1.2;color:var(--gold-hi);letter-spacing:.01em;flex-shrink:0}
+.rc-result .rr-pay small{font-family:var(--sans);font-size:9px;font-weight:600;margin-left:1px;color:var(--gold-hi)}
+.rc-result .rr-hit{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:.03em;color:#1a1405;background:linear-gradient(135deg,#FFF6D8 0%,#F7E3A1 28%,#D4AF37 68%,#F9E7AD 100%);padding:2px 7px;border-radius:999px;line-height:1.5;box-shadow:0 1px 8px rgba(212,175,55,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+
+/* レースピル(1R〜12R)の 済 / 🎯 バッジ（サイズを変えず「1R」の右肩に小さく。厳選Rは👑と重ならないよう左に添える） */
+.r12-res{display:inline-block;font-size:7.5px;font-weight:700;line-height:1.3;letter-spacing:0;padding:0 2px;border-radius:4px;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);vertical-align:top;margin:0 0 0 1px;position:relative;top:-1px;pointer-events:none}
+.r12-res.is-hit{background:none;padding:0;font-size:10px;line-height:1;filter:drop-shadow(0 0 3px rgba(245,215,127,.7))}
+.r12b.is-active .r12-res:not(.is-hit){background:#1b1404;color:#F7E3A1;box-shadow:0 0 0 1px rgba(27,20,4,.4)}
+
+/* 厳選10レース即ジャンプのピル（12R）にも小さく 済 / 🎯 */
+.rp-res{display:inline-flex;align-items:center;flex-shrink:0;font-size:8px;font-weight:700;line-height:1.5;padding:0 3px;border-radius:4px;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);letter-spacing:.02em}
+.rp-res.is-hit{background:none;padding:0;font-size:10px;line-height:1;filter:drop-shadow(0 0 3px rgba(245,215,127,.8))}
+
+/* 24場タイル: 12Rすべて確定した場は「全R終了」 */
+.vt-done-tag{display:none;margin-top:auto;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.04em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#CDA637);border-radius:5px;padding:1px 0;text-align:center;line-height:1.55;white-space:nowrap}
+.vtile.is-done{border-color:rgba(212,175,55,.55);background:linear-gradient(180deg,rgba(34,29,14,.9),rgba(15,14,10,.95))}
+.vtile.has-race.is-done{border-left-color:var(--gold)}
+.vtile.is-done .vt-time{display:none}
+.vtile.is-done .vt-done-tag{display:block}
+.vtile.is-done.dl-warn,.vtile.is-done.dl-urgent{animation:none;box-shadow:none;border-color:rgba(212,175,55,.55)}
+
+@media (max-width:639.98px){
+  .rc-result{font-size:11.5px;padding:5px 8px 5px 7px;gap:5px}
+  .rc-result .rr-kon{font-size:10px}
+  .rc-result .rr-order .boat.xs{width:22px;height:22px;font-size:12.5px}
+  .rc-result .rr-pay{font-size:15px}
+  .rc-result .rr-hit{font-size:10.5px}
+  .r12-res{font-size:8px}
+  .r12-res.is-hit{font-size:10px}
+  .vt-done-tag{font-size:9.5px}
+}
+@media (max-width:359.98px){
+  .rc-result{gap:3px;font-size:10.5px;padding:4px 6px}
+  .rc-result .rr-order .boat.xs{width:19px;height:19px;font-size:11px}
+  .rc-result .rr-pay{font-size:13px}
+  .rc-result .rr-hit{font-size:9.5px;padding:1px 5px}
+  .r12-res{font-size:7px;padding:0 1px}
+  .r12-res.is-hit{font-size:9px;padding:0}
+}
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -1011,6 +1060,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">江戸川</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:59</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">平和島</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -1024,31 +1074,37 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">浜名湖</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:29</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="07" data-grade="一般" data-date="2026-12-25" data-times="15:19,15:43,16:08,16:35,17:01,17:29,17:57,18:25,18:54,19:24,19:57,20:30" aria-label="蒲郡 一般 初日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:19</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="08" data-grade="一般" data-date="2026-12-25" data-times="10:20,10:49,11:18,11:47,12:24,12:58,13:26,13:57,14:32,15:07,15:34,16:03" aria-label="常滑 一般 4日目 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">4日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:20</b><span class="vt-dl"></span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" data-date="2026-12-25" data-times="10:31,11:01,11:27,11:59,12:27,12:55,13:23,13:55,14:24,14:56,15:32,16:10" aria-label="津 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:31</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="10" data-grade="一般" data-date="2026-12-25" data-times="08:51,09:17,09:43,10:09,10:37,11:07,11:39,12:10,12:46,13:16,13:52,14:27" aria-label="三国 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:51</b><span class="vt-dl"></span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" data-date="2026-12-25" data-times="10:25,10:50,11:17,11:42,12:08,12:39,13:05,13:40,14:07,14:49,15:24,15:51" aria-label="びわこ 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:25</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">住之江</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -1058,6 +1114,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">尼崎</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:35</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">鳴門</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -1067,6 +1124,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">丸亀</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:21</b><span class="vt-dl"></span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">児島</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -1076,16 +1134,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">宮島</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:18</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" data-date="2026-12-25" data-times="08:43,09:09,09:35,10:01,10:28,10:58,11:33,12:05,12:37,13:08,13:45,14:19" aria-label="徳山 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:43</b><span class="vt-dl"></span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" data-date="2026-12-25" data-times="15:23,15:46,16:13,16:41,17:08,17:37,18:04,18:32,19:02,19:32,20:04,20:35" aria-label="下関 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:23</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">若松</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -1099,16 +1160,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">福岡</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:46</b><span class="vt-dl"></span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" data-date="2026-12-25" data-times="08:35,09:01,09:27,09:53,10:22,10:52,11:22,11:53,12:26,13:00,13:33,14:10" aria-label="唐津 G3 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-g3">G3</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:35</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="24" data-grade="一般" data-date="2026-12-25" data-times="15:17,15:53,16:26,16:55,17:22,17:51,18:18,18:46,19:16,19:48,20:16,20:45" aria-label="大村 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:17</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
     </div>
 
@@ -1139,61 +1203,61 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       <p class="blk-sub">タップで予想表示</p>
     </div>
     <div class="rgrid" role="group" aria-label="厳選レース選択">
-<button type="button" class="rpill is-active" data-jcd="23" aria-pressed="true" aria-label="唐津 12R 14:10 優勝戦 無料予想">
+<button type="button" class="rpill is-active" data-jcd="23" data-date="2026-12-25" data-feat-r="12" data-tickets="5-1-4,1-5-4,5-4-1,1-4-5,5-1-6" aria-pressed="true" aria-label="唐津 12R 14:10 優勝戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">唐津</span><span class="rp-r">12R</span><span class="rp-badge b-yusho">優勝戦</span></span>
   </span>
   <span class="rp-time">14:10</span>
 </button>
-<button type="button" class="rpill" data-jcd="17" aria-pressed="false" aria-label="宮島 12R 15:30 ドリーム戦 無料予想">
+<button type="button" class="rpill" data-jcd="17" data-date="2026-12-25" data-feat-r="12" data-tickets="2-1-3,1-2-3,2-3-1,1-3-2,2-1-4" aria-pressed="false" aria-label="宮島 12R 15:30 ドリーム戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">宮島</span><span class="rp-r">12R</span><span class="rp-badge b-dream">DR</span></span>
   </span>
   <span class="rp-time">15:30</span>
 </button>
-<button type="button" class="rpill" data-jcd="11" aria-pressed="false" aria-label="びわこ 12R 15:51 優勝戦 無料予想">
+<button type="button" class="rpill" data-jcd="11" data-date="2026-12-25" data-feat-r="12" data-tickets="1-3-2,1-2-3,3-1-2,1-3-6,1-6-3" aria-pressed="false" aria-label="びわこ 12R 15:51 優勝戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">びわこ</span><span class="rp-r">12R</span><span class="rp-badge b-yusho">優勝戦</span></span>
   </span>
   <span class="rp-time">15:51</span>
 </button>
-<button type="button" class="rpill" data-jcd="06" aria-pressed="false" aria-label="浜名湖 12R 15:58 優勝戦 無料予想">
+<button type="button" class="rpill" data-jcd="06" data-date="2026-12-25" data-feat-r="12" data-tickets="1-3-4,1-4-3,1-3-2,1-2-3,3-1-4" aria-pressed="false" aria-label="浜名湖 12R 15:58 優勝戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">浜名湖</span><span class="rp-r">12R</span><span class="rp-badge b-yusho">優勝戦</span></span>
   </span>
   <span class="rp-time">15:58</span>
 </button>
-<button type="button" class="rpill" data-jcd="03" aria-pressed="false" aria-label="江戸川 12R 16:00 江戸川選抜 無料予想">
+<button type="button" class="rpill" data-jcd="03" data-date="2026-12-25" data-feat-r="12" data-tickets="1-4-6,1-6-4,1-4-3,4-1-6,1-3-4" aria-pressed="false" aria-label="江戸川 12R 16:00 江戸川選抜 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">江戸川</span><span class="rp-r">12R</span><span class="rp-badge b-toku">特選</span></span>
   </span>
   <span class="rp-time">16:00</span>
 </button>
-<button type="button" class="rpill" data-jcd="13" aria-pressed="false" aria-label="尼崎 12R 16:06 予選特選 無料予想">
+<button type="button" class="rpill" data-jcd="13" data-date="2026-12-25" data-feat-r="12" data-tickets="1-4-6,1-6-4,1-4-2,4-1-6,1-2-4" aria-pressed="false" aria-label="尼崎 12R 16:06 予選特選 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">尼崎</span><span class="rp-r">12R</span><span class="rp-badge b-toku">特選</span></span>
   </span>
   <span class="rp-time">16:06</span>
 </button>
-<button type="button" class="rpill" data-jcd="09" aria-pressed="false" aria-label="津 12R 16:10 優勝戦 無料予想">
+<button type="button" class="rpill" data-jcd="09" data-date="2026-12-25" data-feat-r="12" data-tickets="3-2-1,3-1-2,3-2-5,2-3-1,3-1-5" aria-pressed="false" aria-label="津 12R 16:10 優勝戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">津</span><span class="rp-r">12R</span><span class="rp-badge b-yusho">優勝戦</span></span>
   </span>
   <span class="rp-time">16:10</span>
 </button>
-<button type="button" class="rpill" data-jcd="07" aria-pressed="false" aria-label="蒲郡 12R 20:30 ドリーム戦 無料予想">
+<button type="button" class="rpill" data-jcd="07" data-date="2026-12-25" data-feat-r="12" data-tickets="1-2-4,1-4-2,2-1-4,2-4-1,1-2-5" aria-pressed="false" aria-label="蒲郡 12R 20:30 ドリーム戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">蒲郡</span><span class="rp-r">12R</span><span class="rp-badge b-dream">DR</span></span>
   </span>
   <span class="rp-time">20:30</span>
 </button>
-<button type="button" class="rpill" data-jcd="19" aria-pressed="false" aria-label="下関 12R 20:35 優勝戦 無料予想">
+<button type="button" class="rpill" data-jcd="19" data-date="2026-12-25" data-feat-r="12" data-tickets="3-1-4,3-4-1,1-3-4,3-1-2,3-2-1" aria-pressed="false" aria-label="下関 12R 20:35 優勝戦 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">下関</span><span class="rp-r">12R</span><span class="rp-badge b-yusho">優勝戦</span></span>
   </span>
   <span class="rp-time">20:35</span>
 </button>
-<button type="button" class="rpill" data-jcd="24" aria-pressed="false" aria-label="大村 12R 20:45 予選特選 無料予想">
+<button type="button" class="rpill" data-jcd="24" data-date="2026-12-25" data-feat-r="12" data-tickets="1-6-4,1-4-6,1-6-5,6-1-4,1-4-5" aria-pressed="false" aria-label="大村 12R 20:45 予選特選 無料予想">
   <span class="rp-main">
     <span class="rp-name"><span class="rp-ven">大村</span><span class="rp-r">12R</span><span class="rp-badge b-toku">特選</span></span>
   </span>
@@ -1784,6 +1848,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   var DEFAULT_JCD = '23';
   var cache = {};
   var currentMain = 'all';
+  var RESULTS = null;   // ./data/results.json（15分おき自動反映のレース結果）
 
   var mainTabs = Array.prototype.slice.call(document.querySelectorAll('.mtab[data-maintab]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.m-panel[data-panel]'));
@@ -1849,6 +1914,126 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   }
   function boat(no, cls) {
     return '<span class="boat b' + no + (cls ? ' ' + cls : '') + '">' + no + '</span>';
+  }
+
+  // ---------------------------------------------------------------- race results (15分おき自動反映)
+  function fmtInt(n) {
+    return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  // 場データ d(venue json) のレース rno の確定結果（無ければ null）。日付が違う results.json は無視する。
+  function resFor(d, rno) {
+    if (!RESULTS || !RESULTS.venues || !d) return null;
+    if (d.date && RESULTS.date && String(RESULTS.date) !== String(d.date)) return null;
+    var v = RESULTS.venues[String(d.jcd)];
+    if (!v) return null;
+    var r = v[String(rno)];
+    if (!r || !r.o || r.o.length < 3) return null;
+    return r;
+  }
+  // 厳選10R（5点＝tickets+ana）の的中判定
+  function resHit(d, rno, res) {
+    if (!res) return false;
+    if (res.hit === true) return true;
+    if (d && d.feat && d.feat.r === rno) {
+      var key = res.o.slice(0, 3).join('-');
+      var list = (d.feat.tickets || []).concat(d.feat.ana || []);
+      return list.indexOf(key) >= 0;
+    }
+    return false;
+  }
+  // レースカード内の1行コンパクト結果バー（確定したRのみ。未終了Rは空文字＝UIゼロ邪魔）
+  function resultBarHtml(d, rno) {
+    var res = resFor(d, rno);
+    if (!res) return '';
+    var hit = resHit(d, rno, res);
+    var o = res.o.slice(0, 3);
+    var order = o.map(function (n) { return boat(n, 'xs'); }).join('<span class="rr-dash">-</span>');
+    var hasPay = res.p !== null && res.p !== undefined && res.p !== '';
+    var pay = hasPay ? fmtInt(res.p) + '<small>円</small>' : '—';
+    var aria = '確定 ' + o.join('-') + ' ／ 3連単 ' + (hasPay ? fmtInt(res.p) + '円' : '—') + (hit ? ' 的中' : '');
+    return '<div class="rc-result' + (hit ? ' is-hit' : '') + '" role="status" aria-label="' + esc(aria) + '">' +
+      '<span class="rr-kon">確定</span>' +
+      '<span class="rr-order">' + order + '</span>' +
+      '<span class="rr-slash">／</span>' +
+      '<span class="rr-g">3連単</span>' +
+      '<span class="rr-pay">' + pay + '</span>' +
+      (hit ? '<span class="rr-hit">🎯 的中！</span>' : '') +
+      '</div>';
+  }
+  function applyPills() {
+    pills.forEach(function (p) {
+      var nameEl = p.querySelector('.rp-name');
+      if (!nameEl) return;
+      var old = nameEl.querySelector('.rp-res');
+      if (old) old.parentNode.removeChild(old);
+      if (!RESULTS || !RESULTS.venues) return;
+      var jcd = p.getAttribute('data-jcd');
+      var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
+      var date = p.getAttribute('data-date') || '';
+      if (date && RESULTS.date && String(RESULTS.date) !== date) return;
+      var v = RESULTS.venues[jcd];
+      var res = v && v[String(fr)];
+      if (!res || !res.o || res.o.length < 3) return;
+      var key = res.o.slice(0, 3).join('-');
+      var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
+      var hit = res.hit === true || tickets.indexOf(key) >= 0;
+      var b = document.createElement('span');
+      b.className = 'rp-res' + (hit ? ' is-hit' : '');
+      b.textContent = hit ? '🎯' : '済';
+      b.setAttribute('aria-label', hit ? '結果確定 的中' : '結果確定');
+      nameEl.appendChild(b);
+    });
+  }
+  function applyResults() {
+    if (!RESULTS || !RESULTS.venues) return;
+    tiles.forEach(function (t) {
+      if (t.classList.contains('is-off')) return;
+      var jcd = t.getAttribute('data-jcd');
+      var v = RESULTS.venues[jcd];
+      var date = t.getAttribute('data-date') || '';
+      var done = false;
+      if (v && (!date || !RESULTS.date || String(RESULTS.date) === date)) {
+        var n = 0;
+        for (var k in v) { if (v[k] && v[k].o && v[k].o.length >= 3) n++; }
+        done = n >= 12;
+      }
+      var was = t.classList.contains('is-done');
+      t.classList.toggle('is-done', done);
+      if (done) {
+        t.classList.remove('dl-warn', 'dl-urgent');
+        var dEl = t.querySelector('.vt-dl');
+        if (dEl) dEl.textContent = '';
+        if (!was) {
+          var al = t.getAttribute('aria-label') || '';
+          if (al.indexOf('全R終了') < 0) t.setAttribute('aria-label', al + ' 全R終了');
+        }
+      }
+    });
+    applyPills();
+    ['all', 'free'].forEach(function (k) {
+      var v = views[k];
+      if (!v || !v.jcd) return;
+      var d = cache[v.jcd];
+      if (!d) return;
+      renderNav(v, d, v.rno || 12);
+      renderCard(v, d, v.rno || 12, v.tab);
+    });
+    refreshTileTimes();
+  }
+  // ページ表示時に ./data/results.json?t=... を非同期取得。ファイル無し／未開催時間帯でもエラーにせず通常表示のまま。
+  function loadResults() {
+    return fetch('./data/results.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (j && typeof j === 'object' && j.venues && typeof j.venues === 'object') {
+          RESULTS = j;
+          applyResults();
+        }
+      })
+      .catch(function () { /* 無ければ通常表示のまま */ });
   }
 
   // ---------------------------------------------------------------- JST clock & nearest race
@@ -1927,7 +2112,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   function refreshTileTimes() {
     var now = jstNow();
     tiles.forEach(function (t) {
-      if (t.classList.contains('is-off')) return;
+      if (t.classList.contains('is-off') || t.classList.contains('is-done')) return;
       var times = tileTimes(t);
       if (!times || !times.length) return;
       var date = t.getAttribute('data-date') || '';
@@ -2326,9 +2511,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       function btn(i) {
         var r = d.races[i - 1];
         var isF = (featR === i);
-        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '')) + '">' +
+        var res = resFor(d, i);
+        var hit = resHit(d, i, res);
+        var badge = res ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? '🎯' : '済') + '</span>' : '';
+        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定') : '')) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">👑</span>' : '') +
-          '<span class="r12-no">' + i + 'R</span><span class="r12-t">' + esc(r.t) + '</span></button>';
+          '<span class="r12-no">' + (isF ? badge : '') + i + 'R' + (isF ? '' : badge) + '</span><span class="r12-t">' + esc(r.t) + '</span></button>';
       }
       var h = '';
       h += '<div class="r12-grp" role="group" aria-label="1R〜6R"><span class="r12-tag">1R〜6R</span><div class="r12-row">';
@@ -2400,6 +2588,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
       '<div class="rc-head-r">' + (feat ? '<span class="rc-cat">👑 無料予想</span>' : '') +
       '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span></div></div>' +
+      resultBarHtml(d, rno) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
@@ -2615,6 +2804,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   // 24場グリッドの時刻表示を現在のJST時刻に合わせる（30秒ごと＋タブ復帰時）
   refreshTileTimes();
   setInterval(refreshTileTimes, 30000);
+  // 15分おき自動更新のレース結果を非同期取得してUIへ反映（無くても通常表示）
+  loadResults();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshTileTimes(); });
 })();
 

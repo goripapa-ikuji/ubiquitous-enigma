@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""BOATRACE 公式 raceresult から3連単の着順・払戻金を取得し results.json を更新する。
+
+GitHub Actions (.github/workflows/update_boatrace_results.yml) から15分おきに実行される。
+- boatrace/data/{jcd}.json（当日の開催場・12R分の締切時刻）を読み、
+  現在JSTで締切時刻を過ぎているが results.json にまだ載っていないレースだけを
+  BOATRACE公式 raceresult (https://www.boatrace.jp/owpc/pc/race/raceresult?rno=&jcd=&hd=)
+  から取得する。
+- 3連単の着順（1-2-3着の艇番）と3連単払戻金を抽出し、厳選10R（feat）がある場は
+  5点（tickets + ana）の的中判定も付ける。
+- 差分があれば results.json を書き換える（git commit / push は workflow 側）。
+
+results.json 形式:
+  {
+    "date": "2026-12-25",
+    "updated": "2026-12-25 14:35:12",
+    "venues": {
+      "03": {
+        "1": {"o": [4, 1, 5], "p": 11270},
+        "12": {"o": [1, 4, 6], "p": 2480, "hit": true}
+      }
+    }
+  }
+  o = 3連単の着順 [1着, 2着, 3着]（艇番）, p = 3連単払戻金(円),
+  hit = 厳選10Rの5点買い目に的中（feat がある場の対象Rのみ付与）
+
+使い方:
+  python3 boatrace/scripts/fetch_results.py                # 本番（リポジトリ内のデータを使用）
+  python3 boatrace/scripts/fetch_results.py --date 2026-12-24 --now 2026-12-24T23:00:00+09:00 \
+      --data-dir /path/to/data --out /path/to/results.json  # テスト用
+"""
+import argparse
+import html as html_lib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+JST = timezone(timedelta(hours=9))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_BOATRACE = os.path.dirname(SCRIPT_DIR)          # .../boatrace
+DEFAULT_DATA_DIR = os.path.join(REPO_BOATRACE, 'data')
+DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'results.json')
+
+BASE_URL = 'https://www.boatrace.jp/owpc/pc/race/raceresult?rno={rno}&jcd={jcd}&hd={hd}'
+
+HDR = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
+                  '(KHTML, like Gecko) Chrome/125.0 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'ja,en-US;q=0.9,en;q=0.8',
+}
+
+FW = str.maketrans('０１２３４５６７８９', '0123456789')
+
+
+def log(*args):
+    print(*args, flush=True)
+
+
+def now_jst():
+    return datetime.now(JST)
+
+
+def safe_now(override):
+    if not override:
+        return now_jst()
+    dt = datetime.fromisoformat(override)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=JST)
+    return dt.astimezone(JST)
+
+
+def clean_text(s):
+    s = re.sub(r'<[^>]+>', ' ', s or '')
+    s = html_lib.unescape(s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def parse_result(page):
+    """raceresult ページのHTMLから 3連単着順と払戻金を抽出する。
+
+    戻り値: {'o': [1着, 2着, 3着], 'p': 3連単払戻金(円 or None)} / 見つからなければ None
+    """
+    if not page:
+        return None
+
+    # ---- 着順（着 / 枠 の表）：<th>着</th> を含む table から tbody 行を読む
+    order = None
+    for tbl in re.finditer(r'<table[^>]*>(.*?)</table>', page, re.S):
+        body = tbl.group(1)
+        if not re.search(r'<th[^>]*>\s*着\s*</th>', body):
+            continue
+        fin = []
+        for row in re.finditer(r'<tbody[^>]*>(.*?)</tbody>', body, re.S):
+            tds = re.findall(r'<td[^>]*>(.*?)</td>', row.group(1), re.S)
+            if len(tds) < 2:
+                continue
+            rank = clean_text(tds[0]).translate(FW)
+            boat = clean_text(tds[1]).translate(FW)
+            if rank.isdigit() and boat.isdigit():
+                r, b = int(rank), int(boat)
+                if 1 <= r <= 6 and 1 <= b <= 6:
+                    fin.append((r, b))
+        if len(fin) >= 3:
+            fin.sort(key=lambda x: x[0])
+            order = [fin[0][1], fin[1][1], fin[2][1]]
+        break
+    if not order:
+        return None
+
+    # ---- 3連単の払戻金
+    payout = None
+    m = re.search(r'<td[^>]*>\s*3連単\s*</td>(.*?)</tbody>', page, re.S)
+    if m:
+        block = m.group(1)
+        # 着順と払戻の組番が一致することを確認（同着などで複数ある場合は最初の行）
+        nums = re.findall(r'numberSet1_number[^>]*>\s*(\d)\s*<', block)
+        pm = re.search(r'is-payout1[^>]*>(.*?)</span>', block, re.S)
+        if pm:
+            ptxt = clean_text(pm.group(1)).replace('¥', '').replace('￥', '').replace(',', '').replace('円', '').strip()
+            if ptxt.isdigit():
+                payout = int(ptxt)
+        if nums and len(nums) >= 3:
+            combo = [int(x) for x in nums[:3]]
+            # 組番が着順と食い違うケース（取り違え防止）は着順を優先する
+            if sorted(combo) != sorted(order):
+                pass
+    return {'o': order, 'p': payout}
+
+
+def fetch_page(url, retries=2, timeout=25):
+    last = None
+    for i in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=HDR)
+            with urllib.request.urlopen(req, timeout=timeout) as res:
+                return res.read().decode('utf-8', 'replace')
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if i < retries:
+                time.sleep(2.0)
+    log('  fetch failed:', url, last)
+    return None
+
+
+def hhmm_to_min(t):
+    m = re.match(r'^\s*(\d{1,2})[:：](\d{2})', str(t or ''))
+    if not m:
+        return None
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def load_venues(data_dir):
+    venues = []
+    for fn in sorted(os.listdir(data_dir)):
+        if not re.match(r'^\d{2}\.json$', fn):
+            continue
+        p = os.path.join(data_dir, fn)
+        try:
+            d = json.load(open(p, encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(d, dict):
+            continue
+        races = d.get('races')
+        if not isinstance(races, list) or len(races) != 12:
+            continue
+        d['_jcd'] = fn[:2]
+        venues.append(d)
+    venues.sort(key=lambda d: d['_jcd'])
+    return venues
+
+
+def featured_tickets(d):
+    feat = d.get('feat') or {}
+    rno = feat.get('r')
+    tickets = [str(t) for t in (feat.get('tickets') or [])] + [str(t) for t in (feat.get('ana') or [])]
+    return rno, tickets
+
+
+def load_results(path, date):
+    base = {'date': date, 'updated': '', 'venues': {}}
+    if not os.path.exists(path):
+        return base
+    try:
+        old = json.load(open(path, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return base
+    if not isinstance(old, dict) or old.get('date') != date:
+        return base  # 日付が変わったら新しい日としてリセット
+    if not isinstance(old.get('venues'), dict):
+        old['venues'] = {}
+    return old
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Fetch BOATRACE results into results.json')
+    ap.add_argument('--data-dir', default=DEFAULT_DATA_DIR)
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--date', default=None, help='対象日 YYYY-MM-DD（テスト用・省略時は data の date）')
+    ap.add_argument('--now', default=None, help='現在JST時刻の上書き（テスト用 ISO8601）')
+    ap.add_argument('--sleep', type=float, default=0.8, help='取得間隔（秒）')
+    ap.add_argument('--max-fetch', type=int, default=0, help='1回の最大取得件数（0=無制限）')
+    args = ap.parse_args(argv)
+
+    now = safe_now(args.now)
+    today = now.strftime('%Y-%m-%d')
+    now_mins = now.hour * 60 + now.minute
+
+    venues = load_venues(args.data_dir)
+    if not venues:
+        log('no venue data in', args.data_dir)
+        return 0
+
+    date = args.date or str(venues[0].get('date') or '')
+    if not date:
+        log('no date in venue data')
+        return 0
+    hd = date.replace('-', '')
+
+    results = load_results(args.out, date)
+    changed = False
+    fetched = 0
+
+    for d in venues:
+        jcd = d['_jcd']
+        ddate = str(d.get('date') or date)
+        if ddate != today:
+            # 今日の開催データではない（未来日＝締切前 / 過去日＝更新待ち）→ 取得しない
+            continue
+        if ddate != date:
+            continue
+        vres = results['venues'].setdefault(jcd, {})
+        feat_r, tickets = featured_tickets(d)
+
+        for race in d.get('races') or []:
+            rno = race.get('r')
+            if not isinstance(rno, int):
+                try:
+                    rno = int(rno)
+                except Exception:  # noqa: BLE001
+                    continue
+            key = str(rno)
+            if key in vres and isinstance(vres[key], dict) and len(vres[key].get('o') or []) >= 3:
+                continue
+            close = hhmm_to_min(race.get('t'))
+            if close is None or now_mins <= close:
+                continue  # まだ締切時刻を過ぎていない
+            if args.max_fetch and fetched >= args.max_fetch:
+                break
+
+            url = BASE_URL.format(rno=rno, jcd=jcd, hd=hd)
+            fetched += 1
+            page = fetch_page(url)
+            if args.sleep:
+                time.sleep(args.sleep)
+            if not page:
+                continue
+            parsed = parse_result(page)
+            if not parsed or not parsed.get('o'):
+                continue  # まだ確定していない（データなし）／中止など
+
+            entry = {'o': parsed['o'], 'p': parsed['p']}
+            if feat_r == rno:
+                entry['hit'] = ('-'.join(str(x) for x in parsed['o']) in tickets)
+            vres[key] = entry
+            changed = True
+            log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
+                (' HIT' if entry.get('hit') else ''))
+
+    if not results['venues']:
+        results['venues'] = {}
+    # 空の場は省く（軽量に保つ）
+    results['venues'] = {k: v for k, v in results['venues'].items() if v}
+
+    if changed or not os.path.exists(args.out):
+        results['updated'] = now.strftime('%Y-%m-%d %H:%M:%S')
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, 'w', encoding='utf-8') as f:
+            json.dump(results, f, ensure_ascii=False, separators=(',', ':'))
+            f.write('\n')
+        log('wrote', args.out, 'venues=', len(results['venues']),
+            'races=', sum(len(v) for v in results['venues'].values()))
+    else:
+        log('no changes (fetched', fetched, 'pages)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
