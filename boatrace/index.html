@@ -445,6 +445,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .foot-copy{margin-top:5px;font-size:9px;letter-spacing:.06em;color:var(--muted-2)}
 
 
+/* ---------- 4-tab main bar (sticky, 1 row on mobile) ---------- */
+.mtab-in{grid-template-columns:1fr 1.14fr .92fr .82fr;gap:3px;padding:5px 0}
+.mtab{height:36px;gap:2px;font-size:10.5px;letter-spacing:-.01em;padding:0 1px}
+.mtab-ic{font-style:normal;font-size:1.02em;line-height:1;flex-shrink:0}
+.mtab span{font-family:var(--num);font-size:.84em;font-weight:400;opacity:.85;letter-spacing:0}
+@media (min-width:760px){.mtab{height:40px;font-size:13.5px;gap:4px}.mtab-in{gap:8px;padding:6px 0}}
+
 /* ---------- all-race browser (全15場・1R〜12R 180レース対応) ---------- */
 .rnav{margin-top:8px;position:relative;border-radius:13px;border:1px solid var(--line);padding:8px 8px 8px;background:linear-gradient(180deg,rgba(24,28,42,.94),rgba(12,15,23,.97));box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden}
 .rnav::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.65),transparent)}
@@ -452,7 +459,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .rnav-jcd{flex-shrink:0;font-family:var(--num);font-size:9px;letter-spacing:.04em;color:var(--gold-hi);border:1px solid var(--line-2);border-radius:6px;padding:0 5px;line-height:1.6;background:rgba(212,175,55,.06);align-self:center}
 .rnav-name{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.04em;color:var(--ink);line-height:1.25;white-space:nowrap}
 .rnav-meet{flex:1 1 120px;min-width:0;font-size:9.5px;color:var(--muted);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r12{margin-top:6px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.r12{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.r12-grp{min-width:0}
+.r12-tag{display:block;font-family:var(--num);font-size:9px;letter-spacing:.07em;color:var(--muted-2);line-height:1.3;margin:0 0 2px 2px}
+.r12-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .r12b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:46px;border-radius:9px;border:1px solid var(--hair);background:linear-gradient(180deg,rgba(26,30,45,.92),rgba(14,17,27,.92));padding:3px 1px;min-width:0;line-height:1.15;transition:border-color .15s,background .15s}
 .r12-no{font-family:var(--num);font-weight:700;font-size:16px;color:var(--ink);letter-spacing:.01em;line-height:1.05;white-space:nowrap}
 .r12-t{font-family:var(--num);font-size:10px;color:var(--muted);letter-spacing:0;line-height:1.3;white-space:nowrap}
@@ -470,6 +480,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hm-row.is-top{border-color:rgba(245,215,127,.55);box-shadow:inset 2px 0 0 var(--gold)}
 .vt-crown{font-size:9px;line-height:1;margin-left:2px;vertical-align:1px}
 .ss-chip b .boat.xs{vertical-align:-4px}
+.goto-all{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px solid var(--line-2);background:linear-gradient(135deg,rgba(245,215,127,.14),rgba(212,175,55,.04));color:var(--gold-pale);font-size:12px;font-weight:700;letter-spacing:.02em;padding:4px 8px;text-align:center;line-height:1.4}
+.goto-all:active{transform:scale(.98)}
 @media (min-width:640px){
   .rnav-name{font-size:18px}
   .rnav-meet{font-size:10.5px}
@@ -477,6 +489,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .r12-no{font-size:18px}
   .r12-t{font-size:11.5px}
 }
+
+/* ---------- cumulative stats box (無料予想 累計的中率・平買い回収率) ---------- */
+.stats-box{position:relative;margin-top:8px;border-radius:13px;border:1px solid var(--line);padding:8px 10px 8px;background:linear-gradient(180deg,rgba(34,29,14,.72),rgba(13,15,22,.96));box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden}
+.stats-box::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.65),transparent)}
+.stats-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.stats-title{font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--gold-pale);line-height:1.3}
+.stats-tag{font-size:9px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.stats-grid{margin-top:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stat{display:flex;flex-direction:column;min-width:0;padding:5px 6px 4px;border-radius:9px;border:1px solid var(--hair);background:rgba(10,12,18,.55)}
+.stat-k{font-size:9.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;line-height:1.4}
+.stat-v{font-family:var(--num);font-size:19px;line-height:1.25;color:var(--gold-pale);letter-spacing:.01em;white-space:nowrap}
+.stat-v em{font-family:var(--sans);font-style:normal;font-size:.55em;color:var(--gold-hi);margin-left:1px}
+.stat-s{font-size:9px;color:var(--muted-2);white-space:nowrap;line-height:1.4}
+.stats-start{margin-top:6px;font-size:10px;color:var(--ink-2);line-height:1.55;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px}
+.stats-start b{color:var(--gold-hi);font-weight:700}
+.stats-start span{color:var(--muted)}
 
 /* ---------- water tab rankings: compact bar + big readable text (順位・場名・％・強弱バッジ) ---------- */
 .wg-rank-row{display:grid;grid-template-columns:22px 88px 88px minmax(0,1fr) 80px;align-items:center;gap:8px;font-size:13px;line-height:1.45;padding:5px 7px;border-radius:9px;border:1px solid transparent}
@@ -501,6 +529,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .wg-attack-row .wg-attack-val{font-family:var(--num);font-size:17px;color:var(--gold-pale);text-align:right;white-space:nowrap;letter-spacing:.01em;line-height:1.2}
 .wg-attack-title{font-size:12.5px}
 .wg-attack-note{font-size:10.5px}
+
+/* ---------- water cards: tech bars = 実%基準 (0-100%) + compact track (80-110px) + bigger text ---------- */
+.wg-tech-row{grid-template-columns:62px 96px 54px;gap:6px;font-size:11.5px}
+.wg-tech-row span{font-size:11.5px;font-weight:600}
+.wg-tech-row b{font-size:14px;font-weight:700}
+.wg-tech-row .wg-prog{height:8px}
+.wg-in .wg-prog{height:8px}
+@media (min-width:640px){
+  .wg-tech-row{grid-template-columns:68px 110px 60px;font-size:12.5px}
+  .wg-tech-row span{font-size:12.5px}
+  .wg-tech-row b{font-size:15.5px}
+  .wg-tech-row .wg-prog{height:9px}
+}
 
 /* ---------- official meet grade badges (SG / G1 / G2 / G3 / 一般) ---------- */
 .grd{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--num);font-weight:700;font-size:9.5px;line-height:1.55;letter-spacing:.03em;padding:0 4px;border-radius:4px;white-space:nowrap;vertical-align:middle;border:1px solid transparent}
@@ -676,15 +717,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 }
 
 
-/* ---------- all-race browser mobile boost (最大級の読みやすさ) ---------- */
+/* ---------- 4-tab bar + all-race browser mobile boost (最大級の読みやすさ) ---------- */
 @media (max-width:639.98px){
+  .mtab{font-size:11px;height:38px;letter-spacing:-.02em}
+  .mtab-ic{font-size:1em}
   .rnav-name{font-size:19px}
   .rnav-meet{font-size:11px}
+  .r12-tag{font-size:9.5px}
   .r12b{min-height:54px}
   .r12-no{font-size:20px}
   .r12-t{font-size:12px}
   .r12-crown{font-size:11px;top:1px;right:3px}
   .sbtn{font-size:13px;height:44px}
+  .goto-all{font-size:12.5px;min-height:42px}
+  .stats-title{font-size:14px}
+  .stats-tag{font-size:9.5px}
+  .stat-k{font-size:10px}
+  .stat-v{font-size:21px}
+  .stat-s{font-size:9.5px}
+  .stats-start{font-size:10.5px}
   .rc-ven b{font-size:22px}
   .rc-ven span{font-size:17px}
   .rc-meet{font-size:11px}
@@ -759,6 +810,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .wg-attack-note{font-size:11.5px}
   .wg-attack-rows{gap:3px}
   .wg-rank-list{gap:3px}
+  /* water cards: tech bars = actual % (0-100%) on compact 88px track + bigger text */
+  .wg-tech{gap:5px}
+  .wg-tech-row{grid-template-columns:60px 88px 54px;gap:6px;font-size:12.5px}
+  .wg-tech-row span{font-size:12.5px;font-weight:600}
+  .wg-tech-row b{font-size:16px;font-weight:700}
+  .wg-tech-row .wg-prog{height:9px}
+  .wg-in-head span{font-size:11.5px}
+  .wg-in-head strong{font-size:24px}
+  .wg-in-head strong small{font-size:10px}
+  .wg-in-foot{font-size:10px}
+  .wg-courses-title{font-size:10.5px}
+  .wg-advice{font-size:11px}
+}
+@media (max-width:389.98px){
+  .mtab{font-size:10.2px;letter-spacing:-.03em;gap:1px}
+  .mtab span{font-size:.8em}
+  .mtab-ic{font-size:.96em}
 }
 @media (max-width:374.98px){
   .sbtn{font-size:12.5px}
@@ -769,6 +837,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .wg-rank-bar,.wg-attack-row .wg-prog{width:64px}
   .wg-rank-name,.wg-attack-row b{font-size:16px}
   .wg-rank-val,.wg-attack-row .wg-attack-val{font-size:18px}
+  .wg-tech-row{grid-template-columns:54px 78px 48px;gap:5px;font-size:11.5px}
+  .wg-tech-row span{font-size:11.5px}
+  .wg-tech-row b{font-size:14.5px}
+  .stat-v{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}
 </style>
@@ -807,22 +879,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 <nav class="mtab-bar" aria-label="メインメニュー">
   <div class="wrap mtab-in" role="tablist">
-    <button type="button" class="mtab is-active" data-maintab="free" role="tab" aria-selected="true">🎯 無料予想 <span>10R</span></button>
-    <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false">🌊 15場 水面データ</button>
-    <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false">💎 有料note</button>
+    <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true">🏁</i>全場データ</button>
+    <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true">🎯</i>無料予想 <span>10R</span></button>
+    <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">🌊</i>水面データ</button>
+    <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">💎</i>有料note</button>
   </div>
 </nav>
 
 <main class="wrap main" id="main">
 
-  <!-- ================= TAB: FREE ================= -->
-  <section class="m-panel" data-panel="free" role="tabpanel" aria-label="無料予想10R">
-
+  <!-- ================= TAB: ALL ================= -->
+  <section class="m-panel" data-panel="all" role="tabpanel" aria-label="全場データ 全15場180レース">
     <div class="blk-head">
       <h2 class="blk-title">🏁 開催場から選ぶ<small>全24場</small></h2>
       <p class="blk-sub">タップで1R〜12Rへ</p>
     </div>
-    <div class="vgrid" role="group" aria-label="開催場選択">
+    <div class="vgrid" role="group" aria-label="開催場選択（全24場）">
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">桐生</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
@@ -831,7 +903,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">戸田</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" data-grade="一般" aria-label="江戸川 一般 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" data-grade="一般" aria-label="江戸川 一般 初日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">江戸川</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>16:00</b><span class="vt-crown" aria-hidden="true">👑</span></span>
@@ -844,32 +916,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">多摩川</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" data-grade="一般" aria-label="浜名湖 一般 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" data-grade="一般" aria-label="浜名湖 一般 最終日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">浜名湖</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>15:58</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="07" data-grade="一般" aria-label="蒲郡 一般 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="07" data-grade="一般" aria-label="蒲郡 一般 初日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>20:30</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="08" data-grade="一般" aria-label="常滑 一般 4日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="08" data-grade="一般" aria-label="常滑 一般 4日目 全12レース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">4日目</span></span>
   <span class="vt-time">12R <b>16:03</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" aria-label="津 一般 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" aria-label="津 一般 最終日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>16:10</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="10" data-grade="一般" aria-label="三国 一般 2日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="10" data-grade="一般" aria-label="三国 一般 2日目 全12レース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time">12R <b>14:27</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" aria-label="びわこ 一般 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" aria-label="びわこ 一般 最終日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>15:51</b><span class="vt-crown" aria-hidden="true">👑</span></span>
@@ -878,7 +950,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">住之江</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="13" data-grade="一般" aria-label="尼崎 一般 3日目 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="13" data-grade="一般" aria-label="尼崎 一般 3日目 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">尼崎</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>16:06</b><span class="vt-crown" aria-hidden="true">👑</span></span>
@@ -887,7 +959,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">鳴門</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race" data-jcd="15" data-grade="一般" aria-label="丸亀 一般 3日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="15" data-grade="一般" aria-label="丸亀 一般 3日目 全12レース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">丸亀</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>20:40</b></span>
@@ -896,17 +968,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">児島</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="17" data-grade="一般" aria-label="宮島 一般 初日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="17" data-grade="一般" aria-label="宮島 一般 初日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">宮島</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>15:30</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" aria-label="徳山 一般 3日目 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" aria-label="徳山 一般 3日目 全12レース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time">12R <b>14:19</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" aria-label="下関 一般 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" aria-label="下関 一般 最終日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>20:35</b><span class="vt-crown" aria-hidden="true">👑</span></span>
@@ -919,25 +991,47 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">芦屋</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race" data-jcd="22" data-grade="一般" aria-label="福岡 一般 初日 全12レース表示">
+<button type="button" class="vtile is-held has-race" data-jcd="22" data-grade="一般" aria-label="福岡 一般 初日 全12レース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">福岡</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time">12R <b>16:31</b></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" aria-label="唐津 G3 最終日 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" aria-label="唐津 G3 最終日 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
   <span class="vt-badges"><span class="grd grd-g3">G3</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time">12R <b>14:10</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="24" data-grade="一般" aria-label="大村 一般 2日目 全12レース表示 👑無料予想(12R)あり">
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="24" data-grade="一般" aria-label="大村 一般 2日目 全12レース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time">12R <b>20:45</b><span class="vt-crown" aria-hidden="true">👑</span></span>
 </button>
     </div>
 
+    <div class="race-area" data-view="all" id="all-area">
+      <div class="rnav" hidden>
+        <div class="rnav-top">
+          <span class="rnav-jcd"></span>
+          <span class="rnav-name"></span>
+          <span class="grd rnav-grd"></span>
+          <span class="rnav-meet"></span>
+        </div>
+        <div class="r12" role="group" aria-label="1R〜6R・7R〜12R レース切替"></div>
+      </div>
+      <div class="rloading" hidden><b>読み込み中…</b><span>出走表データを取得しています</span></div>
+      <div class="rerror" hidden>
+        <b>データを読み込めませんでした</b>
+        <p>通信環境をご確認のうえ、もう一度お試しください。</p>
+        <button type="button" class="btn btn-gold rretry">再読み込み</button>
+      </div>
+      <div class="rcard-host"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: FREE ================= -->
+  <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
     <div class="blk-head" id="race-pills-head">
-      <h2 class="blk-title">🎯 厳選10レース 即ジャンプ<small>締切順</small></h2>
+      <h2 class="blk-title">🎯 本日の厳選10レース 即ジャンプ<small>締切順</small></h2>
       <p class="blk-sub">タップで予想表示</p>
     </div>
     <div class="rgrid" role="group" aria-label="厳選レース選択">
@@ -1002,24 +1096,31 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="rp-time">20:45</span>
 </button>
     </div>
-
-    <div class="race-area" id="race-area">
-      <div class="rnav" id="rnav" hidden>
+<div class="stats-box" id="stats-box" role="region" aria-label="無料予想 累計的中率・平買い回収率">
+  <div class="stats-top"><span class="stats-title">📈 無料予想 累計成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>
+  <div class="stats-grid">
+    <div class="stat"><span class="stat-k">累計的中率</span><b class="stat-v">—</b><small class="stat-s">集計待ち</small></div>
+    <div class="stat"><span class="stat-k">平買い回収率</span><b class="stat-v">—</b><small class="stat-s">集計待ち</small></div>
+    <div class="stat"><span class="stat-k">集計レース</span><b class="stat-v">0<em>R</em></b><small class="stat-s">0的中</small></div>
+  </div>
+  <p class="stats-start">🌙 <b>2026/12/25 今夜から集計開始</b><span>本日の全10レース終了後に初回集計（23:00ごろ更新予定）</span></p>
+</div>
+    <div class="race-area" data-view="free" id="free-area">
+      <div class="rnav" hidden>
         <div class="rnav-top">
-          <span class="rnav-jcd" id="rnav-jcd"></span>
-          <span class="rnav-name" id="rnav-name"></span>
-          <span class="grd rnav-grd" id="rnav-grd"></span>
-          <span class="rnav-meet" id="rnav-meet"></span>
+          <span class="rnav-jcd"></span>
+          <span class="rnav-name"></span>
+          <span class="grd rnav-grd"></span>
+          <span class="rnav-meet"></span>
         </div>
-        <div class="r12" id="r12" role="group" aria-label="1R〜12R レース切替"></div>
       </div>
-      <div class="rloading" id="rloading" hidden><b>読み込み中…</b><span>出走表データを取得しています</span></div>
-      <div class="rerror" id="rerror" hidden>
+      <div class="rloading" hidden><b>読み込み中…</b><span>予想データを取得しています</span></div>
+      <div class="rerror" hidden>
         <b>データを読み込めませんでした</b>
         <p>通信環境をご確認のうえ、もう一度お試しください。</p>
-        <button type="button" class="btn btn-gold" id="rretry">再読み込み</button>
+        <button type="button" class="btn btn-gold rretry">再読み込み</button>
       </div>
-      <div id="race-card"></div>
+      <div class="rcard-host"></div>
     </div>
 
     <a class="note-banner" href="https://note.com/mansyujijii" target="_blank" rel="noopener noreferrer">
@@ -1046,105 +1147,105 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 <li class="wg-rank-row is-top3">
   <span class="wg-rank-no">1</span>
   <span class="wg-rank-name">大村</span>
-  <span class="wg-rank-bar"><i style="width:93%"></i></span>
+  <span class="wg-rank-bar"><i style="width:65.3%"></i></span>
   <span class="wg-rank-val">65.3<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row is-top3">
   <span class="wg-rank-no">2</span>
   <span class="wg-rank-name">下関</span>
-  <span class="wg-rank-bar"><i style="width:91%"></i></span>
+  <span class="wg-rank-bar"><i style="width:63.9%"></i></span>
   <span class="wg-rank-val">63.9<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row is-top3">
   <span class="wg-rank-no">3</span>
   <span class="wg-rank-name">蒲郡</span>
-  <span class="wg-rank-bar"><i style="width:88%"></i></span>
+  <span class="wg-rank-bar"><i style="width:61.8%"></i></span>
   <span class="wg-rank-val">61.8<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">4</span>
   <span class="wg-rank-name">常滑</span>
-  <span class="wg-rank-bar"><i style="width:88%"></i></span>
+  <span class="wg-rank-bar"><i style="width:61.7%"></i></span>
   <span class="wg-rank-val">61.7<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">5</span>
   <span class="wg-rank-name">唐津</span>
-  <span class="wg-rank-bar"><i style="width:86%"></i></span>
+  <span class="wg-rank-bar"><i style="width:60.4%"></i></span>
   <span class="wg-rank-val">60.4<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">6</span>
   <span class="wg-rank-name">宮島</span>
-  <span class="wg-rank-bar"><i style="width:86%"></i></span>
+  <span class="wg-rank-bar"><i style="width:60.2%"></i></span>
   <span class="wg-rank-val">60.2<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">7</span>
   <span class="wg-rank-name">福岡</span>
-  <span class="wg-rank-bar"><i style="width:85%"></i></span>
+  <span class="wg-rank-bar"><i style="width:59.7%"></i></span>
   <span class="wg-rank-val">59.7<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">8</span>
   <span class="wg-rank-name">津</span>
-  <span class="wg-rank-bar"><i style="width:85%"></i></span>
+  <span class="wg-rank-bar"><i style="width:59.6%"></i></span>
   <span class="wg-rank-val">59.6<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">9</span>
   <span class="wg-rank-name">徳山</span>
-  <span class="wg-rank-bar"><i style="width:85%"></i></span>
+  <span class="wg-rank-bar"><i style="width:59.5%"></i></span>
   <span class="wg-rank-val">59.5<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">10</span>
   <span class="wg-rank-name">尼崎</span>
-  <span class="wg-rank-bar"><i style="width:84%"></i></span>
+  <span class="wg-rank-bar"><i style="width:58.6%"></i></span>
   <span class="wg-rank-val">58.6<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">11</span>
   <span class="wg-rank-name">びわこ</span>
-  <span class="wg-rank-bar"><i style="width:83%"></i></span>
+  <span class="wg-rank-bar"><i style="width:58.3%"></i></span>
   <span class="wg-rank-val">58.3<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">12</span>
   <span class="wg-rank-name">丸亀</span>
-  <span class="wg-rank-bar"><i style="width:79%"></i></span>
+  <span class="wg-rank-bar"><i style="width:55.3%"></i></span>
   <span class="wg-rank-val">55.3<small>%</small></span>
   <span class="wg-rank-lv lv-mid">標準</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">13</span>
   <span class="wg-rank-name">浜名湖</span>
-  <span class="wg-rank-bar"><i style="width:78%"></i></span>
+  <span class="wg-rank-bar"><i style="width:54.6%"></i></span>
   <span class="wg-rank-val">54.6<small>%</small></span>
   <span class="wg-rank-lv lv-mid">標準</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">14</span>
   <span class="wg-rank-name">三国</span>
-  <span class="wg-rank-bar"><i style="width:76%"></i></span>
+  <span class="wg-rank-bar"><i style="width:53.0%"></i></span>
   <span class="wg-rank-val">53.0<small>%</small></span>
   <span class="wg-rank-lv lv-mid">標準</span>
 </li>
 <li class="wg-rank-row">
   <span class="wg-rank-no">15</span>
   <span class="wg-rank-name">江戸川</span>
-  <span class="wg-rank-bar"><i style="width:67%"></i></span>
+  <span class="wg-rank-bar"><i style="width:47.0%"></i></span>
   <span class="wg-rank-val">47.0<small>%</small></span>
   <span class="wg-rank-lv lv-weak">やや弱い</span>
 </li>
@@ -1158,21 +1259,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         <div class="wg-attack-block">
           <div class="wg-attack-title"><i class="gd"></i>まくり率TOP5（捲り＋捲り差し）</div>
           <div class="wg-attack-rows">
-<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog gd wg-attack-bar"><i style="width:94%"></i></span><span class="wg-attack-val">34.0%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>三国</b><span class="wg-prog gd wg-attack-bar"><i style="width:81%"></i></span><span class="wg-attack-val">29.3%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>浜名湖</b><span class="wg-prog gd wg-attack-bar"><i style="width:80%"></i></span><span class="wg-attack-val">28.9%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>蒲郡</b><span class="wg-prog gd wg-attack-bar"><i style="width:76%"></i></span><span class="wg-attack-val">27.5%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>丸亀</b><span class="wg-prog gd wg-attack-bar"><i style="width:74%"></i></span><span class="wg-attack-val">26.6%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog gd wg-attack-bar"><i style="width:34.0%"></i></span><span class="wg-attack-val">34.0%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>三国</b><span class="wg-prog gd wg-attack-bar"><i style="width:29.3%"></i></span><span class="wg-attack-val">29.3%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>浜名湖</b><span class="wg-prog gd wg-attack-bar"><i style="width:28.9%"></i></span><span class="wg-attack-val">28.9%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>蒲郡</b><span class="wg-prog gd wg-attack-bar"><i style="width:27.5%"></i></span><span class="wg-attack-val">27.5%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>丸亀</b><span class="wg-prog gd wg-attack-bar"><i style="width:26.6%"></i></span><span class="wg-attack-val">26.6%</span></div>
           </div>
         </div>
         <div class="wg-attack-block">
           <div class="wg-attack-title"><i class="em"></i>差し率TOP5（差し＋抜き）</div>
           <div class="wg-attack-rows">
-<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog em wg-attack-bar"><i style="width:92%"></i></span><span class="wg-attack-val">22.2%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>徳山</b><span class="wg-prog em wg-attack-bar"><i style="width:89%"></i></span><span class="wg-attack-val">21.5%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>三国</b><span class="wg-prog em wg-attack-bar"><i style="width:88%"></i></span><span class="wg-attack-val">21.1%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>福岡</b><span class="wg-prog em wg-attack-bar"><i style="width:85%"></i></span><span class="wg-attack-val">20.4%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>びわこ</b><span class="wg-prog em wg-attack-bar"><i style="width:80%"></i></span><span class="wg-attack-val">19.2%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog em wg-attack-bar"><i style="width:22.2%"></i></span><span class="wg-attack-val">22.2%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>徳山</b><span class="wg-prog em wg-attack-bar"><i style="width:21.5%"></i></span><span class="wg-attack-val">21.5%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>三国</b><span class="wg-prog em wg-attack-bar"><i style="width:21.1%"></i></span><span class="wg-attack-val">21.1%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>福岡</b><span class="wg-prog em wg-attack-bar"><i style="width:20.4%"></i></span><span class="wg-attack-val">20.4%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>びわこ</b><span class="wg-prog em wg-attack-bar"><i style="width:19.2%"></i></span><span class="wg-attack-val">19.2%</span></div>
           </div>
         </div>
         <p class="wg-attack-note">※公式のコース別決まり手（最近3ヶ月）をコース別1着率で加重した独自集計（恵まれを除く）。</p>
@@ -1192,11 +1293,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>47.0<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:67%"></i></div>
+    <div class="wg-prog gd"><i style="width:47.0%"></i></div>
     <div class="wg-in-foot"><span>15場中 15位 ・ 本日デイ ・ 12R 16:00</span><span>冬季 47.9%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:60%"></i></div><b>42.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:85%"></i></div><b>34.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:89%"></i></div><b>22.2%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:42.1%"></i></div><b>42.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:34.0%"></i></div><b>34.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:22.2%"></i></div><b>22.2%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1216,11 +1317,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>54.6<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:78%"></i></div>
+    <div class="wg-prog gd"><i style="width:54.6%"></i></div>
     <div class="wg-in-foot"><span>15場中 13位 ・ 本日デイ ・ 12R 15:58</span><span>冬季 55.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:73%"></i></div><b>51.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:72%"></i></div><b>28.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:75%"></i></div><b>18.7%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:51.1%"></i></div><b>51.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:28.9%"></i></div><b>28.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.7%"></i></div><b>18.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1240,11 +1341,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>61.8<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:88%"></i></div>
+    <div class="wg-prog gd"><i style="width:61.8%"></i></div>
     <div class="wg-in-foot"><span>15場中 3位 ・ 本日ナイター ・ 12R 20:30</span><span>冬季 58.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:86%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:69%"></i></div><b>27.5%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:47%"></i></div><b>11.7%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.9%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:27.5%"></i></div><b>27.5%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:11.7%"></i></div><b>11.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1264,11 +1365,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>61.7<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:88%"></i></div>
+    <div class="wg-prog gd"><i style="width:61.7%"></i></div>
     <div class="wg-in-foot"><span>15場中 4位 ・ 本日デイ ・ 12R 16:03</span><span>冬季 58.4%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:84%"></i></div><b>59.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:63%"></i></div><b>25.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:55%"></i></div><b>13.8%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.1%"></i></div><b>59.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:25.3%"></i></div><b>25.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:13.8%"></i></div><b>13.8%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1288,11 +1389,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.6<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:85%"></i></div>
+    <div class="wg-prog gd"><i style="width:59.6%"></i></div>
     <div class="wg-in-foot"><span>15場中 8位 ・ 本日デイ ・ 12R 16:10</span><span>冬季 62.1%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:82%"></i></div><b>57.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:61%"></i></div><b>24.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:71%"></i></div><b>17.9%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.2%"></i></div><b>57.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:24.3%"></i></div><b>24.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:17.9%"></i></div><b>17.9%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1312,11 +1413,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>53.0<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:76%"></i></div>
+    <div class="wg-prog gd"><i style="width:53.0%"></i></div>
     <div class="wg-in-foot"><span>15場中 14位 ・ 本日モーニング ・ 12R 14:27</span><span>冬季 54.4%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:71%"></i></div><b>49.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:73%"></i></div><b>29.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:84%"></i></div><b>21.1%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:49.5%"></i></div><b>49.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:29.3%"></i></div><b>29.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:21.1%"></i></div><b>21.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1336,11 +1437,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>58.3<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:83%"></i></div>
+    <div class="wg-prog gd"><i style="width:58.3%"></i></div>
     <div class="wg-in-foot"><span>15場中 11位 ・ 本日デイ ・ 12R 15:51</span><span>冬季 54.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:78%"></i></div><b>54.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:64%"></i></div><b>25.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:77%"></i></div><b>19.2%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:54.5%"></i></div><b>54.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:25.6%"></i></div><b>25.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:19.2%"></i></div><b>19.2%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1360,11 +1461,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>58.6<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:84%"></i></div>
+    <div class="wg-prog gd"><i style="width:58.6%"></i></div>
     <div class="wg-in-foot"><span>15場中 10位 ・ 本日デイ ・ 12R 16:06</span><span>冬季 61.8%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:81%"></i></div><b>57.0%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:61%"></i></div><b>24.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:73%"></i></div><b>18.1%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.0%"></i></div><b>57.0%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:24.4%"></i></div><b>24.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.1%"></i></div><b>18.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1384,11 +1485,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>55.3<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:79%"></i></div>
+    <div class="wg-prog gd"><i style="width:55.3%"></i></div>
     <div class="wg-in-foot"><span>15場中 12位 ・ 本日ナイター ・ 12R 20:40</span><span>冬季 53.6%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:76%"></i></div><b>53.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:66%"></i></div><b>26.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:75%"></i></div><b>18.7%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:53.2%"></i></div><b>53.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:26.6%"></i></div><b>26.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.7%"></i></div><b>18.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1408,11 +1509,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>60.2<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:86%"></i></div>
+    <div class="wg-prog gd"><i style="width:60.2%"></i></div>
     <div class="wg-in-foot"><span>15場中 6位 ・ 本日デイ ・ 12R 15:30</span><span>冬季 57.9%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:81%"></i></div><b>56.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:65%"></i></div><b>26.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:64%"></i></div><b>16.1%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:56.9%"></i></div><b>56.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:26.0%"></i></div><b>26.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:16.1%"></i></div><b>16.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1432,11 +1533,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.5<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:85%"></i></div>
+    <div class="wg-prog gd"><i style="width:59.5%"></i></div>
     <div class="wg-in-foot"><span>15場中 9位 ・ 本日モーニング ・ 12R 14:19</span><span>冬季 62.0%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:81%"></i></div><b>56.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:54%"></i></div><b>21.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:86%"></i></div><b>21.5%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:56.5%"></i></div><b>56.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:21.6%"></i></div><b>21.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:21.5%"></i></div><b>21.5%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1456,11 +1557,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>63.9<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:91%"></i></div>
+    <div class="wg-prog gd"><i style="width:63.9%"></i></div>
     <div class="wg-in-foot"><span>15場中 2位 ・ 本日ナイター ・ 12R 20:35</span><span>冬季 60.1%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:86%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:53%"></i></div><b>21.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:72%"></i></div><b>18.1%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.9%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:21.2%"></i></div><b>21.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.1%"></i></div><b>18.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1480,11 +1581,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.7<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:85%"></i></div>
+    <div class="wg-prog gd"><i style="width:59.7%"></i></div>
     <div class="wg-in-foot"><span>15場中 7位 ・ 本日デイ ・ 12R 16:31</span><span>冬季 58.1%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:79%"></i></div><b>55.4%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:58%"></i></div><b>23.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:82%"></i></div><b>20.4%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:55.4%"></i></div><b>55.4%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:23.2%"></i></div><b>23.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:20.4%"></i></div><b>20.4%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1504,11 +1605,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>60.4<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:86%"></i></div>
+    <div class="wg-prog gd"><i style="width:60.4%"></i></div>
     <div class="wg-in-foot"><span>15場中 5位 ・ 本日モーニング ・ 12R 14:10</span><span>冬季 57.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:82%"></i></div><b>57.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:60%"></i></div><b>23.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:71%"></i></div><b>17.7%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.5%"></i></div><b>57.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:23.9%"></i></div><b>23.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:17.7%"></i></div><b>17.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1528,11 +1629,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>65.3<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:93%"></i></div>
+    <div class="wg-prog gd"><i style="width:65.3%"></i></div>
     <div class="wg-in-foot"><span>15場中 1位 ・ 本日ナイター ・ 12R 20:45</span><span>冬季 65.8%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:91%"></i></div><b>63.6%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:51%"></i></div><b>20.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:62%"></i></div><b>15.4%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:63.6%"></i></div><b>63.6%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:20.4%"></i></div><b>20.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:15.4%"></i></div><b>15.4%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
@@ -1568,7 +1669,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 <footer class="site-footer">
   <div class="wrap">
     <p class="foot-disc">※掲載内容はデータに基づく独自の予想であり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>
-    <p class="foot-src">出典：BOAT RACE公式 出走表（全15場・1R〜12R＝180レース、2026/12/25 01:20〜01:45取得）／レーサー検索 期別成績（2025/11/01〜2026/04/30）・コース別成績（厳選10Rの6艇）／ボートレース場データ（最近3ヶ月 2026/09/01〜11/30）。「—」は公式データなしを示します。締切予定時刻・クラスは発表後に変更される場合があります。</p>
+    <p class="foot-src">出典：BOAT RACE公式 出走表（全15場・1R〜12R＝180レース、2026/12/25 01:20〜01:45取得）／レーサー検索 期別成績（2025/11/01〜2026/04/30）・コース別成績（厳選10Rの6艇）／ボートレース場データ（最近3ヶ月 2026/09/01〜11/30）。「—」は公式データなしを示します。締切予定時刻・クラスは発表後に変更される場合があります。予想の的中率・回収率は1点100円×5点＝1R500円の平買いで集計しています。</p>
     <p class="foot-copy">© 2026 万舟夢屋 🎯</p>
   </div>
 </footer>
@@ -1578,30 +1679,41 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   var HD = '20261225';
   var DEFAULT_JCD = '23';
   var cache = {};
-  var state = { jcd: null, rno: null, tab: null };
+  var currentMain = 'all';
 
   var mainTabs = Array.prototype.slice.call(document.querySelectorAll('.mtab[data-maintab]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.m-panel[data-panel]'));
   var bar = document.querySelector('.mtab-bar');
   var pills = Array.prototype.slice.call(document.querySelectorAll('.rpill[data-jcd]'));
   var tiles = Array.prototype.slice.call(document.querySelectorAll('.vtile'));
-  var rnav = document.getElementById('rnav');
-  var rnavJcd = document.getElementById('rnav-jcd');
-  var rnavName = document.getElementById('rnav-name');
-  var rnavGrd = document.getElementById('rnav-grd');
-  var rnavMeet = document.getElementById('rnav-meet');
-  var r12 = document.getElementById('r12');
-  var raceCard = document.getElementById('race-card');
-  var loadingEl = document.getElementById('rloading');
-  var errorEl = document.getElementById('rerror');
-  var retryBtn = document.getElementById('rretry');
 
+  function makeView(name) {
+    var area = document.querySelector('.race-area[data-view="' + name + '"]');
+    if (!area) return null;
+    return {
+      name: name,
+      area: area,
+      rnav: area.querySelector('.rnav'),
+      rnavJcd: area.querySelector('.rnav-jcd'),
+      rnavName: area.querySelector('.rnav-name'),
+      rnavGrd: area.querySelector('.rnav-grd'),
+      rnavMeet: area.querySelector('.rnav-meet'),
+      r12: area.querySelector('.r12'),
+      card: area.querySelector('.rcard-host'),
+      loading: area.querySelector('.rloading'),
+      error: area.querySelector('.rerror'),
+      retry: area.querySelector('.rretry'),
+      jcd: null, rno: null, tab: null
+    };
+  }
+  var views = { all: makeView('all'), free: makeView('free') };
+
+  // ---------------------------------------------------------------- utils
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  // official meet grade (SG / G1 / G2 / G3 / 一般)
   function gradeKey(g) {
     var u = String(g == null ? '' : g).trim().toUpperCase();
     if (u.indexOf('SG') === 0) return 'sg';
@@ -1641,6 +1753,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var y = el.getBoundingClientRect().top + window.pageYOffset - barH() - 6;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
+  function writeHash(h) {
+    try { history.replaceState(null, '', h); } catch (e) {}
+  }
 
   function setMain(name) {
     mainTabs.forEach(function (b) {
@@ -1653,21 +1768,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     });
   }
 
-  function syncActive(jcd) {
-    pills.forEach(function (p) {
-      var on = p.getAttribute('data-jcd') === jcd;
-      p.classList.toggle('is-active', on);
-      p.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    tiles.forEach(function (t) {
-      t.classList.toggle('is-current', t.getAttribute('data-jcd') === jcd);
-    });
-  }
-
-  function setHash(jcd, rno) {
-    try {
-      history.replaceState(null, '', '#race-' + jcd + '-' + rno);
-    } catch (e) {}
+  function syncActive(view) {
+    if (!view) return;
+    if (view.name === 'free') {
+      pills.forEach(function (p) {
+        var on = p.getAttribute('data-jcd') === view.jcd;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    } else {
+      tiles.forEach(function (t) {
+        t.classList.toggle('is-current', t.getAttribute('data-jcd') === view.jcd);
+      });
+    }
   }
 
   // ---------------------------------------------------------------- data
@@ -1683,12 +1796,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     });
   }
 
-  function showLoading(on) {
-    if (loadingEl) { if (on) loadingEl.removeAttribute('hidden'); else loadingEl.setAttribute('hidden', ''); }
-    if (on && errorEl) errorEl.setAttribute('hidden', '');
+  function showLoading(view, on) {
+    if (view.loading) { if (on) view.loading.removeAttribute('hidden'); else view.loading.setAttribute('hidden', ''); }
+    if (on && view.error) view.error.setAttribute('hidden', '');
   }
-  function showError(on) {
-    if (errorEl) { if (on) errorEl.removeAttribute('hidden'); else errorEl.setAttribute('hidden', ''); }
+  function showError(view, on) {
+    if (view.error) { if (on) view.error.removeAttribute('hidden'); else view.error.setAttribute('hidden', ''); }
   }
 
   // ---------------------------------------------------------------- helpers for entries
@@ -1860,7 +1973,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         '<ul class="sg-series">' + items + '</ul></div>';
     });
     return '<div class="spane-head"><h4>今節成績・詳細スタッツ</h4><span class="mx-tag">1〜6号艇</span></div>' +
-      '<p class="mx-note">この開催でのこれまでの成績（R＝その日のレース番号、コース、ST、着順）。' + (race.r === 12 ? '' : '') + '今節の走数・勝数は取得時点のものです。</p>' +
+      '<p class="mx-note">この開催でのこれまでの成績（R＝その日のレース番号、コース、ST、着順）。今節の走数・勝数は取得時点のものです。</p>' +
       '<div class="sg6">' + cards.join('') + '</div>';
   }
 
@@ -1993,30 +2106,39 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<p class="slit-foot">右端の金線＝<b>スタートライン</b>。平均STが小さい艇ほど金線寄り（先行）、大きい艇ほど凹みます。STは公式出走表の平均ST（欠損時はコース別平均ST）、進入は公式「枠番別コース取得率」の最頻コースです。</p></div>';
   }
 
-  // ---------------------------------------------------------------- race card
-  function renderNav(d, rno) {
-    if (rnavJcd) rnavJcd.textContent = d.jcd;
-    if (rnavName) rnavName.textContent = d.name;
-    if (rnavGrd) {
-      rnavGrd.className = 'grd grd-' + gradeKey(d.grade) + ' rnav-grd';
-      rnavGrd.textContent = gradeLabel(d.grade);
-      rnavGrd.setAttribute('aria-label', '開催グレード ' + gradeLabel(d.grade));
+  // ---------------------------------------------------------------- race nav (12 races: 1R〜6R / 7R〜12R)
+  function renderNav(view, d, rno) {
+    if (view.rnavJcd) view.rnavJcd.textContent = d.jcd;
+    if (view.rnavName) view.rnavName.textContent = d.name;
+    if (view.rnavGrd) {
+      view.rnavGrd.className = 'grd grd-' + gradeKey(d.grade) + ' rnav-grd';
+      view.rnavGrd.textContent = gradeLabel(d.grade);
+      view.rnavGrd.setAttribute('aria-label', '開催グレード ' + gradeLabel(d.grade));
     }
-    if (rnavMeet) rnavMeet.textContent = (d.title || '') + ' ・ ' + (d.day || '') + ' ・ ' + (d.kind || '');
-    var featR = d.feat ? d.feat.r : -1;
-    var h = '';
-    for (var i = 1; i <= 12; i++) {
-      var r = d.races[i - 1];
-      var isF = (featR === i);
-      h += '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '')) + '">' +
-        (isF ? '<span class="r12-crown" aria-hidden="true">👑</span>' : '') +
-        '<span class="r12-no">' + i + 'R</span><span class="r12-t">' + esc(r.t) + '</span></button>';
+    if (view.rnavMeet) view.rnavMeet.textContent = (d.title || '') + ' ・ ' + (d.day || '') + ' ・ ' + (d.kind || '');
+    if (view.r12) {
+      var featR = d.feat ? d.feat.r : -1;
+      function btn(i) {
+        var r = d.races[i - 1];
+        var isF = (featR === i);
+        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '')) + '">' +
+          (isF ? '<span class="r12-crown" aria-hidden="true">👑</span>' : '') +
+          '<span class="r12-no">' + i + 'R</span><span class="r12-t">' + esc(r.t) + '</span></button>';
+      }
+      var h = '';
+      h += '<div class="r12-grp" role="group" aria-label="1R〜6R"><span class="r12-tag">1R〜6R</span><div class="r12-row">';
+      for (var i = 1; i <= 6; i++) h += btn(i);
+      h += '</div></div>';
+      h += '<div class="r12-grp" role="group" aria-label="7R〜12R"><span class="r12-tag">7R〜12R</span><div class="r12-row">';
+      for (var j = 7; j <= 12; j++) h += btn(j);
+      h += '</div></div>';
+      view.r12.innerHTML = h;
     }
-    r12.innerHTML = h;
-    rnav.removeAttribute('hidden');
+    if (view.rnav) view.rnav.removeAttribute('hidden');
   }
 
-  function renderCard(d, rno, tab) {
+  // ---------------------------------------------------------------- race card
+  function renderCard(view, d, rno, tab) {
     var race = d.races[rno - 1];
     var E = race.e.slice().sort(function (a, b) { return a.no - b.no; });
     var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
@@ -2024,9 +2146,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
     var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
 
+    var featTabs = [['buy', '👑 無料予想'], ['heat', '📊 ヒートマップ'], ['slit', '🚀 スリット隊形']];
+    var baseTabs = [['grid', '📋 出走表'], ['rates', '📈 勝率・ST'], ['motor', '⚙️ モーター比較'], ['series', '🗓️ 今節成績']];
     var tabDefs = [];
-    if (feat) tabDefs.push(['buy', '👑 無料予想'], ['heat', '📊 ヒートマップ'], ['slit', '🚀 スリット隊形']);
-    tabDefs.push(['grid', '📋 出走表'], ['rates', '📈 勝率・ST'], ['motor', '⚙️ モーター比較'], ['series', '🗓️ 今節成績']);
+    if (feat) tabDefs = tabDefs.concat(featTabs);
+    if (view.name === 'free' && feat) {
+      tabDefs = featTabs.slice();
+    } else {
+      tabDefs = tabDefs.concat(baseTabs);
+    }
+    if (!tabDefs.some(function (t) { return t[0] === tab; })) tab = tabDefs[0][0];
 
     var tabBtns = tabDefs.map(function (t) {
       var on = t[0] === tab;
@@ -2034,6 +2163,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     }).join('') +
       '<a class="sbtn sbtn-ext" href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の公式オッズを開く') + '">↗ 公式オッズ</a>' +
       '<a class="sbtn sbtn-ext" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の直前情報を開く') + '">↗ 直前情報</a>';
+
+    var gotoAll = view.name === 'free'
+      ? '<button type="button" class="goto-all" data-goto-venue="' + jcd + '" data-goto-rno="' + rno + '" data-goto-tab="grid">🏁 この場の全12Rデータを見る →</button>'
+      : '';
 
     var paneFns = {
       buy: function () { return paneBuy(d, race, E, feat); },
@@ -2056,7 +2189,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     }
 
     var meetLine = (race.c || '') + (race.d ? ' ' + race.d : '') + ' ・ ' + (d.title || '');
-    var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '" data-jcd="' + jcd + '" data-r="' + rno + '">' +
+    var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
@@ -2064,39 +2197,42 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<span class="rc-close"><small>締切予定</small><b>' + esc(race.t) + '</b></span></div></div>' +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
+      gotoAll +
       panes +
       '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「↗ 公式オッズ」「↗ 直前情報」からBOAT RACE公式（' + rno + 'R）で確認できます。</span></div>' +
       '</article>';
-    raceCard.innerHTML = html;
+    view.card.innerHTML = html;
   }
 
-  function selectRace(jcd, rno, opts) {
+  function selectRace(view, jcd, rno, opts) {
+    if (!view) return;
     opts = opts || {};
     rno = rno || 12;
     var cached = cache[jcd];
     if (!cached) {
-      showLoading(true);
+      showLoading(view, true);
       loadVenue(jcd).then(function (d) {
-        showLoading(false);
-        selectRace(jcd, rno, opts);
+        showLoading(view, false);
+        selectRace(view, jcd, rno, opts);
       }).catch(function () {
-        showLoading(false);
-        showError(true);
-        if (rnav) rnav.setAttribute('hidden', '');
-        raceCard.innerHTML = '';
+        showLoading(view, false);
+        showError(view, true);
+        if (view.rnav) view.rnav.setAttribute('hidden', '');
+        view.card.innerHTML = '';
       });
       return;
     }
     var isFeat = cached.feat && cached.feat.r === rno;
-    var tab = opts.tab || (isFeat ? 'buy' : 'grid');
-    state.jcd = jcd; state.rno = rno; state.tab = tab;
-    state.data = cached;
-    renderNav(cached, rno);
-    renderCard(cached, rno, tab);
-    syncActive(jcd);
-    showError(false);
-    if (opts.scroll) scrollToEl(rnav);
-    setHash(jcd, rno);
+    var tab = opts.tab || (view.name === 'free' ? 'buy' : (isFeat ? 'buy' : 'grid'));
+    view.jcd = jcd; view.rno = rno; view.tab = tab;
+    renderNav(view, cached, rno);
+    renderCard(view, cached, rno, tab);
+    syncActive(view);
+    showError(view, false);
+    if (opts.scroll) scrollToEl(view.rnav);
+    if (opts.hash !== false && currentMain === view.name) {
+      writeHash(view.name === 'free' ? '#free-' + jcd : '#race-' + jcd + '-' + rno);
+    }
   }
 
   function selectTab(cardEl, tab) {
@@ -2109,26 +2245,52 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     Array.prototype.slice.call(cardEl.querySelectorAll('.spane[data-pane]')).forEach(function (p) {
       if (p.getAttribute('data-pane') === tab) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
     });
-    state.tab = tab;
+    var v = cardEl.getAttribute('data-view');
+    if (v && views[v]) views[v].tab = tab;
+  }
+
+  // ---------------------------------------------------------------- main tab control
+  function firstFreeJcd() {
+    var p = pills.filter(function (x) { return x.getAttribute('data-jcd'); })[0];
+    return p ? p.getAttribute('data-jcd') : DEFAULT_JCD;
+  }
+  function ensureAll() {
+    if (views.all && !views.all.jcd) selectRace(views.all, DEFAULT_JCD, 12, { scroll: false, hash: false });
+  }
+  function ensureFree() {
+    if (views.free && !views.free.jcd) selectRace(views.free, firstFreeJcd(), 12, { tab: 'buy', scroll: false });
+  }
+  function activateMain(name, opts) {
+    opts = opts || {};
+    setMain(name);
+    currentMain = name;
+    if (name === 'free') ensureFree();
+    if (name === 'all') ensureAll();
+    if (opts.scroll) {
+      var panel = panels.filter(function (p) { return p.getAttribute('data-panel') === name; })[0];
+      if (panel) {
+        var y = panel.getBoundingClientRect().top + window.pageYOffset - barH() - 4;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+    if (opts.hash !== false) {
+      if (name === 'free') writeHash('#free-' + ((views.free && views.free.jcd) || firstFreeJcd()));
+      else if (name === 'all') writeHash((views.all && views.all.jcd) ? '#race-' + views.all.jcd + '-' + views.all.rno : '#tab-all');
+      else writeHash('#tab-' + name);
+    }
   }
 
   // ---------------------------------------------------------------- events
   mainTabs.forEach(function (b) {
     b.addEventListener('click', function () {
-      var name = b.getAttribute('data-maintab');
-      setMain(name);
-      var panel = panels.filter(function (p) { return p.getAttribute('data-panel') === name; })[0];
-      if (panel && name !== 'free') {
-        var y = panel.getBoundingClientRect().top + window.pageYOffset - barH() - 4;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
+      activateMain(b.getAttribute('data-maintab'), { scroll: true });
     });
   });
 
   pills.forEach(function (p) {
     p.addEventListener('click', function () {
-      setMain('free');
-      selectRace(p.getAttribute('data-jcd'), 12, { tab: 'buy', scroll: true });
+      if (currentMain !== 'free') activateMain('free', { scroll: false, hash: false });
+      selectRace(views.free, p.getAttribute('data-jcd'), 12, { tab: 'buy', scroll: true });
     });
   });
 
@@ -2136,18 +2298,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     if (t.classList.contains('is-off')) return;
     t.addEventListener('click', function () {
       var jcd = t.getAttribute('data-jcd');
-      setMain('free');
-      selectRace(jcd, 12, { scroll: true });
+      if (currentMain !== 'all') activateMain('all', { scroll: false, hash: false });
+      selectRace(views.all, jcd, 12, { scroll: true });
     });
   });
 
-  r12.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.r12b[data-r]') : null;
-    if (!b || !state.jcd) return;
-    var rno = parseInt(b.getAttribute('data-r'), 10);
-    var d = cache[state.jcd];
-    var isFeat = d && d.feat && d.feat.r === rno;
-    selectRace(state.jcd, rno, { tab: isFeat ? 'buy' : 'grid' });
+  ['all', 'free'].forEach(function (k) {
+    var v = views[k];
+    if (!v) return;
+    if (v.r12) {
+      v.r12.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.r12b[data-r]') : null;
+        if (!b || !v.jcd) return;
+        var rno = parseInt(b.getAttribute('data-r'), 10);
+        var d = cache[v.jcd];
+        var isFeat = d && d.feat && d.feat.r === rno;
+        selectRace(v, v.jcd, rno, { tab: isFeat ? 'buy' : 'grid' });
+      });
+    }
+    if (v.retry) {
+      v.retry.addEventListener('click', function () {
+        if (!v.jcd) return;
+        selectRace(v, v.jcd, v.rno || 12, {});
+      });
+    }
   });
 
   document.addEventListener('click', function (e) {
@@ -2161,27 +2335,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     if (gotoRace) {
       e.preventDefault();
       var j = gotoRace.getAttribute('data-goto-race');
-      setMain('free');
-      selectRace(j, 12, { tab: 'buy', scroll: true });
+      activateMain('free', { scroll: false, hash: false });
+      selectRace(views.free, j, 12, { tab: 'buy', scroll: true });
       return;
     }
     var gotoVenue = e.target.closest ? e.target.closest('[data-goto-venue]') : null;
     if (gotoVenue) {
       e.preventDefault();
       var vj = gotoVenue.getAttribute('data-goto-venue');
-      setMain('free');
-      selectRace(vj, 12, { scroll: true });
+      var vr = parseInt(gotoVenue.getAttribute('data-goto-rno') || '12', 10) || 12;
+      var vtab = gotoVenue.getAttribute('data-goto-tab') || undefined;
+      activateMain('all', { scroll: false, hash: false });
+      selectRace(views.all, vj, vr, { tab: vtab, scroll: true });
       return;
     }
   });
-
-  if (retryBtn) {
-    retryBtn.addEventListener('click', function () {
-      if (!state.jcd) return;
-      var jcd = state.jcd, rno = state.rno || 12;
-      selectRace(jcd, rno, { scroll: false });
-    });
-  }
 
   // ---------------------------------------------------------------- hash / initial
   function applyHash() {
@@ -2192,23 +2360,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       var jcd = parts[0];
       var rno = parts[1] ? parseInt(parts[1], 10) : 12;
       if (!rno || rno < 1 || rno > 12) rno = 12;
-      setMain('free');
-      selectRace(jcd, rno, { scroll: false });
+      setMain('all'); currentMain = 'all';
+      selectRace(views.all, jcd, rno, { scroll: false, hash: false });
       return true;
     }
+    if (h.indexOf('free-') === 0) {
+      var fj = h.slice(5).split('-')[0] || firstFreeJcd();
+      setMain('free'); currentMain = 'free';
+      selectRace(views.free, fj, 12, { tab: 'buy', scroll: false, hash: false });
+      return true;
+    }
+    if (h === 'tab-free' || h === 'free') { setMain('free'); currentMain = 'free'; ensureFree(); return true; }
+    if (h === 'tab-all' || h === 'all') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     if (h.indexOf('water-') === 0) {
-      setMain('water');
+      setMain('water'); currentMain = 'water';
       var el = document.getElementById('wg-' + h.slice(6));
       if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 30);
       return true;
     }
-    if (h === 'tab-water') { setMain('water'); return true; }
-    if (h === 'tab-note') { setMain('note'); return true; }
+    if (h === 'tab-water') { setMain('water'); currentMain = 'water'; return true; }
+    if (h === 'tab-note') { setMain('note'); currentMain = 'note'; return true; }
     return false;
   }
 
   if (!applyHash()) {
-    selectRace(DEFAULT_JCD, 12, { tab: 'buy', scroll: false });
+    setMain('all');
+    currentMain = 'all';
+    selectRace(views.all, DEFAULT_JCD, 12, { scroll: false, hash: false });
   }
   window.addEventListener('hashchange', applyHash);
 })();
