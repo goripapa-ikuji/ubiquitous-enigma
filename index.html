@@ -49,6 +49,22 @@
   .chip b{font-family:var(--arcade);font-size:10px;color:var(--gold);font-weight:400;}
   .chip.zombie b{color:var(--green);}
 
+  /* ---------- BOSS HP BAR ---------- */
+  .boss-hud{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:min(86%,410px);z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:11px;
+    background:linear-gradient(180deg,rgba(50,8,14,.9) 0%,rgba(18,5,16,.92) 100%);
+    border:1.5px solid rgba(255,205,70,.7);box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 16px rgba(255,60,40,.28);}
+  .boss-hud.hidden{display:none;}
+  .boss-hud-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;line-height:1;}
+  .boss-hud-name{font-weight:900;font-size:clamp(11px,3.1vw,14px);color:#ffe066;letter-spacing:.02em;text-shadow:0 1px 0 #5a1200,0 0 8px rgba(255,80,40,.5);white-space:nowrap;}
+  .boss-hud-hp{font-family:var(--arcade);font-size:9px;color:#ffb3a3;white-space:nowrap;}
+  .boss-hud-track{height:10px;border-radius:6px;background:#2a0d16;border:1px solid rgba(255,255,255,.22);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.65);}
+  .boss-hud-fill{height:100%;width:100%;border-radius:5px;background:linear-gradient(90deg,#ff3b3b 0%,#ff8f3b 55%,#ffe066 100%);transition:width .25s ease;box-shadow:0 0 8px rgba(255,100,60,.7);}
+  .boss-hud.rage{border-color:rgba(255,80,70,.95);box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 22px rgba(255,40,30,.6);}
+  .boss-hud.rage .boss-hud-name{color:#ff6b6b;animation:blink .5s steps(2) infinite;}
+  .boss-hud.rage .boss-hud-fill{background:linear-gradient(90deg,#e01515 0%,#ff3b3b 50%,#ffab3b 100%);}
+  .boss-hud.hit{animation:bossHudShake .32s ease;}
+  @keyframes bossHudShake{0%,100%{transform:translateX(-50%);}25%{transform:translateX(calc(-50% - 7px));}75%{transform:translateX(calc(-50% + 7px));}}
+
   /* ---------- STAGE ---------- */
   .stage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 4px;}
   #cv{display:block;border-radius:16px;background:#120e26;
@@ -170,6 +186,10 @@
     </div>
   </header>
   <main class="stage" id="stage">
+    <div class="boss-hud hidden" id="bossHud">
+      <div class="boss-hud-top"><span class="boss-hud-name">👑 大魔王FUMIYA</span><span class="boss-hud-hp" id="bossHpText">HP 5/5</span></div>
+      <div class="boss-hud-track"><div class="boss-hud-fill" id="bossHpFill"></div></div>
+    </div>
     <canvas id="cv"></canvas>
   </main>
   <footer class="controls" id="controls">
@@ -209,6 +229,9 @@
 
   var DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
   var DIR_LIST = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  var BOSS_SCALE = 1.9;          // giant boss is ~1.9x a normal zombie
+  var BOSS_ARENA = { x0: 4, x1: 8, y0: 3, y1: 7 };
+  var BOSS_SPAWN = { x: 6.5, y: 5.5 };
 
   var F_JP = '"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Jua",sans-serif';
   var F_LATIN = '"Arial Black","Helvetica Neue",Arial,sans-serif';
@@ -349,6 +372,11 @@
       item: function () { tone(660, 0.07, 'square', 0.09); tone(880, 0.07, 'square', 0.09, null, 0.07); tone(1320, 0.13, 'square', 0.09, null, 0.14); },
       kill: function () { noise(0.17, 0.26, 'bandpass', 1500, 300); tone(430, 0.2, 'sawtooth', 0.11, 85); },
       hit: function () { tone(300, 0.5, 'sawtooth', 0.2, 48); noise(0.3, 0.28, 'lowpass', 950, 110); },
+      bossHit: function () { tone(150, 0.55, 'sawtooth', 0.24, 45); noise(0.45, 0.34, 'lowpass', 600, 90); tone(88, 0.3, 'square', 0.1, 50, 0.05); },
+      bossRoar: function () { tone(110, 0.7, 'sawtooth', 0.26, 38); tone(70, 0.7, 'square', 0.14, 30, 0.05); noise(0.35, 0.2, 'lowpass', 500, 120); },
+      bossDie: function () { noise(1.1, 0.5, 'lowpass', 1500, 60); tone(120, 0.9, 'sawtooth', 0.26, 28); noise(0.5, 0.3, 'bandpass', 800, 200, 0.25); tone(60, 0.7, 'square', 0.1, 26, 0.3); },
+      gas: function () { noise(0.5, 0.24, 'bandpass', 520, 230); tone(220, 0.4, 'sine', 0.08, 135); },
+      summon: function () { tone(170, 0.16, 'sawtooth', 0.14, 520); tone(520, 0.16, 'sawtooth', 0.12, 90, 0.16); },
       gate: function () { tone(523, 0.09, 'triangle', 0.13); tone(659, 0.09, 'triangle', 0.13, null, 0.09); tone(784, 0.09, 'triangle', 0.13, null, 0.18); tone(1047, 0.18, 'triangle', 0.15, null, 0.27); },
       fanfare: function () {
         var m = [523, 659, 784, 1047, 988, 1047, 1319, 1568];
@@ -383,6 +411,7 @@
   var elHudStage = $('hudStage'), elHudScore = $('hudScore'), elHudHi = $('hudHi');
   var elHearts = $('hudHearts'), elFire = $('hudFire'), elBomb = $('hudBomb'), elSpeed = $('hudSpeed'), elZombie = $('hudZombie');
   var soundBtn = $('soundBtn'), dpadEl = $('dpad'), bombBtn = $('bombBtn');
+  var elBossHud = $('bossHud'), elBossHpFill = $('bossHpFill'), elBossHpText = $('bossHpText');
 
   // ---------- game state ----------
   var G = {
@@ -399,6 +428,9 @@
   var enemies = [];
   var particles = [];
   var popups = [];
+  var poisons = [];
+  var bossDeath = null;
+  var gateForced = false;
   var player = null;
   var combo = 0, comboT = 0;
   var lastBonus = 0, lastGateHint = -10;
@@ -422,6 +454,29 @@
     var extra = Math.min(3, stage - 3);
     for (var i = 0; i < extra; i++) t.push(i % 2 ? 'dash' : 'chaser');
     return t.slice(0, Math.min(9, t.length));
+  }
+
+  // every 3rd stage (3, 6, 9 ...) is a giant boss stage
+  function isBossStage(n) { return n % 3 === 0; }
+  function bossMinionTypes(n) {
+    if (n <= 3) return ['normal', 'dash'];
+    if (n <= 6) return ['dash', 'chaser'];
+    return ['chaser', 'dash'];
+  }
+  function makeBoss(x, y, hp) {
+    var st = G.stage;
+    return {
+      type: 'boss', x: x, y: y,
+      dir: { x: 0, y: 0 }, tx: x, ty: y,
+      speed: 1.5 + Math.min(0.5, st * 0.03),
+      alive: true, dying: null,
+      phase: Math.random() * 6.28,
+      bubble: null, bubbleCool: 2.8,
+      stuckT: 0,
+      hp: hp, maxHp: hp,
+      invincibleT: 0, rage: false,
+      attackT: 2.2, attackCount: 0
+    };
   }
 
   function makeEnemy(type, x, y) {
@@ -467,13 +522,23 @@
     gate = null;
     enemies = [];
 
+    // boss stages: carve a wide 5x5 boss arena in the center (clears pillars + bricks)
+    var bossStage = isBossStage(n);
+    if (bossStage) {
+      for (y = BOSS_ARENA.y0; y <= BOSS_ARENA.y1; y++) {
+        for (x = BOSS_ARENA.x0; x <= BOSS_ARENA.x1; x++) grid[y][x] = T.FLOOR;
+      }
+    }
+
     // enemy spawn spots (far from the start, spread apart)
-    var types = makeEnemyTypes(n);
+    var types = bossStage ? bossMinionTypes(n) : makeEnemyTypes(n);
     var cands = [];
     for (y = 1; y < ROWS - 1; y++) {
       for (x = 1; x < COLS - 1; x++) {
         if (grid[y][x] === T.WALL) continue;
         if (Math.abs(x - 1) + Math.abs(y - 1) < 7) continue;
+        if (bossStage && x >= BOSS_ARENA.x0 && x <= BOSS_ARENA.x1 && y >= BOSS_ARENA.y0 && y <= BOSS_ARENA.y1) continue;
+        if (bossStage && Math.abs(x - 6) + Math.abs(y - 5) < 4) continue;
         cands.push({ x: x, y: y });
       }
     }
@@ -496,6 +561,10 @@
     }
     for (i = 0; i < types.length && i < spawnCells.length; i++) {
       enemies.push(makeEnemy(types[i], spawnCells[i].x + 0.5, spawnCells[i].y + 0.5));
+    }
+    if (bossStage) {
+      grid[tileOf(BOSS_SPAWN.y)][tileOf(BOSS_SPAWN.x)] = T.FLOOR;
+      enemies.unshift(makeBoss(BOSS_SPAWN.x, BOSS_SPAWN.y, 5 + Math.floor((n - 3) / 3)));
     }
 
     // exit gate hidden under a far brick
@@ -533,6 +602,18 @@
     }
     shuffle(itemBricks);
     var preset = ['fire', 'bomb', 'speed', 'fire', 'bomb', 'speed', 'fire', 'bomb'];
+    if (bossStage) {
+      // boss stages: lots of fire/bomb items, favouring bricks right around the arena
+      itemBricks.sort(function (a, b) {
+        function ring(c) {
+          var ddx = Math.max(0, Math.max(BOSS_ARENA.x0 - c.x, c.x - BOSS_ARENA.x1));
+          var ddy = Math.max(0, Math.max(BOSS_ARENA.y0 - c.y, c.y - BOSS_ARENA.y1));
+          return ddx + ddy;
+        }
+        return (ring(a) - ring(b)) || ((Math.abs(a.x - 6) + Math.abs(a.y - 5)) - (Math.abs(b.x - 6) + Math.abs(b.y - 5)));
+      });
+      preset = ['fire', 'bomb', 'fire', 'bomb', 'speed', 'fire', 'bomb', 'fire', 'bomb', 'speed', 'fire', 'bomb', 'fire', 'bomb'];
+    }
     for (i = 0; i < preset.length && i < itemBricks.length; i++) {
       brickItems[itemBricks[i].x + ',' + itemBricks[i].y] = preset[i];
     }
@@ -541,6 +622,7 @@
   function loadStage(n) {
     G.stage = n;
     bombs = []; flames = []; items = []; particles = []; popups = [];
+    poisons = []; bossDeath = null; gateForced = false;
     combo = 0; comboT = 0; lastGateHint = -10;
     G.shake = 0; G.flash = 0;
     generateStage(n);
@@ -553,6 +635,7 @@
     };
     buildFloorCache();
     updateHUD();
+    updateBossHud();
   }
 
   // =========================================================
@@ -590,6 +673,11 @@
     for (var i = 0; i < enemies.length; i++) if (enemies[i].alive) n++;
     return n;
   }
+  function gateUnlocked() { return remainingEnemies() === 0 || gateForced; }
+  function getBoss() {
+    for (var i = 0; i < enemies.length; i++) if (enemies[i].type === 'boss') return enemies[i];
+    return null;
+  }
 
   // =========================================================
   //  SCORE / HUD / OVERLAY
@@ -617,6 +705,25 @@
     elBomb.textContent = String(player ? player.bombsMax : 1);
     elSpeed.textContent = String(player ? Math.round((player.speed - BASE_SPEED) / STEP_SPEED) + 1 : 1);
     elZombie.textContent = String(remainingEnemies());
+  }
+  function updateBossHud() {
+    if (!elBossHud) return;
+    var b = getBoss();
+    if (!b || !b.alive || b.hp <= 0) {
+      elBossHud.classList.add('hidden');
+      elBossHud.classList.remove('rage', 'hit');
+      return;
+    }
+    elBossHud.classList.remove('hidden');
+    elBossHud.classList.toggle('rage', !!b.rage);
+    elBossHpFill.style.width = Math.max(0, Math.round(b.hp / b.maxHp * 100)) + '%';
+    elBossHpText.textContent = 'HP ' + Math.max(0, b.hp) + '/' + b.maxHp + (b.rage ? ' ⚠怒り' : '');
+  }
+  function bossHudHitFlash() {
+    if (!elBossHud) return;
+    elBossHud.classList.remove('hit');
+    void elBossHud.offsetWidth;
+    elBossHud.classList.add('hit');
   }
 
   var ZOMBIE_SVG = ''
@@ -798,6 +905,7 @@
         + '<li>💣 <b>ボム</b>を置いて <i>ゾンビFUMIYA</i> を爆破せよ！</li>'
         + '<li>🧱 ブロックを壊すと <b>🔥火力</b> / <b>💣ボム数</b> / <b>👟スピード</b> が手に入る</li>'
         + '<li>🚪 ゲートは <i>ゾンビFUMIYA 全滅</i> まで開かない。<br>全滅させてゲートに入れば ステージクリア！</li>'
+        + '<li>👑 3の倍数ステージには <i>大魔王FUMIYA</i> が出現！<br>爆風でHPを削って撃破せよ（怒ったら毒ガス注意）</li>'
         + '<li>🕹 左の十字キーで移動 ／ 右の赤い <b>BOMB</b> で設置</li>'
         + '<li>⌨️ PC：矢印キー・WASD で移動 ／ SPACE でボム</li>'
         + '<li>💀 残機は3。焼け死ぬと1ミス（復活後は無敵）</li>'
@@ -875,7 +983,7 @@
     player.x = 1.5; player.y = 1.5; player.facing = { x: 0, y: 1 };
     player.invincible = 2.6; player.moving = false; player.lastAxis = null; player.lastMoveT = -10;
     player.turnAxis = null; player.turnTravel = null;
-    bombs = []; flames = [];
+    bombs = []; flames = []; poisons = [];
     setState('playing');
     Sound.ready();
   }
@@ -884,7 +992,7 @@
     lastBonus = 500 + G.stage * 100;
     addScore(lastBonus);
     Sound.fanfare();
-    bombs = []; flames = [];
+    bombs = []; flames = []; poisons = []; bossDeath = null;
     spawnRing(gate.x + 0.5, gate.y + 0.5, '#7df25a');
     spawnSparks(gate.x + 0.5, gate.y + 0.5, 22, '#b7ffb0');
   }
@@ -1080,7 +1188,7 @@
     Sound.hit();
     spawnSparks(player.x, player.y, 14, '#ff6b6b');
     spawnRing(player.x, player.y, '#ff4757');
-    bombs = []; flames = [];
+    bombs = []; flames = []; poisons = [];
     setState('dying');
   }
   function checkPickups() {
@@ -1153,7 +1261,7 @@
       spawnSparks(x + 0.5, y + 0.5, 12, '#7df25a');
     } else {
       var type = brickItems[key];
-      if (!type && Math.random() < 0.16) type = ['fire', 'bomb', 'speed'][Math.floor(Math.random() * 3)];
+      if (!type && Math.random() < (isBossStage(G.stage) ? 0.26 : 0.16)) type = ['fire', 'bomb', 'speed'][Math.floor(Math.random() * 3)];
       if (type) {
         items.push({ x: x, y: y, type: type, age: 0 });
         delete brickItems[key];
@@ -1174,7 +1282,8 @@
   var ZOMBIE_LINES = {
     normal: ['ウゥ…フミヤ…', 'ウゥ…', 'オデ…フミヤ…', 'フミヤ…マテ…'],
     dash: ['ダッシュ…フミヤ！', 'マテーッ！', 'フミヤダーッ！'],
-    chaser: ['見ツケタ…フミヤ…', 'ニゲルナ…フミヤ…', 'オマエモ…ゾンビ…']
+    chaser: ['見ツケタ…フミヤ…', 'ニゲルナ…フミヤ…', 'オマエモ…ゾンビ…'],
+    boss: ['グギャァァ！', 'オデ…大魔王…フミヤ…', 'ケシテ…ヤル…フミヤ…']
   };
   function enemyDecide(e) {
     var tx = tileOf(e.x), ty = tileOf(e.y);
@@ -1220,6 +1329,7 @@
     e.ty = ty + 0.5 + e.dir.y;
   }
   function updateEnemy(e, dt) {
+    if (e.type === 'boss') { updateBoss(e, dt); return; }
     if (e.dying) return;
     if (!e.alive) return;
     if (e.bubble) {
@@ -1296,6 +1406,281 @@
   }
 
   // =========================================================
+  //  GIANT BOSS "大魔王FUMIYA" (every 3rd stage)
+  // =========================================================
+  function bossCanEnter(tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return false;
+    var t = grid[ty][tx];
+    if (t === T.WALL) return false;           // indestructible walls block it
+    if (bombAt(tx, ty)) return false;         // bombs block it too
+    return true;                              // bricks can be smashed through
+  }
+  function bossPathDir(sx, sy, px, py) {
+    if (sx === px && sy === py) return null;
+    var q = [{ x: sx, y: sy }];
+    var seen = {}, prev = {};
+    var keyOf = function (x, y) { return x + ',' + y; };
+    seen[keyOf(sx, sy)] = true;
+    var found = false, qi = 0;
+    while (qi < q.length) {
+      var cur = q[qi++];
+      if (cur.x === px && cur.y === py) { found = true; break; }
+      for (var i = 0; i < DIR_LIST.length; i++) {
+        var nx = cur.x + DIR_LIST[i].x, ny = cur.y + DIR_LIST[i].y;
+        var k = keyOf(nx, ny);
+        if (seen[k]) continue;
+        if (!bossCanEnter(nx, ny)) continue;
+        seen[k] = true;
+        prev[k] = cur;
+        q.push({ x: nx, y: ny });
+      }
+    }
+    if (!found) return null;
+    var cx = px, cy = py;
+    while (true) {
+      var pv = prev[keyOf(cx, cy)];
+      if (!pv) return null;
+      if (pv.x === sx && pv.y === sy) return { x: cx - sx, y: cy - sy };
+      cx = pv.x; cy = pv.y;
+    }
+  }
+  function bossDecide(e) {
+    var tx = tileOf(e.x), ty = tileOf(e.y);
+    var px = tileOf(player.x), py = tileOf(player.y);
+    var dir = bossPathDir(tx, ty, px, py);
+    if (!dir || (dir.x === 0 && dir.y === 0)) {
+      // fallback: greedy pick among reachable neighbours
+      var valid = [];
+      for (var i = 0; i < DIR_LIST.length; i++) {
+        var d = DIR_LIST[i];
+        if (bossCanEnter(tx + d.x, ty + d.y)) valid.push(d);
+      }
+      if (!valid.length) {
+        e.dir = { x: 0, y: 0 }; e.tx = tx + 0.5; e.ty = ty + 0.5; e.stuckT = 0.22;
+        return;
+      }
+      var best = valid[0], bestD = 1e9;
+      for (i = 0; i < valid.length; i++) {
+        var c = valid[i];
+        var dd = Math.abs(tx + c.x - px) + Math.abs(ty + c.y - py) + Math.random() * 0.4;
+        if (dd < bestD) { bestD = dd; best = c; }
+      }
+      dir = best;
+    }
+    e.dir = dir;
+    e.tx = tx + 0.5 + dir.x;
+    e.ty = ty + 0.5 + dir.y;
+    // giant boss smashes bricks in its way
+    var bx = tx + dir.x, by = ty + dir.y;
+    if (bx >= 0 && by >= 0 && bx < COLS && by < ROWS && grid[by][bx] === T.BRICK) {
+      destroyBrick(bx, by);
+      G.shake = Math.max(G.shake, 0.14);
+      spawnSmoke(bx + 0.5, by + 0.5, 4);
+    }
+  }
+  function updateBoss(e, dt) {
+    if (e.dying || !e.alive) return;
+    if (e.invincibleT > 0) e.invincibleT -= dt;
+
+    if (e.bubble) {
+      e.bubble.t -= dt;
+      if (e.bubble.t <= 0) e.bubble = null;
+    } else {
+      e.bubbleCool -= dt;
+      if (e.bubbleCool <= 0) {
+        e.bubbleCool = 3.6 + Math.random() * 3.2;
+        var lines = ZOMBIE_LINES.boss;
+        e.bubble = { text: lines[Math.floor(Math.random() * lines.length)], t: 2.1, life: 2.1 };
+      }
+    }
+
+    if (e.rage && G.state === 'playing') {
+      e.attackT -= dt;
+      if (e.attackT <= 0) {
+        bossRageAttack(e);
+        e.attackT = 4.8 + Math.random() * 1.2;
+      }
+    }
+
+    if (e.dir.x === 0 && e.dir.y === 0) {
+      e.stuckT -= dt;
+      if (e.stuckT <= 0) bossDecide(e);
+      if (e.dir.x === 0 && e.dir.y === 0) return;
+    }
+    var spd = e.speed * (e.rage ? 1.38 : 1);
+    var step = spd * dt;
+    var guard = 0;
+    while (step > 0 && e.alive && !e.dying && guard < 8) {
+      guard++;
+      var rem = Math.abs(e.tx - e.x) + Math.abs(e.ty - e.y);
+      if (rem < 1e-6) {
+        e.x = e.tx; e.y = e.ty;
+        bossDecide(e);
+        if (e.dir.x === 0 && e.dir.y === 0) break;
+        continue;
+      }
+      var use = Math.min(step, rem);
+      e.x += e.dir.x * use; e.y += e.dir.y * use; step -= use;
+      if (use >= rem - 1e-9) {
+        e.x = e.tx; e.y = e.ty;
+        bossDecide(e);
+        if (e.dir.x === 0 && e.dir.y === 0) break;
+      }
+    }
+  }
+  // boss body is huge: any flame tile overlapping its body hits it
+  function bossFlameAt(e) {
+    var r = 0.62;
+    var x0 = tileOf(e.x - r), x1 = tileOf(e.x + r);
+    var y0 = tileOf(e.y - r), y1 = tileOf(e.y + r);
+    for (var ty = y0; ty <= y1; ty++) {
+      for (var tx = x0; tx <= x1; tx++) {
+        var f = flameAt(tx, ty, true);
+        if (f) return f;
+      }
+    }
+    return null;
+  }
+  function hitBoss(e, f) {
+    if (!e.alive || e.dying || e.invincibleT > 0) return;
+    e.hp -= 1;
+    e.invincibleT = 0.9;
+    G.shake = Math.max(G.shake, 0.34);
+    G.flash = Math.max(G.flash, 0.55); G.flashColor = '255,60,60';
+    Sound.bossHit();
+    popup(e.x, e.y - 1.9, 'グギャァァ！', '#ff5a5a', 0.4, 1.35);
+    spawnGoo(e.x, e.y);
+    spawnSparks(e.x, e.y, 16, '#ff9b6b');
+    spawnRing(e.x, e.y, '#ff5a5a');
+    if (e.hp <= 0) {
+      killBoss(e, f);
+      return;
+    }
+    if (!e.rage && e.hp <= Math.ceil(e.maxHp / 2)) enterRage(e);
+    updateBossHud();
+    bossHudHitFlash();
+  }
+  function enterRage(e) {
+    e.rage = true;
+    e.attackT = 1.8;
+    e.speed += 0.25;
+    G.shake = Math.max(G.shake, 0.3);
+    G.flash = Math.max(G.flash, 0.5); G.flashColor = '255,60,40';
+    Sound.bossRoar();
+    popup(e.x, e.y - 2.25, '大魔王 怒りモード！！', '#ff5a5a', 0.33, 1.8);
+    spawnRing(e.x, e.y, '#ff5a5a');
+    spawnRing(e.x, e.y, '#c08cff');
+    updateBossHud();
+  }
+  function summonMinion(e) {
+    var tx = tileOf(e.x), ty = tileOf(e.y);
+    var opts = [];
+    for (var i = 0; i < DIR_LIST.length; i++) {
+      var d = DIR_LIST[i];
+      var nx = tx + d.x, ny = ty + d.y;
+      if (nx < 1 || ny < 1 || nx >= COLS - 1 || ny >= ROWS - 1) continue;
+      if (grid[ny][nx] !== T.FLOOR) continue;
+      if (bombAt(nx, ny) || flameAt(nx, ny, true)) continue;
+      if (nx === tileOf(player.x) && ny === tileOf(player.y)) continue;
+      opts.push({ x: nx, y: ny });
+    }
+    if (!opts.length) return false;
+    var c = opts[Math.floor(Math.random() * opts.length)];
+    var t = Math.random() < 0.5 ? 'normal' : 'dash';
+    var m = makeEnemy(t, c.x + 0.5, c.y + 0.5);
+    m.summoned = true;
+    enemies.push(m);
+    popup(c.x + 0.5, c.y - 0.35, 'FUMIYA 召喚！', '#9be15d', 0.27, 1.45);
+    spawnSmoke(c.x + 0.5, c.y + 0.5, 8);
+    spawnGoo(c.x + 0.5, c.y + 0.5);
+    Sound.summon();
+    updateHUD();
+    return true;
+  }
+  function bossRageAttack(e) {
+    if (G.state !== 'playing') return;
+    e.attackCount++;
+    var minions = 0;
+    for (var i = 0; i < enemies.length; i++) {
+      if (enemies[i] !== e && enemies[i].alive && enemies[i].type !== 'boss') minions++;
+    }
+    // alternate: summon a minion (up to 2 on field) / telegraphed poison gas around the boss
+    var doSummon = (e.attackCount % 2 === 0) && minions < 2;
+    if (doSummon && summonMinion(e)) return;
+
+    var radius = (e.attackCount % 3 === 0) ? 2 : 1;
+    var tx = tileOf(e.x), ty = tileOf(e.y);
+    for (var dy = -radius; dy <= radius; dy++) {
+      for (var dx = -radius; dx <= radius; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) > radius) continue;
+        var nx = tx + dx, ny = ty + dy;
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        if (grid[ny][nx] === T.WALL) continue;
+        poisons.push({ x: nx, y: ny, t: 0, warnDur: 1.25, gasDur: 1.15, phase: 'warn' });
+      }
+    }
+    popup(e.x, e.y - 2.25, '毒ガス警報！', '#c08cff', 0.32, 1.5);
+    Sound.ready();
+  }
+  function killBoss(e, f) {
+    if (!e.alive) return;
+    e.alive = false;
+    e.hp = 0;
+    e.bubble = null;
+    e.invincibleT = 0;
+    e.dying = { t: 0, dx: 0, dy: 0, vx: 0, vy: 0, z: 0.02, vz: 2.8, rot: 0, vrot: 1.6 };
+    addScore(2000);
+    popup(e.x, e.y - 1.35, '+2000', '#ffe066', 0.5, 2.0);
+    popup(e.x, e.y - 0.55, '大魔王FUMIYA 撃破！！', '#ffd43b', 0.33, 2.0);
+    // gate opens at once, even if minions are still around
+    gateForced = true;
+    player.invincible = Math.max(player.invincible, 1.9);
+    G.shake = Math.max(G.shake, 0.55);
+    G.flash = Math.max(G.flash, 0.95); G.flashColor = '255,230,160';
+    Sound.bossDie();
+    spawnGoo(e.x, e.y); spawnGoo(e.x, e.y);
+    spawnSparks(e.x, e.y, 28, '#ffe066');
+    spawnRing(e.x, e.y, '#ffe066');
+    spawnRing(e.x, e.y, '#ff5a5a');
+    // the crown is blown off
+    particles.push({
+      type: 'crown', x: e.x, y: e.y - 1.25,
+      vx: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 0.8), vy: -4.4,
+      g: 8.5, drag: 0, life: 1.9, maxLife: 1.9, rot: -0.3, vrot: (Math.random() < 0.5 ? -1 : 1) * 7
+    });
+    // chain explosions
+    bossDeath = { t: 0, x: e.x, y: e.y, n: 0, minionsCleared: false };
+    updateBossHud();
+  }
+  function updateBossDeath(dt) {
+    bossDeath.t += dt;
+    var total = 10, stepT = 0.11;
+    while (bossDeath.n < total && bossDeath.t >= bossDeath.n * stepT) {
+      var k = bossDeath.n++;
+      var ang = k * 0.94 + 0.5;
+      var rad = 0.35 + k * 0.24;
+      var ex = clamp(Math.round(bossDeath.x + Math.cos(ang) * rad), 1, COLS - 2);
+      var ey = clamp(Math.round(bossDeath.y + Math.sin(ang) * rad), 1, ROWS - 2);
+      if (grid[ey][ex] === T.WALL) { ex = clamp(tileOf(bossDeath.x), 1, COLS - 2); ey = clamp(tileOf(bossDeath.y), 1, ROWS - 2); }
+      if (grid[ey][ex] === T.BRICK) destroyBrick(ex, ey);
+      addFlame(ex, ey, 'c', 0, null, ex, ey);
+      G.shake = Math.max(G.shake, 0.2);
+      Sound.explode();
+      spawnRing(ex + 0.5, ey + 0.5, k % 2 ? '#ff6b6b' : '#ffe066');
+      spawnSmoke(ex + 0.5, ey + 0.5, 4);
+      spawnSparks(ex + 0.5, ey + 0.5, 8, k % 2 ? '#ff9f6b' : '#ffe066');
+    }
+    if (!bossDeath.minionsCleared && bossDeath.t >= 0.28) {
+      bossDeath.minionsCleared = true;
+      for (var i = 0; i < enemies.length; i++) {
+        var me = enemies[i];
+        if (me.type !== 'boss' && me.alive && !me.dying) killEnemy(me, { ox: bossDeath.x - 0.5, oy: bossDeath.y - 0.5 });
+      }
+    }
+    if (bossDeath.t >= 1.7) bossDeath = null;
+  }
+
+  // =========================================================
   //  MAIN GAME UPDATE
   // =========================================================
   function updateGame(dt) {
@@ -1322,6 +1707,15 @@
       if (flames[i].t >= flames[i].life) flames.splice(i, 1);
     }
 
+    // poison gas zones (boss rage attack)
+    for (i = poisons.length - 1; i >= 0; i--) {
+      var pz = poisons[i];
+      pz.t += dt;
+      if (pz.phase === 'warn' && pz.t >= pz.warnDur) { pz.phase = 'gas'; pz.t = 0; Sound.gas(); }
+      else if (pz.phase === 'gas' && pz.t >= pz.gasDur) poisons.splice(i, 1);
+    }
+    if (bossDeath) updateBossDeath(dt);
+
     for (i = 0; i < enemies.length; i++) updateEnemy(enemies[i], dt);
     for (i = 0; i < items.length; i++) items[i].age += dt;
 
@@ -1331,8 +1725,15 @@
     for (i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (!e.alive || e.dying) continue;
-      var f = flameAt(tileOf(e.x), tileOf(e.y), true);
-      if (f) killEnemy(e, f);
+      if (e.type === 'boss') {
+        if (e.invincibleT <= 0) {
+          var bf = bossFlameAt(e);
+          if (bf) hitBoss(e, bf);
+        }
+      } else {
+        var f = flameAt(tileOf(e.x), tileOf(e.y), true);
+        if (f) killEnemy(e, f);
+      }
     }
 
     checkPickups();
@@ -1341,21 +1742,27 @@
     if (player.invincible > 0) player.invincible -= dt;
     if (player.invincible <= 0) {
       if (flameAt(tileOf(player.x), tileOf(player.y), true)) { hitPlayer(); return; }
+      var ptx = tileOf(player.x), pty = tileOf(player.y);
+      for (i = 0; i < poisons.length; i++) {
+        var pz2 = poisons[i];
+        if (pz2.phase === 'gas' && pz2.x === ptx && pz2.y === pty) { hitPlayer(); return; }
+      }
       for (i = 0; i < enemies.length; i++) {
         var en = enemies[i];
         if (!en.alive || en.dying) continue;
         var ddx = en.x - player.x, ddy = en.y - player.y;
-        if (ddx * ddx + ddy * ddy < 0.34) { hitPlayer(); return; }
+        var hitLim = en.type === 'boss' ? 0.75 : 0.34;
+        if (ddx * ddx + ddy * ddy < hitLim) { hitPlayer(); return; }
       }
     }
 
     // exit gate
     if (gate && gate.revealed) {
       if (tileOf(player.x) === gate.x && tileOf(player.y) === gate.y) {
-        if (remainingEnemies() === 0) { stageClear(); return; }
+        if (gateUnlocked()) { stageClear(); return; }
         if (G.time - lastGateHint > 2.6) {
           lastGateHint = G.time;
-          popup(player.x, player.y - 0.95, 'ゾンビFUMIYAを全滅させろ！', '#ffd43b', 0.23, 1.35);
+          popup(player.x, player.y - 0.95, isBossStage(G.stage) && getBoss() && getBoss().alive ? '大魔王FUMIYAを倒せ！' : 'ゾンビFUMIYAを全滅させろ！', '#ffd43b', 0.23, 1.35);
         }
       }
     }
@@ -1370,6 +1777,10 @@
     for (var i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (!e.alive) continue;
+      if (e.type === 'boss') {
+        popups.push({ x: e.x, y: e.y - 2.1, text: '👑 大魔王FUMIYA 参上！！', color: '#ff6b6b', size: 0.34, life: 1.9, t: -0.15 });
+        continue;
+      }
       var q = { x: e.x, y: e.y - 1.18, text: 'FUMIYA参上！', color: '#ffffff', size: 0.24, life: 1.45, t: -i * 0.13 };
       popups.push(q);
     }
@@ -1546,7 +1957,7 @@
   // =========================================================
   function drawGate(g, time) {
     var x = gate.x, y = gate.y;
-    var unlocked = remainingEnemies() === 0;
+    var unlocked = gateUnlocked();
     if (unlocked) {
       var gr = g.createRadialGradient(x + 0.5, y + 0.52, 0.08, x + 0.5, y + 0.52, 0.8);
       gr.addColorStop(0, 'rgba(110,255,210,0.4)'); gr.addColorStop(1, 'rgba(110,255,210,0)');
@@ -1806,8 +2217,320 @@
     dash: { hi: '#d9f794', mid: '#93cc50', lo: '#567f2a', edge: '#1d3014', eye: '#ff1414', eyeGlow: 'rgba(255,20,20,1)', shirtA: '#8f4b5e', shirtB: '#5c2c40' },
     chaser: { hi: '#bcf2df', mid: '#79c0a8', lo: '#3d7a68', edge: '#122e27', eye: '#c66bff', eyeGlow: 'rgba(198,107,255,0.95)', shirtA: '#5c5c8f', shirtB: '#34345e' }
   };
+  var ZS_BOSS = {
+    hi: '#d3e27e', mid: '#86a348', lo: '#4c6424', edge: '#1a2412',
+    eye: '#ff2a1a', eyeGlow: 'rgba(255,42,26,1)', shirtA: '#5e3d74', shirtB: '#2c1c40'
+  };
+
+  function drawCrownShape(g, s) {
+    g.save();
+    g.scale(s, s);
+    g.lineJoin = 'round';
+    var cg = g.createLinearGradient(0, -0.46, 0, 0.34);
+    cg.addColorStop(0, '#fff6c2'); cg.addColorStop(0.45, '#ffd23f'); cg.addColorStop(1, '#9a5e06');
+    g.beginPath();
+    g.moveTo(-0.42, 0.26); g.lineTo(-0.5, -0.26); g.lineTo(-0.24, 0.0); g.lineTo(0, -0.42);
+    g.lineTo(0.24, 0.0); g.lineTo(0.5, -0.26); g.lineTo(0.42, 0.26); g.closePath();
+    g.fillStyle = cg; g.fill();
+    g.lineWidth = 0.07; g.strokeStyle = '#3a1a00'; g.stroke();
+    rrFill(g, -0.45, 0.15, 0.9, 0.17, 0.05, '#e0a51c', '#3a1a00', 0.06);
+    circle(g, -0.5, -0.26, 0.075); g.fillStyle = '#ffe066'; g.fill(); g.lineWidth = 0.05; g.strokeStyle = '#3a1a00'; g.stroke();
+    circle(g, 0, -0.42, 0.085); g.fillStyle = '#ffe066'; g.fill(); g.stroke();
+    circle(g, 0.5, -0.26, 0.075); g.fillStyle = '#ffe066'; g.fill(); g.stroke();
+    circle(g, -0.2, 0.235, 0.055); g.fillStyle = '#ff3b3b'; g.fill(); g.strokeStyle = 'rgba(40,10,0,0.8)'; g.lineWidth = 0.03; g.stroke();
+    circle(g, 0, 0.235, 0.065); g.fillStyle = '#3ee6ff'; g.fill(); g.stroke();
+    circle(g, 0.2, 0.235, 0.055); g.fillStyle = '#ff3b3b'; g.fill(); g.stroke();
+    g.restore();
+  }
+
+  // ---- GIANT BOSS: 大魔王FUMIYA (fat, filthy, crowned, 1.9x size) ----
+  function drawBoss(g, e, time) {
+    var col = ZS_BOSS;
+    var dying = !!e.dying;
+    var rage = !!e.rage;
+    var inv = e.invincibleT > 0;
+
+    if (!dying) {
+      // ---- poisonous purple-green aura ----
+      var pulse = 0.5 + 0.5 * Math.sin(time * 4.2 + e.phase);
+      var auraR = 1.42 + 0.14 * pulse;
+      var ag = g.createRadialGradient(e.x, e.y + 0.1, 0.25, e.x, e.y + 0.1, auraR);
+      if (rage) {
+        ag.addColorStop(0, 'rgba(255,50,40,' + (0.36 + 0.12 * pulse) + ')');
+        ag.addColorStop(0.55, 'rgba(200,40,120,0.22)');
+        ag.addColorStop(1, 'rgba(120,20,80,0)');
+      } else {
+        ag.addColorStop(0, 'rgba(140,255,90,' + (0.26 + 0.08 * pulse) + ')');
+        ag.addColorStop(0.55, 'rgba(150,70,230,0.22)');
+        ag.addColorStop(1, 'rgba(90,20,170,0)');
+      }
+      g.fillStyle = ag; g.beginPath(); g.arc(e.x, e.y + 0.1, auraR, 0, Math.PI * 2); g.fill();
+
+      // rotating toxic ring at the feet
+      g.save();
+      g.strokeStyle = rage ? 'rgba(255,96,70,0.6)' : 'rgba(160,96,255,0.6)';
+      g.lineWidth = 0.07;
+      g.setLineDash([0.2, 0.13]); g.lineDashOffset = -time * 0.6;
+      ell(g, e.x, e.y + 0.7, 0.98, 0.3); g.stroke();
+      g.restore();
+
+      // rising toxic wisps (purple & green)
+      for (var w = 0; w < 6; w++) {
+        var wa = time * 1.25 + w * 1.047 + e.phase;
+        var wx = e.x + Math.cos(wa) * (0.8 + 0.14 * Math.sin(wa * 2.3));
+        var wy = e.y + 0.5 - ((time * 0.55 + w * 0.23) % 1) * 1.9;
+        var wg = 0.15 + 0.06 * Math.sin(time * 5 + w);
+        g.fillStyle = rage ? 'rgba(255,70,60,0.22)' : (w % 2 ? 'rgba(150,255,90,0.22)' : 'rgba(170,90,255,0.22)');
+        circle(g, wx, wy, wg); g.fill();
+      }
+
+      // shadow
+      g.fillStyle = 'rgba(0,0,0,0.48)';
+      ell(g, e.x, e.y + 0.72, 0.88, 0.25); g.fill();
+    }
+
+    var BS = BOSS_SCALE;
+    g.save();
+    if (inv && !dying && Math.floor(time * 20) % 2 === 0) g.globalAlpha = 0.4;
+    var facingLeft = false;
+    if (dying) {
+      var d = e.dying;
+      var dp = clamp(d.t / 1.05, 0, 1);
+      g.translate(e.x + d.dx, e.y + d.dy - d.z);
+      g.rotate(d.rot);
+      g.scale(BS * (1 - dp * 0.4), BS * (1 - dp * 0.4));
+      g.globalAlpha = (inv && Math.floor(time * 20) % 2 === 0 ? 0.4 : 1) * (1 - dp * dp);
+    } else {
+      g.translate(e.x, e.y);
+      var wob = Math.sin(time * 4.4 + e.phase);
+      g.rotate(wob * 0.05);
+      var bob = Math.abs(Math.sin(time * 6.4 + e.phase)) * 0.03;
+      g.translate(0, -bob);
+      facingLeft = !!(e.dir && e.dir.x < 0);
+      g.scale(facingLeft ? -BS : BS, BS);
+    }
+    var wob2 = Math.sin(time * 4.4 + e.phase);
+    var legSwing = wob2 * 0.03;
+
+    // ---- feet + ragged trouser cuffs ----
+    g.fillStyle = col.lo; g.strokeStyle = col.edge; g.lineWidth = 0.03;
+    ell(g, -0.18, 0.42 + legSwing, 0.14, 0.08); g.fill(); g.stroke();
+    ell(g, 0.18, 0.42 - legSwing, 0.14, 0.08); g.fill(); g.stroke();
+    rrFill(g, -0.30, 0.28, 0.23, 0.15, 0.05, '#342a4e', '#171028', 0.03);
+    rrFill(g, 0.07, 0.28, 0.23, 0.15, 0.05, '#342a4e', '#171028', 0.03);
+
+    // ---- thick arms behind the belly ----
+    var armA = Math.sin(time * 5.8 + e.phase) * 0.07;
+    g.lineCap = 'round';
+    g.strokeStyle = col.edge; g.lineWidth = 0.2;
+    g.beginPath(); g.moveTo(-0.35, -0.15); g.quadraticCurveTo(-0.56, -0.04 + armA, -0.5, 0.14 + armA); g.stroke();
+    g.beginPath(); g.moveTo(0.35, -0.15); g.quadraticCurveTo(0.56, -0.04 - armA, 0.5, 0.14 - armA); g.stroke();
+    g.strokeStyle = col.mid; g.lineWidth = 0.13;
+    g.beginPath(); g.moveTo(-0.35, -0.15); g.quadraticCurveTo(-0.56, -0.04 + armA, -0.5, 0.14 + armA); g.stroke();
+    g.beginPath(); g.moveTo(0.35, -0.15); g.quadraticCurveTo(0.56, -0.04 - armA, 0.5, 0.14 - armA); g.stroke();
+    circle(g, -0.5, 0.16 + armA, 0.09); g.fillStyle = col.mid; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
+    circle(g, 0.5, 0.16 - armA, 0.09); g.fillStyle = col.mid; g.fill(); g.stroke();
+
+    // ---- hanging lower belly roll (spilling out) ----
+    ell(g, 0, 0.33, 0.47, 0.24); g.fillStyle = col.edge; g.fill();
+    var sg2 = g.createRadialGradient(-0.12, 0.28, 0.03, 0, 0.36, 0.5);
+    sg2.addColorStop(0, col.mid); sg2.addColorStop(1, col.lo);
+    ell(g, 0, 0.33, 0.44, 0.215); g.fillStyle = sg2; g.fill();
+
+    // ---- SUPER MASSIVE BELLY ----
+    ell(g, 0, 0.08, 0.55, 0.44); g.fillStyle = col.edge; g.fill();
+    var bg = g.createRadialGradient(-0.15, -0.06, 0.03, 0, 0.08, 0.56);
+    bg.addColorStop(0, col.hi); bg.addColorStop(0.55, col.mid); bg.addColorStop(1, col.lo);
+    ell(g, 0, 0.08, 0.52, 0.41); g.fillStyle = bg; g.fill();
+
+    // green-brown mold / rot spots all over the belly
+    var rp = [
+      [-0.27, 0.17, 0.115, 0.08, 0.3], [0.22, 0.22, 0.10, 0.07, -0.4], [0.31, 0.03, 0.08, 0.055, 0.6],
+      [-0.08, 0.31, 0.085, 0.05, 0.1], [-0.36, 0.0, 0.065, 0.05, -0.2], [0.1, -0.14, 0.075, 0.05, 0.35],
+      [-0.16, -0.2, 0.06, 0.04, -0.3], [0.02, 0.18, 0.06, 0.042, 0.9]
+    ];
+    for (var i = 0; i < rp.length; i++) {
+      var q = rp[i];
+      ell(g, q[0], q[1], q[2], q[3], q[4]);
+      g.fillStyle = i % 3 === 0 ? 'rgba(88,104,30,0.94)' : (i % 3 === 1 ? 'rgba(58,74,20,0.9)' : 'rgba(104,78,30,0.9)');
+      g.fill();
+      ell(g, q[0] + 0.014, q[1] - 0.01, q[2] * 0.45, q[3] * 0.45, q[4]);
+      g.fillStyle = i % 2 ? 'rgba(150,150,62,0.55)' : 'rgba(120,140,50,0.5)';
+      g.fill();
+    }
+    // sickly yellow-green infection patch
+    ell(g, 0.1, -0.05, 0.095, 0.06, -0.3); g.fillStyle = 'rgba(196,210,86,0.75)'; g.fill();
+    ell(g, -0.13, 0.03, 0.06, 0.036, 0.4); g.fillStyle = 'rgba(196,210,86,0.5)'; g.fill();
+    // stitches / scar
+    g.strokeStyle = 'rgba(40,24,14,0.8)'; g.lineWidth = 0.03; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-0.33, 0.0); g.lineTo(-0.19, 0.04); g.stroke();
+    g.beginPath(); g.moveTo(-0.3, -0.05); g.lineTo(-0.29, 0.09); g.stroke();
+    g.beginPath(); g.moveTo(-0.235, -0.02); g.lineTo(-0.225, 0.1); g.stroke();
+    // navel
+    g.strokeStyle = 'rgba(30,44,18,0.85)'; g.lineWidth = 0.042;
+    g.beginPath(); g.arc(0.03, 0.2, 0.07, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    // belly hair
+    g.lineWidth = 0.022; g.strokeStyle = 'rgba(30,44,18,0.62)';
+    g.beginPath(); g.moveTo(0.03, 0.31); g.lineTo(0.06, 0.375); g.stroke();
+    g.beginPath(); g.moveTo(-0.03, 0.3); g.lineTo(-0.04, 0.365); g.stroke();
+    g.beginPath(); g.moveTo(0.1, 0.285); g.lineTo(0.11, 0.345); g.stroke();
+    // belly shine
+    ell(g, -0.2, -0.02, 0.155, 0.09, -0.5); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fill();
+
+    // ---- torn shirt riding up over the huge belly ----
+    g.beginPath();
+    g.moveTo(-0.44, -0.06);
+    g.lineTo(-0.45, -0.19);
+    g.quadraticCurveTo(-0.38, -0.4, -0.13, -0.34);
+    g.quadraticCurveTo(0.02, -0.31, 0.15, -0.34);
+    g.quadraticCurveTo(0.38, -0.39, 0.45, -0.19);
+    g.lineTo(0.44, -0.06);
+    g.lineTo(0.35, -0.13); g.lineTo(0.28, -0.035); g.lineTo(0.19, -0.11); g.lineTo(0.1, -0.02);
+    g.lineTo(0.01, -0.1); g.lineTo(-0.09, -0.025); g.lineTo(-0.18, -0.11); g.lineTo(-0.28, -0.035); g.lineTo(-0.36, -0.12);
+    g.closePath();
+    var sg = g.createLinearGradient(0, -0.38, 0, -0.02);
+    sg.addColorStop(0, col.shirtA); sg.addColorStop(1, col.shirtB);
+    g.fillStyle = sg; g.fill();
+    g.strokeStyle = 'rgba(20,14,34,0.92)'; g.lineWidth = 0.035; g.stroke();
+    // shirt stains
+    ell(g, -0.23, -0.22, 0.07, 0.04, 0.2); g.fillStyle = 'rgba(52,34,20,0.55)'; g.fill();
+    ell(g, 0.27, -0.19, 0.058, 0.034, -0.2); g.fillStyle = 'rgba(52,34,20,0.5)'; g.fill();
+    ell(g, 0.05, -0.27, 0.05, 0.03, 0.1); g.fillStyle = 'rgba(88,104,30,0.6)'; g.fill();
+    g.strokeStyle = 'rgba(230,220,200,0.75)'; g.lineWidth = 0.024;
+    g.beginPath(); g.moveTo(-0.09, -0.25); g.lineTo(-0.03, -0.3); g.stroke();
+    g.beginPath(); g.moveTo(-0.03, -0.25); g.lineTo(-0.09, -0.3); g.stroke();
+
+    // ---- chest name tag ----
+    g.save();
+    g.translate(0.0, -0.12); g.rotate(-0.06);
+    if (facingLeft) g.scale(-1, 1);
+    rrFill(g, -0.26, -0.1, 0.52, 0.2, 0.045, '#fffbe8', '#1c1208', 0.033);
+    drawFittedText(g, 'FUMIYA', 0, 0.0, 0.13, 0.46, '#d61f1f', 900, F_LATIN);
+    g.restore();
+
+    // ---- head ----
+    var hx = 0.01, hy = -0.44;
+    circle(g, hx - 0.21, hy + 0.02, 0.06); g.fillStyle = col.lo; g.fill(); g.lineWidth = 0.03; g.strokeStyle = col.edge; g.stroke();
+    circle(g, hx + 0.21, hy + 0.02, 0.06); g.fillStyle = col.lo; g.fill(); g.stroke();
+    circle(g, hx, hy, 0.225); g.fillStyle = col.edge; g.fill();
+    var hg = g.createRadialGradient(hx - 0.075, hy - 0.085, 0.02, hx, hy, 0.25);
+    hg.addColorStop(0, col.hi); hg.addColorStop(0.6, col.mid); hg.addColorStop(1, col.lo);
+    circle(g, hx, hy, 0.205); g.fillStyle = hg; g.fill();
+    // mold + wound on head
+    ell(g, hx + 0.12, hy - 0.1, 0.065, 0.046, 0.5); g.fillStyle = 'rgba(88,104,30,0.94)'; g.fill();
+    ell(g, hx + 0.125, hy - 0.105, 0.032, 0.022, 0.5); g.fillStyle = 'rgba(150,150,62,0.6)'; g.fill();
+    ell(g, hx - 0.13, hy + 0.075, 0.042, 0.03, -0.4); g.fillStyle = 'rgba(72,46,18,0.85)'; g.fill();
+    ell(g, hx - 0.04, hy - 0.15, 0.05, 0.032, 0.1); g.fillStyle = 'rgba(58,74,20,0.85)'; g.fill();
+    // hair strands
+    g.strokeStyle = '#1a1410'; g.lineWidth = 0.03; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 0.03, hy - 0.2); g.quadraticCurveTo(hx - 0.065, hy - 0.27, hx - 0.02, hy - 0.285); g.stroke();
+    g.beginPath(); g.moveTo(hx + 0.03, hy - 0.2); g.quadraticCurveTo(hx + 0.065, hy - 0.265, hx + 0.1, hy - 0.27); g.stroke();
+    g.beginPath(); g.moveTo(hx + 0.1, hy - 0.19); g.quadraticCurveTo(hx + 0.145, hy - 0.235, hx + 0.16, hy - 0.215); g.stroke();
+    // eyes (glowing red)
+    var blink = (Math.sin(time * 1.6 + e.phase) > 0.985) ? 0.15 : 1;
+    ell(g, hx - 0.08, hy + 0.0, 0.078, 0.085 * blink); g.fillStyle = '#f6f0bf'; g.fill(); g.lineWidth = 0.032; g.strokeStyle = col.edge; g.stroke();
+    ell(g, hx + 0.09, hy + 0.01, 0.056, 0.062 * blink); g.fillStyle = '#f6f0bf'; g.fill(); g.stroke();
+    g.save();
+    g.shadowColor = col.eyeGlow; g.shadowBlur = rage ? 0.26 : 0.18;
+    circle(g, hx - 0.072, hy + 0.01, 0.04); g.fillStyle = col.eye; g.fill();
+    circle(g, hx + 0.096, hy + 0.015, 0.03); g.fillStyle = col.eye; g.fill();
+    g.restore();
+    circle(g, hx - 0.072, hy + 0.005, 0.016); g.fillStyle = '#2a0505'; g.fill();
+    circle(g, hx + 0.096, hy + 0.01, 0.013); g.fillStyle = '#2a0505'; g.fill();
+    circle(g, hx - 0.085, hy - 0.005, 0.008); g.fillStyle = 'rgba(255,255,255,0.85)'; g.fill();
+    // angry brows
+    g.strokeStyle = col.edge; g.lineWidth = 0.045; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 0.17, hy - 0.075); g.lineTo(hx - 0.04, hy - 0.04); g.stroke();
+    g.beginPath(); g.moveTo(hx + 0.16, hy - 0.062); g.lineTo(hx + 0.045, hy - 0.032); g.stroke();
+    // mouth
+    ell(g, hx + 0.01, hy + 0.12, 0.1, 0.055); g.fillStyle = '#2a0c12'; g.fill(); g.lineWidth = 0.032; g.strokeStyle = col.edge; g.stroke();
+    rrFill(g, hx - 0.052, hy + 0.076, 0.035, 0.033, 0.008, '#f2edd0', null, 0);
+    rrFill(g, hx + 0.02, hy + 0.076, 0.035, 0.03, 0.008, '#f2edd0', null, 0);
+    ell(g, hx + 0.02, hy + 0.145, 0.05, 0.025); g.fillStyle = '#c4455a'; g.fill();
+
+    // ---- TONS OF DROOL ----
+    var dl1 = 0.16 + 0.11 * (0.5 + 0.5 * Math.sin(time * 2.0 + e.phase));
+    g.strokeStyle = 'rgba(196,244,148,0.95)'; g.lineWidth = 0.052; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx + 0.085, hy + 0.135); g.lineTo(hx + 0.085, hy + 0.135 + dl1); g.stroke();
+    circle(g, hx + 0.085, hy + 0.145 + dl1, 0.048); g.fillStyle = '#c9f59a'; g.fill();
+    var dl2 = 0.09 + 0.08 * (0.5 + 0.5 * Math.sin(time * 2.6 + 1.3 + e.phase));
+    g.lineWidth = 0.04;
+    g.beginPath(); g.moveTo(hx - 0.065, hy + 0.145); g.lineTo(hx - 0.065, hy + 0.145 + dl2); g.stroke();
+    circle(g, hx - 0.065, hy + 0.155 + dl2, 0.036); g.fillStyle = '#b9ea8a'; g.fill();
+    g.lineWidth = 0.034;
+    var dl3 = 0.06 + 0.06 * (0.5 + 0.5 * Math.sin(time * 3.1 + 2.2 + e.phase));
+    g.beginPath(); g.moveTo(hx + 0.155, hy + 0.1); g.lineTo(hx + 0.165, hy + 0.1 + dl3); g.stroke();
+    circle(g, hx + 0.165, hy + 0.105 + dl3, 0.03); g.fillStyle = '#c9f59a'; g.fill();
+    // drool puddle under the mouth
+    ell(g, 0.09, 0.44, 0.24, 0.06); g.fillStyle = 'rgba(170,235,120,0.55)'; g.fill();
+    ell(g, 0.06, 0.43, 0.12, 0.03); g.fillStyle = 'rgba(220,255,180,0.5)'; g.fill();
+
+    // rage red glow over the body
+    if (rage && !dying) {
+      ell(g, 0, 0.0, 0.62, 0.86); g.fillStyle = 'rgba(255,40,20,' + (0.14 + 0.08 * Math.sin(time * 9)) + ')'; g.fill();
+    }
+    g.restore();
+
+    // ---- world-space extras ----
+    if (!dying) {
+      // stink lines
+      g.save();
+      g.lineCap = 'round';
+      for (var k = 0; k < 2; k++) {
+        var side = k === 0 ? -1 : 1;
+        var bx = e.x + side * 0.72;
+        var phase = time * 2.2 + e.phase + k * 2.2;
+        for (var seg = 0; seg < 3; seg++) {
+          g.strokeStyle = 'rgba(155,225,93,' + (0.45 - seg * 0.13) + ')';
+          g.lineWidth = 0.055 - seg * 0.01;
+          g.beginPath();
+          for (var sIdx = seg * 4; sIdx <= seg * 4 + 4; sIdx++) {
+            var u = sIdx / 12;
+            var yy = e.y + 0.55 - u * 1.15;
+            var xx = bx + Math.sin(u * 13 + phase) * 0.07 + side * u * 0.2;
+            if (sIdx === seg * 4) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+          }
+          g.stroke();
+        }
+      }
+      g.restore();
+
+      // 4 flies buzzing around
+      for (k = 0; k < 4; k++) {
+        var ang = time * (3.8 + k * 0.75) * (k % 2 ? -1 : 1) + e.phase + k * 1.57;
+        var rad = 0.86 + 0.14 * Math.sin(ang * 2.3);
+        var fx = e.x + Math.cos(ang) * rad;
+        var fy = e.y - 0.2 + Math.sin(ang * 1.7) * (0.46 + k * 0.05);
+        var wf = (Math.sin(time * 50 + k) > 0) ? 0.054 : 0.02;
+        ell(g, fx - 0.046, fy - 0.04, wf, 0.028, -0.6); g.fillStyle = 'rgba(235,245,255,0.82)'; g.fill();
+        ell(g, fx + 0.046, fy - 0.04, wf, 0.028, 0.6); g.fill();
+        circle(g, fx, fy, 0.048); g.fillStyle = '#14101c'; g.fill();
+        circle(g, fx + 0.017, fy - 0.01, 0.014); g.fillStyle = '#ff5a5a'; g.fill();
+      }
+
+      // small diagonal demon crown on the head
+      g.save();
+      g.translate(e.x + 0.04, e.y - 1.1 + Math.sin(time * 3 + e.phase) * 0.025);
+      g.rotate(-0.27 + Math.sin(time * 2.6 + e.phase) * 0.06);
+      drawCrownShape(g, 0.48);
+      g.restore();
+
+      // 👑 大魔王FUMIYA red-gold label
+      var ly = Math.max(0.34, e.y - 1.63 + Math.sin(time * 3 + e.phase) * 0.025);
+      g.save();
+      g.translate(e.x, ly);
+      g.beginPath(); g.moveTo(-0.11, 0.18); g.lineTo(0, 0.3); g.lineTo(0.11, 0.18); g.closePath();
+      g.fillStyle = '#2a0508'; g.fill(); g.lineWidth = 0.045; g.strokeStyle = '#ffd43b'; g.lineJoin = 'round'; g.stroke();
+      pathRR(g, -1.24, -0.2, 2.48, 0.4, 0.13); g.fillStyle = 'rgba(28,4,8,0.9)'; g.fill();
+      g.lineWidth = 0.055; g.strokeStyle = '#ffd43b'; g.stroke();
+      pathRR(g, -1.17, -0.145, 2.34, 0.29, 0.095); g.lineWidth = 0.02; g.strokeStyle = '#c2181f'; g.stroke();
+      drawFittedText(g, '👑 大魔王FUMIYA', 0, 0.008, 0.3, 2.24, '#ffe066', 900, F_JP, '#6b0a0a', 0.075);
+      g.restore();
+    }
+  }
 
   function drawZombie(g, e, time) {
+    if (e.type === 'boss') { drawBoss(g, e, time); return; }
     var col = ZS[e.type] || ZS.normal;
     var dying = !!e.dying;
 
@@ -2026,7 +2749,7 @@
     var fade = b.t < 0.3 ? b.t / 0.3 : 1;
     g.save();
     g.globalAlpha = fade;
-    g.translate(e.x, Math.max(0.42, e.y - 1.4));
+    g.translate(e.x, Math.max(0.42, e.y - (e.type === 'boss' ? 2.25 : 1.4)));
     g.scale(pop, pop);
     g.save();
     g.scale(0.01, 0.01);
@@ -2154,6 +2877,46 @@
         g.strokeStyle = p.color; g.lineWidth = 0.07 * k + 0.02;
         g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.stroke();
         g.restore();
+      } else if (p.type === 'crown') {
+        g.save();
+        g.globalAlpha = k > 0.3 ? 1 : k / 0.3;
+        g.translate(p.x, p.y); g.rotate(p.rot);
+        drawCrownShape(g, 0.85);
+        g.restore();
+      }
+    }
+  }
+
+  function drawPoisonZones(g, time) {
+    for (var i = 0; i < poisons.length; i++) {
+      var z = poisons[i];
+      var cx = z.x + 0.5, cy = z.y + 0.5;
+      if (z.phase === 'warn') {
+        var p = clamp(z.t / z.warnDur, 0, 1);
+        var pul = 0.5 + 0.5 * Math.sin(time * 20 + z.x);
+        g.save();
+        pathRR(g, z.x + 0.06, z.y + 0.06, 0.88, 0.88, 0.14);
+        g.fillStyle = 'rgba(150,70,230,' + (0.1 + 0.18 * p) + ')'; g.fill();
+        g.lineWidth = 0.06; g.strokeStyle = 'rgba(190,255,90,' + (0.5 + 0.45 * pul) + ')';
+        g.setLineDash([0.16, 0.1]); g.lineDashOffset = -time * 1.4; g.stroke();
+        g.setLineDash([]);
+        drawText(g, '☠', cx, cy + 0.02, 0.46, 'rgba(210,140,255,' + (0.55 + 0.45 * pul) + ')', 900, F_JP, 'center', 'rgba(20,8,36,0.85)', 0.07);
+        g.restore();
+      } else {
+        var rem = 1 - clamp(z.t / z.gasDur, 0, 1);
+        var a = z.t < 0.14 ? z.t / 0.14 : (rem < 0.3 ? rem / 0.3 : 1);
+        g.save();
+        for (var b = 0; b < 4; b++) {
+          var ox = Math.sin(time * 2.6 + b * 1.9 + z.x) * 0.14;
+          var oy = Math.cos(time * 2.2 + b * 1.4 + z.y) * 0.12;
+          var rr = 0.34 + 0.07 * Math.sin(time * 4 + b * 1.7);
+          var pg = g.createRadialGradient(cx + ox, cy + oy, 0.02, cx + ox, cy + oy, rr);
+          pg.addColorStop(0, 'rgba(190,255,110,' + (0.5 * a) + ')');
+          pg.addColorStop(0.55, 'rgba(150,70,230,' + (0.34 * a) + ')');
+          pg.addColorStop(1, 'rgba(90,20,150,0)');
+          g.fillStyle = pg; g.beginPath(); g.arc(cx + ox, cy + oy, rr, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
       }
     }
   }
@@ -2191,8 +2954,9 @@
     g.fillStyle = 'rgba(255,212,59,0.85)';
     g.fillRect(-COLS / 2, -1.04, COLS, 0.05);
     g.fillRect(-COLS / 2, 0.99, COLS, 0.05);
+    var introSub = isBossStage(G.stage) ? '⚠ 大魔王FUMIYA あらわる！' : STAGE_SUBS[Math.min(STAGE_SUBS.length - 1, G.stage - 1)];
     drawText(g, 'STAGE ' + G.stage, 0, -0.42, 0.82, '#ffe066', 900, F_ARCADE, 'center', 'rgba(25,12,0,0.95)', 0.16);
-    drawText(g, STAGE_SUBS[Math.min(STAGE_SUBS.length - 1, G.stage - 1)], 0, 0.36, 0.34, '#ffffff', 900, F_JP, 'center', 'rgba(10,6,20,0.9)', 0.09);
+    drawText(g, introSub, 0, 0.36, 0.34, isBossStage(G.stage) ? '#ff7b7b' : '#ffffff', 900, F_JP, 'center', 'rgba(10,6,20,0.9)', 0.09);
     drawText(g, 'READY?', 0, 0.76, 0.3, '#7df25a', 900, F_ARCADE, 'center', 'rgba(6,26,4,0.9)', 0.1);
     g.restore();
   }
@@ -2234,6 +2998,7 @@
     }
     drawParticles(ctx);
     drawFlames(ctx, time);
+    drawPoisonZones(ctx, time);
     drawPopups(ctx, time);
     ctx.restore();
 
