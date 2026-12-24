@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060410">
+<meta name="description" content="ゲームセンターゴリラ（GAME CENTER GORILLA）— 幼児向け（1〜5さい）のやさしいゲーム4本と、小学生・みんな向けのアクションゲームを集めた無料アーケード。課金・広告なし、スマホもPCも対応、インストール不要！">
+<meta property="og:title" content="🦍 ゲームセンターゴリラ｜GAME CENTER GORILLA">
+<meta property="og:description" content="幼児向け（1〜5さい）のやさしいゲーム4本と、ゴリパパクエスト・ゴリパパボンバーなど、無料で遊べるゲームを集めたアーケード。スマホでもPCでもそのまま遊べる！">
+<meta property="og:type" content="website">
+<title>🦍 ゲームセンターゴリラ｜GAME CENTER GORILLA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦍</text></svg>">
+<style>
+:root{
+  --bg:#060410; --panel:#100c24; --panel-2:#0b0819;
+  --line:rgba(255,255,255,.10);
+  --cyan:#3ee6ff; --magenta:#ff4fd8; --gold:#ffd43b; --green:#7df25a; --purple:#9b6bff; --red:#ff4757;
+  --cream:#f8f5ff; --muted:#a9a2cb;
+  --pix:"Press Start 2P","Galmuri11",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --jp:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Jua",sans-serif;
+  --latin:"Arial Black","Segoe UI Black",Impact,"Helvetica Neue",Arial,"Hiragino Sans",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);color:var(--cream);font-family:var(--jp);
+  overflow-x:hidden;line-height:1.7;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;}
+img{max-width:100%;}
+
+/* ---------- BACKDROP ---------- */
+.bg{
+  position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(155,107,255,.30), transparent 62%),
+    radial-gradient(55% 45% at 85% 8%, rgba(62,230,255,.20), transparent 62%),
+    radial-gradient(70% 50% at 50% 100%, rgba(255,79,216,.16), transparent 66%),
+    #060410;
+}
+.bg .stars{
+  position:absolute;inset:0;opacity:.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 22% 42%, #9be9ff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 36% 12%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 49% 33%, #ffb6f1 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 63% 9%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 74% 38%, #9be9ff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 88% 16%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 94% 52%, #ffe58a 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 12% 68%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 82% 72%, #9be9ff 50%, transparent 52%);
+  animation:twinkle 6s ease-in-out infinite alternate;
+}
+.bg::after{
+  content:"";position:absolute;inset:0;
+  background:url("img/gorilla-bg.jpg") center 100% / cover no-repeat;
+  opacity:.07;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+}
+.floor{
+  position:fixed;left:-20%;right:-20%;bottom:-8vh;height:48vh;z-index:-2;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(62,230,255,.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62,230,255,.24) 1px, transparent 1px);
+  background-size:64px 64px;
+  transform:perspective(520px) rotateX(62deg);
+  transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,.95) 8%, transparent 90%);
+  mask-image:linear-gradient(to top, rgba(0,0,0,.95) 8%, transparent 90%);
+  animation:floorMove 5s linear infinite;
+}
+.scan{
+  position:fixed;inset:0;z-index:70;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.16) 0 1px, transparent 1px 4px);
+  opacity:.55;
+}
+.vignette{
+  position:fixed;inset:0;z-index:69;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+}
+
+/* ---------- LAYOUT ---------- */
+.wrap{width:min(1120px, 100% - 40px);margin-inline:auto;}
+@media (max-width:520px){ .wrap{width:min(1120px, 100% - 32px);} }
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;min-height:92svh;display:flex;align-items:center;
+  padding:calc(40px + env(safe-area-inset-top)) 0 72px;text-align:center;overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:url("img/gorilla-bg.jpg") center 68% / cover no-repeat;
+  opacity:.46;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.35) 0%, #000 20%, #000 52%, rgba(0,0,0,.35) 82%, transparent 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.35) 0%, #000 20%, #000 52%, rgba(0,0,0,.35) 82%, transparent 100%);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(62% 46% at 50% 46%, rgba(6,4,16,.62) 0%, rgba(6,4,16,.28) 58%, transparent 80%);
+}
+@media (max-width:520px){
+  .hero::before{background-position:center 62%;opacity:.5;}
+}
+.hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.hero-deco{
+  position:absolute;z-index:1;pointer-events:none;line-height:1;
+  font-size:clamp(34px,6vw,72px);
+  filter:drop-shadow(0 0 22px rgba(62,230,255,.5));
+  animation:bob 5s ease-in-out infinite;
+}
+.hero-deco.d1{left:4%;top:19%;}
+.hero-deco.d2{right:4%;top:23%;animation-delay:-2.4s;filter:drop-shadow(0 0 22px rgba(255,79,216,.5));}
+.hero-deco.d3{left:8%;bottom:16%;font-size:clamp(26px,4vw,48px);animation-delay:-1.2s;filter:drop-shadow(0 0 18px rgba(255,212,59,.5));}
+@media (max-width:520px){
+  .hero-deco.d1{top:12%;left:3%;}
+  .hero-deco.d2{top:14%;right:3%;}
+  .hero-deco.d3{display:none;}
+}
+
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 15px;border-radius:999px;
+  border:1px solid rgba(125,242,90,.5);background:rgba(125,242,90,.08);
+  color:#d3ffc2;font-size:13.5px;font-weight:800;letter-spacing:.08em;
+  box-shadow:0 0 22px rgba(125,242,90,.18);
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.6s ease-in-out infinite;}
+
+.logo{
+  margin:20px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-family:var(--latin);font-weight:900;line-height:1.04;
+}
+.logo-a{
+  font-size:clamp(50px,16.6vw,136px);letter-spacing:.04em;color:#fff;max-width:100%;
+  text-shadow:0 0 6px #fff, 0 0 18px var(--cyan), 0 0 44px rgba(62,230,255,.7), 0 0 90px rgba(62,230,255,.4);
+}
+.logo-b{
+  font-size:clamp(25px,7.6vw,60px);letter-spacing:.12em;color:#fff;
+  text-shadow:0 0 6px #fff, 0 0 18px var(--magenta), 0 0 46px rgba(255,79,216,.75), 0 0 92px rgba(255,79,216,.4);
+  animation:neonFlicker 6s linear infinite;
+}
+.logo-jp{
+  margin:16px 0 0;font-size:clamp(15px,4.3vw,21px);font-weight:800;letter-spacing:.28em;
+  color:var(--gold);text-shadow:0 0 14px rgba(255,212,59,.45);
+}
+.lead{
+  margin:18px 0 0;max-width:640px;font-size:clamp(14.4px,3.7vw,18px);
+  color:#e2ddf7;line-height:1.85;
+}
+.btn-main{
+  display:inline-flex;align-items:center;gap:10px;margin-top:26px;
+  padding:17px 38px;border-radius:999px;text-decoration:none;
+  font-weight:900;font-size:20px;letter-spacing:.1em;color:#1b1100;
+  background:linear-gradient(180deg,#fff0a8,#ffd43b 50%,#ff9d00);
+  box-shadow:0 5px 0 #8a5a00, 0 16px 40px -8px rgba(255,196,0,.6);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn-main:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 7px 0 #8a5a00, 0 20px 44px -8px rgba(255,196,0,.7);}
+.btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a00;}
+.btn-main .ico{font-size:14px;animation:nudgeDown 1.4s ease-in-out infinite;}
+.safety{
+  display:flex;align-items:center;gap:12px;text-align:left;
+  margin-top:24px;padding:14px 20px;border-radius:18px;max-width:560px;
+  border:1.5px solid rgba(125,242,90,.6);
+  background:linear-gradient(180deg, rgba(125,242,90,.15), rgba(62,230,255,.08));
+  box-shadow:0 0 28px rgba(125,242,90,.18), inset 0 0 18px rgba(125,242,90,.06);
+  color:#eaffdf;
+}
+.safety .safety-ico{flex:none;font-size:clamp(28px,7.5vw,38px);line-height:1;filter:drop-shadow(0 0 10px rgba(125,242,90,.55));}
+.safety .safety-text{display:flex;flex-direction:column;gap:2px;line-height:1.45;min-width:0;}
+.safety .safety-text b{font-size:clamp(16.5px,4.5vw,20px);font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 0 14px rgba(125,242,90,.45);text-wrap:balance;}
+.safety .safety-text span{font-size:clamp(13.5px,3.8vw,16px);font-weight:700;color:#d3ffc2;}
+.safety .safety-line{display:inline-block;}
+.stats{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center;}
+.stat{
+  min-width:88px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.035);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;
+}
+.stat b{font-family:var(--latin);font-weight:900;font-size:27px;color:#fff;text-shadow:0 0 14px rgba(62,230,255,.6);}
+.stat span{font-family:var(--pix);font-size:10px;letter-spacing:.1em;color:#bdb6dc;}
+/* ---------- LIVE COUNTERS ---------- */
+.visit-plate{
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+  margin-top:22px;padding:10px 22px;border-radius:999px;
+  border:1px solid rgba(62,230,255,.55);
+  background:linear-gradient(180deg, rgba(62,230,255,.16), rgba(155,107,255,.12));
+  box-shadow:0 0 26px rgba(62,230,255,.22), inset 0 0 18px rgba(62,230,255,.08);
+  font-size:16px;font-weight:900;letter-spacing:.08em;color:#d9f8ff;line-height:1.2;
+}
+.visit-plate::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.20) 50%, transparent 70%);
+  transform:translateX(-120%);animation:shine 4.2s ease-in-out infinite;
+}
+.visit-plate .vp-lbl{display:inline-flex;align-items:center;gap:6px;font-size:15.5px;text-shadow:0 0 12px rgba(62,230,255,.6);}
+.visit-plate .vp-num{
+  font-family:var(--latin);font-weight:900;font-size:clamp(28px,7.4vw,38px);line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  text-shadow:0 0 8px #fff, 0 0 18px var(--cyan), 0 0 36px rgba(62,230,255,.8);
+}
+.visit-plate .vp-sub{font-family:var(--pix);font-size:10px;letter-spacing:.14em;color:#bdb6dc;}
+.visit-plate.is-offline{border-color:rgba(255,212,59,.5);box-shadow:0 0 22px rgba(255,212,59,.16);}
+.is-loading .vp-num,.is-loading .pc-num{opacity:.55;}
+
+.play-count{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:0 0 12px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--acc);background:rgba(255,255,255,.045);
+  font-size:15.5px;font-weight:800;letter-spacing:.06em;color:#fff;line-height:1.25;
+  box-shadow:0 0 18px -6px var(--glow);
+}
+.play-count .pc-ico{font-size:19px;line-height:1;}
+.play-count .pc-num{
+  font-family:var(--latin);font-weight:900;font-size:26px;line-height:1;color:var(--acc);
+  font-variant-numeric:tabular-nums;text-shadow:0 0 14px var(--glow);
+}
+.play-count .pc-unit{font-size:14px;color:#c5bfe2;}
+.play-count.is-offline{border-style:dashed;}
+
+.scroll-hint{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;
+  font-family:var(--pix);font-size:10px;letter-spacing:.24em;color:rgba(255,255,255,.5);
+  animation:blink 2.4s ease-in-out infinite;white-space:nowrap;
+}
+
+/* ---------- TICKER ---------- */
+.ticker{
+  position:relative;overflow:hidden;padding:13px 0;
+  border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(90deg, rgba(62,230,255,.10), rgba(255,79,216,.10), rgba(62,230,255,.10));
+}
+.ticker-track{display:flex;width:max-content;animation:scrollX 32s linear infinite;}
+.ticker-group{display:flex;align-items:center;gap:34px;padding-right:34px;}
+.ticker-group span{font-size:15px;font-weight:800;letter-spacing:.06em;color:#f2efff;white-space:nowrap;}
+.ticker-group .sep{color:var(--magenta);font-size:13px;}
+
+/* ---------- SECTION ---------- */
+.section{padding:86px 0 10px;scroll-margin-top:20px;}
+.sec-head{text-align:center;margin-bottom:46px;}
+.kicker{
+  display:inline-block;padding:6px 14px;border-radius:999px;
+  font-family:var(--pix);font-size:11px;letter-spacing:.2em;color:var(--cyan);
+  border:1px solid rgba(62,230,255,.45);background:rgba(62,230,255,.08);
+  box-shadow:0 0 20px rgba(62,230,255,.18);
+}
+.sec-head h2{
+  margin:14px 0 8px;font-size:clamp(32px,5.6vw,50px);font-weight:900;letter-spacing:.04em;line-height:1.25;text-wrap:balance;
+  text-shadow:0 0 26px rgba(155,107,255,.45);
+}
+.sec-head p{margin:0;color:#c9c3e4;font-size:16px;text-wrap:balance;}
+
+/* ---------- GAME GRID ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch;}
+.cell{display:flex;min-width:0;}
+@media (max-width:880px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:22px;}
+}
+
+.card{
+  --acc:#ffd43b; --glow:rgba(255,212,59,.35);
+  position:relative;flex:1;display:flex;flex-direction:column;min-width:0;
+  border-radius:24px;overflow:hidden;
+  background:linear-gradient(180deg,#141029 0%,#0c0a1e 100%);
+  border:1px solid var(--line);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9);
+  transition:transform .25s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:4;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.9;
+}
+.card:hover{transform:translateY(-6px);border-color:var(--acc);box-shadow:0 30px 70px -24px var(--glow), 0 0 0 1px var(--glow);}
+.card-quest{--acc:#ffd43b; --glow:rgba(255,212,59,.40);}
+.card-bomber{--acc:#7df25a; --glow:rgba(125,242,90,.36);}
+
+.card-art{position:relative;height:206px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+.card-quest .card-art{
+  background:
+    radial-gradient(90% 90% at 50% 42%, rgba(255,212,59,.34), transparent 62%),
+    linear-gradient(160deg,#133228 0%,#0d241f 42%,#071310 100%);
+}
+.card-bomber .card-art{
+  background:
+    radial-gradient(90% 90% at 50% 42%, rgba(155,107,255,.44), transparent 62%),
+    linear-gradient(160deg,#241247 0%,#170d33 46%,#0a0619 100%);
+}
+.card-art::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:34px 34px;
+  transform:perspective(320px) rotateX(58deg) scale(1.7);
+  transform-origin:50% 100%;opacity:.7;
+}
+.card-art::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.12) 0 1px, transparent 1px 4px);
+}
+.art-big{
+  position:relative;z-index:1;line-height:1;font-size:clamp(76px,12vw,112px);
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));
+  animation:bob 4.2s ease-in-out infinite;
+}
+.art-sub{
+  position:absolute;z-index:1;right:13%;top:13%;line-height:1;font-size:clamp(32px,5vw,50px);
+  transform:rotate(12deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));
+  animation:bob 5.4s ease-in-out infinite reverse;
+}
+.badge{
+  position:absolute;z-index:3;left:14px;top:14px;
+  font-family:var(--pix);font-size:12px;letter-spacing:.06em;font-weight:700;
+  padding:8px 11px;border-radius:8px;line-height:1;
+}
+.card-quest .badge{background:var(--gold);color:#241600;box-shadow:0 0 18px rgba(255,212,59,.7);animation:glowPulse 2.2s ease-in-out infinite;}
+.card-bomber .badge{background:linear-gradient(90deg,#7df25a,#3ee6ff);color:#06120a;box-shadow:0 0 18px rgba(125,242,90,.55);}
+.art-chip{
+  position:absolute;z-index:3;left:14px;bottom:12px;
+  font-size:13.5px;font-weight:800;letter-spacing:.05em;color:#fff;
+  padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(4px);
+}
+
+.card-body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.tag{
+  font-size:13px;font-weight:800;letter-spacing:.03em;padding:5px 11px;border-radius:999px;
+  color:var(--acc);border:1px solid currentColor;background:rgba(255,255,255,.03);
+}
+.card h3{margin:0;font-size:clamp(28px,4.4vw,38px);font-weight:900;letter-spacing:.02em;line-height:1.3;color:#fff;}
+.card-quest h3{text-shadow:0 0 22px rgba(255,212,59,.5);}
+.card-bomber h3{text-shadow:0 0 22px rgba(125,242,90,.5);}
+.sub{margin:2px 0 14px;font-size:16.5px;font-weight:800;color:var(--acc);letter-spacing:.04em;line-height:1.5;}
+.desc{margin:0 0 16px;font-size:16px;color:#e4e0f7;line-height:1.8;}
+
+.feat{list-style:none;margin:0;padding:0;}
+.feat li{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 0;font-size:15.5px;line-height:1.65;color:#f0edfc;
+  border-bottom:1px dashed rgba(255,255,255,.09);
+}
+.feat li:last-child{border-bottom:0;}
+.feat li .fi{flex:none;width:26px;text-align:center;font-size:20px;line-height:1.4;}
+.feat li b{color:#fff;}
+
+.ctrl{
+  display:flex;gap:10px;align-items:flex-start;margin:12px 0 18px;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  font-size:14px;line-height:1.7;color:#d2ccea;
+}
+.ctrl b{
+  flex:none;margin-top:3px;padding:5px 8px;border-radius:6px;
+  font-family:var(--pix);font-size:10px;letter-spacing:.06em;font-weight:700;
+  color:#0b0819;background:var(--acc);
+}
+
+.play{
+  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:17px 20px;border-radius:14px;text-decoration:none;
+  font-size:22px;font-weight:900;letter-spacing:.14em;color:#1c1200;
+  background:linear-gradient(180deg,#ffe98f,#ffd43b 52%,#f09c00);
+  box-shadow:0 5px 0 #8a5a00, 0 16px 34px -10px rgba(255,196,0,.55);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.play:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 7px 0 #8a5a00, 0 20px 40px -10px rgba(255,196,0,.7);}
+.play:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a00;}
+.play .tri{font-size:18px;animation:nudge 1.2s ease-in-out infinite;}
+.card-bomber .play{
+  color:#04150a;
+  background:linear-gradient(180deg,#b8ff8e,#7df25a 52%,#2fc23e);
+  box-shadow:0 5px 0 #1a6b22, 0 16px 34px -10px rgba(125,242,90,.5);
+}
+.card-bomber .play:hover{box-shadow:0 7px 0 #1a6b22, 0 20px 40px -10px rgba(125,242,90,.65);}
+.card-bomber .play:active{box-shadow:0 2px 0 #1a6b22;}
+
+
+/* ---------- AGE CATEGORY NAV ---------- */
+.catnav{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2;}
+.catnav a{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:11px 20px;border-radius:999px;text-decoration:none;font-size:17px;font-weight:900;letter-spacing:.03em;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;transition:transform .15s ease,border-color .2s ease,filter .2s ease;line-height:1.2;}
+.catnav a:hover{transform:translateY(-2px);}
+.catnav a small{font-size:13px;font-weight:800;opacity:.9;}
+.catnav a.k{background:linear-gradient(180deg,#fff0b8,#ffc95e 55%,#ffab3d);color:#402400;border-color:#ffd95e;box-shadow:0 5px 0 #b9791c, 0 14px 30px -10px rgba(255,180,80,.55);}
+.catnav a.g{background:rgba(62,230,255,.12);border-color:rgba(62,230,255,.55);color:#d9f8ff;box-shadow:0 5px 0 rgba(20,120,150,.55);}
+.catnav a:active{transform:translateY(3px);}
+
+.section-kids{padding-top:72px;}
+.kids-note{margin:26px auto 0;max-width:820px;text-align:center;font-size:15px;line-height:1.85;color:#e4e0f7;background:rgba(125,242,90,.07);border:1px solid rgba(125,242,90,.32);border-radius:18px;padding:13px 18px;}
+.kids-note b{color:#d3ffc2;}
+
+/* ---------- KIDS CARDS ---------- */
+.card-kids{--acc:#ff9db8; --glow:rgba(255,157,184,.42);}
+.card-kids .card-art{height:auto;aspect-ratio:3/2;background:#fff;}
+.card-kids .card-art::before,.card-kids .card-art::after{display:none;}
+.card-kids .card-art img{display:block;width:100%;height:100%;object-fit:cover;}
+.card-kids .badge{background:var(--acc);color:#2a1600;box-shadow:0 0 14px var(--glow);font-family:var(--jp);font-size:14px;letter-spacing:.02em;padding:7px 13px;border-radius:999px;}
+.card-kids h3{text-shadow:0 0 20px var(--glow);}
+.card-kids .sub{color:var(--acc);}
+.card-kids .play{color:#241200;background:linear-gradient(180deg,#fff0b8,#ffd166 52%,#ffab3d);box-shadow:0 5px 0 #b9791c, 0 16px 34px -10px rgba(255,180,80,.5);}
+.card-kids .play:hover{box-shadow:0 7px 0 #b9791c, 0 20px 40px -10px rgba(255,180,80,.65);}
+.card-kids .play:active{box-shadow:0 2px 0 #b9791c;}
+.card-kmusic{--acc:#ff8fb0; --glow:rgba(255,143,176,.42);}
+.card-kcolors{--acc:#ffcf3f; --glow:rgba(255,207,63,.42);}
+.card-kcolors .badge{color:#332400;}
+.card-kburger{--acc:#ffb266; --glow:rgba(255,178,102,.42);}
+.card-kdiff{--acc:#8fd6ff; --glow:rgba(143,214,255,.42);}
+.card-kdiff .badge{color:#062435;}
+
+/* ---------- PLAY STEPS ---------- */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.step{
+  position:relative;overflow:hidden;padding:18px;border-radius:16px;
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border:1px solid var(--line);
+}
+.step::after{
+  content:"";position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle, rgba(62,230,255,.18), transparent 70%);
+}
+.step .n{font-family:var(--pix);font-size:13px;letter-spacing:.08em;color:var(--cyan);}
+.step b{display:block;margin:8px 0 4px;font-size:20px;color:#fff;}
+.step p{margin:0;font-size:15.5px;line-height:1.7;color:#c9c3e4;}
+@media (max-width:720px){ .steps{grid-template-columns:minmax(0,1fr);} }
+
+/* ---------- COMING SOON ---------- */
+.section-soon{padding-top:74px;}
+.soon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:760px;margin:0 auto;}
+.slot{
+  --c:var(--cyan);
+  position:relative;overflow:hidden;aspect-ratio:16/11;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  border:2px dashed rgba(255,255,255,.18);border-radius:18px;
+  background:rgba(255,255,255,.02);
+}
+.slot:nth-child(1){--c:var(--cyan);}
+.slot:nth-child(2){--c:var(--magenta);}
+.slot:nth-child(3){--c:var(--gold);}
+.slot .q{
+  font-family:var(--pix);font-size:clamp(28px,4.6vw,42px);line-height:1;color:var(--c);
+  text-shadow:0 0 18px var(--c);animation:glowPulse 2.4s ease-in-out infinite;
+}
+.slot:nth-child(2) .q{animation-delay:.4s;}
+.slot:nth-child(3) .q{animation-delay:.8s;}
+.slot .cs{font-family:var(--pix);font-size:9px;letter-spacing:.08em;color:#bdb6dc;white-space:nowrap;}
+.soon-note{margin:22px 0 0;text-align:center;font-size:16px;color:#c9c3e4;}
+.soon-note b{color:var(--gold);}
+
+/* ---------- FOOTER ---------- */
+.foot{margin-top:84px;border-top:1px solid var(--line);background:rgba(0,0,0,.28);padding:34px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;}
+.foot-logo{font-family:var(--latin);font-weight:900;font-size:20px;letter-spacing:.12em;color:#fff;text-shadow:0 0 16px rgba(62,230,255,.55);}
+.foot-sub{margin:6px 0 14px;font-size:14px;letter-spacing:.22em;color:#bdb6dc;}
+.foot-social{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 16px;}
+.foot-social a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-decoration:none;font-size:15px;font-weight:800;letter-spacing:.04em;color:#eae5ff;transition:border-color .2s ease, color .2s ease;}
+.foot-social a:hover{border-color:var(--cyan);color:#fff;}
+.foot-copy{margin:0;font-family:var(--pix);font-size:9.5px;letter-spacing:.05em;color:rgba(255,255,255,.55);line-height:1.9;}
+
+/* ---------- REVEAL ---------- */
+.js .reveal{opacity:0;transform:translateY(24px);}
+.js .reveal.in{opacity:1;transform:none;}
+.reveal{transition:opacity .7s ease, transform .55s cubic-bezier(.2,.7,.2,1);}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
+@keyframes scrollX{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes floorMove{from{background-position:0 0, 0 0;}to{background-position:0 64px, 0 0;}}
+@keyframes twinkle{from{opacity:.55;}to{opacity:1;}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+@keyframes glowPulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.35);}}
+@keyframes nudge{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
+@keyframes nudgeDown{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
+@keyframes neonFlicker{0%,93%,100%{opacity:1;}93.6%{opacity:.6;}94.2%{opacity:1;}95%{opacity:.72;}95.6%{opacity:1;}}
+@keyframes shine{0%,55%{transform:translateX(-120%);}85%,100%{transform:translateX(120%);}}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+  .ticker-track{animation:none;}
+  .js .reveal{opacity:1;transform:none;}
+}
+@media (max-width:520px){
+  .section{padding-top:62px;}
+  .card-art{height:176px;}
+  .card-body{padding:20px 18px 22px;}
+  .lead{line-height:1.8;}
+  .stats{gap:10px;}
+  .stat{min-width:92px;padding:9px 14px;}
+  .pill{font-size:13px;padding:8px 14px;}
+  .safety{padding:13px 15px;gap:10px;margin-top:20px;}
+  .sec-head{margin-bottom:36px;}
+  .card .tags{gap:7px;margin-bottom:12px;}
+  .foot-social a{padding:11px 18px;}
+  .catnav{gap:9px;margin-top:16px;}
+  .catnav a{font-size:15.5px;padding:10px 15px;min-height:54px;}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="stars"></div></div>
+<div class="floor" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-deco d1" aria-hidden="true">⚔️</div>
+  <div class="hero-deco d2" aria-hidden="true">💣</div>
+  <div class="hero-deco d3" aria-hidden="true">👑</div>
+  <div class="wrap hero-inner">
+    <div class="pill"><span class="dot" aria-hidden="true"></span> FREE PLAY ／ インストール不要</div>
+    <h1 class="logo">
+      <span class="logo-b">GAME CENTER</span>
+      <span class="logo-a">GORILLA</span>
+    </h1>
+    <p class="logo-jp">― ゲームセンターゴリラ ―</p>
+    <p class="lead">スマホでもPCでも、開いた瞬間そのまま遊べる。<br>俺がつくったゲームを集めたアーケードへようこそ。</p>
+    <div class="visit-plate is-loading" id="visitPlate" aria-label="累計アクセス数">
+      <span class="vp-lbl"><span aria-hidden="true">👀</span> 累計アクセス:</span>
+      <b class="vp-num" id="visitCount">…</b>
+      <span class="vp-sub" aria-hidden="true">TOTAL VISITS</span>
+    </div>
+    <a class="btn-main" href="#kids"><span class="ico" aria-hidden="true">▼</span> ゲームをえらぶ</a>
+    <div class="catnav" aria-label="ねんれいべつ カテゴリー">
+      <a class="k" href="#kids">👶 幼児向け<small>1〜5さい</small></a>
+      <a class="g" href="#games">🎒 小学生・みんな向け</a>
+    </div>
+    <div class="safety" role="note" aria-label="安心して遊べる宣言">
+      <span class="safety-ico" aria-hidden="true">🛡️</span>
+      <span class="safety-text">
+        <b>課金要素・広告は一切なし！</b>
+        <span><span class="safety-line">お子様とも安全・安心に</span><span class="safety-line">完全無料で遊べます</span></span>
+      </span>
+    </div>
+    <div class="stats" aria-label="サイト情報">
+      <div class="stat"><b>6</b><span>TITLES</span></div>
+      <div class="stat"><b>0</b><span>INSTALL</span></div>
+      <div class="stat"><b>∞</b><span>RETRY</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">▼ SCROLL ▼</div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-group">
+      <span>⚔️ NEW GAME「ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜」配信中！</span><span class="sep">◆</span>
+      <span>💣「ゴリパパボンバー 〜大魔王ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
+      <span>👶 幼児向けゲーム4本が新登場！ 1〜5さいも あんしんして遊べます</span><span class="sep">◆</span>
+      <span>🕹 FREE PLAY — 無料・インストール不要</span><span class="sep">◆</span>
+      <span>🛡️ 課金要素・広告は一切なし！お子様と安心して遊べます</span><span class="sep">◆</span>
+      <span>📱 スマホでもPCでもOK！</span><span class="sep">◆</span>
+      <span>✨ 新作ゲームは随時追加予定！</span><span class="sep">◆</span>
+    </div>
+    <div class="ticker-group">
+      <span>⚔️ NEW GAME「ゴリパパクエスト 〜大魔王ゾンビ討伐伝〜」配信中！</span><span class="sep">◆</span>
+      <span>💣「ゴリパパボンバー 〜大魔王ゾンビ化計画〜」ステージ3の巨大ボスに挑め！</span><span class="sep">◆</span>
+      <span>👶 幼児向けゲーム4本が新登場！ 1〜5さいも あんしんして遊べます</span><span class="sep">◆</span>
+      <span>🕹 FREE PLAY — 無料・インストール不要</span><span class="sep">◆</span>
+      <span>🛡️ 課金要素・広告は一切なし！お子様と安心して遊べます</span><span class="sep">◆</span>
+      <span>📱 スマホでもPCでもOK！</span><span class="sep">◆</span>
+      <span>✨ 新作ゲームは随時追加予定！</span><span class="sep">◆</span>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- ============ LITTLE KIDS (1-5さい) ============ -->
+<section class="section section-kids" id="kids">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">FOR LITTLE KIDS ／ 1〜5さい</span>
+      <h2>👶 幼児向け</h2>
+      <p>ひらがな・おおきなボタン・やわらかい音。お子さまが ひとりでも あんしんして遊べる4本！</p>
+    </div>
+
+    <div class="grid">
+      <!-- ===== KIDS 1 : ポンポン楽器あそび ===== -->
+      <div class="cell reveal">
+        <article class="card card-kids card-kmusic">
+          <div class="card-art">
+            <img src="../kids-music/title.jpg" width="900" height="600" loading="lazy" alt="やさしくわらう ゴリパパと ちびゴリが いっしょに もっきんを えんそうしています">
+            <span class="badge">1〜5さい</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">おんがく</span><span class="tag">おとOFFつき</span></div>
+            <h3>🎹 ポンポン楽器あそび</h3>
+            <p class="sub">もっきん・ぴあの・たいこ・どうぶつ</p>
+            <p class="desc">タップすると ポンッと やさしい おとが なるよ。ゴリパパと ちびゴリが おとに あわせて ピョコピョコ おどる♪</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">🎵</span><div><b>やわらかい音だけ：</b>木琴・フェルトピアノ風の やさしい おと（キンキンした電子音なし）</div></li>
+              <li><span class="fi" aria-hidden="true">✨</span><div><b>おまかせ演奏つき：</b>「きらきらぼし」「ちょうちょう」を じどうで えんそう</div></li>
+              <li><span class="fi" aria-hidden="true">🍌</span><div><b>ゴリ♪・バナナマラカス♪：</b>どうぶつボタンに ゴリの こえと バナナの シェイカーも！</div></li>
+            </ul>
+            <div class="play-count is-loading" id="playCountKMusicBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKMusic">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../kids-music/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== KIDS 2 : いろ・かたち どれかな？ ===== -->
+      <div class="cell reveal">
+        <article class="card card-kids card-kcolors">
+          <div class="card-art">
+            <img src="../kids-colors/title.jpg" width="900" height="600" loading="lazy" alt="やさしくわらう ゴリパパと ちびゴリが クレヨンで いろと かたちを えがいています">
+            <span class="badge">1〜5さい</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">いろ・かたち</span><span class="tag">ゴリラ・バナナ</span></div>
+            <h3>🔴 いろ・かたち どれかな？</h3>
+            <p class="sub">まる・さんかく・ほし・ゴリラ・バナナ</p>
+            <p class="desc">「あかい まる は どれかな？」を タップして こたえるよ。せいかいすると はなふぶきと「ピンポーン♪」で ほめてくれる！</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">🎨</span><div><b>いろ・かたち・おおきさ：</b>3しゅるいの もんだいを くりかえし あそべる</div></li>
+              <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリラ・バナナ・りんごも：</b>「ちゃいろの ゴリラ は どれかな？」に チャレンジ！</div></li>
+              <li><span class="fi" aria-hidden="true">🌸</span><div><b>まちがえても やさしい：</b>やわらかい おとで なんどでも チャレンジできる</div></li>
+            </ul>
+            <div class="play-count is-loading" id="playCountKColorsBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKColors">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../kids-colors/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== KIDS 3 : ゴリパパのハンバーガーやさん ===== -->
+      <div class="cell reveal">
+        <article class="card card-kids card-kburger">
+          <div class="card-art">
+            <img src="../kids-burger/title.jpg" width="900" height="600" loading="lazy" alt="コックぼうしを かぶった ゴリパパが ハンバーガーを もって にっこり、ちびゴリも よろこんでいます">
+            <span class="badge">2〜5さい</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">おみせやさん</span><span class="tag">ゴリパパシェフ</span></div>
+            <h3>🍔 ゴリパパのハンバーガーやさん</h3>
+            <p class="sub">ちゅうもんを つくって「どうぞ！」</p>
+            <p class="desc">コックの ゴリパパと いっしょに、どうぶつ おきゃくさんの ちゅうもんを つくろう。ゴリラバーガーに バナナスムージーの おまけも！</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">🥞</span><div><b>したから じゅんばんに：</b>したパン→パティ→チーズ→トマト→レタス→うえパン</div></li>
+              <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリラバーガーなど 8メニュー：</b>ダブルチーズに バナナバーガーも あるよ</div></li>
+              <li><span class="fi" aria-hidden="true">🥤</span><div><b>おまけは バナナスムージー：</b>わたすと おきゃくさんが 大喜び！</div></li>
+            </ul>
+            <div class="play-count is-loading" id="playCountKBurgerBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKBurger">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../kids-burger/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== KIDS 4 : かんたん まちがいさがし＆ぬりえ ===== -->
+      <div class="cell reveal">
+        <article class="card card-kids card-kdiff">
+          <div class="card-art">
+            <img src="../kids-diff/title.jpg" width="900" height="600" loading="lazy" alt="やさしくわらう ゴリパパと ちびゴリが こうえんを てをつないで おさんぽしています">
+            <span class="badge">1〜5さい</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">まちがいさがし</span><span class="tag">ぬりえ</span></div>
+            <h3>🔍 かんたん まちがいさがし＆ぬりえ</h3>
+            <p class="sub">ゴリパパ親子の なかよしシーン</p>
+            <p class="desc">ゴリパパと ちびゴリの なかよしシーンから ちがう ところを 3つ さがそう。ぬりえは タップで ポンポン いろが ぬれるよ！</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">🔍</span><div><b>まちがい 3こ × 3シーン：</b>おさんぽ・おうちでゴハン・こうえんで あそぼう</div></li>
+              <li><span class="fi" aria-hidden="true">🖍️</span><div><b>タップで ポンポンぬりえ：</b>10いろ＋けす で なんどでも ぬりなおせる</div></li>
+              <li><span class="fi" aria-hidden="true">🦍</span><div><b>ゴリパパ親子の え：</b>なかよし・バナナ・おうち の 3まい</div></li>
+            </ul>
+            <div class="play-count is-loading" id="playCountKDiffBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountKDiff">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../kids-diff/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <p class="kids-note reveal">🛡️ 幼児向け4本は <b>広告なし・課金なし・インストール不要</b>。やわらかい音だけを使い、画面の<b>「🔇 おとOFF」</b>ボタンで いつでも無音にできます。タイトル画面にはゴリパパとちびゴリがお出迎え！</p>
+  </div>
+</section>
+
+<!-- ============ GAMES (みんな向け) ============ -->
+<section class="section" id="games">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">GAME LIBRARY</span>
+      <h2>🎒 小学生・みんな向け</h2>
+      <p>どれも無料・インストール不要。スマホでもPCでもそのまま遊べる！</p>
+    </div>
+
+    <div class="grid">
+      <!-- ===== GAME 1 : GORIPAPA QUEST ===== -->
+      <div class="cell reveal">
+        <article class="card card-quest">
+          <div class="card-art" aria-hidden="true">
+            <span class="badge">NEW!</span>
+            <span class="art-big">⚔️</span>
+            <span class="art-sub">👑</span>
+            <span class="art-chip">全3クエスト</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">2DアクションRPG</span><span class="tag">狩猟アクション</span><span class="tag">ボスバトル</span></div>
+            <h3>ゴリパパクエスト</h3>
+            <p class="sub">〜 大魔王ゾンビ討伐伝 〜</p>
+            <p class="desc">剣と魔法で駆け抜ける爽快2DアクションRPG。3種類の武器を使い分けて、草原と洞窟を攻略し、王国に潜む超巨大最強の大魔王ゾンビを討伐せよ！</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">⚔️</span><div><b>武器は3種類！</b>片手剣（連撃＆ガード）・大剣（溜め強斬り）・魔法剣（遠距離斬撃）</div></li>
+              <li><span class="fi" aria-hidden="true">👑</span><div><b>大魔王ゾンビは部位破壊あり！</b>魔王冠と腹アーマーをへし折れ！</div></li>
+              <li><span class="fi" aria-hidden="true">🗺️</span><div><b>クエストは全3章。</b>草原のスライム討伐 → 洞窟の魔物退治 → 大魔王ゾンビ討伐</div></li>
+            </ul>
+            <div class="ctrl"><b>操作</b><span>スマホ：画面下のボタンで移動・攻撃・回避・必殺技・回復<br>PC：WASD／矢印キーで移動、Z・J・Spaceで攻撃、Xで必殺技、Shiftで回避</span></div>
+            <div class="play-count is-loading" id="playCountQuestBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountQuest">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../tenchan-quest/"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== GAME 2 : GORIPAPA BOMBER ===== -->
+      <div class="cell reveal">
+        <article class="card card-bomber">
+          <div class="card-art" aria-hidden="true">
+            <span class="badge">STAGE 3</span>
+            <span class="art-big">💣</span>
+            <span class="art-sub">🧟</span>
+            <span class="art-chip">巨大ボス実装！</span>
+          </div>
+          <div class="card-body">
+            <div class="tags"><span class="tag">爆弾バトル</span><span class="tag">ステージ攻略</span><span class="tag">ボス戦</span></div>
+            <h3>ゴリパパボンバー</h3>
+            <p class="sub">〜 大魔王ゾンビ化計画 〜</p>
+            <p class="desc">爆弾を仕掛けて腐敗ゾンビをまとめて殲滅！ ゲートをくぐってステージを進み、3の倍数ステージに待ち受ける巨大ボス大魔王ゾンビを撃破せよ！</p>
+            <ul class="feat">
+              <li><span class="fi" aria-hidden="true">💣</span><div><b>爽快レトロ爆弾アクション！</b>十字キーで移動、赤いBOMBボタンで爆弾を設置</div></li>
+              <li><span class="fi" aria-hidden="true">🧟</span><div><b>腐敗ゾンビを全滅させるとゲートが開く！</b>ステージをどんどん攻略しよう</div></li>
+              <li><span class="fi" aria-hidden="true">👑</span><div><b>ステージ3には巨大ボス大魔王ゾンビが出現！</b>爆風でHPを削れ（怒らせると毒ガス注意）</div></li>
+            </ul>
+            <div class="ctrl"><b>操作</b><span>スマホ：画面下の十字キーで移動、赤いBOMBボタンで爆弾設置<br>PC：矢印キー・WASDで移動、Space・Xで爆弾設置</span></div>
+            <div class="play-count is-loading" id="playCountBomberBox" aria-label="プレイ数"><span class="pc-ico" aria-hidden="true">🔥</span>プレイ数: <b class="pc-num" id="playCountBomber">…</b><span class="pc-unit">回</span></div>
+            <a class="play" href="../"><span class="tri" aria-hidden="true">▶</span> あそぶ</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW TO PLAY ============ -->
+<section class="section" id="howto">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">HOW TO PLAY</span>
+      <h2>あそびかた</h2>
+      <p>むずかしいことはなし。3ステップですぐ遊べる！</p>
+    </div>
+    <div class="reveal">
+      <ol class="steps">
+        <li class="step">
+          <span class="n">STEP 01</span>
+          <b>ゲームをえらぶ</b>
+          <p>遊びたいゲームのカードをチェック。見どころと操作はカードに書いてある！</p>
+        </li>
+        <li class="step">
+          <span class="n">STEP 02</span>
+          <b>「▶ あそぶ」をタップ</b>
+          <p>ボタンを押すと、そのままゲーム画面にスタート。ダウンロードも登録も不要！</p>
+        </li>
+        <li class="step">
+          <span class="n">STEP 03</span>
+          <b>あそぶ！</b>
+          <p>スマホは画面のボタン、PCはキーボードで操作。無料で何度でもリトライOK！</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMING SOON ============ -->
+<section class="section section-soon" id="soon">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">COMING SOON</span>
+      <h2>新作ゲームは随時追加！</h2>
+      <p>つぎのゲームも制作中。お楽しみに！</p>
+    </div>
+    <div class="soon-grid reveal">
+      <div class="slot"><span class="q" aria-hidden="true">?</span><span class="cs">COMING SOON</span></div>
+      <div class="slot"><span class="q" aria-hidden="true">?</span><span class="cs">COMING SOON</span></div>
+      <div class="slot"><span class="q" aria-hidden="true">?</span><span class="cs">COMING SOON</span></div>
+    </div>
+    <p class="soon-note reveal">新しいゲームができたら、<br>この<b>ゲームセンター</b>にどんどん追加予定！</p>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-logo">🦍 GAME CENTER GORILLA</div>
+    <p class="foot-sub">ゲームセンターゴリラ</p>
+    <div class="foot-social" aria-label="ゴリパパ＠育児日記 SNS">
+      <a href="https://x.com/goripapa_ikuji" target="_blank" rel="noopener">𝕏 ゴリパパ＠育児日記</a>
+      <a href="https://www.instagram.com/goripapa_ikuji/" target="_blank" rel="noopener">📸 Instagram</a>
+    </div>
+    <p class="foot-copy">© <span id="year">2026</span> GAME CENTER GORILLA</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold: .08, rootMargin: '0px 0px -30px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+  var y = document.getElementById('year');
+  if (y) y.textContent = String(new Date().getFullYear());
+})();
+</script>
+<script>
+/* ===== プレイ回数・アクセス数カウンター（Abacus: 無料・登録不要・CORS対応） ===== */
+(function(){
+  var API = 'https://abacus.jasoncameron.dev';
+  var NS = 'goripapa-ikuji.github.io';
+  // ※訪問数の集計キーは旧名のまま（改名で累計がリセットされないように）
+  var KEYS = { visits: 'pegasus-arcade-visits', bomber: 'goripapa-bomber-plays', quest: 'goripapa-quest-plays', kmusic: 'goripapa-kids-music', kcolors: 'goripapa-kids-colors', kburger: 'goripapa-kids-burger', kdiff: 'goripapa-kids-diff' };
+  var PREFIX = 'gorilla_count_v1_';
+
+  function readState(key){
+    try {
+      var raw = localStorage.getItem(PREFIX + key);
+      if (!raw) return { v: null, p: 0 };
+      var o = JSON.parse(raw);
+      return {
+        v: (o && typeof o.v === 'number' && isFinite(o.v)) ? o.v : null,
+        p: (o && typeof o.p === 'number' && isFinite(o.p)) ? o.p : 0
+      };
+    } catch (e) { return { v: null, p: 0 }; }
+  }
+  function writeState(key, s){
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(s)); } catch (e) {}
+  }
+  function request(path){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 7000) : null;
+    var opts = { method: 'GET', cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(API + path, opts).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (r.status === 404) return 0;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (typeof j === 'number') return j;
+      if (!j || typeof j.value !== 'number' || !isFinite(j.value)) throw new Error('bad response');
+      return j.value;
+    });
+  }
+  function hit(key){
+    return request('/hit/' + NS + '/' + key).then(function(v){
+      writeState(key, { v: v, p: 0 });
+      return { value: v, online: true };
+    }).catch(function(){
+      var s = readState(key);
+      var p = (s.p || 0) + 1;
+      writeState(key, { v: s.v, p: p });
+      return { value: (s.v != null ? s.v : 0) + p, online: false };
+    });
+  }
+  function get(key){
+    return request('/get/' + NS + '/' + key).then(function(v){
+      writeState(key, { v: v, p: 0 });
+      return { value: v, online: true };
+    }).catch(function(){
+      var s = readState(key);
+      return { value: (s.v != null ? s.v : 0) + (s.p || 0), online: false };
+    });
+  }
+  function peek(key){
+    var s = readState(key);
+    if (s.v == null && !s.p) return null;
+    return (s.v != null ? s.v : 0) + (s.p || 0);
+  }
+  window.GorillaCounter = { hit: hit, get: get, peek: peek, keys: KEYS, namespace: NS };
+
+  function fmt(n){ try { return Number(n).toLocaleString('ja-JP'); } catch (e) { return String(n); } }
+  function paint(boxId, numId, r){
+    var box = document.getElementById(boxId), num = document.getElementById(numId);
+    if (num) { num.textContent = fmt(r.value); num.classList.remove('is-loading'); }
+    if (box) { box.classList.remove('is-loading'); box.classList.toggle('is-offline', !r.online); }
+  }
+  var P = window.GorillaCounter;
+
+  // 端末にキャッシュがあれば先に表示（APIが遅い・落ちていても画面が空にならない）
+  var cached = [
+    ['visitPlate', 'visitCount', P.keys.visits],
+    ['playCountQuestBox', 'playCountQuest', P.keys.quest],
+    ['playCountBomberBox', 'playCountBomber', P.keys.bomber],
+    ['playCountKMusicBox', 'playCountKMusic', P.keys.kmusic],
+    ['playCountKColorsBox', 'playCountKColors', P.keys.kcolors],
+    ['playCountKBurgerBox', 'playCountKBurger', P.keys.kburger],
+    ['playCountKDiffBox', 'playCountKDiff', P.keys.kdiff]
+  ];
+  cached.forEach(function(t){
+    var n = P.peek(t[2]);
+    var el = document.getElementById(t[1]);
+    if (n != null && el) el.textContent = fmt(n);
+  });
+
+  // ゲームセンターゴリラ全体のアクセス数: ページを開くたびに +1
+  P.hit(P.keys.visits).then(function(r){ paint('visitPlate', 'visitCount', r); });
+  // 各ゲームのプレイ数: 取得のみ（カウントは各ゲームページで加算）
+  P.get(P.keys.quest).then(function(r){ paint('playCountQuestBox', 'playCountQuest', r); });
+  P.get(P.keys.bomber).then(function(r){ paint('playCountBomberBox', 'playCountBomber', r); });
+  P.get(P.keys.kmusic).then(function(r){ paint('playCountKMusicBox', 'playCountKMusic', r); });
+  P.get(P.keys.kcolors).then(function(r){ paint('playCountKColorsBox', 'playCountKColors', r); });
+  P.get(P.keys.kburger).then(function(r){ paint('playCountKBurgerBox', 'playCountKBurger', r); });
+  P.get(P.keys.kdiff).then(function(r){ paint('playCountKDiffBox', 'playCountKDiff', r); });
+})();
+</script>
+</body>
+</html>

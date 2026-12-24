@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="1〜5さい向け むりょうの ハンバーガーやさんごっこ。ゴリパパシェフと いっしょに どうぶつの おきゃくさんの ちゅうもんを つくろう！ ゴリラバーガーに バナナスムージーの おまけも！ 課金・広告ゼロ。">
+<title>🍔 ゴリパパのハンバーガーやさん｜ゲームセンターゴリラ</title>
+<style>
+:root{
+  --ink:#4a3527; --paper:#fffaf0; --line:#f2ddbe;
+  --pink:#ff9db8; --yellow:#ffd95e; --sky:#8fd6ff; --mint:#8be3c3; --lilac:#c5a8ff; --orange:#ffb266;
+  --jp:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;min-height:100%;}
+html{overflow-x:hidden;}
+body{
+  font-family:var(--jp); color:var(--ink); touch-action:manipulation; overflow-x:hidden;
+  background:linear-gradient(180deg,#fff6d8 0%, #ffeef0 52%, #e8f6ff 100%);
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none;
+  min-height:100dvh; line-height:1.4;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+h1,h2,p{margin:0;}
+[hidden]{display:none !important;}
+
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 12px calc(10px + env(safe-area-inset-bottom));gap:6px;}
+
+/* ---------- TOP BAR ---------- */
+.topbar{display:flex;align-items:center;gap:6px;padding-top:calc(8px + env(safe-area-inset-top));min-height:64px;flex:none;}
+.tbtn{flex:none;min-width:56px;min-height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #e8d3b4;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:24px;line-height:1;padding:0 7px;}
+.tbtn span{font-size:13px;font-weight:900;letter-spacing:.01em;}
+.tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #e8d3b4;}
+.tbtn.snd{background:#fff8dc;border-color:#ffe08a;box-shadow:0 3px 0 #efc94a;}
+.tbtn.snd.off{background:#f1ece4;border-color:#ddd2c2;box-shadow:0 3px 0 #cfc4b4;opacity:.85;}
+.ttl{flex:1;min-width:0;text-align:center;font-size:clamp(16px,4.6vw,20px);font-weight:900;letter-spacing:.01em;white-space:nowrap;}
+.safe{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:#3d7a3a;background:#eafbe4;border:1.5px solid #b8e6a8;border-radius:999px;padding:3px 12px;line-height:1.5;}
+
+/* ---------- TITLE ---------- */
+.titlewrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px 2px 14px;text-align:center;}
+.hero{position:relative;border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 24px -10px rgba(150,110,60,.45);background:#fff;}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}
+.hero-cap{position:absolute;left:10px;bottom:10px;background:rgba(255,250,240,.92);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:900;color:#7a5636;}
+.gname{font-size:clamp(24px,7vw,32px);font-weight:900;letter-spacing:.02em;line-height:1.25;color:#4a3527;text-shadow:0 2px 0 #fff, 0 4px 0 #ffe1a8;margin-top:4px;}
+.gsub{font-size:15.5px;font-weight:800;color:#7a6553;}
+.startbtn{min-height:78px;border-radius:28px;font-size:30px;font-weight:900;letter-spacing:.06em;color:#4a2c00;
+  background:linear-gradient(180deg,#fff3a8,#ffd95e 55%,#ffb84a);box-shadow:0 7px 0 #d99b22, 0 16px 26px -12px rgba(255,180,60,.8);
+  display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;animation:beat 1.7s ease-in-out infinite;}
+.startbtn .tri{font-size:24px;}
+.startbtn:active{transform:translateY(4px);box-shadow:0 3px 0 #d99b22;}
+
+/* ---------- PLAY ---------- */
+.playwrap{flex:1 0 auto;display:flex;flex-direction:column;gap:6px;}
+.counter{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #ffe18a;border-radius:999px;padding:3px 14px 3px 8px;font-size:14px;font-weight:900;color:#7a5636;box-shadow:0 3px 0 #f0d9a0;}
+.counter .ce{font-size:20px;line-height:1;}
+.counter b{font-size:22px;color:#e08b00;line-height:1;}
+
+.order{flex:none;display:flex;align-items:flex-end;gap:8px;}
+.chef{width:66px;flex:none;text-align:center;}
+.chef svg{width:64px;height:80px;display:block;margin:0 auto;transform-origin:50% 95%;}
+.chef svg.cook{animation:chefCook .5s ease;}
+.chef-lbl{display:block;font-size:11px;font-weight:900;color:#8a7562;line-height:1.25;white-space:nowrap;}
+.bubble{flex:1;min-width:0;background:#fff;border:2.5px solid #ffd9a0;border-radius:20px 20px 20px 6px;padding:6px 10px 6px 8px;box-shadow:0 4px 0 #f0d2a8;}
+.bubble.pop{animation:bubPop .3s ease;}
+.custrow{display:flex;align-items:center;gap:6px;}
+.custrow svg{width:42px;height:42px;flex:none;}
+.custname{font-size:15px;font-weight:900;color:#8a6a50;}
+.ordertext{font-size:15.5px;font-weight:900;line-height:1.35;color:#4a3527;}
+.ordertext b{color:#e0621a;}
+.recipe{display:flex;flex-wrap:wrap;gap:1px;margin-top:2px;align-items:center;}
+.recipe svg{width:22px;height:22px;display:block;}
+.recipe .ar{font-size:11px;color:#c9b79f;line-height:1;}
+.hintline{font-size:12px;font-weight:800;color:#8a7562;line-height:1.3;min-height:16px;}
+
+.stackarea{flex:none;display:flex;justify-content:center;}
+.stack{width:100%;max-width:330px;height:206px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;}
+.slot{width:196px;display:flex;align-items:center;justify-content:center;position:relative;}
+.slot svg{width:100%;height:100%;display:block;}
+.slot.ghost svg{opacity:.2;filter:grayscale(.45);}
+.slot.ghost::after{content:"";position:absolute;left:8px;right:8px;top:3px;bottom:3px;border:2.5px dashed #e2c9a4;border-radius:14px;pointer-events:none;}
+.slot.ghost.next::after{border-color:#ff9d4d;background:rgba(255,200,130,.14);animation:nextPulse 1s ease-in-out infinite;}
+.slot.placed.pop{animation:slotPop .38s ease;}
+.slot.wob{animation:shake .45s ease;}
+
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none;}
+.ing{min-height:72px;background:#fff;border:3px solid #ffe0b0;border-radius:18px;box-shadow:0 4px 0 #f0d2a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;}
+.ing svg{width:40px;height:40px;display:block;pointer-events:none;}
+.ing .ilbl{font-size:12.5px;font-weight:900;color:#6a5444;line-height:1.1;letter-spacing:.01em;}
+.ing.wide{grid-column:span 2;}
+.ing:active{transform:translateY(3px);box-shadow:0 1px 0 #f0d2a8;}
+.ing.bad{animation:shake .4s ease;border-color:#ffb3a8;background:#fff3f0;}
+.ing.pop{animation:padPop .28s ease;}
+
+.serve{flex:none;min-height:62px;border-radius:22px;font-size:26px;font-weight:900;letter-spacing:.08em;color:#fff;
+  background:linear-gradient(180deg,#ffb37a,#ff8a4a);box-shadow:0 6px 0 #d96a2a;transition:opacity .2s ease;}
+.serve:disabled{background:#efe6da;color:#b9a894;box-shadow:0 6px 0 #d8cbb8;opacity:.95;}
+.serve.ready{background:linear-gradient(180deg,#b8ff8e,#5fd35f 55%,#3fc24a);box-shadow:0 6px 0 #2f9a3e;color:#0d3a12;animation:beat 1s ease-in-out infinite;}
+.serve.bad{animation:shake .4s ease;}
+.serve:active{transform:translateY(3px);}
+
+/* ---------- CELEB ---------- */
+.celeb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(255,246,225,.93);padding:18px;}
+.celeb-card{width:100%;max-width:360px;background:#fff;border:4px solid #ffe0a8;border-radius:30px;padding:16px 16px 16px;text-align:center;box-shadow:0 18px 44px -14px rgba(160,120,60,.5);max-height:100%;overflow-y:auto;}
+.celeb-cust svg{width:112px;height:112px;display:inline-block;animation:jumpJoy .55s ease-in-out infinite alternate;}
+.celeb-title{font-size:23px;font-weight:900;color:#e0621a;margin:4px 0 10px;line-height:1.3;text-shadow:0 2px 0 #fff, 0 4px 0 #ffe1a8;}
+.smoothie{width:100%;min-height:96px;border-radius:22px;background:linear-gradient(180deg,#fff6c8,#ffe27a);border:3px solid #ffcf4a;box-shadow:0 5px 0 #e0ae2a;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:900;color:#7a4e10;line-height:1.35;padding:8px 10px;animation:beat 1.4s ease-in-out infinite;}
+.smoothie .cup{width:62px;height:76px;flex:none;}
+.smoothie:active{transform:translateY(3px);box-shadow:0 2px 0 #e0ae2a;}
+.nextbtn{width:100%;min-height:58px;border-radius:20px;background:#fff;border:2.5px solid #ffd9a0;box-shadow:0 4px 0 #efd0a2;font-size:19px;font-weight:900;color:#8a5a2a;margin-top:10px;letter-spacing:.02em;}
+.nextbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #efd0a2;}
+
+/* ---------- FX ---------- */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden;}
+.fly{position:absolute;font-size:30px;font-weight:900;line-height:1;transform:translate(-50%,-50%);animation:flyUp .9s ease-out forwards;}
+.petal{position:absolute;width:16px;height:16px;border-radius:60% 0 60% 0;opacity:0;transform:translate(-50%,-50%);animation:petalFly 1.15s ease-out forwards;}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(70,48,32,.45);padding:24px;}
+.modal-card{background:var(--paper);border-radius:28px;padding:26px 22px 22px;max-width:320px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);border:3px solid #ffe0b0;}
+.modal-card p{font-size:24px;font-weight:900;line-height:1.45;margin-bottom:18px;}
+.modal-btns{display:flex;flex-direction:column;gap:10px;}
+.mbtn{min-height:60px;border-radius:18px;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.mbtn.stay{background:#ffe07a;box-shadow:0 5px 0 #d99b22;color:#4a3418;}
+.mbtn.go{background:#fff;border:2px solid #f0d2a8;color:#8a7562;font-size:17px;}
+
+/* ---------- ANIM ---------- */
+@keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.035);}}
+@keyframes chefCook{0%{transform:translateY(0) rotate(0);}30%{transform:translateY(-10px) rotate(-6deg);}60%{transform:translateY(-2px) rotate(5deg);}100%{transform:translateY(0) rotate(0);}}
+@keyframes bubPop{0%{transform:scale(.92);}60%{transform:scale(1.05);}100%{transform:scale(1);}}
+@keyframes slotPop{0%{transform:translateY(-18px) scale(1.12);opacity:.4;}60%{transform:translateY(2px) scale(.97);opacity:1;}100%{transform:translateY(0) scale(1);}}
+@keyframes padPop{0%{transform:scale(1);}40%{transform:scale(.92);}70%{transform:scale(1.07);}100%{transform:scale(1);}}
+@keyframes nextPulse{0%,100%{opacity:.55;}50%{opacity:1;}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+@keyframes jumpJoy{from{transform:translateY(0) rotate(-3deg) scale(1);}to{transform:translateY(-12px) rotate(3deg) scale(1.04);}}
+@keyframes flyUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.4);}20%{opacity:1;transform:translate(-50%,-80%) scale(1.15) rotate(var(--rot));}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-280%) scale(.9) rotate(var(--rot));}}
+@keyframes petalFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0);}15%{opacity:1;}100%{opacity:0;transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot));}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;animation-iteration-count:1 !important;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- ===== キャラクター ===== -->
+    <symbol id="gori-chef" viewBox="0 0 120 150">
+      <circle cx="43" cy="30" r="17" fill="#fff" stroke="#e2d5c3" stroke-width="3"/>
+      <circle cx="60" cy="21" r="19" fill="#fff" stroke="#e2d5c3" stroke-width="3"/>
+      <circle cx="77" cy="30" r="17" fill="#fff" stroke="#e2d5c3" stroke-width="3"/>
+      <rect x="32" y="41" width="56" height="16" rx="6" fill="#fff" stroke="#e2d5c3" stroke-width="3"/>
+      <circle cx="16" cy="78" r="12" fill="#6a4a36"/><circle cx="104" cy="78" r="12" fill="#6a4a36"/>
+      <circle cx="16" cy="78" r="5.5" fill="#d4a57c"/><circle cx="104" cy="78" r="5.5" fill="#d4a57c"/>
+      <ellipse cx="60" cy="90" rx="44" ry="42" fill="#6a4a36"/>
+      <ellipse cx="60" cy="95" rx="33" ry="31" fill="#f2d3ab"/>
+      <path d="M30 77 q30 -13 60 0 q-30 -6 -60 0z" fill="#6a4a36"/>
+      <circle cx="46" cy="84" r="5.2" fill="#2a1c14"/><circle cx="74" cy="84" r="5.2" fill="#2a1c14"/>
+      <circle cx="47.6" cy="82.4" r="1.7" fill="#fff"/><circle cx="75.6" cy="82.4" r="1.7" fill="#fff"/>
+      <ellipse cx="53" cy="96" rx="3.2" ry="2.2" fill="#8a5a3c"/><ellipse cx="67" cy="96" rx="3.2" ry="2.2" fill="#8a5a3c"/>
+      <circle cx="33" cy="100" r="6" fill="#f59a9a" opacity=".55"/><circle cx="87" cy="100" r="6" fill="#f59a9a" opacity=".55"/>
+      <path d="M43 107 q17 15 34 0" fill="none" stroke="#5a3520" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M34 130 Q60 144 86 130 L84 146 Q60 154 36 146 Z" fill="#ff6a5a" stroke="#d94a3e" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="gori-kid" viewBox="0 0 120 120">
+      <circle cx="16" cy="48" r="11" fill="#8a6a50"/><circle cx="104" cy="48" r="11" fill="#8a6a50"/>
+      <ellipse cx="60" cy="61" rx="43" ry="45" fill="#8a6a50"/>
+      <path d="M50 18 q10 -15 20 0 q-10 -5 -20 0z" fill="#8a6a50"/>
+      <ellipse cx="60" cy="68" rx="33" ry="32" fill="#fbe4c4"/>
+      <path d="M33 49 q27 -12 54 0 q-27 -5 -54 0z" fill="#8a6a50"/>
+      <circle cx="46" cy="56" r="5" fill="#2a1c14"/><circle cx="74" cy="56" r="5" fill="#2a1c14"/>
+      <circle cx="47.6" cy="54.4" r="1.6" fill="#fff"/><circle cx="75.6" cy="54.4" r="1.6" fill="#fff"/>
+      <ellipse cx="54" cy="68" rx="2.6" ry="1.8" fill="#8a5a3c"/><ellipse cx="66" cy="68" rx="2.6" ry="1.8" fill="#8a5a3c"/>
+      <circle cx="36" cy="72" r="5.5" fill="#f59a9a" opacity=".55"/><circle cx="84" cy="72" r="5.5" fill="#f59a9a" opacity=".55"/>
+      <path d="M46 80 q14 12 28 0" fill="none" stroke="#5a3520" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- ===== おきゃくさん ===== -->
+    <symbol id="an-rabbit" viewBox="0 0 100 100">
+      <ellipse cx="34" cy="20" rx="8" ry="18" fill="#fff5ec" stroke="#d8c4b4" stroke-width="3"/>
+      <ellipse cx="66" cy="20" rx="8" ry="18" fill="#fff5ec" stroke="#d8c4b4" stroke-width="3"/>
+      <ellipse cx="34" cy="21" rx="4" ry="12" fill="#ffc0cf"/><ellipse cx="66" cy="21" rx="4" ry="12" fill="#ffc0cf"/>
+      <circle cx="50" cy="58" r="29" fill="#fff5ec" stroke="#d8c4b4" stroke-width="3"/>
+      <circle cx="40" cy="54" r="4.2" fill="#3a2a20"/><circle cx="60" cy="54" r="4.2" fill="#3a2a20"/>
+      <circle cx="41.4" cy="52.6" r="1.4" fill="#fff"/><circle cx="61.4" cy="52.6" r="1.4" fill="#fff"/>
+      <path d="M50 61 l-4 3.5 h8 z" fill="#ff8fa3"/>
+      <path d="M50 65 q-5 5 -9 2 M50 65 q5 5 9 2" fill="none" stroke="#8a6a55" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="32" cy="65" r="5" fill="#ffb6c6" opacity=".6"/><circle cx="68" cy="65" r="5" fill="#ffb6c6" opacity=".6"/>
+    </symbol>
+    <symbol id="an-bear" viewBox="0 0 100 100">
+      <circle cx="22" cy="24" r="13" fill="#b07a4f"/><circle cx="78" cy="24" r="13" fill="#b07a4f"/>
+      <circle cx="22" cy="24" r="7" fill="#e8c39a"/><circle cx="78" cy="24" r="7" fill="#e8c39a"/>
+      <circle cx="50" cy="54" r="31" fill="#c98f5f"/>
+      <ellipse cx="50" cy="64" rx="18" ry="15" fill="#f2d5b0"/>
+      <circle cx="39" cy="48" r="4.2" fill="#3a2a20"/><circle cx="61" cy="48" r="4.2" fill="#3a2a20"/>
+      <circle cx="40.4" cy="46.6" r="1.4" fill="#fff"/><circle cx="62.4" cy="46.6" r="1.4" fill="#fff"/>
+      <ellipse cx="50" cy="59" rx="6" ry="4.5" fill="#4a3020"/>
+      <path d="M50 63 v4 M50 67 q-5 5 -10 1 M50 67 q5 5 10 1" fill="none" stroke="#4a3020" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="30" cy="62" r="5" fill="#ff9a9a" opacity=".5"/><circle cx="70" cy="62" r="5" fill="#ff9a9a" opacity=".5"/>
+    </symbol>
+    <symbol id="an-cat" viewBox="0 0 100 100">
+      <path d="M22 42 L18 12 L44 28 Z" fill="#ffb85c"/><path d="M78 42 L82 12 L56 28 Z" fill="#ffb85c"/>
+      <path d="M25 34 L23 20 L36 29 Z" fill="#ffd9b0"/><path d="M75 34 L77 20 L64 29 Z" fill="#ffd9b0"/>
+      <circle cx="50" cy="56" r="32" fill="#ffc772"/>
+      <path d="M42 27 l4 8 M50 25 v9 M58 27 l-4 8" stroke="#d98b3a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="38" cy="54" r="4.2" fill="#3a2a20"/><circle cx="62" cy="54" r="4.2" fill="#3a2a20"/>
+      <path d="M50 62 l-4 4 h8 z" fill="#ff8fa3"/>
+      <path d="M50 66 q-5 6 -10 2 M50 66 q5 6 10 2" fill="none" stroke="#5a3a20" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M17 58 h13 M17 66 h13 M83 58 h-13 M83 66 h-13" stroke="#c98a4a" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="an-panda" viewBox="0 0 100 100">
+      <circle cx="21" cy="24" r="13" fill="#3a3540"/><circle cx="79" cy="24" r="13" fill="#3a3540"/>
+      <circle cx="50" cy="54" r="31" fill="#fffdf8" stroke="#d8d2c8" stroke-width="2"/>
+      <ellipse cx="36" cy="50" rx="10" ry="12" fill="#3a3540" transform="rotate(-18 36 50)"/>
+      <ellipse cx="64" cy="50" rx="10" ry="12" fill="#3a3540" transform="rotate(18 64 50)"/>
+      <circle cx="37" cy="50" r="4" fill="#fff"/><circle cx="63" cy="50" r="4" fill="#fff"/>
+      <circle cx="38" cy="50" r="2.4" fill="#2a2530"/><circle cx="64" cy="50" r="2.4" fill="#2a2530"/>
+      <ellipse cx="50" cy="62" rx="4.5" ry="3.4" fill="#3a3540"/>
+      <path d="M50 65 q-4 5 -9 1 M50 65 q4 5 9 1" fill="none" stroke="#3a3540" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="30" cy="66" r="5" fill="#ffb6c6" opacity=".55"/><circle cx="70" cy="66" r="5" fill="#ffb6c6" opacity=".55"/>
+    </symbol>
+
+    <!-- ===== ざいりょう（トレイの アイコン 64x64） ===== -->
+    <symbol id="ic-bunB" viewBox="0 0 64 64">
+      <path d="M8 22 H56 V34 Q56 50 40 50 H24 Q8 50 8 34 Z" fill="#eab05e" stroke="#c9873a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M14 29 H50" stroke="#f8d59c" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-bunT" viewBox="0 0 64 64">
+      <path d="M6 44 Q6 14 32 14 Q58 14 58 44 Q58 48 54 48 H10 Q6 48 6 44 Z" fill="#f0b25c" stroke="#c9873a" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#fff3d6"><ellipse cx="22" cy="30" rx="4" ry="2.5" transform="rotate(-18 22 30)"/><ellipse cx="34" cy="25" rx="4" ry="2.5"/><ellipse cx="44" cy="32" rx="4" ry="2.5" transform="rotate(18 44 32)"/></g>
+    </symbol>
+    <symbol id="ic-patty" viewBox="0 0 64 64">
+      <rect x="7" y="16" width="50" height="32" rx="14" fill="#7a4a2a" stroke="#5a3420" stroke-width="3"/>
+      <path d="M18 26 H46 M20 36 H44" stroke="#9a6440" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-cheese" viewBox="0 0 64 64">
+      <path d="M6 18 H58 V32 Q55 46 46 36 Q38 48 30 36 Q20 46 16 36 Q8 44 6 32 Z" fill="#ffcf3f" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="20" cy="26" r="4" fill="#f0b420"/><circle cx="44" cy="25" r="4.5" fill="#f0b420"/>
+    </symbol>
+    <symbol id="ic-tomato" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="22" fill="#ff6b5e" stroke="#d94a3e" stroke-width="3"/>
+      <circle cx="32" cy="32" r="14" fill="#ff8f82"/><circle cx="32" cy="32" r="5" fill="#ffd9d2"/>
+      <g fill="#ffd9d2"><ellipse cx="32" cy="21" rx="2" ry="3"/><ellipse cx="42" cy="32" rx="3" ry="2"/><ellipse cx="22" cy="32" rx="3" ry="2"/><ellipse cx="32" cy="43" rx="2" ry="3"/></g>
+    </symbol>
+    <symbol id="ic-lettuce" viewBox="0 0 64 64">
+      <path d="M10 34 Q14 16 24 24 Q28 10 38 20 Q46 10 52 24 Q58 28 54 38 Q52 52 40 46 Q32 56 24 46 Q12 50 10 34 Z" fill="#8fd46a" stroke="#5fae45" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20 34 Q32 42 46 32" fill="none" stroke="#6fc04f" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-banana" viewBox="0 0 64 64">
+      <path d="M48 12 C 22 18 8 34 12 50 C 14 58 24 60 34 55 C 44 50 50 38 50 24 C 50 20 51 17 54 15 C 52 11 50 11 48 12 Z" fill="#ffd84d" stroke="#d9a800" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M18 52 C 28 54 38 46 43 34" fill="none" stroke="#e8bb2a" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-smoothie" viewBox="0 0 100 120">
+      <path d="M30 34 L70 34 L64 108 Q63 114 57 114 H43 Q37 114 36 108 Z" fill="#fff7d6" stroke="#e0c98a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M32 50 H68 L64 106 Q63 111 58 111 H42 Q37 111 36 106 Z" fill="#ffe066"/>
+      <rect x="24" y="24" width="52" height="13" rx="6" fill="#ffb84d" stroke="#e09a2a" stroke-width="3"/>
+      <path d="M58 24 L72 4" stroke="#ff7a9c" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="40" cy="26" r="9" fill="#fff2b0" stroke="#e0c26a" stroke-width="2.5"/><circle cx="40" cy="26" r="2.5" fill="#d9a83a"/>
+      <circle cx="44" cy="76" r="3" fill="#7a5a2a"/><circle cx="56" cy="76" r="3" fill="#7a5a2a"/>
+      <path d="M44 84 q6 6 12 0" fill="none" stroke="#7a5a2a" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- ===== バーガーの だん（200x44） ===== -->
+    <symbol id="ly-bunB" viewBox="0 0 200 44">
+      <path d="M24 6 H176 Q190 6 190 18 V20 Q190 42 170 42 H30 Q10 42 10 20 V18 Q10 6 24 6 Z" fill="#eab05e" stroke="#c9873a" stroke-width="3"/>
+      <path d="M26 15 H174" stroke="#f8d59c" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ly-patty" viewBox="0 0 200 44">
+      <rect x="10" y="7" width="180" height="31" rx="15" fill="#7a4a2a" stroke="#5a3420" stroke-width="3"/>
+      <path d="M34 18 H166 M40 27 H160" stroke="#9a6440" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ly-cheese" viewBox="0 0 200 44">
+      <path d="M12 6 H188 V16 Q184 30 172 20 Q162 34 150 22 H50 Q38 34 28 20 Q16 30 12 16 Z" fill="#ffcf3f" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="50" cy="13" r="4" fill="#f0b420"/><circle cx="120" cy="14" r="5" fill="#f0b420"/><circle cx="160" cy="12" r="3.5" fill="#f0b420"/>
+    </symbol>
+    <symbol id="ly-tomato" viewBox="0 0 200 44">
+      <rect x="14" y="8" width="172" height="29" rx="14" fill="#ff6b5e" stroke="#d94a3e" stroke-width="3"/>
+      <rect x="26" y="15" width="148" height="14" rx="7" fill="#ff8f82"/>
+      <g fill="#ffd9d2"><ellipse cx="48" cy="22" rx="4" ry="2.5"/><ellipse cx="84" cy="22" rx="4" ry="2.5"/><ellipse cx="120" cy="22" rx="4" ry="2.5"/><ellipse cx="154" cy="22" rx="4" ry="2.5"/></g>
+    </symbol>
+    <symbol id="ly-lettuce" viewBox="0 0 200 44">
+      <path d="M8 22 Q16 8 30 16 Q42 4 56 16 Q70 4 84 16 Q98 4 112 16 Q126 4 140 16 Q154 4 168 16 Q182 6 192 22 Q186 38 170 30 Q156 42 142 30 Q128 42 114 30 Q100 42 86 30 Q72 42 58 30 Q44 42 30 30 Q14 38 8 22 Z" fill="#8fd46a" stroke="#5fae45" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 24 Q70 32 100 24 Q130 32 160 24" fill="none" stroke="#6fc04f" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ly-banana" viewBox="0 0 200 44">
+      <rect x="16" y="8" width="168" height="29" rx="14" fill="#ffe27a" stroke="#e0b83a" stroke-width="3"/>
+      <g fill="#fff3b0"><ellipse cx="46" cy="22" rx="14" ry="9"/><ellipse cx="100" cy="22" rx="14" ry="9"/><ellipse cx="154" cy="22" rx="14" ry="9"/></g>
+      <g fill="#c9973a"><circle cx="46" cy="22" r="3"/><circle cx="100" cy="22" r="3"/><circle cx="154" cy="22" r="3"/></g>
+    </symbol>
+    <symbol id="ly-bunT" viewBox="0 0 200 44">
+      <path d="M10 38 Q10 6 100 6 Q190 6 190 38 Q190 42 184 42 H16 Q10 42 10 38 Z" fill="#f0b25c" stroke="#c9873a" stroke-width="3"/>
+      <g fill="#fff3d6"><ellipse cx="60" cy="22" rx="6" ry="3.5" transform="rotate(-18 60 22)"/><ellipse cx="100" cy="16" rx="6" ry="3.5" transform="rotate(8 100 16)"/><ellipse cx="138" cy="23" rx="6" ry="3.5" transform="rotate(20 138 23)"/><ellipse cx="80" cy="32" rx="5" ry="3" transform="rotate(6 80 32)"/><ellipse cx="122" cy="32" rx="5" ry="3" transform="rotate(-10 122 32)"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <button class="tbtn back" id="backBtn" type="button" aria-label="あーけーどに もどる">🚪<span>もどる</span></button>
+    <h1 class="ttl">🍔 バーガーやさん</h1>
+    <button class="tbtn snd" id="sndBtn" type="button" aria-pressed="true">🔊<span>おとON</span></button>
+  </header>
+  <div class="safe">🛡️ 課金・広告ゼロ ・ ずっと無料</div>
+
+  <!-- ===== TITLE ===== -->
+  <section class="titlewrap" id="titleWrap" aria-label="タイトル">
+    <div class="hero">
+      <img src="title.jpg" width="900" height="600" alt="コックぼうしを かぶった ゴリパパが ハンバーガーを もって にっこり。ちびゴリも よろこんで います">
+      <span class="hero-cap">ゴリパパシェフと ちびゴリ♪</span>
+    </div>
+    <h2 class="gname">🍔 ゴリパパの<br>ハンバーガーやさん</h2>
+    <p class="gsub">おきゃくさんの ちゅうもんを つくろう！</p>
+    <button class="startbtn" id="startBtn" type="button"><span class="tri" aria-hidden="true">▶</span> あそぶ！</button>
+  </section>
+
+  <!-- ===== PLAY ===== -->
+  <div class="playwrap" id="playWrap" hidden>
+    <div class="counter">🍔 おみせで わたした かず：<b id="servedNum">0</b> こ</div>
+
+    <div class="order">
+      <div class="chef">
+        <svg id="chefSvg" viewBox="0 0 120 150" role="img" aria-label="ゴリパパシェフ"><use href="#gori-chef"/></svg>
+        <span class="chef-lbl">ゴリパパ<br>シェフ</span>
+      </div>
+      <div class="bubble" id="bubble">
+        <div class="custrow">
+          <svg id="custSvg" viewBox="0 0 100 100" role="img" aria-label="おきゃくさん"><use href="#an-rabbit"/></svg>
+          <span class="custname" id="custName">うさぎさん</span>
+        </div>
+        <p class="ordertext">「<b id="menuName">チーズバーガー</b>」<br>ください！</p>
+        <div class="recipe" id="recipe" aria-hidden="true"></div>
+        <div class="hintline" id="hintLine">したの ざいりょうを タップしてね</div>
+      </div>
+    </div>
+
+    <div class="stackarea">
+      <div class="stack" id="stack" aria-label="つくっている バーガー"></div>
+    </div>
+
+    <div class="tray" id="tray">
+      <button class="ing" type="button" data-ing="bunB" aria-label="したパン"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-bunB"/></svg><span class="ilbl">したパン</span></button>
+      <button class="ing" type="button" data-ing="patty" aria-label="パティ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-patty"/></svg><span class="ilbl">パティ</span></button>
+      <button class="ing" type="button" data-ing="cheese" aria-label="チーズ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-cheese"/></svg><span class="ilbl">チーズ</span></button>
+      <button class="ing" type="button" data-ing="tomato" aria-label="トマト"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-tomato"/></svg><span class="ilbl">トマト</span></button>
+      <button class="ing" type="button" data-ing="lettuce" aria-label="レタス"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-lettuce"/></svg><span class="ilbl">レタス</span></button>
+      <button class="ing" type="button" data-ing="banana" aria-label="バナナ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-banana"/></svg><span class="ilbl">バナナ</span></button>
+      <button class="ing wide" type="button" data-ing="bunT" aria-label="うえパン"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-bunT"/></svg><span class="ilbl">うえパン</span></button>
+    </div>
+
+    <button class="serve" id="serveBtn" type="button" disabled>どうぞ！</button>
+  </div>
+</div>
+
+<!-- ===== おしらせ（おまけ：バナナスムージー） ===== -->
+<div class="celeb" id="celeb" hidden>
+  <div class="celeb-card" role="dialog" aria-modal="true" aria-label="かんせい">
+    <div class="celeb-cust"><svg id="celebSvg" viewBox="0 0 100 100" role="img" aria-label="よろこぶ おきゃくさん"><use id="celebUse" href="#an-rabbit"/></svg></div>
+    <p class="celeb-title" id="celebTitle">おいしい〜！ ありがとう！</p>
+    <div id="smoothieWrap">
+      <button class="smoothie" id="smoothieBtn" type="button">
+        <svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><use href="#ic-smoothie"/></svg>
+        <span>おまけの<br>バナナスムージーを<br>どうぞ！</span>
+      </button>
+    </div>
+    <button class="nextbtn" id="nextBtn" type="button">つぎの おきゃくさん ▶</button>
+  </div>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<div class="modal" id="backModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="もどる かくにん">
+    <p>あーけーどに<br>もどる？</p>
+    <div class="modal-btns">
+      <button class="mbtn stay" id="backStay" type="button">まだ あそぶ</button>
+      <a class="mbtn go" href="../gorilla/">もどる</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){
+    document.addEventListener(n, function(e){ e.preventDefault(); }, {passive:false});
+  });
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  /* ===== Abacus 無料カウンタ ===== */
+  fetch('https://abacus.jasoncameron.dev/hit/goripapa-ikuji.github.io/goripapa-kids-burger', {cache:'no-store'}).catch(function(){});
+
+  /* ===== やさしい おと ===== */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, master = null, muted = false, soundCount = 0;
+  try { muted = localStorage.getItem('kids-burger-muted') === '1'; } catch(e){}
+  function ensure(){
+    if (!AC) return null;
+    if (!ctx) { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.62; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e){} }
+    return ctx;
+  }
+  document.addEventListener('pointerdown', function(){ ensure(); }, {passive:true});
+  function tone(freq, opt){
+    opt = opt || {};
+    if (muted) return;
+    var c = ensure(); if (!c) return;
+    soundCount++;
+    var t0 = c.currentTime + (opt.when || 0), dur = opt.dur || 0.5, vol = (opt.vol == null ? 0.2 : opt.vol);
+    var o = c.createOscillator(); o.type = opt.type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t0 + (opt.glide || dur * 0.7));
+    var g = c.createGain(); g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + (opt.attack || 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = opt.lp || Math.min(2400, Math.max(520, freq * 3.2)); lp.Q.value = 0.4;
+    o.connect(lp); lp.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.06);
+  }
+  function marimba(freq, opt){
+    opt = opt || {};
+    if (muted) return;
+    var c = ensure(); if (!c) return;
+    soundCount++;
+    var t0 = c.currentTime + (opt.when || 0), dur = opt.dur || 0.7, vol = (opt.vol == null ? 0.24 : opt.vol);
+    var g = c.createGain(); g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol * 0.38, t0 + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(2100, Math.max(700, freq * 3)); lp.Q.value = 0.3;
+    lp.connect(g); g.connect(master);
+    var o1 = c.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq; o1.connect(lp); o1.start(t0); o1.stop(t0 + dur + 0.05);
+    var o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq * 4;
+    var g2 = c.createGain(); g2.gain.setValueAtTime(0.13, t0); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+    o2.connect(g2); g2.connect(lp); o2.start(t0); o2.stop(t0 + 0.14);
+  }
+  function softNo(){ tone(300, {to:225, dur:0.3, vol:0.2, type:'sine', lp:700}); }
+  function successTune(){
+    var ns = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    ns.forEach(function(f, i){ marimba(f, {when: i * 0.11, dur: 0.8, vol: 0.22}); });
+    tone(1046.5, {when: 0.44, dur: 0.7, vol: 0.09, type: 'sine', lp: 2400});
+  }
+  function smoothieTune(){
+    tone(392, {to: 620, dur: 0.28, vol: 0.16, lp: 1200, glide: 0.24});
+    tone(520, {to: 820, dur: 0.34, vol: 0.16, lp: 1400, when: 0.22, glide: 0.3});
+    marimba(880, {when: 0.52, dur: 0.5, vol: 0.17});
+    marimba(1174.66, {when: 0.62, dur: 0.6, vol: 0.15});
+  }
+  function readyChime(){
+    marimba(783.99, {dur: 0.45, vol: 0.16});
+    marimba(1046.5, {dur: 0.5, vol: 0.15, when: 0.09});
+  }
+
+  /* ===== データ ===== */
+  var CUSTOMERS = [
+    {name:'うさぎさん', sym:'#an-rabbit'},
+    {name:'くまさん',   sym:'#an-bear'},
+    {name:'ゴリラさん', sym:'#gori-kid'},
+    {name:'ねこさん',   sym:'#an-cat'},
+    {name:'パンダさん', sym:'#an-panda'}
+  ];
+  var MENU = [
+    {name:'チーズバーガー',        recipe:['bunB','patty','cheese','bunT']},
+    {name:'トマトバーガー',        recipe:['bunB','patty','tomato','bunT']},
+    {name:'レタスバーガー',        recipe:['bunB','patty','lettuce','bunT']},
+    {name:'ゴリラバーガー',        recipe:['bunB','patty','cheese','patty','lettuce','bunT']},
+    {name:'バナナバーガー',        recipe:['bunB','banana','banana','bunT']},
+    {name:'ダブルチーズバーガー',  recipe:['bunB','patty','cheese','patty','cheese','bunT']},
+    {name:'スペシャルバーガー',    recipe:['bunB','patty','cheese','tomato','lettuce','bunT']},
+    {name:'バナナゴリラバーガー',  recipe:['bunB','patty','banana','cheese','lettuce','bunT']}
+  ];
+  var LAYER = {
+    bunB:   {h:34, sym:'#ly-bunB',   ic:'#ic-bunB'},
+    patty:  {h:30, sym:'#ly-patty',  ic:'#ic-patty'},
+    cheese: {h:28, sym:'#ly-cheese', ic:'#ic-cheese'},
+    tomato: {h:30, sym:'#ly-tomato', ic:'#ic-tomato'},
+    lettuce:{h:32, sym:'#ly-lettuce',ic:'#ic-lettuce'},
+    banana: {h:30, sym:'#ly-banana', ic:'#ic-banana'},
+    bunT:   {h:48, sym:'#ly-bunT',   ic:'#ic-bunT'}
+  };
+  var NOTES = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
+
+  /* ===== 画面 要素 ===== */
+  var stackEl = document.getElementById('stack');
+  var trayEl = document.getElementById('tray');
+  var serveBtn = document.getElementById('serveBtn');
+  var bubble = document.getElementById('bubble');
+  var hintLine = document.getElementById('hintLine');
+  var custSvg = document.getElementById('custSvg');
+  var custName = document.getElementById('custName');
+  var menuNameEl = document.getElementById('menuName');
+  var recipeEl = document.getElementById('recipe');
+  var servedNum = document.getElementById('servedNum');
+  var chefSvg = document.getElementById('chefSvg');
+  var celeb = document.getElementById('celeb');
+  var celebUse = document.getElementById('celebUse');
+  var celebTitle = document.getElementById('celebTitle');
+  var smoothieWrap = document.getElementById('smoothieWrap');
+  var smoothieBtn = document.getElementById('smoothieBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var fx = document.getElementById('fx');
+
+  /* ===== 状態 ===== */
+  var st = { recipe: [], placed: 0, customer: null, menu: null, served: 0, smoothies: 0, celebOpen: false };
+  var lastCustomer = -1, lastMenu = -1;
+
+  function pickIndex(n, last){
+    var i = Math.floor(Math.random() * n);
+    if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    return i;
+  }
+
+  function newOrder(){
+    var ci = pickIndex(CUSTOMERS.length, lastCustomer); lastCustomer = ci;
+    var mi = pickIndex(MENU.length, lastMenu); lastMenu = mi;
+    st.customer = CUSTOMERS[ci];
+    st.menu = MENU[mi];
+    st.recipe = st.menu.recipe.slice();
+    st.placed = 0;
+
+    custSvg.innerHTML = '<use href="' + st.customer.sym + '"/>';
+    custName.textContent = st.customer.name;
+    menuNameEl.textContent = st.menu.name;
+    recipeEl.innerHTML = st.recipe.map(function(ing, i){
+      return (i ? '<span class="ar" aria-hidden="true">▸</span>' : '') + '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="' + LAYER[ing].ic + '"/></svg>';
+    }).join('');
+    hintLine.textContent = 'したの ざいりょうを タップしてね';
+    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+
+    // スロット（したから じゅんばん）
+    stackEl.innerHTML = '';
+    st.recipe.forEach(function(ing, i){
+      var d = document.createElement('div');
+      d.className = 'slot ghost';
+      d.style.height = LAYER[ing].h + 'px';
+      if (i > 0) d.style.marginBottom = '-7px';
+      d.innerHTML = '<svg viewBox="0 0 200 44" aria-hidden="true"><use href="' + LAYER[ing].sym + '"/></svg>';
+      stackEl.appendChild(d);
+    });
+    paintStack();
+  }
+
+  function paintStack(){
+    var slots = stackEl.children;
+    for (var i = 0; i < st.recipe.length; i++){
+      var s = slots[i];
+      var placed = i < st.placed;
+      s.classList.toggle('placed', placed);
+      s.classList.toggle('ghost', !placed);
+      s.classList.toggle('next', i === st.placed);
+    }
+    var done = st.placed >= st.recipe.length;
+    serveBtn.disabled = !done;
+    serveBtn.classList.toggle('ready', done);
+  }
+
+  /* ===== 演出 ===== */
+  var SYMS = ['♪','♫','★','☆','♥','✿'];
+  function fly(sym, x, y, color){
+    var el = document.createElement('span');
+    el.className = 'fly'; el.textContent = sym;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.color = color || '#ff8b5a';
+    el.style.setProperty('--dx', (Math.random() * 60 - 30).toFixed(0) + 'px');
+    el.style.setProperty('--rot', (Math.random() * 60 - 30).toFixed(0) + 'deg');
+    fx.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+  }
+  function burst(count){
+    var cols = ['#ff8fb0','#ffd166','#8fd6ff','#b39dff','#8be3c3','#ffa66b'];
+    for (var i = 0; i < count; i++){
+      (function(i){
+        var p = document.createElement('span');
+        p.className = 'petal';
+        p.style.left = (18 + Math.random() * 64) + 'vw';
+        p.style.top = (22 + Math.random() * 30) + 'vh';
+        p.style.background = cols[i % cols.length];
+        var ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 170;
+        p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--rot', (Math.random() * 500 - 250).toFixed(0) + 'deg');
+        p.style.animationDelay = (Math.random() * 0.2).toFixed(2) + 's';
+        fx.appendChild(p);
+        setTimeout(function(){ if (p.parentNode) p.parentNode.removeChild(p); }, 1600);
+      })(i);
+    }
+  }
+  function chefCook(){
+    chefSvg.classList.remove('cook'); void chefSvg.offsetWidth; chefSvg.classList.add('cook');
+  }
+
+  /* ===== ざいりょう タップ ===== */
+  trayEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ing') : null;
+    if (!b || st.celebOpen) return;
+    ensure();
+    var ing = b.dataset.ing;
+    if (st.placed >= st.recipe.length){
+      softNo();
+      hintLine.textContent = 'できたよ！ 「どうぞ！」を おしてね';
+      return;
+    }
+    if (ing === st.recipe[st.placed]) {
+      var idx = st.placed;
+      st.placed++;
+      paintStack();
+      var slot = stackEl.children[idx];
+      slot.classList.remove('pop'); void slot.offsetWidth; slot.classList.add('pop');
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+      marimba(NOTES[Math.min(idx, NOTES.length - 1)], {dur: 0.5, vol: 0.24});
+      chefCook();
+      var r = slot.getBoundingClientRect();
+      fly(SYMS[Math.floor(Math.random() * SYMS.length)], r.left + r.width / 2 + (Math.random() * 100 - 50), r.top + r.height / 2, '#ff9d4d');
+      if (st.placed >= st.recipe.length) {
+        hintLine.textContent = 'かんせい！ 「どうぞ！」を おしてね';
+        readyChime();
+      } else {
+        hintLine.textContent = 'いいね！ つぎは キラキラの ところ！';
+      }
+    } else {
+      b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+      softNo();
+      var next = stackEl.children[st.placed];
+      if (next) { next.classList.remove('wob'); void next.offsetWidth; next.classList.add('wob'); setTimeout(function(){ next.classList.remove('wob'); }, 500); }
+      hintLine.textContent = 'あれれ？ キラキラの ところを みてね';
+    }
+  });
+
+  /* ===== どうぞ！ ===== */
+  serveBtn.addEventListener('click', function(){
+    ensure();
+    if (st.celebOpen) return;
+    if (st.placed < st.recipe.length){
+      softNo();
+      serveBtn.classList.remove('bad'); void serveBtn.offsetWidth; serveBtn.classList.add('bad');
+      hintLine.textContent = 'まだ つくってる とちゅう だよ';
+      return;
+    }
+    st.served++;
+    servedNum.textContent = String(st.served);
+    st.celebOpen = true;
+    successTune();
+    burst(22);
+    celebUse.setAttribute('href', st.customer.sym);
+    celebTitle.textContent = 'おいしい〜！ ありがとう！';
+    smoothieWrap.hidden = false;
+    smoothieBtn.disabled = false;
+    nextBtn.textContent = 'つぎの おきゃくさん ▶';
+    celeb.hidden = false;
+  });
+
+  smoothieBtn.addEventListener('click', function(){
+    ensure();
+    st.smoothies++;
+    smoothieBtn.disabled = true;
+    smoothieTune();
+    burst(14);
+    celebTitle.textContent = 'スムージーも おいしい！';
+    smoothieWrap.hidden = true;
+    nextBtn.textContent = 'つぎの おきゃくさん ▶';
+  });
+
+  nextBtn.addEventListener('click', function(){
+    ensure();
+    marimba(523.25, {dur: 0.4, vol: 0.16});
+    marimba(659.25, {dur: 0.4, vol: 0.14, when: 0.08});
+    celeb.hidden = true;
+    st.celebOpen = false;
+    newOrder();
+  });
+
+  /* ===== おと ON/OFF ===== */
+  var sndBtn = document.getElementById('sndBtn');
+  function paintSnd(){
+    sndBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    sndBtn.classList.toggle('off', muted);
+    sndBtn.innerHTML = muted ? '🔇<span>おとOFF</span>' : '🔊<span>おとON</span>';
+  }
+  sndBtn.addEventListener('click', function(){
+    muted = !muted;
+    try { localStorage.setItem('kids-burger-muted', muted ? '1' : '0'); } catch(e){}
+    paintSnd();
+    if (!muted) { ensure(); marimba(523.25, {dur:0.5, vol:0.16}); }
+  });
+  paintSnd();
+
+  /* ===== タイトル → スタート ===== */
+  var titleWrap = document.getElementById('titleWrap');
+  var playWrap = document.getElementById('playWrap');
+  document.getElementById('startBtn').addEventListener('click', function(){
+    ensure();
+    titleWrap.hidden = true;
+    playWrap.hidden = false;
+    st.served = 0; servedNum.textContent = '0';
+    newOrder();
+    marimba(523.25, {when:0, vol:0.2});
+    marimba(659.25, {when:0.12, vol:0.2});
+    marimba(783.99, {when:0.24, vol:0.22});
+  });
+
+  /* ===== もどる（誤タップ防止） ===== */
+  var backModal = document.getElementById('backModal');
+  document.getElementById('backBtn').addEventListener('click', function(){ backModal.hidden = false; });
+  document.getElementById('backStay').addEventListener('click', function(){ backModal.hidden = true; });
+  backModal.addEventListener('click', function(e){ if (e.target === backModal) backModal.hidden = true; });
+
+  window.__kidsDebug = {
+    get sounds(){ return soundCount; },
+    get state(){ return { placed: st.placed, recipe: st.recipe.slice(), menu: st.menu && st.menu.name, cust: st.customer && st.customer.name, served: st.served, smoothies: st.smoothies, celebOpen: st.celebOpen }; },
+    get muted(){ return muted; }
+  };
+})();
+</script>
+</body>
+</html>
