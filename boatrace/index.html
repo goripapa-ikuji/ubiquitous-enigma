@@ -214,6 +214,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .pick-branch{font-size:9px;font-weight:400;color:var(--muted)}
 .pick-stats{margin-top:1px;font-size:9.5px;color:var(--muted);letter-spacing:0;line-height:1.55;overflow-wrap:anywhere}
 .pick-stats i{font-style:normal;color:var(--gold-deep);margin:0 3px}
+.pick-stats .pstat{white-space:nowrap}
 .boat{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;border-radius:7px;font-family:var(--num);font-weight:700;font-size:13px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 2px 6px rgba(0,0,0,.4)}
 .boat.sm{width:22px;height:22px;font-size:11px;border-radius:6px}
 .rc-comment{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--hair);border-left:2px solid var(--gold);background:rgba(11,14,21,.65);font-size:11px;line-height:1.8;color:var(--ink-2);letter-spacing:.01em}
@@ -442,6 +443,158 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .foot-disc{font-size:9.5px;line-height:1.75;color:var(--muted);letter-spacing:.02em}
 .foot-src{margin-top:4px;font-size:8.5px;line-height:1.7;color:var(--muted-2)}
 .foot-copy{margin-top:5px;font-size:9px;letter-spacing:.06em;color:var(--muted-2)}
+
+/* ---------- mobile readability boost (<=639px) ---------- */
+@media (max-width:639.98px){
+  body{font-size:15.5px}
+  .topbar-date{font-size:10px}
+  .brand-name{font-size:16px}
+  .hero-eyebrow{font-size:10px}
+  .hero-chips li{font-size:10.5px;padding:2px 8px}
+  .hero-chips b{font-size:12.5px}
+  .mtab{font-size:11.5px;height:38px}
+  .blk-head{flex-wrap:wrap;gap:2px 8px}
+  .blk-title{font-size:15px}
+  .blk-title small{font-size:10.5px}
+  .blk-sub{font-size:10px}
+
+  /* 1) 24-venue grid tiles */
+  .vgrid{gap:5px}
+  .vtile{min-height:62px;padding:5px 5px;gap:2px}
+  .vtile.has-race{padding-left:4px}
+  .vt-name{font-size:14px;font-weight:700}
+  .vt-kind{font-size:10px}
+  .vt-day{font-size:9.5px;line-height:1.6;padding:0 5px;font-weight:600}
+  .vt-day.is-yusho{font-weight:700}
+  .vt-time{font-size:10px}
+  .vt-time b{font-size:12px;font-weight:700}
+  .vt-off{font-size:9px}
+
+  /* race quick-jump pills */
+  .rpill{min-height:42px;padding:5px 8px}
+  .rp-name{font-size:13px}
+  .rp-r{font-size:12px}
+  .rp-time{font-size:12.5px}
+  .rp-badge{font-size:8.5px;padding:0 5px}
+
+  /* race card head */
+  .rc-jcd{font-size:10px}
+  .rc-ven b{font-size:21px}
+  .rc-ven span{font-size:16px}
+  .rc-meet{font-size:10.5px}
+  .rc-cat{font-size:10.5px;padding:2px 8px}
+  .rc-close small{font-size:8.5px}
+  .rc-close b{font-size:19px}
+  .rc-meta2{font-size:10.5px}
+  .stars{font-size:12px}
+  .stars-label{font-size:9.5px}
+
+  /* 2) 6-column boat grid (1-6) */
+  .bg6{padding:5px 4px 6px}
+  .g6-row + .g6-row{margin-top:3px}
+  .g6c{height:28px;font-size:18px}
+  .g6-is{height:18px;font-size:10.5px}
+  .g6-g{font-size:8.5px;padding:0 2px}
+  .g6-name{height:82px}
+  .g6-name span{font-size:14px;letter-spacing:.06em}
+  .g6-kv{padding:4px 1px}
+  .g6-kv small{font-size:8.5px;color:var(--muted)}
+  .g6-kv b{font-size:12.5px}
+
+  /* 3) 3-column action buttons */
+  .sgrid{gap:5px}
+  .sbtn{height:40px;font-size:11.5px;padding:0 3px}
+  .spane-head h4{font-size:14.5px}
+  .mx-tag{font-size:9.5px}
+  .mx-note{font-size:10.5px;line-height:1.7}
+
+  /* picks */
+  .pick{padding:8px 9px;gap:8px}
+  .pick-label{font-size:11px;width:5.2em}
+  .pick-name{font-size:14px}
+  .pick-grade{font-size:9.5px}
+  .pick-branch{font-size:10px}
+  .pick-stats{font-size:11px;line-height:1.65}
+  .boat{width:28px;height:28px;font-size:14px}
+  .boat.sm{width:24px;height:24px;font-size:12.5px}
+
+  /* comment, tickets, routes */
+  .rc-comment{font-size:12.5px;line-height:1.85;padding:9px 10px}
+  .rc-comment-label{font-size:10.5px}
+  .ticket{padding:3px 4px}
+  .tb{width:24px;height:24px;font-size:14px}
+  .t-dash{font-size:12.5px}
+  .route{padding:9px 10px 10px}
+  .route-title{font-size:13.5px}
+  .route-pts{font-size:11px}
+  .route-desc{font-size:11px;line-height:1.65}
+
+  /* heatmap / slit / series */
+  .hm-name{font-size:12.5px}
+  .hm-meta{font-size:9.5px}
+  .hm-k{font-size:8.5px}
+  .hm-v{font-size:13.5px}
+  .hm-sub{font-size:9.5px}
+  .ss-chip{font-size:9.5px}
+  .slit-c{font-size:9px}
+  .slit-info b{font-size:11px}
+  .slit-info em{font-size:8.5px}
+  .slit-foot{font-size:9.5px}
+  .sg-name{font-size:12px}
+  .sg-grade{font-size:8.5px}
+  .sg-chips{font-size:9px}
+  .sg-series li{font-size:9.5px}
+  .sg-empty{font-size:9.5px}
+  .rc-foot-note{font-size:9.5px}
+
+  /* water tab */
+  .wg-panel-head h3{font-size:14.5px}
+  .wg-panel-head span{font-size:9px}
+  .wg-rank-row{font-size:11px}
+  .wg-rank-no{font-size:10px}
+  .wg-rank-val{font-size:11.5px}
+  .wg-rank-lv{font-size:9px}
+  .wg-attack-title{font-size:11px}
+  .wg-attack-row{font-size:10.5px}
+  .wg-attack-row span{font-size:11px}
+  .wg-attack-note{font-size:9.5px}
+  .wg-no{font-size:9.5px}
+  .wg-name{font-size:16.5px}
+  .wg-meet{font-size:9.5px}
+  .wg-loc{font-size:9.5px}
+  .wg-lv{font-size:9.5px}
+  .wg-in-head span{font-size:10px}
+  .wg-in-foot{font-size:9.5px}
+  .wg-tech-row{font-size:10px;grid-template-columns:54px minmax(0,1fr) 40px}
+  .wg-tech-row b{font-size:11px}
+  .wg-courses-title{font-size:9.5px}
+  .wg-cbox em{font-size:9px}
+  .wg-cbox small{font-size:8.5px}
+  .wg-advice{font-size:10.5px}
+  .wg-goto{font-size:10.5px}
+  .wg-source{font-size:9.5px}
+
+  /* note tab / banner / footer */
+  .premium-lead{font-size:12px}
+  .premium-point b{font-size:12px}
+  .premium-point span{font-size:10.5px}
+  .premium-sub{font-size:11px}
+  .premium-note{font-size:9.5px}
+  .btn-xl{font-size:14px}
+  .nb-txt{font-size:12px}
+  .nb-txt b{font-size:14px}
+  .vnote p{font-size:12px}
+  .vnote .btn{font-size:12.5px}
+  .foot-disc{font-size:10.5px}
+  .foot-src{font-size:9.5px}
+  .foot-copy{font-size:10px}
+}
+@media (max-width:389.98px){
+  .topbar-date{font-size:9px;letter-spacing:.05em}
+}
+@media (max-width:379.98px){
+  .g6-kv small{font-size:8px}
+}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}
 </style>
@@ -713,7 +866,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b5 ">5</span>
   <div class="pick-body">
     <div class="pick-name">安河内将<span class="pick-grade">A1</span><span class="pick-branch">佐賀/佐賀</span></div>
-    <div class="pick-stats">全国 7.12<i>／</i>当地 7.07<i>／</i>M20 2連 39.7%<i>／</i>ST 0.14<i>／</i>期別2連 57.9%<i>／</i>今節 8走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.12</span><i>／</i><span class="pstat">当地 7.07</span><i>／</i><span class="pstat">M20 2連 39.7%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 57.9%</span><i>／</i><span class="pstat">今節 8走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -721,7 +874,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">吉田凌太朗<span class="pick-grade">A1</span><span class="pick-branch">愛知/愛知</span></div>
-    <div class="pick-stats">全国 6.67<i>／</i>当地 5.50<i>／</i>M53 2連 46.7%<i>／</i>ST 0.15<i>／</i>期別2連 56.4%<i>／</i>今節 8走3勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.67</span><i>／</i><span class="pstat">当地 5.50</span><i>／</i><span class="pstat">M53 2連 46.7%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 56.4%</span><i>／</i><span class="pstat">今節 8走3勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -729,7 +882,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">土屋智則<span class="pick-grade">A1</span><span class="pick-branch">群馬/群馬</span></div>
-    <div class="pick-stats">全国 6.59<i>／</i>当地 6.50<i>／</i>M29 2連 31.2%<i>／</i>ST 0.15<i>／</i>期別2連 45.6%<i>／</i>今節 8走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.59</span><i>／</i><span class="pstat">当地 6.50</span><i>／</i><span class="pstat">M29 2連 31.2%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 45.6%</span><i>／</i><span class="pstat">今節 8走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -737,7 +890,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b6 ">6</span>
   <div class="pick-body">
     <div class="pick-name">中村泰平<span class="pick-grade">A1</span><span class="pick-branch">愛知/愛知</span></div>
-    <div class="pick-stats">全国 6.72<i>／</i>当地 7.63<i>／</i>M15 2連 27.4%<i>／</i>ST 0.15<i>／</i>期別2連 51.5%<i>／</i>今節 8走0勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.72</span><i>／</i><span class="pstat">当地 7.63</span><i>／</i><span class="pstat">M15 2連 27.4%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 51.5%</span><i>／</i><span class="pstat">今節 8走0勝</span></div>
   </div>
 </div>
     </div>
@@ -935,7 +1088,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">大峯豊<span class="pick-grade">A1</span><span class="pick-branch">山口/山口</span></div>
-    <div class="pick-stats">全国 7.41<i>／</i>当地 7.70<i>／</i>M27 2連 44.8%<i>／</i>ST 0.14<i>／</i>期別2連 52.7%</div>
+    <div class="pick-stats"><span class="pstat">全国 7.41</span><i>／</i><span class="pstat">当地 7.70</span><i>／</i><span class="pstat">M27 2連 44.8%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 52.7%</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -943,7 +1096,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">中島孝平<span class="pick-grade">A1</span><span class="pick-branch">福井/福井</span></div>
-    <div class="pick-stats">全国 6.94<i>／</i>当地 6.72<i>／</i>M32 2連 34.0%<i>／</i>ST 0.14<i>／</i>期別2連 40.7%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.94</span><i>／</i><span class="pstat">当地 6.72</span><i>／</i><span class="pstat">M32 2連 34.0%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 40.7%</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -951,7 +1104,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">柳沢一<span class="pick-grade">A1</span><span class="pick-branch">愛知/愛知</span></div>
-    <div class="pick-stats">全国 6.52<i>／</i>当地 7.71<i>／</i>M15 2連 39.6%<i>／</i>ST 0.13<i>／</i>期別2連 45.3%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.52</span><i>／</i><span class="pstat">当地 7.71</span><i>／</i><span class="pstat">M15 2連 39.6%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 45.3%</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -959,7 +1112,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">海野康志郎<span class="pick-grade">A1</span><span class="pick-branch">山口/山口</span></div>
-    <div class="pick-stats">全国 6.72<i>／</i>当地 6.88<i>／</i>M35 2連 34.8%<i>／</i>ST 0.13<i>／</i>期別2連 56.8%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.72</span><i>／</i><span class="pstat">当地 6.88</span><i>／</i><span class="pstat">M35 2連 34.8%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 56.8%</span></div>
   </div>
 </div>
     </div>
@@ -1157,7 +1310,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">廣瀬凜<span class="pick-grade">A1</span><span class="pick-branch">滋賀/京都</span></div>
-    <div class="pick-stats">全国 6.79<i>／</i>当地 5.91<i>／</i>M63 2連 35.7%<i>／</i>ST 0.16<i>／</i>期別2連 52.8%<i>／</i>今節 8走8勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.79</span><i>／</i><span class="pstat">当地 5.91</span><i>／</i><span class="pstat">M63 2連 35.7%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 52.8%</span><i>／</i><span class="pstat">今節 8走8勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -1165,7 +1318,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">畑田汰一<span class="pick-grade">A1</span><span class="pick-branch">埼玉/東京</span></div>
-    <div class="pick-stats">全国 6.50<i>／</i>当地 7.42<i>／</i>M59 2連 27.6%<i>／</i>ST 0.12<i>／</i>期別2連 40.2%<i>／</i>今節 8走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.50</span><i>／</i><span class="pstat">当地 7.42</span><i>／</i><span class="pstat">M59 2連 27.6%</span><i>／</i><span class="pstat">ST 0.12</span><i>／</i><span class="pstat">期別2連 40.2%</span><i>／</i><span class="pstat">今節 8走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -1173,7 +1326,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">谷野錬志<span class="pick-grade">A2</span><span class="pick-branch">静岡/静岡</span></div>
-    <div class="pick-stats">全国 6.90<i>／</i>当地 4.71<i>／</i>M61 2連 45.5%<i>／</i>ST 0.15<i>／</i>期別2連 44.6%<i>／</i>今節 8走4勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.90</span><i>／</i><span class="pstat">当地 4.71</span><i>／</i><span class="pstat">M61 2連 45.5%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 44.6%</span><i>／</i><span class="pstat">今節 8走4勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -1181,7 +1334,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b6 ">6</span>
   <div class="pick-body">
     <div class="pick-name">松尾拓<span class="pick-grade">A2</span><span class="pick-branch">三重/三重</span></div>
-    <div class="pick-stats">全国 6.22<i>／</i>当地 7.43<i>／</i>M64 2連 30.2%<i>／</i>ST 0.16<i>／</i>期別2連 31.0%<i>／</i>今節 8走2勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.22</span><i>／</i><span class="pstat">当地 7.43</span><i>／</i><span class="pstat">M64 2連 30.2%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 31.0%</span><i>／</i><span class="pstat">今節 8走2勝</span></div>
   </div>
 </div>
     </div>
@@ -1379,7 +1532,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">松田大志郎<span class="pick-grade">A1</span><span class="pick-branch">福岡/福岡</span></div>
-    <div class="pick-stats">全国 6.93<i>／</i>当地 7.27<i>／</i>M11 2連 36.5%<i>／</i>ST 0.16<i>／</i>期別2連 63.2%<i>／</i>今節 8走5勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.93</span><i>／</i><span class="pstat">当地 7.27</span><i>／</i><span class="pstat">M11 2連 36.5%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 63.2%</span><i>／</i><span class="pstat">今節 8走5勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -1387,7 +1540,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">笠原亮<span class="pick-grade">A1</span><span class="pick-branch">静岡/静岡</span></div>
-    <div class="pick-stats">全国 7.00<i>／</i>当地 7.60<i>／</i>M54 2連 35.1%<i>／</i>ST 0.17<i>／</i>期別2連 45.5%<i>／</i>今節 8走2勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.00</span><i>／</i><span class="pstat">当地 7.60</span><i>／</i><span class="pstat">M54 2連 35.1%</span><i>／</i><span class="pstat">ST 0.17</span><i>／</i><span class="pstat">期別2連 45.5%</span><i>／</i><span class="pstat">今節 8走2勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -1395,7 +1548,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">山下昂大<span class="pick-grade">A2</span><span class="pick-branch">岡山/岡山</span></div>
-    <div class="pick-stats">全国 5.78<i>／</i>当地 5.23<i>／</i>M19 2連 34.0%<i>／</i>ST 0.16<i>／</i>期別2連 43.4%<i>／</i>今節 6走3勝</div>
+    <div class="pick-stats"><span class="pstat">全国 5.78</span><i>／</i><span class="pstat">当地 5.23</span><i>／</i><span class="pstat">M19 2連 34.0%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 43.4%</span><i>／</i><span class="pstat">今節 6走3勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -1403,7 +1556,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">田中和也<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 6.36<i>／</i>当地 6.80<i>／</i>M39 2連 28.6%<i>／</i>ST 0.18<i>／</i>期別2連 55.4%<i>／</i>今節 8走4勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.36</span><i>／</i><span class="pstat">当地 6.80</span><i>／</i><span class="pstat">M39 2連 28.6%</span><i>／</i><span class="pstat">ST 0.18</span><i>／</i><span class="pstat">期別2連 55.4%</span><i>／</i><span class="pstat">今節 8走4勝</span></div>
   </div>
 </div>
     </div>
@@ -1601,7 +1754,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">佐藤隆太郎<span class="pick-grade">A1</span><span class="pick-branch">東京/東京</span></div>
-    <div class="pick-stats">全国 6.79<i>／</i>当地 7.43<i>／</i>M51 2連 32.8%<i>／</i>ST 0.16<i>／</i>期別2連 44.4%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.79</span><i>／</i><span class="pstat">当地 7.43</span><i>／</i><span class="pstat">M51 2連 32.8%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 44.4%</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -1609,7 +1762,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">石本裕武<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 6.86<i>／</i>当地 7.14<i>／</i>M30 2連 40.4%<i>／</i>ST 0.15<i>／</i>期別2連 47.9%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.86</span><i>／</i><span class="pstat">当地 7.14</span><i>／</i><span class="pstat">M30 2連 40.4%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 47.9%</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -1617,7 +1770,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b6 ">6</span>
   <div class="pick-body">
     <div class="pick-name">永井彪也<span class="pick-grade">A1</span><span class="pick-branch">東京/東京</span></div>
-    <div class="pick-stats">全国 6.91<i>／</i>当地 6.84<i>／</i>M49 2連 34.1%<i>／</i>ST 0.13<i>／</i>期別2連 45.7%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.91</span><i>／</i><span class="pstat">当地 6.84</span><i>／</i><span class="pstat">M49 2連 34.1%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 45.7%</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -1625,7 +1778,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">栗城匠<span class="pick-grade">A1</span><span class="pick-branch">東京/東京</span></div>
-    <div class="pick-stats">全国 6.98<i>／</i>当地 6.73<i>／</i>M68 2連 28.9%<i>／</i>ST 0.14<i>／</i>期別2連 48.6%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.98</span><i>／</i><span class="pstat">当地 6.73</span><i>／</i><span class="pstat">M68 2連 28.9%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 48.6%</span></div>
   </div>
 </div>
     </div>
@@ -1823,7 +1976,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">赤岩善生<span class="pick-grade">A1</span><span class="pick-branch">愛知/愛知</span></div>
-    <div class="pick-stats">全国 7.84<i>／</i>当地 6.90<i>／</i>M1 2連 34.7%<i>／</i>ST 0.15<i>／</i>期別2連 51.2%<i>／</i>今節 4走3勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.84</span><i>／</i><span class="pstat">当地 6.90</span><i>／</i><span class="pstat">M1 2連 34.7%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 51.2%</span><i>／</i><span class="pstat">今節 4走3勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -1831,7 +1984,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">渡邊雄一郎<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 7.03<i>／</i>当地 6.68<i>／</i>M36 2連 40.0%<i>／</i>ST 0.17<i>／</i>期別2連 58.0%<i>／</i>今節 4走0勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.03</span><i>／</i><span class="pstat">当地 6.68</span><i>／</i><span class="pstat">M36 2連 40.0%</span><i>／</i><span class="pstat">ST 0.17</span><i>／</i><span class="pstat">期別2連 58.0%</span><i>／</i><span class="pstat">今節 4走0勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -1839,7 +1992,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b6 ">6</span>
   <div class="pick-body">
     <div class="pick-name">中辻博訓<span class="pick-grade">A2</span><span class="pick-branch">福井/福井</span></div>
-    <div class="pick-stats">全国 6.79<i>／</i>当地 5.09<i>／</i>M37 2連 40.4%<i>／</i>ST 0.13<i>／</i>期別2連 43.7%<i>／</i>今節 3走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.79</span><i>／</i><span class="pstat">当地 5.09</span><i>／</i><span class="pstat">M37 2連 40.4%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 43.7%</span><i>／</i><span class="pstat">今節 3走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -1847,7 +2000,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">岩橋裕馬<span class="pick-grade">B1</span><span class="pick-branch">兵庫/大阪</span></div>
-    <div class="pick-stats">全国 5.94<i>／</i>当地 4.90<i>／</i>M20 2連 31.1%<i>／</i>ST 0.17<i>／</i>期別2連 17.6%<i>／</i>今節 3走2勝</div>
+    <div class="pick-stats"><span class="pstat">全国 5.94</span><i>／</i><span class="pstat">当地 4.90</span><i>／</i><span class="pstat">M20 2連 31.1%</span><i>／</i><span class="pstat">ST 0.17</span><i>／</i><span class="pstat">期別2連 17.6%</span><i>／</i><span class="pstat">今節 3走2勝</span></div>
   </div>
 </div>
     </div>
@@ -2045,7 +2198,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">古賀繁輝<span class="pick-grade">A1</span><span class="pick-branch">佐賀/佐賀</span></div>
-    <div class="pick-stats">全国 7.00<i>／</i>当地 6.52<i>／</i>M49 2連 44.4%<i>／</i>ST 0.14<i>／</i>期別2連 46.0%<i>／</i>今節 8走2勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.00</span><i>／</i><span class="pstat">当地 6.52</span><i>／</i><span class="pstat">M49 2連 44.4%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 46.0%</span><i>／</i><span class="pstat">今節 8走2勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -2053,7 +2206,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">高野哲史<span class="pick-grade">A1</span><span class="pick-branch">兵庫/兵庫</span></div>
-    <div class="pick-stats">全国 6.76<i>／</i>当地 6.69<i>／</i>M37 —<i>／</i>ST 0.15<i>／</i>期別2連 50.0%<i>／</i>今節 10走3勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.76</span><i>／</i><span class="pstat">当地 6.69</span><i>／</i><span class="pstat">M37 —</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 50.0%</span><i>／</i><span class="pstat">今節 10走3勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -2061,7 +2214,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">黒井達矢<span class="pick-grade">A1</span><span class="pick-branch">埼玉/埼玉</span></div>
-    <div class="pick-stats">全国 6.64<i>／</i>当地 6.20<i>／</i>M62 —<i>／</i>ST 0.17<i>／</i>期別2連 46.6%<i>／</i>今節 10走4勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.64</span><i>／</i><span class="pstat">当地 6.20</span><i>／</i><span class="pstat">M62 —</span><i>／</i><span class="pstat">ST 0.17</span><i>／</i><span class="pstat">期別2連 46.6%</span><i>／</i><span class="pstat">今節 10走4勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -2069,7 +2222,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b5 ">5</span>
   <div class="pick-body">
     <div class="pick-name">権藤俊光<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 6.95<i>／</i>当地 6.43<i>／</i>M26 —<i>／</i>ST 0.14<i>／</i>期別2連 48.9%<i>／</i>今節 10走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.95</span><i>／</i><span class="pstat">当地 6.43</span><i>／</i><span class="pstat">M26 —</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 48.9%</span><i>／</i><span class="pstat">今節 10走1勝</span></div>
   </div>
 </div>
     </div>
@@ -2267,7 +2420,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">萩原秀人<span class="pick-grade">A1</span><span class="pick-branch">福井/福井</span></div>
-    <div class="pick-stats">全国 7.55<i>／</i>当地 7.21<i>／</i>M11 2連 28.6%<i>／</i>ST 0.14<i>／</i>期別2連 47.8%</div>
+    <div class="pick-stats"><span class="pstat">全国 7.55</span><i>／</i><span class="pstat">当地 7.21</span><i>／</i><span class="pstat">M11 2連 28.6%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 47.8%</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -2275,7 +2428,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">平田忠則<span class="pick-grade">A1</span><span class="pick-branch">福岡/福岡</span></div>
-    <div class="pick-stats">全国 8.22<i>／</i>当地 7.32<i>／</i>M12 2連 22.5%<i>／</i>ST 0.17<i>／</i>期別2連 52.0%</div>
+    <div class="pick-stats"><span class="pstat">全国 8.22</span><i>／</i><span class="pstat">当地 7.32</span><i>／</i><span class="pstat">M12 2連 22.5%</span><i>／</i><span class="pstat">ST 0.17</span><i>／</i><span class="pstat">期別2連 52.0%</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -2283,7 +2436,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">小野達哉<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 6.69<i>／</i>当地 6.66<i>／</i>M40 2連 30.9%<i>／</i>ST 0.15<i>／</i>期別2連 48.8%</div>
+    <div class="pick-stats"><span class="pstat">全国 6.69</span><i>／</i><span class="pstat">当地 6.66</span><i>／</i><span class="pstat">M40 2連 30.9%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 48.8%</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -2291,7 +2444,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b5 ">5</span>
   <div class="pick-body">
     <div class="pick-name">下出卓矢<span class="pick-grade">A1</span><span class="pick-branch">福井/石川</span></div>
-    <div class="pick-stats">全国 5.61<i>／</i>当地 5.73<i>／</i>M66 2連 44.3%<i>／</i>ST 0.14<i>／</i>期別2連 50.5%</div>
+    <div class="pick-stats"><span class="pstat">全国 5.61</span><i>／</i><span class="pstat">当地 5.73</span><i>／</i><span class="pstat">M66 2連 44.3%</span><i>／</i><span class="pstat">ST 0.14</span><i>／</i><span class="pstat">期別2連 50.5%</span></div>
   </div>
 </div>
     </div>
@@ -2489,7 +2642,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b3 ">3</span>
   <div class="pick-body">
     <div class="pick-name">守田俊介<span class="pick-grade">A1</span><span class="pick-branch">滋賀/京都</span></div>
-    <div class="pick-stats">全国 7.24<i>／</i>当地 8.03<i>／</i>M29 2連 26.8%<i>／</i>ST 0.13<i>／</i>期別2連 42.7%<i>／</i>今節 8走5勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.24</span><i>／</i><span class="pstat">当地 8.03</span><i>／</i><span class="pstat">M29 2連 26.8%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 42.7%</span><i>／</i><span class="pstat">今節 8走5勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -2497,7 +2650,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">竹田辰也<span class="pick-grade">A1</span><span class="pick-branch">山口/山口</span></div>
-    <div class="pick-stats">全国 6.42<i>／</i>当地 6.58<i>／</i>M34 2連 26.7%<i>／</i>ST 0.15<i>／</i>期別2連 55.3%<i>／</i>今節 8走5勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.42</span><i>／</i><span class="pstat">当地 6.58</span><i>／</i><span class="pstat">M34 2連 26.7%</span><i>／</i><span class="pstat">ST 0.15</span><i>／</i><span class="pstat">期別2連 55.3%</span><i>／</i><span class="pstat">今節 8走5勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -2505,7 +2658,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">森野正弘<span class="pick-grade">A1</span><span class="pick-branch">山口/山口</span></div>
-    <div class="pick-stats">全国 6.99<i>／</i>当地 6.82<i>／</i>M65 2連 35.2%<i>／</i>ST 0.13<i>／</i>期別2連 51.8%<i>／</i>今節 8走4勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.99</span><i>／</i><span class="pstat">当地 6.82</span><i>／</i><span class="pstat">M65 2連 35.2%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 51.8%</span><i>／</i><span class="pstat">今節 8走4勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -2513,7 +2666,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b2 ">2</span>
   <div class="pick-body">
     <div class="pick-name">北村征嗣<span class="pick-grade">A1</span><span class="pick-branch">大阪/大阪</span></div>
-    <div class="pick-stats">全国 6.46<i>／</i>当地 6.74<i>／</i>M53 2連 31.2%<i>／</i>ST 0.16<i>／</i>期別2連 44.3%<i>／</i>今節 8走3勝</div>
+    <div class="pick-stats"><span class="pstat">全国 6.46</span><i>／</i><span class="pstat">当地 6.74</span><i>／</i><span class="pstat">M53 2連 31.2%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 44.3%</span><i>／</i><span class="pstat">今節 8走3勝</span></div>
   </div>
 </div>
     </div>
@@ -2711,7 +2864,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b1 ">1</span>
   <div class="pick-body">
     <div class="pick-name">福来剛<span class="pick-grade">A1</span><span class="pick-branch">東京/東京</span></div>
-    <div class="pick-stats">全国 7.02<i>／</i>当地 7.32<i>／</i>M43 2連 33.6%<i>／</i>ST 0.13<i>／</i>期別2連 60.2%<i>／</i>今節 2走0勝</div>
+    <div class="pick-stats"><span class="pstat">全国 7.02</span><i>／</i><span class="pstat">当地 7.32</span><i>／</i><span class="pstat">M43 2連 33.6%</span><i>／</i><span class="pstat">ST 0.13</span><i>／</i><span class="pstat">期別2連 60.2%</span><i>／</i><span class="pstat">今節 2走0勝</span></div>
   </div>
 </div>
 <div class="pick pick-taikou">
@@ -2719,7 +2872,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b6 ">6</span>
   <div class="pick-body">
     <div class="pick-name">眞鳥章太<span class="pick-grade">A2</span><span class="pick-branch">長崎/長崎</span></div>
-    <div class="pick-stats">全国 5.80<i>／</i>当地 5.76<i>／</i>M48 2連 38.7%<i>／</i>ST 0.16<i>／</i>期別2連 42.4%<i>／</i>今節 1走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 5.80</span><i>／</i><span class="pstat">当地 5.76</span><i>／</i><span class="pstat">M48 2連 38.7%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 42.4%</span><i>／</i><span class="pstat">今節 1走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-tanka">
@@ -2727,7 +2880,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b4 ">4</span>
   <div class="pick-body">
     <div class="pick-name">関根彰人<span class="pick-grade">B1</span><span class="pick-branch">埼玉/埼玉</span></div>
-    <div class="pick-stats">全国 4.93<i>／</i>当地 5.00<i>／</i>M33 2連 34.4%<i>／</i>ST 0.18<i>／</i>期別2連 29.4%<i>／</i>今節 1走1勝</div>
+    <div class="pick-stats"><span class="pstat">全国 4.93</span><i>／</i><span class="pstat">当地 5.00</span><i>／</i><span class="pstat">M33 2連 34.4%</span><i>／</i><span class="pstat">ST 0.18</span><i>／</i><span class="pstat">期別2連 29.4%</span><i>／</i><span class="pstat">今節 1走1勝</span></div>
   </div>
 </div>
 <div class="pick pick-osae">
@@ -2735,7 +2888,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="boat b5 ">5</span>
   <div class="pick-body">
     <div class="pick-name">高山敬悟<span class="pick-grade">B1</span><span class="pick-branch">福岡/福岡</span></div>
-    <div class="pick-stats">全国 5.00<i>／</i>当地 5.14<i>／</i>M57 2連 42.4%<i>／</i>ST 0.16<i>／</i>期別2連 26.7%<i>／</i>今節 1走0勝</div>
+    <div class="pick-stats"><span class="pstat">全国 5.00</span><i>／</i><span class="pstat">当地 5.14</span><i>／</i><span class="pstat">M57 2連 42.4%</span><i>／</i><span class="pstat">ST 0.16</span><i>／</i><span class="pstat">期別2連 26.7%</span><i>／</i><span class="pstat">今節 1走0勝</span></div>
   </div>
 </div>
     </div>
