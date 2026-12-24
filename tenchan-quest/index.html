@@ -7365,6 +7365,7 @@ return smokepuff_16bit;
   //  STAGE FLOW
   // =========================================================
   function startStage(n) {
+    forceResetInput();
     resetWorld();
     G.stage = n; G.state = 'intro'; G.introT = 0; G.stateT = 0;
     G.elapsed = 0; G.damageTaken = 0; G.potionsUsed = 0; G.result = null;
@@ -7431,6 +7432,7 @@ return smokepuff_16bit;
   function questClear() {
     if (G.state !== 'playing') return;
     G.state = 'clear'; G.timeScale = 1;
+    forceResetInput();
     computeResult();
     Sound.clear();
     showControls(false);
@@ -7448,6 +7450,7 @@ return smokepuff_16bit;
   function showGameover() {
     if (G.state !== 'playing') return;
     G.state = 'gameover'; G.timeScale = 1;
+    forceResetInput();
     showControls(false);
     showOverlay('gameover');
   }
@@ -8099,6 +8102,7 @@ return smokepuff_16bit;
   }
 
   function goTitle() {
+    forceResetInput();
     resetWorld();
     G.state = 'title'; G.stateT = 0; G.stage = 1;
     showBossHud(false);
@@ -8153,9 +8157,24 @@ return smokepuff_16bit;
   // =========================================================
   var joyRectCache = null;
 
+  /* --- 指が離れた／キャンセルされたことを pointerId で確実に拾うための窓口 --- */
+  var pointerReleasers = [];   // function (pointerId) ; pointerId なし＝全解除
+  function releasePointer(id) {
+    for (var i = 0; i < pointerReleasers.length; i++) {
+      try { pointerReleasers[i](id); } catch (err) {}
+    }
+  }
+
+  function joyResetUI() {
+    joyKnob.style.transform = '';
+    joyEl.style.left = ''; joyEl.style.top = ''; joyEl.style.bottom = '';
+    joyEl.classList.remove('active');
+  }
   function joyStart(e) {
     if (G.state !== 'playing') return;
+    if (joy.active) return;
     e.preventDefault();
+    Sound.unlock();
     joy.active = true; joy.id = e.pointerId;
     try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
     var gr = gameEl.getBoundingClientRect();
@@ -8176,6 +8195,7 @@ return smokepuff_16bit;
   }
   function joyMove(e) {
     if (!joy.active || e.pointerId !== joy.id) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { joyEnd(e); return; }
     e.preventDefault();
     var gr = gameEl.getBoundingClientRect();
     var dx = (e.clientX - gr.left) - joy.cx, dy = (e.clientY - gr.top) - joy.cy;
@@ -8189,45 +8209,104 @@ return smokepuff_16bit;
     input.moveX = joy.x; input.moveY = joy.y;
   }
   function joyEnd(e) {
-    if (!joy.active || (e && e.pointerId !== joy.id)) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== null && (joy.id === -1 || e.pointerId !== joy.id)) return;
+    if (!joy.active && !joyEl.classList.contains('active') && joy.x === 0 && joy.y === 0 && input.moveX === 0 && input.moveY === 0) return;
     joy.active = false; joy.id = -1; joy.x = 0; joy.y = 0;
     input.moveX = 0; input.moveY = 0;
-    joyKnob.style.transform = '';
-    joyEl.style.left = ''; joyEl.style.top = ''; joyEl.style.bottom = '';
-    joyEl.classList.remove('active');
+    joyResetUI();
   }
   joyZone.addEventListener('pointerdown', joyStart);
   joyZone.addEventListener('pointermove', joyMove);
   joyZone.addEventListener('pointerup', joyEnd);
   joyZone.addEventListener('pointercancel', joyEnd);
+  joyZone.addEventListener('lostpointercapture', joyEnd);
+  pointerReleasers.push(function (id) {
+    if (joy.active && (id === undefined || id === null || id === joy.id)) joyEnd();
+  });
 
+  var holdReleasers = [], tapReleasers = [];
   function bindHold(el, downFn, upFn) {
+    var ptrs = {};
+    function release(id) {
+      if (id !== undefined && id !== null) {
+        if (!ptrs[id]) return;
+        delete ptrs[id];
+      } else {
+        ptrs = {};
+      }
+      if (Object.keys(ptrs).length === 0 && el.classList.contains('on')) {
+        el.classList.remove('on');
+        if (upFn) upFn();
+      }
+    }
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       Sound.unlock();
       if (G.state !== 'playing') return;
+      ptrs[e.pointerId] = true;
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
       el.classList.add('on');
-      downFn();
+      if (Object.keys(ptrs).length === 1) downFn();
     });
-    var up = function () { if (el.classList.contains('on')) { el.classList.remove('on'); if (upFn) upFn(); } };
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerup', function (e) { release(e.pointerId); });
+    el.addEventListener('pointercancel', function (e) { release(e.pointerId); });
+    el.addEventListener('lostpointercapture', function (e) { release(e.pointerId); });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse' && e.buttons === 0) release(e.pointerId);
+    });
+    pointerReleasers.push(release);
+    holdReleasers.push(release);
   }
   function bindTap(el, fn) {
+    var timer = 0;
+    function release(id) {
+      if (id !== undefined && id !== null) { /* 指ごとのタップは timer 側で消す */ return; }
+      if (timer) { clearTimeout(timer); timer = 0; }
+      el.classList.remove('on');
+    }
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       Sound.unlock();
       if (G.state !== 'playing') return;
       el.classList.add('on');
-      setTimeout(function () { el.classList.remove('on'); }, 110);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { timer = 0; el.classList.remove('on'); }, 140);
       fn();
     });
+    el.addEventListener('pointerup', function () { el.classList.remove('on'); });
+    el.addEventListener('pointercancel', function () { el.classList.remove('on'); });
+    el.addEventListener('lostpointercapture', function () { el.classList.remove('on'); });
+    pointerReleasers.push(release);
+    tapReleasers.push(release);
   }
   bindHold(btnAtk, onAttackDown, onAttackUp);
   bindTap(btnRoll, onRoll);
   bindTap(btnSp, onSpecial);
   bindTap(btnPot, onPotion);
+
+  /* --- 全入力の強制リセット（画面遷移・ゲームオーバー・アプリ切替時） --- */
+  function forceResetInput() {
+    joy.active = false; joy.id = -1; joy.x = 0; joy.y = 0;
+    input.moveX = 0; input.moveY = 0;
+    input.attackHeld = false;
+    joyResetUI();
+    for (var i = 0; i < holdReleasers.length; i++) holdReleasers[i]();
+    for (i = 0; i < tapReleasers.length; i++) tapReleasers[i]();
+    keys = {};
+  }
+
+  /* --- どこで指が離れても・キャンセルされても必ず解除（window のキャプチャ段階で拾う） --- */
+  window.addEventListener('pointerup', function (e) { releasePointer(e.pointerId); }, true);
+  window.addEventListener('pointercancel', function (e) { releasePointer(e.pointerId); }, true);
+  window.addEventListener('blur', function () { forceResetInput(); });
+  window.addEventListener('pagehide', function () { forceResetInput(); });
+  window.addEventListener('touchcancel', function () { forceResetInput(); }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!e.touches || e.touches.length === 0) forceResetInput();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) forceResetInput();
+  });
 
   var keys = {};
   function computeKeyMove() {
@@ -8303,6 +8382,9 @@ return smokepuff_16bit;
   window.__TQ = {
     G: G,
     get player() { return player; },
+    get input() { return input; },
+    get joy() { return joy; },
+    get keys() { return keys; },
     get boss() { return boss; },
     get enemies() { return enemies; },
     get pickups() { return pickups; },

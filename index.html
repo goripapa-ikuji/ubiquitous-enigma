@@ -623,6 +623,7 @@
 
   function loadStage(n) {
     G.stage = n;
+    forceResetInput();
     bombs = []; flames = []; items = []; particles = []; popups = [];
     poisons = []; bossDeath = null; gateForced = false;
     combo = 0; comboT = 0; lastGateHint = -10;
@@ -882,6 +883,7 @@
   function openOverlay(kind) {
     G.overlay = kind;
     overlayOpen = true;
+    forceResetInput();
     var html = '';
     overlayEl.classList.toggle('dq-bg', kind === 'title' || kind === 'howto');
     if (kind === 'title') {
@@ -953,13 +955,14 @@
   }
   function closeOverlay() {
     overlayOpen = false;
+    forceResetInput();
     G.overlay = null;
     overlayEl.classList.remove('dq-bg');
     overlayEl.classList.add('hidden');
     overlayEl.innerHTML = '';
   }
 
-  function setState(s) { G.state = s; G.stateT = 0; }
+  function setState(s) { G.state = s; G.stateT = 0; forceResetInput(); }
 
   function startGame() {
     Sound.unlock();
@@ -3080,58 +3083,128 @@
     return dy >= 0 ? 'down' : 'up';
   }
 
-  function padUpdate(ev) {
+  /* 指の座標から方向を判定。パッドの外へ出たら null（＝その場で方向を解除） */
+  function padDirAt(clientX, clientY, prev) {
     var r = dpadEl.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var margin = Math.max(16, r.width * 0.14);
+    if (clientX < r.left - margin || clientX > r.right + margin || clientY < r.top - margin || clientY > r.bottom + margin) return null;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var dx = ev.clientX - cx, dy = ev.clientY - cy;
-    var dist = Math.hypot(dx, dy);
-    var name = null;
-    if (dist < r.width * 0.14) {
-      var elNow = document.elementFromPoint(ev.clientX, ev.clientY);
-      var t = elNow && elNow.closest ? elNow.closest('.dbtn') : null;
-      if (t) name = t.getAttribute('data-dir');
-    } else {
-      name = vectorToDir(dx, dy, padDirName);
-    }
-    if (name !== padDirName) { padDirName = name; refreshInput(); }
+    var dx = clientX - cx, dy = clientY - cy;
+    if (Math.sqrt(dx * dx + dy * dy) < r.width * 0.09) return null;
+    var elNow = document.elementFromPoint(clientX, clientY);
+    var t = elNow && elNow.closest ? elNow.closest('.dbtn') : null;
+    if (t && dpadEl.contains(t)) return t.getAttribute('data-dir');
+    return vectorToDir(dx, dy, prev);
   }
 
-  dpadEl.addEventListener('pointerdown', function (ev) {
-    if (padPointer !== null && padPointer !== ev.pointerId) return;
-    padPointer = ev.pointerId;
+  /* --- 十字キー: pointerId ごとに方向を管理（指が滑ったら即座に前の方向は解除） --- */
+  var padDirs = {};       // pointerId -> 'up'|'down'|'left'|'right'|null
+  var padOrder = [];      // 押下順の pointerId
+
+  function padRecompute() {
+    var name = null;
+    for (var i = padOrder.length - 1; i >= 0; i--) {
+      var d = padDirs[padOrder[i]];
+      if (d) { name = d; break; }
+    }
+    padDirName = name;
+    refreshInput();
+  }
+  function padDown(ev) {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     Sound.unlock();
     try { dpadEl.setPointerCapture(ev.pointerId); } catch (err) {}
-    padUpdate(ev);
-  });
-  dpadEl.addEventListener('pointermove', function (ev) {
-    if (ev.pointerId !== padPointer) return;
-    ev.preventDefault();
-    padUpdate(ev);
-  });
-  function padEnd(ev) {
-    if (ev.pointerId !== padPointer) return;
-    padPointer = null;
-    padDirName = null;
-    refreshInput();
+    if (!Object.prototype.hasOwnProperty.call(padDirs, ev.pointerId)) padOrder.push(ev.pointerId);
+    padDirs[ev.pointerId] = padDirAt(ev.clientX, ev.clientY, null);
+    padRecompute();
   }
-  dpadEl.addEventListener('pointerup', padEnd);
-  dpadEl.addEventListener('pointercancel', padEnd);
-  dpadEl.addEventListener('lostpointercapture', padEnd);
+  function padMove(ev) {
+    if (!Object.prototype.hasOwnProperty.call(padDirs, ev.pointerId)) return;
+    if (ev.pointerType === 'mouse' && ev.buttons === 0) { padReleaseEv(ev); return; }
+    ev.preventDefault();
+    var prev = padDirs[ev.pointerId];
+    padDirs[ev.pointerId] = padDirAt(ev.clientX, ev.clientY, prev);
+    if (padDirs[ev.pointerId] !== prev) padRecompute();
+  }
+  function padReleaseEv(ev) {
+    var id = ev.pointerId;
+    if (!Object.prototype.hasOwnProperty.call(padDirs, id)) return;
+    delete padDirs[id];
+    var i = padOrder.indexOf(id);
+    if (i >= 0) padOrder.splice(i, 1);
+    padRecompute();
+  }
+  function padResetAll() {
+    padDirs = {};
+    padOrder.length = 0;
+    padDirName = null;
+    var act = dpadEl.querySelectorAll('.dbtn.active');
+    for (var i = 0; i < act.length; i++) act[i].classList.remove('active');
+  }
+
+  dpadEl.addEventListener('pointerdown', padDown);
+  dpadEl.addEventListener('pointermove', padMove);
+  dpadEl.addEventListener('pointerup', padReleaseEv);
+  dpadEl.addEventListener('pointercancel', padReleaseEv);
+  dpadEl.addEventListener('lostpointercapture', padReleaseEv);
   dpadEl.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
+  /* --- BOMBボタン（pointerId ごとに押下管理） --- */
+  var bombPointers = {};
+  function bombRefresh() {
+    if (Object.keys(bombPointers).length) bombBtn.classList.add('active');
+    else bombBtn.classList.remove('active');
+  }
+  function bombReleaseEv(ev) {
+    var id = ev.pointerId;
+    if (!Object.prototype.hasOwnProperty.call(bombPointers, id)) return;
+    delete bombPointers[id];
+    bombRefresh();
+  }
+  function bombResetAll() {
+    bombPointers = {};
+    bombBtn.classList.remove('active');
+  }
   bombBtn.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     ev.preventDefault();
     Sound.unlock();
-    bombBtn.classList.add('active');
+    bombPointers[ev.pointerId] = true;
+    bombRefresh();
     placeBomb();
     try { bombBtn.setPointerCapture(ev.pointerId); } catch (err) {}
   });
-  function bombUp() { bombBtn.classList.remove('active'); }
-  bombBtn.addEventListener('pointerup', bombUp);
-  bombBtn.addEventListener('pointercancel', bombUp);
-  bombBtn.addEventListener('lostpointercapture', bombUp);
+  bombBtn.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType === 'mouse' && ev.buttons === 0) bombReleaseEv(ev);
+  });
+  bombBtn.addEventListener('pointerup', bombReleaseEv);
+  bombBtn.addEventListener('pointercancel', bombReleaseEv);
+  bombBtn.addEventListener('lostpointercapture', bombReleaseEv);
   bombBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+  /* --- 全入力の強制リセット（画面遷移・ポーズ・ゲームオーバー・アプリ切替時） --- */
+  function forceResetInput() {
+    padResetAll();
+    bombResetAll();
+    keyStack.length = 0;
+    refreshInput();
+  }
+
+  /* --- どこで指が離れても・キャンセルされても必ず解除（window のキャプチャ段階で拾う） --- */
+  function releasePointerEverywhere(ev) {
+    padReleaseEv(ev);
+    bombReleaseEv(ev);
+  }
+  window.addEventListener('pointerup', releasePointerEverywhere, true);
+  window.addEventListener('pointercancel', releasePointerEverywhere, true);
+  window.addEventListener('blur', forceResetInput);
+  window.addEventListener('pagehide', forceResetInput);
+  window.addEventListener('touchcancel', function () { forceResetInput(); }, { passive: true });
+  document.addEventListener('touchend', function (ev) {
+    if (!ev.touches || ev.touches.length === 0) forceResetInput();
+  }, { passive: true });
 
   soundBtn.addEventListener('click', function () {
     Sound.unlock();
@@ -3220,6 +3293,7 @@
       setState('paused');
       openOverlay('pause');
     }
+    forceResetInput();
     lastT = 0;
   });
   window.addEventListener('pointerdown', function () { Sound.unlock(); }, { passive: true });
@@ -3239,6 +3313,18 @@
     render(t);
     requestAnimationFrame(frame);
   }
+
+  // debug / test hooks (harmless)
+  window.__GB = {
+    get G() { return G; },
+    get player() { return player; },
+    get inputDir() { return inputDir; },
+    get padDirName() { return padDirName; },
+    resetInput: forceResetInput,
+    setState: setState,
+    openOverlay: openOverlay,
+    loadStage: loadStage
+  };
 
   // =========================================================
   //  INIT
