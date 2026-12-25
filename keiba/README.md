@@ -1,6 +1,6 @@
 # 競馬ペガサス（JRA 中央 ＋ NAR 地方）
 
-競艇ペガサスの姉妹サイト。漆黒×シャンパンゴールドのブラックカードUIで、中央競馬（JRA）と地方競馬（NAR）の公式出走データ・厳選5点無料予想・PGcoinエア馬券シミュレーションを提供します。
+競艇ペガサス（漆黒×シャンパンゴールド）の姉妹サイト。競馬版は**ミッドナイトネイビー×メタリックブルー**のサファイアVIPカードUIで、中央競馬（JRA）と地方競馬（NAR）の公式出走データ・厳選5点無料予想・PGcoinエア馬券シミュレーションを提供します（枠番公式8色と1〜3着ハイライトは視認性優先でそのまま）。
 
 - 公開URL: https://goripapa-ikuji.github.io/ubiquitous-enigma/keiba/
 - 完全無料のシミュレーション（実際の投票・金銭とは無関係）／誇大表現なし
@@ -57,6 +57,7 @@ Cloudflare Workers 移植時は `scripts/fetch_results.py` の `parse_result()` 
 - VIP PEGASUS CARD: 残高1,000,000 PGcoin、カード縮小トグル、カード名義変更、戦績・投票照会（投票履歴・自動精算・残高1,000未満で1日1回復活ボーナス+100,000）
 - localStorage キー（競艇ペガサスと独立）: `keiba_pegasus_v1_balance` / `keiba_pegasus_v1_bets` / `keiba_pegasus_v1_nick` / `keiba_pegasus_v1_bonus_date` / `keiba_pegasus_vip_compact_v1`
 - アイコンは全て自作SVG（絵文字なし）、レスポンシブ（360/390/1280px 横はみ出し0）
+- テーマ: ミッドナイトネイビー `#050a14`／`#081121`／`#0a1428` × メタリックブルー `#4DA3FF`・`#7CC4FF`・`#2B7FFF`・アイスホワイト `#EAF5FF`。VIPカードはサファイアネイビー＋プラチナ／アイスブルーの極細ヘアライン、ペガサス紋章・faviconも青系にレカラー済み
 
 ## 再ビルド手順（制作側）
 
