@@ -11,12 +11,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="競艇ペガサス">
 <meta property="og:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
-<meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinエア舟券を無料シミュレーション。">
+<meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベット（仮想舟券）を無料シミュレーション。">
 <meta property="og:url" content="https://mansyu.boat-vip.workers.dev/">
 <meta property="og:image" content="https://mansyu.boat-vip.workers.dev/assets/pegasus_icon.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース">
-<meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinエア舟券を無料シミュレーション。">
+<meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベット（仮想舟券）を無料シミュレーション。">
 <meta name="twitter:image" content="https://mansyu.boat-vip.workers.dev/assets/pegasus_icon.png">
 
 <meta name="format-detection" content="telephone=no">
@@ -905,6 +905,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @media (max-width:359.98px){.mtab-ic svg{width:1.05em;height:1.05em}}
 
 /* ---------- VIP PEGASUS CARD (漆黒×ブラッシュドゴールドのブラックカード) ---------- */
+/* コンパクト時のヘッダー右「戦績・順位」ショートカット（展開時は本体の大ボタンを使う） */
+.vip-mini-rank{display:none;align-items:center;justify-content:center;gap:2px;min-height:28px;padding:0 7px;border-radius:999px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(64,52,22,.85),rgba(24,20,10,.85));color:#FFE9A8;font-size:10px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
+.vip-mini-rank .ic{width:1.05em;height:1.05em;color:var(--gold-hi);display:block}
+.vip-mini-rank:active{transform:scale(.96)}
+.vip-mini-rank:focus-visible{outline:none;box-shadow:0 0 0 2px #0b0b0c,0 0 0 4px #f5d77f}
+.vipcard.is-compact .vip-mini-rank{display:inline-flex}
 .viptop{margin-top:8px}
 .vipcard{position:relative;border-radius:18px;padding:13px 12px 11px;color:#f4ecd6;overflow:hidden;
   background:linear-gradient(148deg,#242019 0%,#0c0c0d 30%,#13110c 62%,#1f1a10 100%) padding-box,
@@ -940,15 +946,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vipcard.is-compact .vip-chip-face{animation:vipChipGlow 2.4s ease-in-out infinite}
 @keyframes vipChipGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.5)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1.5px rgba(245,215,127,.55),0 0 12px rgba(245,215,127,.62)}}
 @media (prefers-reduced-motion:reduce){.vipcard.is-compact .vip-chip-face{animation:none}}
-.vip-catch{margin-top:9px;padding:7px 10px 6px;border-radius:10px;border:1px solid rgba(212,175,55,.22);
-  background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(6,6,8,.22));
-  box-shadow:inset 0 1px 0 rgba(255,240,200,.07);
-  font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.6;color:#E6D6A8}
-.vip-catch .vc-main{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#F8EED0;line-height:1.45}
-.vip-catch .vc-sep{display:none}
-.vip-catch b{font-family:var(--num);font-size:14px;color:#F7DF94;letter-spacing:.02em;margin:0 1px}
-.vip-catch .c2b{white-space:nowrap}
-@media (min-width:640px){.vip-catch .vc-main{display:inline}.vip-catch .vc-sep{display:inline}}
+.vip-points{list-style:none;margin:9px 0 0;padding:8px 11px;border-radius:11px;border:1px solid rgba(212,175,55,.26);
+  background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(6,6,8,.24));
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.08);
+  display:flex;flex-direction:column;gap:5px}
+.vip-points li{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.5;color:#F1E3BA}
+.vip-points .vp-ic{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:15px;height:15px;color:#F3D67E}
+.vip-points .vp-ic svg{width:100%;height:100%;display:block}
+.vip-points .vp-em{font-style:normal;font-weight:800;color:#FFE9A8}
+@media (min-width:640px){.vip-points{padding:10px 14px;gap:6px}.vip-points li{font-size:13.5px}.vip-points .vp-ic{width:16px;height:16px}}
 .vip-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
 .vip-k{display:block;font-size:8.5px;letter-spacing:.14em;color:var(--gold-hi);opacity:.85;line-height:1.3;white-space:nowrap}
 .vip-bal{min-width:0}
@@ -1007,7 +1013,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vip-hist-x{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid rgba(245,215,127,.5);color:#fff;font-family:var(--num);font-size:13px;background:rgba(255,255,255,.05)}
 @media (prefers-reduced-motion:reduce){.vip-banner,.vip-revive.is-on{animation:none}}
 
-/* ---------- 無料エア投票（黒×ゴールド・余白ゆとりのシンプルマークシート） ---------- */
+/* ---------- 無料バーチャルベット（仮想舟券：黒×ゴールド・余白ゆとりのシンプルマークシート） ---------- */
 .airbet{position:relative;margin-top:10px;border-radius:16px;border:1px solid rgba(212,175,55,.34);padding:14px 12px;overflow:hidden;
   background:linear-gradient(180deg,rgba(24,22,14,.92) 0%,rgba(8,9,12,.975) 100%);box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05)}
 .ab-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -1104,9 +1110,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .ab-rc-note{margin-top:5px;font-size:9px;color:var(--muted-2);line-height:1.5}
 @media (max-width:389.98px){
   .vip-title{font-size:14.5px}
-  .vip-catch{font-size:10.5px}
-  .vip-catch .vc-main{font-size:11.5px}
-  .vip-catch b{font-size:12.5px}
+  .vip-points{padding:7px 9px;gap:4px}
+  .vip-points li{font-size:11.5px;gap:6px}
+  .vip-points .vp-ic{width:14px;height:14px}
   .vip-bal-v b{font-size:28px}
   .vip-cno-v{font-size:10.5px;letter-spacing:.06em}
   .ab-qbtn{font-size:13.5px}
@@ -1123,9 +1129,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .vipcard{padding:16px 18px 14px}
   .vip-emblem{width:60px;height:60px}
   .vip-title{font-size:19px}
-  .vip-catch{font-size:13px}
-  .vip-catch .vc-main{font-size:13.5px}
-  .vip-catch b{font-size:15px}
   .vip-bal-v b{font-size:38px}
   .ab-title{font-size:16px}
   .ab-sub2{font-size:14px}
@@ -1147,7 +1150,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .ab-go{min-height:50px;font-size:15px}
 }
 
-/* ---------- VIPカード: エア舟券シミュレーション案内＋遊び方ガイド ---------- */
+/* ---------- VIPカード: バーチャルベット（仮想舟券）シミュレーション案内＋遊び方ガイド ---------- */
 .vip-guidebox{margin-top:9px;padding:9px 12px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.22);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(4,4,6,.38));box-shadow:inset 0 1px 0 rgba(255,240,200,.10),0 1px 0 rgba(0,0,0,.35)}
 .vip-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:32px;margin-top:6px;border-radius:9px;border:1px solid rgba(245,215,127,.38);background:rgba(255,255,255,.04);color:var(--gold-pale);font-size:11px;font-weight:700;letter-spacing:.03em;cursor:pointer}
 .vip-toggle .vip-toggle-ic{display:inline-flex;transition:transform .18s}
@@ -1169,6 +1172,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vipcard.is-compact .vip-mini{display:flex;align-items:baseline;gap:3px;margin:0;padding:0;line-height:1.1;white-space:nowrap;font-family:var(--num);color:#FFF4CD}
 .vipcard.is-compact .vip-mini b{font-weight:700;font-size:18px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(212,175,55,.35)}
 .vipcard.is-compact .vip-mini small{font-family:var(--num);font-size:9px;letter-spacing:.05em;color:var(--gold-hi)}
+/* コンパクト時: ヘッダー右に「遊び方｜戦績・順位｜チップ」の3点を1行で収める微調整 */
+.vipcard.is-compact .vip-head{gap:4px}
+.vipcard.is-compact .vip-brand{gap:6px}
+.vipcard.is-compact .vip-emblem{width:44px;height:44px}
+.vipcard.is-compact .vip-kicker{letter-spacing:.11em}
+.vipcard.is-compact .vip-mini b{font-size:17px}
+.vipcard.is-compact .vip-head-r{gap:4px}
+.vipcard.is-compact .vip-mini-guide{padding:0 7px;min-height:28px;font-size:10.5px}
+.vipcard.is-compact .vip-chip{min-height:28px}
+.vipcard.is-compact .vip-chip-face{width:36px;height:27px}
+.vipcard.is-compact .vip-chip-face svg{width:24px;height:18px}
+@media (max-width:374.98px){
+  .vipcard.is-compact .vip-head{gap:3px}
+  .vipcard.is-compact .vip-brand{gap:4px}
+  .vipcard.is-compact .vip-emblem{width:38px;height:38px}
+  .vipcard.is-compact .vip-kicker{font-size:7.5px;letter-spacing:.06em}
+  .vipcard.is-compact .vip-mini b{font-size:15px}
+  .vipcard.is-compact .vip-mini-guide{padding:0 5px;font-size:10px}
+  .vipcard.is-compact .vip-mini-rank{padding:0 5px;font-size:9.5px}
+  .vipcard.is-compact .vip-chip-face{width:32px;height:25px}
+  .vipcard.is-compact .vip-chip-cue{width:15px;height:15px}
+}
 .vipcard.is-compact .vip-body{grid-template-rows:0fr;opacity:0}
 .vipcard.is-compact ~ .vip-hist{display:none}
 @media (prefers-reduced-motion:reduce){.vip-body{transition:none}}
@@ -1413,7 +1438,7 @@ input,select,textarea{font-size:16px !important}
   .sim-bin{width:80px}
 }
 
-/* ---------- エア投票タブ: シャンパンゴールド極細ボーダー＋微かな金箔光沢（アクティブは黒×金立体） ---------- */
+/* ---------- 仮想舟券タブ: シャンパンゴールド極細ボーダー＋微かな金箔光沢（アクティブは黒×金立体） ---------- */
 .sbtn[data-tab="air"]{position:relative;border:1px solid rgba(245,215,127,.78);background:linear-gradient(180deg,rgba(66,54,23,.94) 0%,rgba(30,25,12,.96) 48%,rgba(14,13,10,.97) 100%);color:#FFE9A8;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(212,175,55,.2),0 2px 8px rgba(0,0,0,.35)}
 .sbtn[data-tab="air"]::after{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,238,170,.22),rgba(255,238,170,0));pointer-events:none}
 .sbtn[data-tab="air"] .ic{width:1.18em;height:1.18em;color:#FFD766;filter:drop-shadow(0 0 3px rgba(245,215,127,.55));flex-shrink:0}
@@ -1490,7 +1515,7 @@ input,select,textarea{font-size:16px !important}
 .my-plat-share .vip-xg{color:#171204}
 #rank-view-my .vip-hist{margin-top:8px}
 
-/* ---------- 投票照会（自分のエア投票一覧） ---------- */
+/* ---------- 投票照会（自分のバーチャルベット一覧） ---------- */
 .rb-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
 .rb-sum-cell{padding:7px 8px;border-radius:11px;border:1px solid rgba(245,215,127,.25);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.18));min-width:0}
 .rb-sum-cell b{display:block;margin-top:2px;font-family:var(--num);font-weight:700;font-size:19px;line-height:1.15;color:#FFF4CD;white-space:nowrap}
@@ -2022,11 +2047,11 @@ input,select,textarea{font-size:16px !important}
   .vt-crown{right:6px;bottom:5px;font-size:12px}
 }
 
-/* ---------- 5-tab bar（全場データ｜無料予想 10R｜水面データ｜週間ランキング｜有料note） ---------- */
-.mtab-in{grid-template-columns:1.04fr 1.14fr .98fr 1fr .84fr;gap:2px}
-@media (min-width:760px){.mtab-in{grid-template-columns:1fr 1.14fr .9fr .96fr .82fr;gap:8px}}
+/* ---------- 4-tab bar（全場データ｜無料予想 10R｜水面データ｜有料note）※戦績・順位はVIPカード側のボタンから開く ---------- */
+.mtab-in{grid-template-columns:1.04fr 1.22fr .9fr .84fr;gap:3px}
+@media (min-width:760px){.mtab-in{grid-template-columns:1fr 1.2fr .9fr .84fr;gap:8px}}
 @media (max-width:639.98px){
-  .mtab{font-size:10.8px;letter-spacing:-.03em;gap:2px;padding:0 1px}
+  .mtab{font-size:11px;letter-spacing:-.02em;gap:2px;padding:0 1px}
   .mtab-ic{font-size:.98em}
   .mtab-ic svg{width:1.1em;height:1.1em}
   .mtab span{font-size:.8em}
@@ -2036,13 +2061,13 @@ input,select,textarea{font-size:16px !important}
   .vp-title{font-size:9px;letter-spacing:.12em}
 }
 @media (max-width:389.98px){
-  .mtab{font-size:10.1px;letter-spacing:-.04em;gap:1px}
+  .mtab{font-size:10.5px;letter-spacing:-.03em;gap:1.5px}
   .mtab-ic{font-size:.94em}
   .mtab-ic svg{width:1em;height:1em}
   .mtab span{font-size:.86em}
 }
 @media (max-width:359.98px){
-  .mtab{font-size:9.6px;letter-spacing:-.05em}
+  .mtab{font-size:10px;letter-spacing:-.04em}
   .mtab-ic svg{width:.95em;height:.95em}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}
@@ -2103,12 +2128,17 @@ input,select,textarea{font-size:16px !important}
       </div>
     </div>
     <div class="vip-head-r">
-      <button type="button" class="vip-mini-guide" id="vip-mini-guide" aria-haspopup="dialog" aria-controls="vip-guide" aria-label="ペガコインとエア舟券の遊び方ガイドを開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg><span>遊び方</span></button>
+      <button type="button" class="vip-mini-guide" id="vip-mini-guide" aria-haspopup="dialog" aria-controls="vip-guide" aria-label="ペガコインとバーチャルベット（仮想舟券）の遊び方ガイドを開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg><span>遊び方</span></button>
+      <button type="button" class="vip-mini-rank" id="vip-mini-rank" aria-label="戦績・順位（マイ戦績・投票照会・週間ランキング）を開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg><span>戦績・順位</span></button>
       <button type="button" class="vip-chip" id="vip-chip-toggle" aria-expanded="true" aria-controls="vip-body" aria-label="VIPカードを縮小する（タップで1行バーに折りたたむ）" title="タップで縮小"><span class="vip-chip-face" aria-hidden="true"><svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="22" height="14" rx="3"/><path d="M6 11h22M6 15h22M12 6v14M22 6v14"/></svg></span><span class="vip-chip-cue" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg></span></button>
     </div>
   </div>
   <div class="vip-body" id="vip-body"><div class="vip-body-in">
-  <p class="vip-catch" id="vip-catch"><span class="vc-main">完全無料エア舟券シミュレーション</span><span class="vc-sep" aria-hidden="true">｜</span><b>1,000,000 PGcoin</b> <span class="c2b">プレゼント！</span></p>
+  <ul class="vip-points" id="vip-points" aria-label="VIP PEGASUS CARD の特長">
+    <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>完全無料バーチャルベット（仮想舟券）実装</span></li>
+    <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>ライバルたちと競い合うランキング実装</span></li>
+    <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span><em class="vp-em">毎週100万ペガコイン</em>を配布。</span></li>
+  </ul>
   <div class="vip-row">
     <div class="vip-bal">
       <span class="vip-k">現在残高</span>
@@ -2137,7 +2167,7 @@ input,select,textarea{font-size:16px !important}
     </div>
     <a class="vip-plat-share" id="vip-plat-share" href="https://twitter.com/intent/tweet?text=%E7%AB%B6%E8%89%87%E3%83%9A%E3%82%AC%E3%82%B5%E3%82%B9" target="_blank" rel="noopener noreferrer"><span class="vip-xg" aria-hidden="true">𝕏</span> プラチナVIP戦績をシェア</a>
   </div>
-  <button type="button" class="vip-go-bets" id="vip-go-bets"><span>戦績・投票照会を見る</span><span class="vip-go-arrow" aria-hidden="true">→</span></button>
+  <button type="button" class="vip-go-bets" id="vip-go-bets" aria-label="戦績・順位（マイ戦績・投票照会・週間ランキング）を開く"><span>戦績・順位（マイ戦績・投票・ランキング）</span><span class="vip-go-arrow" aria-hidden="true">→</span></button>
   <p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
   </div></div>
 </section>
@@ -2155,8 +2185,8 @@ input,select,textarea{font-size:16px !important}
     <button type="button" class="vg-x" id="vip-guide-close" aria-label="遊び方ガイドを閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
   </div>
   <ol class="vg-steps">
-    <li class="vg-step"><span class="vg-num">1</span><div><b>締切前のレースを開く</b><p>「全場データ」や「無料予想」から、まだ締切前のレースカードをタップ。カード下部に「無料エア投票」が表示されます。</p></div></li>
-    <li class="vg-step"><span class="vg-num">2</span><div><b>無料エア投票でPGcoinを賭ける</b><p>「厳選5点」ワンタップ、または「フォーメーション」で1着・2着・3着の艇番を選び、1点あたり100 PGcoin〜残高の範囲内で上限なし！ 金額を入力して「エア投票する」で発券。</p></div></li>
+    <li class="vg-step"><span class="vg-num">1</span><div><b>締切前のレースを開く</b><p>「全場データ」や「無料予想」から、まだ締切前のレースカードをタップ。カード下部に「無料バーチャルベット」が表示されます。</p></div></li>
+    <li class="vg-step"><span class="vg-num">2</span><div><b>無料バーチャルベットでPGcoinを賭ける</b><p>「厳選5点」ワンタップ、または「フォーメーション」で1着・2着・3着の艇番を選び、1点あたり100 PGcoin〜残高の範囲内で上限なし！ 金額を入力して「バーチャルベットする」で発券。</p></div></li>
     <li class="vg-step"><span class="vg-num">3</span><div><b>結果確定で自動精算＋万舟祝儀</b><p>レース結果確定後に15分おきの自動照合で配当がPGcoinに反映。3連単10,000円以上（万舟）的中時は万舟祝儀 +100,000 PGcoinが加算されます。</p></div></li>
     <li class="vg-step"><span class="vg-num">4</span><div><b>残高1,000未満で復活ボーナス</b><p>残高が1,000 PGcoinを下回ったら、1日1回「復活ボーナス」で +100,000 PGcoinを受け取れます。</p></div></li>
   </ol>
@@ -2168,7 +2198,6 @@ input,select,textarea{font-size:16px !important}
     <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg></i>全場データ</button>
     <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg></i>無料予想 <span>10R</span></button>
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg></i>水面データ</button>
-    <button type="button" class="mtab" data-maintab="rank" role="tab" aria-selected="false" aria-controls="panel-rank"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg></i>戦績・順位</button>
     <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg></i>有料note</button>
   </div>
 </nav>
@@ -3048,7 +3077,7 @@ input,select,textarea{font-size:16px !important}
         </div>
       </section>
       <div class="vip-hist" id="pg-hist">
-        <div class="vip-hist-head"><span class="vip-hist-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> エア舟券 的中履歴</span><span class="vip-hist-sub">タップで X に自慢シェア</span></div>
+        <div class="vip-hist-head"><span class="vip-hist-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> バーチャルベット 的中履歴</span><span class="vip-hist-sub">タップで X に自慢シェア</span></div>
         <ul class="vip-hist-list" id="pg-hist-list"></ul>
         <p class="rb-empty" id="pg-hist-empty">精算済みの投票はまだありません。</p>
       </div>
@@ -3093,7 +3122,7 @@ input,select,textarea{font-size:16px !important}
     <p class="rk-notice" id="rank-notice" role="status" hidden></p>
     <ol class="rk-list" id="rank-list" aria-label="週間PGcoinランキング TOP100"></ol>
     <p class="rk-empty" id="rank-empty" hidden></p>
-    <p class="rk-note">※ブラウザ内のPGcoinエア舟券シミュレーションの成績（今週の払戻・万舟祝儀・復活ボーナス − 今週の購入）で集計しています。個人情報は扱わず、ランダムID・ニックネーム・スコアのみを保存します。</p>
+    <p class="rk-note">※ブラウザ内のPGcoinバーチャルベット（仮想舟券）シミュレーションの成績（今週の払戻・万舟祝儀・復活ボーナス − 今週の購入）で集計しています。個人情報は扱わず、ランダムID・ニックネーム・スコアのみを保存します。</p>
     </div>
 
     <!-- ---------- サブピル: 投票照会 ---------- -->
@@ -3113,7 +3142,7 @@ input,select,textarea{font-size:16px !important}
         <ul class="rb-list" id="rb-settled-list" aria-label="精算済みの投票"></ul>
         <p class="rb-empty" id="rb-settled-empty" hidden>精算済みの投票はまだありません。</p>
       </div>
-      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたエア投票の控えを新しい順に表示しています。実際のお金・公営投票とは無関係です。</p>
+      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたバーチャルベットの控えを新しい順に表示しています。実際のお金・公営投票とは無関係です。</p>
     </div>
   </section>
 
@@ -3939,7 +3968,7 @@ input,select,textarea{font-size:16px !important}
     showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
   }
 
-  // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin エア舟券
+  // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin バーチャルベット（仮想舟券）
   var PG_KEY = 'pegasus_pgx_wallet_v1';
   var PG_START = 1000000, PG_REVIVE = 100000, PG_MIN_BET = 100;
   // 1点あたりの上限は撤廃（100 PGcoin単位・最小100・上限は保有残高まで無制限＝オールイン可）。
@@ -4252,7 +4281,7 @@ input,select,textarea{font-size:16px !important}
     }
     var per = t.bets.length ? t.bets[0].amt : 0;
     return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + (t.refunded ? ' is-refund' : '') + '" data-tid="' + esc(t.id) + '">' +
-      '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' エア投票控え</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
+      '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' バーチャルベット控え</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
       '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + (t.kind === 'quick' ? '厳選5点' : 'フォーメーション') + ' ・ ' + t.bets.length + '点</div>' +
       '<div class="ab-rc-bets">' + betChips + '</div>' +
       '<div class="ab-rc-sum">合計 <b>' + fmtInt(t.stake) + '</b> PGcoin（1点 ' + fmtInt(per) + ' × ' + t.bets.length + '点）</div>' +
@@ -4267,8 +4296,8 @@ input,select,textarea{font-size:16px !important}
     var locked = state !== 'open';
     var bal = pg ? pg.balance : PG_START;
     var h = '';
-    h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料エア投票 マークシート">';
-    h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料エア投票</span></div>';
+    h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料バーチャルベット（仮想舟券） マークシート">';
+    h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料バーチャルベット（仮想舟券）</span></div>';
     if (locked) {
       var res = resFor(d, rno);
       var cxlMsg = pgLockCancelMsg(d, rno);
@@ -4295,7 +4324,7 @@ input,select,textarea{font-size:16px !important}
           return '<button type="button" class="ab-qbtn' + (on ? ' is-active' : '') + '" data-amt="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + lbl + '</button>';
         }).join('') + '</div>' +
         '<div class="ab-qsum">5点 × 各 <b data-q-amt>' + fmtInt(st.quick) + '</b> ＝ 合計 <b data-q-total>' + fmtInt(qTotal) + '</b> <small>PGcoin</small></div>' +
-        '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' 厳選5点をエア投票する</button>' +
+        '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' 厳選5点をバーチャルベットする</button>' +
         '<p class="ab-warn"' + (qTotal > bal && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, qTotal - bal)) + ' PGcoin）</p>' +
         '</div>';
     }
@@ -4342,7 +4371,7 @@ input,select,textarea{font-size:16px !important}
       '<label class="ab-c2"><span>1点あたり</span><input type="number" class="ab-amt-in" inputmode="numeric" min="100" step="100" value="' + st.amt + '" aria-label="1点あたりの掛け金（100 PGcoin〜残高の範囲で上限なし）"' + (locked ? ' disabled' : '') + '></label>' +
       '<span class="ab-c3">合計 <b data-f-total>' + fmtInt(formTotal) + '</b> <small>PGcoin</small></span>' +
       '</div>' +
-      '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' エア投票する</button>' +
+      '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' バーチャルベットする</button>' +
       '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 1着・2着・3着の艇番をタップして選んでください</p>' +
       (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
       '</div>';
@@ -4446,7 +4475,7 @@ input,select,textarea{font-size:16px !important}
       }
     }
   }
-  // 厳選5点（tickets + ana）を1点あたり perAmt PGcoin で即発券（エア投票タブの厳選5点ワンタップと無料チャレンジバーで共用）
+  // 厳選5点（tickets + ana）を1点あたり perAmt PGcoin で即発券（仮想舟券タブ＝バーチャルベットの厳選5点ワンタップと無料チャレンジバーで共用）
   function pgIssueQuick(d, rno, race, perAmt) {
     var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
     if (!feat) return null;
@@ -4486,7 +4515,7 @@ input,select,textarea{font-size:16px !important}
       if (!qtk) return;
       pgRefreshCards();
       pgRenderAll();
-      showToast('エア投票を発券しました（' + fmtInt(qtk.stake) + ' PGcoin）');
+      showToast('バーチャルベットを発券しました（' + fmtInt(qtk.stake) + ' PGcoin）');
       return;
     }
     var combos = pgCombos(st);
@@ -4510,7 +4539,7 @@ input,select,textarea{font-size:16px !important}
     pgSave();
     pgRefreshCards();
     pgRenderAll();
-    showToast('エア投票を発券しました（' + fmtInt(total) + ' PGcoin）');
+    showToast('バーチャルベットを発券しました（' + fmtInt(total) + ' PGcoin）');
   }
 
   // ---------------------------------------------------------------- 無料予想でチャレンジ！（無料予想専用の1タップPGcoin発券バー）
@@ -4892,7 +4921,7 @@ input,select,textarea{font-size:16px !important}
       return pm.rank <= 10 ? '先週TOP10入賞！ プラチナVIPカード保持中' : '先週は ' + pm.rank + ' 位でした';
     }
     var me = RANK.me;
-    if (!me) return 'エア投票をするとランキングに参加できます';
+    if (!me) return 'バーチャルベットをするとランキングに参加できます';
     if (me.rank <= 10) return 'TOP10入賞！ プラチナVIPカード解放中';
     if (me.rank <= 100) return 'TOP10まであと ' + (me.rank - 10) + ' 位';
     return 'TOP100圏外（あと ' + (me.rank - 100) + ' 位上）';
@@ -4967,7 +4996,7 @@ input,select,textarea{font-size:16px !important}
       if (arr && arr.length) { em.setAttribute('hidden', ''); }
       else {
         em.removeAttribute('hidden');
-        em.textContent = RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。エア投票で1位を狙おう！';
+        em.textContent = RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。バーチャルベットで1位を狙おう！';
       }
     }
     var up = document.getElementById('rank-updated');
@@ -4995,7 +5024,7 @@ input,select,textarea{font-size:16px !important}
     if (RANK.sub === 'rank' && RANK.available && !RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
   }
 
-  // 投票照会（自分のエア投票一覧：結果待ち＋精算済みを新しい順に）
+  // 投票照会（自分のバーチャルベット一覧：結果待ち＋精算済みを新しい順に）
   function rbBetChipsHtml(t) {
     if (t.kind === 'form' && t.bets.length > 8) {
       var f = t.form || { first: [], second: [], third: [] };
@@ -5852,11 +5881,11 @@ input,select,textarea{font-size:16px !important}
 
     var featTabs = [['buy', ic('crown') + ' 無料予想'], ['heat', ic('bars') + ' ヒートマップ'], ['slit', ic('rocket') + ' スリット隊形']];
     var baseTabs = [['grid', ic('list') + ' 出走表'], ['rates', ic('trend') + ' 勝率・ST'], ['motor', ic('gear') + ' モーター比較'], ['series', ic('cal') + ' 今節成績']];
-    var airTab = ['air', ic('airtkt') + ' エア投票'];
+    var airTab = ['air', ic('airtkt') + ' 仮想舟券'];
     var heatTab = ['heat', ic('bars') + ' ヒートマップ'];
     var slitTab = ['slit', ic('rocket') + ' スリット隊形'];
     var tabDefs = [];
-    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「エア投票」は常に先頭行の左から2番目に固定
+    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「仮想舟券」は常に先頭行の左から2番目に固定
     // 全場データタブのレースカードは厳選10R／非厳選Rとも 3×3 の同じ9ボタンに完全統一。
     // 厳選10Rの「無料予想」はカード右上の .rc-feat ボタン（data-tab="buy"）から開く（下のサブタブからは外す）。
     if (view.name === 'free') {
@@ -6097,7 +6126,7 @@ input,select,textarea{font-size:16px !important}
     }
     var rkSubBtn = e.target.closest ? e.target.closest('.rk-subtab[data-rk-view]') : null;
     if (rkSubBtn) { rankSetSub(rkSubBtn.getAttribute('data-rk-view')); return; }
-    if (e.target.closest && e.target.closest('#vip-go-bets')) {
+    if (e.target.closest && (e.target.closest('#vip-go-bets') || e.target.closest('#vip-mini-rank'))) {
       rankSetSub('my');
       activateMain('rank', { scroll: true });
       return;
@@ -6199,7 +6228,7 @@ input,select,textarea{font-size:16px !important}
       });
       return;
     }
-    // ---- VIP PEGASUS CARD / PGcoin エア舟券
+    // ---- VIP PEGASUS CARD / PGcoin バーチャルベット（仮想舟券）
     var chipBtn = e.target.closest ? e.target.closest('#vip-chip-toggle') : null;
     if (chipBtn) { vipSetCompact(!vipCompactOn()); return; }
     var tbBal = e.target.closest ? e.target.closest('#topbar-bal') : null;
@@ -6262,7 +6291,7 @@ input,select,textarea{font-size:16px !important}
     renderSim(simEl);
   });
 
-  // エア舟券フォーメーションの1点あたり金額（100 PGcoin〜残高の範囲で上限なし。異常桁は残高上限に丸める）
+  // バーチャルベット（仮想舟券）フォーメーションの1点あたり金額（100 PGcoin〜残高の範囲で上限なし。異常桁は残高上限に丸める）
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t || !t.classList || !t.classList.contains('ab-amt-in')) return;
