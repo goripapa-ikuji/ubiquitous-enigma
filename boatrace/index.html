@@ -2355,6 +2355,12 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 @media (min-width:640px){
   .pick-label{width:5.4em}
 }
+/* ?（遊び方）ボタンのタップ判定拡大（44px以上・透明ヒットエリア＋前面化） */
+.vip-mini-guide{position:relative;z-index:4;touch-action:manipulation}
+.vip-mini-guide::after{content:"";position:absolute;left:-4px;right:-4px;top:-7px;bottom:-7px;border-radius:999px}
+.vip-mini-rank,.vip-chip,.topbar-bal{position:relative;z-index:3;touch-action:manipulation}
+/* 水面データ: 文字底上げ後のラベル列幅調整 */
+.wg-tech-row{grid-template-columns:76px minmax(0,1fr) 46px}
 </style>
 </head>
 <body>
@@ -7163,12 +7169,12 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     } else if (t.source === 'history') {
       if (badge) badge.textContent = '確定';
       if (note) note.textContent = '確定 ' + t.races + '/' + (t.total || 10) + 'R' + (t.canceled ? ' ・ 中止返還 ' + t.canceled + 'R' : '') + ((HISTORY && HISTORY.updated) ? ' ・ 集計 ' + HISTORY.updated : ' ・ 22:30集計');
-    } else if (t.races < (t.total || 10)) {
+    } else if ((t.races + t.canceled) < (t.total || 10)) {
       if (badge) badge.textContent = '途中経過';
       if (note) note.textContent = '途中経過 ' + t.races + '/' + (t.total || 10) + 'R 確定 ・ 15分おき自動更新（22:30確定）' + (t.canceled ? ' ・ 中止返還 ' + t.canceled + 'R' : '');
     } else {
       if (badge) badge.textContent = '確定（速報）';
-      if (note) note.textContent = '全 ' + t.races + 'R 確定 ・ 15分おき自動更新（22:30に確定集計）';
+      if (note) note.textContent = '確定 ' + t.races + '/' + (t.total || 10) + 'R' + (t.canceled ? ' ・ 中止返還 ' + t.canceled + 'R' : '') + ' ・ 15分おき自動更新（22:30に確定集計）';
     }
     var roiC = c.stake > 0 ? (c.payout / c.stake * 100) : null;
     var hitC = c.races > 0 ? (c.hits / c.races * 100) : null;
