@@ -6,6 +6,9 @@
  * Routes:
  *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、自分の順位、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance } を保存して順位を返す
+ *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
+ *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
+ *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
  *   *                                → env.ASSETS.fetch(request)（静的アセット配信）
  *
  * KV（RANKING_KV）が未バインドの間も GET は 200 { ok:true, ready:false } を返し、
@@ -17,6 +20,8 @@
  *                                週が切り替わった最初の GET で先週分を確定スナップショットとして保存（TTL 180日）＝翌週も FINAL RANK を出せる
  *   nick:{normalizedNickname}  → clientId   （ニックネーム一意性: 別クライアントが同じ名前を使うと 409）
  *   cnick:{clientId}           → normalizedNickname（現在のニックネーム。変更時に古い nick: を解放）
+ *   viproom:{date}:{jcd}-{rno} → { date, jcd, rno, posts:[{ id, clientId, nickname, badge:{rank,tier,label}, form:{first,second,third},
+ *                                                      combos:[...], tags:[...], createdAt, reactions:{hot:[],ride:[]} }], updatedAt }  (TTL 3日)
  */
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -389,6 +394,297 @@ export async function handlePost(request, env, now) {
 
 const MARKER = '<meta name="pegasus-rank-api" content="1">';
 
+// ================================================================ VIPルーム（おすすめ6R限定・みんなの予想投稿・試作版）
+// 自由文ゼロ: 3連単フォーメーション（MAX12点）＋定型タグ（最大3個）＋リアクション（hot=激アツ / ride=乗ります）。
+const VIP_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const VIP_TAGS = ['イン逃げ鉄板', '差し・まくり', '穴狙い', '展示◎', 'モーター注目', '自信あり', '波乱警戒'];
+const VIP_MAX_TAGS = 3;
+const VIP_MAX_COMBOS = 12;
+const VIP_MAX_POSTS = 200;       // 1部屋あたりの投稿上限
+const VIP_ROOM_TTL = 3 * 24 * 60 * 60; // 3日
+
+function vipRoomKey(date, jcd, rno) { return 'viproom:' + date + ':' + jcd + '-' + rno; }
+
+function vipParseRoom(raw, date, jcd, rno) {
+  const empty = { date, jcd, rno, posts: [], updatedAt: '' };
+  if (!raw) return empty;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || !Array.isArray(o.posts)) return empty;
+    return { date: o.date || date, jcd: o.jcd || jcd, rno: Number(o.rno) || rno, posts: o.posts, updatedAt: o.updatedAt || '' };
+  } catch (e) { return empty; }
+}
+
+function vipValidateJcd(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!/^\d{1,2}$/.test(s)) return '';
+  const n = parseInt(s, 10);
+  if (n < 1 || n > 24) return '';
+  return String(n).padStart(2, '0');
+}
+function vipValidateRno(v) {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > 12) return 0;
+  return n;
+}
+function vipValidatePos(arr) {
+  if (!Array.isArray(arr)) return null;
+  const out = [];
+  for (const v of arr) {
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 1 || n > 6) return null;
+    if (out.indexOf(n) < 0) out.push(n);
+  }
+  out.sort((a, b) => a - b);
+  return out;
+}
+function vipCombosOf(form) {
+  const out = [];
+  for (const a of form.first) for (const b of form.second) for (const c of form.third) {
+    if (a === b || b === c || a === c) continue;
+    out.push(a + '-' + b + '-' + c);
+  }
+  return out;
+}
+function vipValidateTags(arr) {
+  if (arr === undefined || arr === null) return { ok: true, value: [] };
+  if (!Array.isArray(arr)) return { ok: false, error: 'invalid_tags', message: '定型タグの形式が不正です' };
+  const out = [];
+  for (const t of arr) {
+    if (typeof t !== 'string' || VIP_TAGS.indexOf(t) < 0) return { ok: false, error: 'invalid_tags', message: '使用できない定型タグが含まれています' };
+    if (out.indexOf(t) < 0) out.push(t);
+  }
+  if (out.length > VIP_MAX_TAGS) return { ok: false, error: 'too_many_tags', message: '定型タグは' + VIP_MAX_TAGS + '個までです' };
+  return { ok: true, value: out };
+}
+function vipNewPostId(now) {
+  return 'p' + Number(now).toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/** 投稿時の週間ランキング順位（RANKING_KV の今週 entry）から肩書きバッジを作る。 */
+async function vipBadgeFor(kv, clientId, now) {
+  try {
+    const list = rankEntries(await loadWeek(kv, weekKeyAt(now)));
+    const me = list.find((e) => e.clientId === clientId);
+    if (me && me.rank) {
+      const rank = me.rank;
+      const tier = rank <= 10 ? 'platinum' : 'vip';
+      return { rank, tier, label: '#' + rank + (tier === 'platinum' ? ' プラチナVIP' : ' VIP') };
+    }
+  } catch (e) { /* fall through */ }
+  return { rank: null, tier: 'vip', label: 'VIP' };
+}
+
+/** 公開用の投稿（clientId や他ユーザーのリアクションIDは返さない）。 */
+function vipPublicPost(p, clientId) {
+  const hotList = (p.reactions && Array.isArray(p.reactions.hot)) ? p.reactions.hot : [];
+  const rideList = (p.reactions && Array.isArray(p.reactions.ride)) ? p.reactions.ride : [];
+  const b = (p.badge && typeof p.badge === 'object') ? p.badge : {};
+  const f = (p.form && typeof p.form === 'object') ? p.form : {};
+  return {
+    id: p.id,
+    nickname: p.nickname || '',
+    badge: {
+      rank: (Number.isFinite(Number(b.rank)) && Number(b.rank) > 0) ? Number(b.rank) : null,
+      tier: b.tier === 'platinum' ? 'platinum' : 'vip',
+      label: typeof b.label === 'string' && b.label ? b.label : 'VIP'
+    },
+    form: {
+      first: Array.isArray(f.first) ? f.first : [],
+      second: Array.isArray(f.second) ? f.second : [],
+      third: Array.isArray(f.third) ? f.third : []
+    },
+    combos: Array.isArray(p.combos) ? p.combos : [],
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    createdAt: p.createdAt || '',
+    hot: hotList.length,
+    ride: rideList.length,
+    mine: {
+      hot: !!clientId && hotList.indexOf(clientId) >= 0,
+      ride: !!clientId && rideList.indexOf(clientId) >= 0
+    },
+    isMine: !!clientId && p.clientId === clientId
+  };
+}
+
+function vipPutRoom(kv, rKey, room, now) {
+  room.updatedAt = new Date(now).toISOString();
+  return kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+}
+
+/** GET /api/viproom?date=YYYY-MM-DD&clientId=... → その日の VIPルーム投稿を全部屋分返す。 */
+export async function handleVipGet(url, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  const date = url.searchParams.get('date') || '';
+  if (!VIP_DATE_RE.test(date)) {
+    return jsonResponse({ ok: false, error: 'invalid_date', message: '日付が不正です' }, 400);
+  }
+  const kv = env && env.RANKING_KV;
+  const rawCid = url.searchParams.get('clientId') || '';
+  const clientId = CLIENT_ID_RE.test(rawCid) ? rawCid : '';
+  if (!kv) {
+    return jsonResponse({ ok: true, ready: false, date, rooms: {}, total: 0, updatedAt: new Date(now).toISOString() });
+  }
+  const prefix = 'viproom:' + date + ':';
+  const rooms = {};
+  let total = 0;
+  let cursor;
+  let pages = 0;
+  do {
+    const res = await kv.list({ prefix, limit: 1000, cursor });
+    const keys = (res && res.keys) || [];
+    const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
+    keys.forEach((k, i) => {
+      const tail = k.name.slice(prefix.length);
+      const m = /^(\d{2})-(\d{1,2})$/.exec(tail);
+      if (!m) return;
+      const room = vipParseRoom(vals[i], date, m[1], Number(m[2]));
+      const posts = room.posts
+        .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
+        .slice()
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+        .map((p) => vipPublicPost(p, clientId));
+      total += posts.length;
+      rooms[tail] = { date, jcd: m[1], rno: Number(m[2]), posts };
+    });
+    cursor = res && res.list_complete === false ? res.cursor : undefined;
+    pages++;
+  } while (cursor && pages < 4);
+  return jsonResponse({ ok: true, ready: true, date, rooms, total, updatedAt: new Date(now).toISOString() });
+}
+
+/** POST /api/viproom */
+export async function handleVipPost(request, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  const kv = env && env.RANKING_KV;
+  if (!kv) {
+    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', message: 'VIPルーム準備中です' }, 503);
+  }
+  const clientId = typeof body.clientId === 'string' ? body.clientId : '';
+  if (!CLIENT_ID_RE.test(clientId)) {
+    return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
+  }
+  const action = (typeof body.action === 'string' && body.action) ? body.action : 'post';
+  if (action !== 'post' && action !== 'react' && action !== 'delete') {
+    return jsonResponse({ ok: false, error: 'invalid_action', message: '操作が不正です' }, 400);
+  }
+  const date = typeof body.date === 'string' ? body.date : '';
+  if (!VIP_DATE_RE.test(date)) {
+    return jsonResponse({ ok: false, error: 'invalid_date', message: '日付が不正です' }, 400);
+  }
+  const jcd = vipValidateJcd(body.jcd);
+  const rno = vipValidateRno(body.rno);
+  if (!jcd || !rno) {
+    return jsonResponse({ ok: false, error: 'invalid_race', message: 'レース指定が不正です' }, 400);
+  }
+  const rKey = vipRoomKey(date, jcd, rno);
+  const room = vipParseRoom(await kv.get(rKey), date, jcd, rno);
+  if (action === 'react') return vipHandleReact(kv, rKey, room, body, clientId, now);
+  if (action === 'delete') return vipHandleDelete(kv, rKey, room, body, clientId, now);
+  return vipHandlePost(kv, rKey, room, body, clientId, date, jcd, rno, now);
+}
+
+async function vipHandlePost(kv, rKey, room, body, clientId, date, jcd, rno, now) {
+  // 1人1レース1投稿まで
+  if (room.posts.some((p) => p && p.clientId === clientId)) {
+    return jsonResponse({ ok: false, error: 'already_posted', message: 'このレースはすでに投稿済みです（1人1レース1投稿まで）' }, 409);
+  }
+  if (room.posts.length >= VIP_MAX_POSTS) {
+    return jsonResponse({ ok: false, error: 'room_full', message: 'この部屋の投稿が上限に達しました' }, 429);
+  }
+  // 買い目: 3連単フォーメーション（1〜6号艇・MAX12点）
+  const f = body.form;
+  if (!f || typeof f !== 'object' || Array.isArray(f)) {
+    return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目の形式が不正です' }, 400);
+  }
+  const first = vipValidatePos(f.first), second = vipValidatePos(f.second), third = vipValidatePos(f.third);
+  if (!first || !second || !third) {
+    return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目は1〜6号艇で指定してください' }, 400);
+  }
+  const form = { first, second, third };
+  const combos = vipCombosOf(form);
+  if (!combos.length) {
+    return jsonResponse({ ok: false, error: 'empty_formation', message: '1着・2着・3着の艇番を選んでください' }, 400);
+  }
+  if (combos.length > VIP_MAX_COMBOS) {
+    return jsonResponse({ ok: false, error: 'too_many_combos', message: '買い目は12点以内にしてください' }, 400);
+  }
+  // 定型タグ（自由文なし・最大3個）
+  const tagsV = vipValidateTags(body.tags);
+  if (!tagsV.ok) return jsonResponse({ ok: false, error: tagsV.error, message: tagsV.message }, 400);
+  // ニックネーム登録済みのユーザーのみ（KV の今週 entry / cnick から取得。なりすまし防止のため body の名前は使わない）
+  const curEntry = parseEntry(await kv.get(entryKeyOf(weekKeyAt(now), clientId)));
+  let cnick = '';
+  try { cnick = (await kv.get('cnick:' + clientId)) || ''; } catch (e) { cnick = ''; }
+  const nickVal = validateNickname((curEntry && curEntry.nickname) || cnick);
+  if (!nickVal.ok) {
+    return jsonResponse({ ok: false, error: 'nickname_required', message: 'ニックネームを登録してから投稿してください' }, 403);
+  }
+  const badge = await vipBadgeFor(kv, clientId, now);
+  let pid = vipNewPostId(now);
+  for (let i = 0; i < 5 && room.posts.some((p) => p && p.id === pid); i++) pid = vipNewPostId(now + i + 1);
+  const post = {
+    id: pid, clientId, nickname: nickVal.value, badge, form, combos, tags: tagsV.value,
+    createdAt: new Date(now).toISOString(), reactions: { hot: [], ride: [] }
+  };
+  room.posts.push(post);
+  await vipPutRoom(kv, rKey, room, now);
+  return jsonResponse({ ok: true, ready: true, date, jcd, rno, post: vipPublicPost(post, clientId) });
+}
+
+async function vipHandleReact(kv, rKey, room, body, clientId, now) {
+  const postId = typeof body.postId === 'string' ? body.postId : '';
+  const type = (body.type === 'hot' || body.type === 'ride') ? body.type : '';
+  if (!postId || !type) {
+    return jsonResponse({ ok: false, error: 'invalid_react', message: 'リアクションの指定が不正です' }, 400);
+  }
+  const post = room.posts.find((p) => p && p.id === postId);
+  if (!post) return jsonResponse({ ok: false, error: 'post_not_found', message: '投稿が見つかりません' }, 404);
+  if (!post.reactions || typeof post.reactions !== 'object') post.reactions = {};
+  if (!Array.isArray(post.reactions.hot)) post.reactions.hot = [];
+  if (!Array.isArray(post.reactions.ride)) post.reactions.ride = [];
+  const list = post.reactions[type];
+  const already = list.indexOf(clientId) >= 0;
+  if (!already) {
+    list.push(clientId);
+    await vipPutRoom(kv, rKey, room, now);
+  }
+  return jsonResponse({
+    ok: true, ready: true, postId, type, already,
+    hot: post.reactions.hot.length,
+    ride: post.reactions.ride.length,
+    mineHot: post.reactions.hot.indexOf(clientId) >= 0,
+    mineRide: post.reactions.ride.indexOf(clientId) >= 0
+  });
+}
+
+/** 自分の投稿の取り消し（1人1レース1投稿のリセット・テストデータの後始末用）。 */
+async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
+  const postId = typeof body.postId === 'string' ? body.postId : '';
+  const idx = postId ? room.posts.findIndex((p) => p && p.id === postId) : -1;
+  if (idx < 0) return jsonResponse({ ok: false, error: 'post_not_found', message: '投稿が見つかりません' }, 404);
+  if (room.posts[idx].clientId !== clientId) {
+    return jsonResponse({ ok: false, error: 'forbidden', message: '自分の投稿のみ取り消せます' }, 403);
+  }
+  room.posts.splice(idx, 1);
+  if (room.posts.length === 0) {
+    await kv.delete(rKey);
+  } else {
+    await vipPutRoom(kv, rKey, room, now);
+  }
+  return jsonResponse({ ok: true, ready: true, deleted: true, postId });
+}
+
+
 async function injectHtmlMarker(res) {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
   if (!ct.includes('text/html')) return res;
@@ -419,6 +715,14 @@ export default {
     if (path === '/api/ranking' || path === '/api/ranking/') {
       if (request.method === 'GET') return handleGet(url, env || {});
       if (request.method === 'POST') return handlePost(request, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+    }
+    if (path === '/api/viproom' || path === '/api/viproom/') {
+      if (request.method === 'GET') return handleVipGet(url, env || {});
+      if (request.method === 'POST') return handleVipPost(request, env || {});
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
       }

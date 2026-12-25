@@ -1895,6 +1895,146 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .hit-badge::after,.rb-tag.is-hit::after,.rc-result.is-hit{animation:none}
 }
+
+/* ---------- VIPルーム（おすすめ6レース限定・みんなの予想投稿・試作版） ---------- */
+.pk-vipcta{margin-top:9px}
+.pk-vipbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;padding:8px 12px;border-radius:12px;font-size:14.5px;font-weight:700;letter-spacing:.02em;color:#1b1404;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 40%,#CDA637 75%,#EFD078 100%);box-shadow:0 6px 18px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6);touch-action:manipulation}
+.pk-vipbtn .ic{width:1.15em;height:1.15em;flex-shrink:0}
+.pk-vipbtn em{font-style:normal;font-weight:700;font-size:13px;color:#4a3a10;background:rgba(0,0,0,.12);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.vr-lead{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:9px 11px 9px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(40,32,12,.72),rgba(14,16,24,.94));position:relative;overflow:hidden}
+.vr-lead::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#F9E7AD,#CDA637)}
+.vr-lead-b{font-family:var(--serif);font-weight:700;font-size:15.5px;color:var(--gold-pale);letter-spacing:.04em;line-height:1.4}
+.vr-lead-s{font-size:14px;color:var(--muted);line-height:1.55}
+.vr-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.vr-room{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 7px;border-radius:11px;border:1px solid var(--hair);background:linear-gradient(180deg,rgba(26,30,45,.86),rgba(13,16,25,.94));text-align:left;transition:border-color .15s,background .15s,transform .1s;touch-action:manipulation}
+.vr-room:active{transform:scale(.985)}
+.vr-room.is-active{border-color:var(--gold-hi);background:linear-gradient(180deg,rgba(62,50,20,.9),rgba(18,15,8,.97));box-shadow:0 0 0 1px rgba(255,224,138,.55),0 4px 14px rgba(212,175,55,.22)}
+.vr-room-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.vr-kind{display:inline-flex;align-items:center;font-family:var(--sans);font-weight:700;font-size:13px;line-height:1.65;padding:0 7px;border-radius:999px;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#D4AF37);white-space:nowrap;letter-spacing:.02em}
+.vr-kind.is-haran{color:#fff;background:linear-gradient(135deg,#FF7A88,#D92B3E)}
+.vr-room-time{font-family:var(--num);font-size:14px;color:var(--muted);white-space:nowrap}
+.vr-room-bot{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}
+.vr-room-ven{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.vr-room.is-active .vr-room-ven{color:#FFF3C4}
+.vr-room-r{font-family:var(--num);font-size:14.5px;color:var(--gold-hi)}
+@media (max-width:359.98px){.vr-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vr-room-head{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;margin:2px 0 8px;padding:9px 11px;border-radius:12px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(24,22,14,.92),rgba(11,13,20,.97))}
+.vr-head-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vr-head-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vr-head-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:.03em;line-height:1.3}
+.vr-head-title span{font-family:var(--num);color:var(--gold-hi)}
+.vr-head-sub{font-size:14px;color:var(--muted);line-height:1.5}
+.vr-head-sub .vr-num{font-family:var(--num);font-size:15.5px;color:var(--gold-pale)}
+.vr-head-res{display:inline-flex;align-items:center;gap:2px;font-size:14px;color:var(--gold-pale);padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.28);white-space:nowrap}
+.vr-head-res .ic{width:1.1em;height:1.1em;color:var(--gold-hi);margin-right:2px;flex-shrink:0}
+.vr-head-res b{font-family:var(--num);font-size:14.5px;margin-left:5px}
+.vr-head-res i{font-style:normal;color:var(--muted);line-height:1}
+.vr-actions{display:flex;gap:6px;align-items:stretch;margin-bottom:8px}
+.vr-post-go{flex:1 1 auto;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:15.5px;font-weight:700;letter-spacing:.02em;color:#1b1404;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 40%,#CDA637 75%,#EFD078 100%);box-shadow:0 6px 18px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6);touch-action:manipulation}
+.vr-post-go .ic{width:1.15em;height:1.15em;flex-shrink:0}
+.vr-post-go:disabled{opacity:.55;box-shadow:none;filter:grayscale(.25)}
+.vr-post-go.is-done{color:var(--gold-pale);background:rgba(212,175,55,.12);border:1px solid var(--line-2);opacity:1;filter:none}
+.vr-refresh{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:46px;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(20,22,32,.9);color:var(--gold-pale);font-size:14px;font-weight:600;touch-action:manipulation}
+.vr-refresh .ic{width:1.1em;height:1.1em}
+.vr-status{font-size:14px;color:var(--muted);margin:0 0 6px;line-height:1.5}
+.vr-status:empty{display:none}
+.vr-status.is-err{color:#FF8A96}
+.vr-list{display:flex;flex-direction:column;gap:9px}
+.vr-card{position:relative;border-radius:14px;border:1px solid var(--hair);padding:9px 10px 10px;background:linear-gradient(180deg,rgba(24,28,42,.88),rgba(12,14,22,.96));box-shadow:0 6px 18px rgba(0,0,0,.3);overflow:hidden}
+.vr-card.is-mine{border-color:rgba(245,215,127,.45)}
+.vr-card.is-hit{border-color:#FFD766;background:linear-gradient(180deg,rgba(52,41,14,.95),rgba(16,14,9,.98));box-shadow:0 0 0 1px rgba(255,224,138,.65),0 0 22px rgba(245,200,90,.35),0 6px 18px rgba(0,0,0,.35)}
+.vr-card.is-hit::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(255,224,138,.18),transparent 60%)}
+.vr-hit{position:relative;z-index:1;display:flex;align-items:center;gap:5px;margin:-1px -1px 7px;padding:6px 9px;border-radius:10px;font-size:14.5px;font-weight:700;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 38%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 4px 14px rgba(245,200,90,.38)}
+.vr-hit .ic{width:1.2em;height:1.2em;flex-shrink:0}
+.vr-hit b{font-family:var(--serif);font-size:16px;letter-spacing:.06em}
+.vr-hit span{font-family:var(--num);font-size:14px;font-weight:700;margin-left:auto;white-space:nowrap}
+.vr-card-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;position:relative;z-index:1}
+.vr-badge{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:700;line-height:1.7;padding:1px 8px;border-radius:999px;white-space:nowrap;color:#FFE9A8;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(70,56,22,.85),rgba(28,22,10,.95))}
+.vr-badge .ic{width:1.05em;height:1.05em;color:#FFD766;flex-shrink:0}
+.vr-badge.is-plat{color:#171204;border-color:#FFF3C4;background:linear-gradient(135deg,#FFFFFF 0%,#E8EDF4 34%,#C6CEDA 62%,#FFFFFF 100%);box-shadow:0 2px 8px rgba(210,220,235,.35)}
+.vr-badge.is-plat .ic{color:#8a6d1f}
+.vr-nick{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
+.vr-mine-tag{font-size:13px;font-weight:700;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#D4AF37);padding:1px 7px;border-radius:999px;line-height:1.7;white-space:nowrap}
+.vr-post-time{font-family:var(--num);font-size:14px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.vr-form{display:flex;flex-direction:column;gap:4px;padding:7px 8px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.24);margin-bottom:6px;position:relative;z-index:1}
+.vr-frow{display:flex;align-items:center;gap:5px;min-width:0}
+.vr-fpos{flex:0 0 2.6em;font-size:14px;font-weight:700;color:var(--gold-hi);white-space:nowrap}
+.vr-fboats{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
+.vr-fboats .boat{width:25px;height:25px;font-size:15.5px;border-radius:6px}
+.vr-fcnt{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.vr-fcnt b{font-family:var(--num);font-size:15.5px;color:var(--gold-pale)}
+.vr-cmbs{display:flex;flex-wrap:wrap;gap:4px 5px;margin:2px 0 6px;position:relative;z-index:1}
+.vr-cmb{display:inline-flex;align-items:center;gap:1px;padding:2px 4px;border-radius:7px;border:1px solid var(--hair);background:rgba(0,0,0,.22)}
+.vr-cmb .tb{width:19px;height:19px;font-size:14px;border-radius:4px}
+.vr-cmb i{font-style:normal;color:var(--muted-2);font-size:13px;line-height:1}
+.vr-card.is-hit .vr-cmb{border-color:rgba(245,215,127,.4)}
+.vr-tagrow{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;position:relative;z-index:1}
+.vr-tag{display:inline-flex;align-items:center;font-size:14px;font-weight:600;line-height:1.7;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--gold-pale);background:rgba(212,175,55,.08);white-space:nowrap}
+.vr-miss{margin:0 0 6px;font-size:14px;color:var(--muted);position:relative;z-index:1}
+.vr-reactrow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;position:relative;z-index:1}
+.vr-react,.vr-bet{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:6px 10px;border-radius:11px;font-size:14.5px;font-weight:700;white-space:nowrap;touch-action:manipulation;transition:border-color .15s,background .15s,transform .1s}
+.vr-react:active,.vr-bet:active{transform:scale(.97)}
+.vr-react .ic,.vr-bet .ic{width:1.2em;height:1.2em;flex-shrink:0}
+.vr-react b{font-family:var(--num);font-size:15.5px;line-height:1}
+.vr-react-hot{flex:1 1 0;color:#FFD766;border:1px solid rgba(245,175,80,.5);background:linear-gradient(180deg,rgba(70,34,12,.7),rgba(24,12,8,.94))}
+.vr-react-hot[aria-pressed="true"]{color:#fff3d0;border-color:#FFB454;background:linear-gradient(180deg,#a33a14,#5d1e08);box-shadow:0 0 14px rgba(255,140,60,.4),inset 0 1px 0 rgba(255,220,170,.45)}
+.vr-react-ride{flex:1 1 0;color:#FFE9A8;border:1px solid rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(44,36,16,.78),rgba(14,13,9,.95))}
+.vr-react-ride[aria-pressed="true"]{color:#171204;border-color:#FFF3C4;background:linear-gradient(135deg,#F9E7AD,#D4AF37);box-shadow:0 4px 14px rgba(212,175,55,.32)}
+.vr-bet{flex:0 0 auto;width:100%;color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 40%,#CDA637 75%,#EFD078 100%);box-shadow:0 4px 14px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.55)}
+.vr-empty{padding:18px 12px;text-align:center;font-size:14.5px;color:var(--muted);border:1px dashed var(--line);border-radius:12px;background:rgba(0,0,0,.16)}
+.vr-note{margin-top:10px;font-size:13px;color:var(--muted-2);line-height:1.6}
+/* 投稿モーダル（自由文なし・3連単フォーメーション12点以内＋定型タグ最大3個） */
+.vr-mask{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.vr-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;width:min(94vw,460px);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,#1b160c 0%,#0c0e16 46%,#090b11 100%);box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.vr-pop-head{display:flex;align-items:center;gap:8px;padding:11px 12px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.vr-pop-head-t{flex:1 1 auto;min-width:0}
+.vr-kicker{display:block;font-family:var(--num);font-size:13px;letter-spacing:.14em;color:var(--gold-hi)}
+.vr-pop-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--gold-pale);letter-spacing:.05em;line-height:1.3}
+.vr-x{flex:0 0 auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);color:var(--gold-pale);background:rgba(0,0,0,.3);touch-action:manipulation}
+.vr-x .ic{width:1.15em;height:1.15em}
+.vr-pop-race{margin:0;padding:8px 12px 0;font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:.02em;flex:0 0 auto}
+.vr-pop-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 10px}
+.vr-sec-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.03em;margin:4px 0 5px}
+.vr-sec-h small{font-size:13px;font-weight:400;color:var(--muted)}
+.vr-tbl{display:flex;flex-direction:column}
+.vr-tr{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,38px);align-items:center;gap:4px}
+.vr-tr-h{font-size:13px;color:var(--muted);padding-bottom:3px}
+.vr-tr-h span{text-align:center}
+.vr-tr-h span:nth-child(1),.vr-tr-h span:nth-child(2){text-align:left}
+.vr-trow{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,38px);align-items:center;gap:4px;padding:3px 0;border-top:1px solid var(--hair)}
+.vr-tinfo{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.vr-tgr{font-style:normal;font-size:13px;font-weight:700;color:var(--gold-hi);flex-shrink:0}
+.vr-tgr.is-a{color:#FFB454}
+.vr-tinfo b{font-size:14.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.vr-tb{width:38px;height:40px;border-radius:9px;border:1px solid rgba(255,255,255,.18);font-family:var(--num);font-size:17px;font-weight:700;color:rgba(255,255,255,.72);background:rgba(255,255,255,.04);touch-action:manipulation}
+.vr-tb:active{transform:scale(.95)}
+.vr-tb.is-on{color:#fff;border-color:#FFF3C4;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.vr-tb.is-on.b1{background:linear-gradient(180deg,#fffdf6,#ece5cf);color:#14130f}
+.vr-tb.is-on.b2{background:linear-gradient(180deg,#3a3d47,#121317);color:#FFF3C8;border-color:#F5D77F}
+.vr-tb.is-on.b3{background:linear-gradient(180deg,#f2544a,#c2251e);color:#fff;border-color:#ffb3ac}
+.vr-tb.is-on.b4{background:linear-gradient(180deg,#4c86ee,#1d4a9e);color:#fff;border-color:#a9c8ff}
+.vr-tb.is-on.b5{background:linear-gradient(180deg,#ffd84a,#dcab10);color:#1b1503;border-color:#fff0a8}
+.vr-tb.is-on.b6{background:linear-gradient(180deg,#37b274,#17683f);color:#fff;border-color:#a8efc9}
+.vr-count{display:flex;align-items:baseline;gap:4px;margin:9px 0 0;font-size:14.5px;font-weight:700;color:var(--gold-pale)}
+.vr-count b{font-family:var(--num);font-size:22px;line-height:1}
+.vr-count.is-over{color:#FF6B7A}
+.vr-count.is-over b{color:#FF6B7A}
+.vr-warn{margin:4px 0 0;font-size:14.5px;font-weight:700;color:#FF8A96;line-height:1.5}
+.vr-warn .ic{width:1.05em;height:1.05em;vertical-align:-2px;margin-right:2px}
+.vr-tags{display:flex;flex-wrap:wrap;gap:5px}
+.vr-tagbtn{min-height:38px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(212,175,55,.06);color:var(--gold-pale);font-size:14.5px;font-weight:600;white-space:nowrap;touch-action:manipulation}
+.vr-tagbtn.is-on{color:#171204;border-color:#FFF3C4;background:linear-gradient(135deg,#F9E7AD,#D4AF37);box-shadow:0 2px 10px rgba(212,175,55,.3)}
+.vr-pop-msg{margin:7px 0 0;font-size:14.5px;font-weight:600;min-height:0;line-height:1.5}
+.vr-pop-msg:empty{display:none}
+.vr-pop-msg.is-err{color:#FF8A96}
+.vr-pop-msg.is-ok{color:#FFE08A}
+.vr-pop-foot{flex:0 0 auto;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(8,9,14,.9)}
+.vr-pop-note{margin:0 0 7px;font-size:14px;color:var(--muted);line-height:1.5}
+.vr-submit{width:100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:.03em;color:#1b1404;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 40%,#CDA637 75%,#EFD078 100%);box-shadow:0 6px 18px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.6);touch-action:manipulation}
+.vr-submit:disabled{opacity:.5;box-shadow:none;filter:grayscale(.3)}
+html.vr-lock,html.vr-lock body{overflow:hidden}
+@keyframes vrFlash{0%,100%{box-shadow:0 0 0 1px rgba(255,224,138,0)}35%{box-shadow:0 0 0 2px rgba(255,224,138,.9),0 0 26px rgba(245,200,90,.6)}}
+.airbet.vr-flash{animation:vrFlash 1.1s ease-in-out 2}
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -2373,6 +2513,150 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 .wg-tech-row{grid-template-columns:76px minmax(0,1fr) 46px}
 /* ヒーロー金箔スタンプと重ならないよう、狭幅ではブランド行を少し詰める */
 @media (max-width:429.98px){.hero .hero-brand{font-size:9px;letter-spacing:.04em}}
+
+/* ---------- 確定結果バー（確定 1-3-4 ／ 3連単 750円）を一回り大きく・見やすく（390px幅・1〜2行以内） ---------- */
+.rc-result{flex-wrap:wrap;gap:5px;row-gap:3px;padding:6px 9px 6px 8px;border-radius:11px;font-size:13px}
+.rc-result .rr-kon{font-size:13px;padding:2px 9px;letter-spacing:.05em;line-height:1.55}
+.rc-result .rr-order .boat.xs{width:28px;height:28px;font-size:17px;border-radius:7px}
+.rc-result .rr-dash{font-size:15px;margin:0 2px}
+.rc-result .rr-slash{font-size:14px}
+.rc-result .rr-g{font-size:13px}
+.rc-result .rr-pay{font-size:19px}
+.rc-result .rr-pay small{font-size:13px}
+.rc-result .rr-hit{font-size:13.5px;padding:3px 10px 3px 8px;line-height:1.55}
+.rc-result .rr-hit .ic{width:1.25em;height:1.25em}
+.rc-result .rr-cxl-tx{font-size:13px}
+@media (max-width:389.98px){
+  .rc-result{gap:4px;padding:5px 8px 5px 7px}
+  .rc-result .rr-kon{font-size:12.5px;padding:2px 7px}
+  .rc-result .rr-order .boat.xs{width:26px;height:26px;font-size:16px;border-radius:6px}
+  .rc-result .rr-dash{font-size:14px;margin:0 1px}
+  .rc-result .rr-slash{font-size:13px}
+  .rc-result .rr-g{font-size:12.5px}
+  .rc-result .rr-pay{font-size:18px}
+  .rc-result .rr-pay small{font-size:12.5px}
+  .rc-result .rr-hit{font-size:13px;padding:3px 8px 3px 6px}
+  .rc-result .rr-hit .ic{width:1.2em;height:1.2em}
+  .rc-result .rr-cxl-tx{font-size:12.5px}
+}
+
+/* ---------- ピルの結果バッジ: 的中（金文字のピル）／不的中（控えめなグレー）／中止 ---------- */
+/* 厳選10レース即ジャンプ（.rpill）: バッジは右端の時刻のすぐ左・右寄せで縦一列に揃える */
+.rpill{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:5px;row-gap:0;min-height:54px;align-content:center}
+.rpill .rp-main{grid-column:1;grid-row:1;min-width:0}
+.rpill .rp-time{grid-column:2;grid-row:1 / span 2;align-self:center}
+.rpill .rp-res{grid-column:1;grid-row:2;justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:19px;padding:0 8px;margin-top:1px;border-radius:999px;font-family:var(--sans);font-size:12px;font-weight:700;line-height:1.55;letter-spacing:.03em;white-space:nowrap;pointer-events:none;background:none;border:0}
+.rpill .rp-res.is-wait{background:none;border:0;padding:0}
+.rpill .rp-res.is-hit{color:#FFE08A;background:linear-gradient(180deg,rgba(64,50,16,.96),rgba(22,17,7,.98));border:1px solid #F5D77F;box-shadow:0 0 9px rgba(245,215,127,.55),inset 0 1px 0 rgba(255,240,184,.35);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.rpill .rp-res.is-miss{color:#C9CCD6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
+.rpill .rp-res.is-cxl{color:#FFC9CE;background:linear-gradient(135deg,#8A3B48 0%,#5C2630 55%,#7C3340 100%);border:1px solid rgba(240,168,176,.42)}
+.rpill.is-active .rp-res.is-hit{color:#1a1405;background:linear-gradient(135deg,#FFF6D8,#F5D77F);border-color:#8a6d1f;box-shadow:none;text-shadow:none}
+.rpill.is-active .rp-res.is-miss{color:#C9CCD6;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24)}
+/* 1R〜12Rピル（.r12b）: 確定Rは時刻の代わりに2行目へ「的中／不的中／中止」を表示 */
+.r12b .r12-res{display:inline-flex;align-items:center;justify-content:center;min-height:18px;padding:0 5px;margin:1px 0 0;border-radius:999px;font-family:var(--sans);font-size:12px;font-weight:700;line-height:1.5;letter-spacing:.02em;white-space:nowrap;pointer-events:none;position:static;top:auto;vertical-align:baseline;filter:none}
+.r12b .r12-res.is-hit{color:#FFE08A;background:linear-gradient(180deg,rgba(64,50,16,.96),rgba(22,17,7,.98));border:1px solid #F5D77F;box-shadow:0 0 8px rgba(245,215,127,.5),inset 0 1px 0 rgba(255,240,184,.32);filter:none}
+.r12b .r12-res.is-miss{color:#C9CCD6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);filter:none}
+.r12b .r12-res.is-cxl{color:#FFC9CE;background:linear-gradient(135deg,#8A3B48 0%,#5C2630 55%,#7C3340 100%);border:1px solid rgba(240,168,176,.42);filter:none}
+.r12b.is-active .r12-res.is-hit{color:#1a1405;background:linear-gradient(135deg,#FFF6D8,#F5D77F);border-color:#8a6d1f;box-shadow:none;text-shadow:none}
+.r12b.is-active .r12-res.is-miss{color:#1b1404;background:rgba(27,20,4,.14);border-color:rgba(27,20,4,.36)}
+.r12b.is-active .r12-res.is-cxl{color:#2a0d12;background:linear-gradient(135deg,#F5CDD2,#D98F9B);border-color:rgba(42,13,18,.25)}
+.r12b .r12-res.is-hit{font-weight:800}
+
+/* ---------- 戻るピル（おすすめ／無料予想／VIPルームへワンタップで戻る） ---------- */
+.back-pill{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:85;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 15px 8px 11px;border-radius:999px;border:1px solid rgba(245,215,127,.78);background:linear-gradient(180deg,rgba(48,40,17,.97),rgba(12,11,8,.98));color:#FFE9A8;font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.02em;box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 18px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,240,184,.28);white-space:nowrap;touch-action:manipulation;max-width:calc(100vw - 24px)}
+.back-pill .ic{width:1.25em;height:1.25em;color:#FFD766;flex-shrink:0}
+.back-pill:active{transform:scale(.97)}
+@media (min-width:760px){.back-pill{left:24px;bottom:24px}}
+/* VIPルーム: レースデータを見るボタン */
+.vr-see{display:inline-flex;align-items:center;gap:4px;min-height:34px;margin-top:3px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-2);background:rgba(212,175,55,.08);color:var(--gold-pale);font-size:13px;font-weight:700;white-space:nowrap;touch-action:manipulation;align-self:flex-start}
+.vr-see .ic{width:1.15em;height:1.15em;color:#FFD766;flex-shrink:0}
+
+/* ================================================================ */
+/* VIPルームをラグジュアリーラウンジ化（漆黒×シャンパンゴールド）            */
+/* ラジアルグロー・斜めヘアライン・極細金枠・白銀光沢バッジ・ラウンジ風バナー */
+/* ================================================================ */
+#panel-vip{position:relative;isolation:isolate;padding-bottom:14px}
+#panel-vip::before{content:"";position:absolute;left:-4px;right:-4px;top:-8px;bottom:-12px;z-index:-2;pointer-events:none;border-radius:20px;
+  background:
+    radial-gradient(420px 230px at 8% -6%, rgba(245,215,127,.18), transparent 62%),
+    radial-gradient(520px 320px at 106% 4%, rgba(212,175,55,.13), transparent 60%),
+    radial-gradient(460px 380px at 50% 108%, rgba(212,175,55,.09), transparent 65%),
+    linear-gradient(180deg,#0b0c12 0%,#07080c 52%,#0a0a0d 100%);
+  box-shadow:0 0 0 1px rgba(212,175,55,.22),0 18px 44px rgba(0,0,0,.45)}
+#panel-vip::after{content:"";position:absolute;left:-4px;right:-4px;top:-8px;bottom:-12px;z-index:-1;pointer-events:none;border-radius:20px;opacity:.55;
+  background-image:repeating-linear-gradient(135deg, rgba(245,215,127,.085) 0 1px, transparent 1px 9px);
+  -webkit-mask-image:radial-gradient(115% 82% at 50% 0%, #000 0%, rgba(0,0,0,.35) 55%, transparent 92%);
+  mask-image:radial-gradient(115% 82% at 50% 0%, #000 0%, rgba(0,0,0,.35) 55%, transparent 92%)}
+#panel-vip .blk-head,#panel-vip .vr-rooms,#panel-vip .vr-room-head,#panel-vip .vr-actions,#panel-vip .vr-status,#panel-vip .vr-list,#panel-vip .vr-empty,#panel-vip .vr-note{position:relative;z-index:1}
+#panel-vip .blk-title{letter-spacing:.06em}
+
+/* 高級ラウンジ風ヘッダーバナー */
+.vr-lead{padding:13px 14px 13px 62px;border:1px solid transparent;border-radius:16px;gap:1px;
+  background:linear-gradient(180deg,rgba(26,22,12,.97),rgba(9,9,13,.985)) padding-box,linear-gradient(135deg,#FFF3C4 0%,#D4AF37 24%,#6B5418 50%,#F5D77F 76%,#D4AF37 100%) border-box;
+  box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 26px rgba(212,175,55,.16),inset 0 1px 0 rgba(255,240,184,.16);overflow:hidden;position:relative}
+.vr-lead::before{display:none}
+.vr-lead::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(240px 130px at 0% 0%, rgba(245,215,127,.22), transparent 66%),repeating-linear-gradient(135deg, rgba(245,215,127,.08) 0 1px, transparent 1px 10px)}
+.vr-lead > *{position:relative;z-index:1}
+.vr-crest{position:absolute !important;left:13px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#FFE08A;
+  background:radial-gradient(circle at 35% 30%,#2e2613 0%,#0b0a08 72%);box-shadow:0 0 0 1px #D4AF37,0 0 0 3px rgba(212,175,55,.22),0 0 16px rgba(245,200,90,.38),inset 0 1px 0 rgba(255,240,184,.3);z-index:2}
+.vr-crest .ic{width:20px;height:20px;color:#FFD766;filter:drop-shadow(0 0 4px rgba(245,215,127,.6))}
+.vr-lead-k{display:block;font-family:var(--num);font-size:12px;letter-spacing:.18em;color:#E6C766;line-height:1.5;text-shadow:0 0 10px rgba(245,200,90,.35)}
+.vr-lead-b{font-size:15.5px;letter-spacing:.05em;background:linear-gradient(180deg,#FFF6D8 0%,#F5D77F 48%,#CDA637 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vr-lead-s{color:#C9C3B2;font-size:13px;line-height:1.6}
+
+/* 部屋切替チップ: 漆黒ラッカー＋斜めヘアライン＋極細金枠 */
+.vr-room{position:relative;border:1px solid transparent;border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(24,22,16,.94),rgba(8,9,13,.97)) padding-box,linear-gradient(135deg,rgba(212,175,55,.48),rgba(255,255,255,.07) 45%,rgba(212,175,55,.32)) border-box;
+  box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,184,.07)}
+.vr-room::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(245,215,127,.06) 0 1px,transparent 1px 8px)}
+.vr-room > *{position:relative;z-index:1}
+.vr-room.is-active{border-color:transparent;background:linear-gradient(180deg,rgba(60,48,18,.95),rgba(14,12,8,.985)) padding-box,linear-gradient(135deg,#FFF6D8,#D4AF37 45%,#F5D77F 75%,#8a6d1f) border-box;box-shadow:0 0 0 1px rgba(255,224,138,.3),0 6px 20px rgba(212,175,55,.28),0 0 18px rgba(245,200,90,.2),inset 0 1px 0 rgba(255,240,184,.35)}
+
+/* ルームヘッダー: 極細金グラデ枠＋ラジアルグロー */
+.vr-room-head{position:relative;border:1px solid transparent;border-radius:16px;padding:11px 12px 10px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,20,13,.96),rgba(9,10,14,.985)) padding-box,linear-gradient(135deg,rgba(245,215,127,.9),rgba(107,84,24,.5) 40%,rgba(245,215,127,.78) 72%,rgba(107,84,24,.55)) border-box;
+  box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 22px rgba(212,175,55,.12),inset 0 1px 0 rgba(255,240,184,.12)}
+.vr-room-head::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(280px 130px at 100% 0%,rgba(245,215,127,.14),transparent 65%),repeating-linear-gradient(135deg,rgba(245,215,127,.055) 0 1px,transparent 1px 9px)}
+.vr-room-head > *{position:relative;z-index:1}
+.vr-head-title b{background:linear-gradient(180deg,#FFF8E2 0%,#F5D77F 52%,#CDA637 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vr-head-title span{text-shadow:0 0 12px rgba(245,200,90,.35)}
+.vr-see{border:1px solid transparent;background:linear-gradient(180deg,rgba(36,30,14,.9),rgba(12,11,8,.95)) padding-box,linear-gradient(135deg,rgba(245,215,127,.8),rgba(107,84,24,.5) 50%,rgba(245,215,127,.65)) border-box;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,184,.12)}
+
+/* 投稿カード: 極細金枠＋斜めヘアライン＋グロー、的中はシャンパンゴールドの輝き */
+.vr-card{position:relative;border:1px solid transparent;border-radius:16px;
+  background:linear-gradient(180deg,rgba(21,20,17,.96),rgba(8,9,13,.985)) padding-box,linear-gradient(135deg,rgba(245,215,127,.55),rgba(107,84,24,.38) 40%,rgba(212,175,55,.3) 70%,rgba(245,215,127,.46)) border-box;
+  box-shadow:0 10px 26px rgba(0,0,0,.46),0 0 18px rgba(212,175,55,.07),inset 0 1px 0 rgba(255,240,184,.09)}
+.vr-card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:15px;background:repeating-linear-gradient(135deg,rgba(245,215,127,.05) 0 1px,transparent 1px 10px);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 72%);mask-image:linear-gradient(180deg,#000 0%,transparent 72%)}
+.vr-card.is-mine{border-color:transparent;background:linear-gradient(180deg,rgba(26,23,14,.96),rgba(9,9,13,.985)) padding-box,linear-gradient(135deg,rgba(251,231,173,.85),rgba(138,109,31,.55) 50%,rgba(245,215,127,.75)) border-box}
+.vr-card.is-hit{border:1.5px solid transparent;background:linear-gradient(180deg,rgba(58,45,16,.97),rgba(13,11,8,.985)) padding-box,linear-gradient(120deg,#FFF6D8 0%,#E6C766 26%,#B88A20 50%,#F9E7AD 74%,#D4AF37 100%) border-box;box-shadow:0 0 0 1px rgba(245,215,127,.25),0 0 24px rgba(245,200,90,.42),0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2);animation:hitGlowPulse 2.8s ease-in-out infinite}
+.vr-hit{background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 22%,#D4AF37 46%,#FFF0BC 62%,#CDA637 82%,#F9E7AD 100%);overflow:hidden}
+.vr-hit::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);background-size:240% 100%;animation:hitShine 2.6s linear infinite}
+.vr-hit > *{position:relative;z-index:1}
+
+/* TOP10プラチナ投稿者の白銀光沢バッジ */
+.vr-badge.is-plat{position:relative;overflow:hidden;color:#12151c;border:1px solid #FFFFFF;
+  background:linear-gradient(115deg,#FFFFFF 0%,#EEF2F8 20%,#B9C2D0 44%,#FFFFFF 58%,#C6CEDA 80%,#F4F7FB 100%);
+  box-shadow:0 0 12px rgba(220,230,245,.55),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 #FFFFFF,inset 0 -1px 0 rgba(120,130,150,.35)}
+.vr-badge.is-plat::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.95) 48%,transparent 62%);background-size:240% 100%;animation:hitShine 2.8s linear infinite}
+.vr-badge.is-plat .ic{position:relative;z-index:1;color:#7a5f17}
+.vr-badge.is-plat{font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+
+/* 投稿ボタン・バッジの上品な輝き */
+.vr-post-go{background:linear-gradient(115deg,#FFF1BE 0%,#F5D77F 24%,#D4AF37 48%,#FFF0BC 64%,#CDA637 84%,#F9E7AD 100%);position:relative;overflow:hidden}
+.vr-empty{border:1px solid transparent;border-radius:16px;background:linear-gradient(180deg,rgba(16,15,12,.9),rgba(8,9,13,.95)) padding-box,linear-gradient(135deg,rgba(245,215,127,.5),rgba(107,84,24,.35) 50%,rgba(245,215,127,.42)) border-box;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 0 26px rgba(212,175,55,.06)}
+.vr-empty{font-family:var(--serif);letter-spacing:.05em;color:#E6C766}
+@media (prefers-reduced-motion:reduce){.vr-card.is-hit,.vr-hit::after,.vr-badge.is-plat::after{animation:none}}
+/* 投稿モーダルも極細金グラデ枠＋斜めヘアラインのラグジュアリー仕様に */
+.vr-pop{border:1px solid transparent;background:linear-gradient(180deg,#1b160c 0%,#0b0c13 46%,#08090d 100%) padding-box,linear-gradient(135deg,#FFF3C4 0%,#D4AF37 28%,#6B5418 52%,#F5D77F 76%,#D4AF37 100%) border-box;box-shadow:0 24px 60px rgba(0,0,0,.72),0 0 34px rgba(212,175,55,.18),inset 0 1px 0 rgba(255,240,184,.12)}
+.vr-pop::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;background:radial-gradient(240px 140px at 100% 0%,rgba(245,215,127,.14),transparent 65%),repeating-linear-gradient(135deg,rgba(245,215,127,.05) 0 1px,transparent 1px 10px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}
+.vr-pop > *{position:relative;z-index:1}
+.vr-pop-head{border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(245,215,127,.75) 20%,rgba(245,215,127,.75) 80%,transparent) 1}
+.vr-pop-title{background:linear-gradient(180deg,#FFF6D8 0%,#F5D77F 52%,#CDA637 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vr-pop-foot{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(245,215,127,.6) 18%,rgba(245,215,127,.6) 82%,transparent) 1}
+.vr-submit{background:linear-gradient(115deg,#FFF1BE 0%,#F5D77F 24%,#D4AF37 48%,#FFF0BC 64%,#CDA637 84%,#F9E7AD 100%)}
+.vr-count b{text-shadow:0 0 10px rgba(245,200,90,.35)}
+.vr-sec-h::before{content:"";width:5px;height:5px;border-radius:1px;transform:rotate(45deg);background:linear-gradient(135deg,#FFF6D8,#D4AF37);box-shadow:0 0 6px rgba(245,200,90,.6);flex-shrink:0;align-self:center}
 </style>
 </head>
 <body>
@@ -2591,6 +2875,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   <div class="wrap mtab-in" role="tablist" aria-label="メインメニュー（横にスクロールできます）">
     <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg></i>全場データ</button>
     <button type="button" class="mtab" data-maintab="pick" role="tab" aria-selected="false" aria-controls="panel-pick"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></i>おすすめ</button>
+    <button type="button" class="mtab" data-maintab="vip" role="tab" aria-selected="false" aria-controls="panel-vip"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg></i>VIPルーム</button>
     <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg></i>無料予想 <span>10R</span></button>
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg></i>水面データ</button>
     <button type="button" class="mtab" data-maintab="rank" role="tab" aria-selected="false" aria-controls="panel-rank"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg></i>戦績・順位</button>
@@ -2828,6 +3113,9 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   </div>
   <p class="pk-foot">※公式出走表の数値（1号艇の<button type="button" class="gl gl-q" data-gloss="1C1着率" aria-label="1C1着率の用語解説を開く">1C1着率<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・全国／当地勝率・<button type="button" class="gl gl-q" data-gloss="モーター2連" aria-label="モーター2連の用語解説を開く">モーター2連<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。</p>
 </section>
+    <div class="pk-vipcta">
+      <button type="button" class="pk-vipbtn" data-goto-vip="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg> <span>VIPルームでみんなの予想を見る・投稿する</span><em>おすすめ6レース限定</em></button>
+    </div>
   </section>
 
   <!-- ================= TAB: FREE ================= -->
@@ -3565,6 +3853,30 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   </section>
 
 
+  <!-- ================= TAB: VIP ROOM ================= -->
+  <section class="m-panel" data-panel="vip" id="panel-vip" role="tabpanel" aria-label="VIPルーム（おすすめ6レース・みんなの予想投稿）" hidden>
+    <div class="blk-head">
+      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg> VIPルーム<small>おすすめ6レース限定・みんなの予想</small></h2>
+      <p class="blk-sub">3連単フォーメーション12点以内・自由文なし</p>
+    </div>
+    <div class="vr-lead">
+      <span class="vr-crest" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg></span>
+      <span class="vr-lead-k">VIP PEGASUS LOUNGE ・ MEMBERS ONLY</span>
+      <span class="vr-lead-b">VIPルーム（みんなの予想投稿・試作版）</span>
+      <span class="vr-lead-s">本日の「おすすめ（ピックアップ）」6レース（堅い3選＋荒れ3選）だけの予想ルーム。買い目・定型タグ・リアクションのみで、自由文はありません。</span>
+    </div>
+    <div class="vr-rooms" id="vr-rooms" role="tablist" aria-label="VIPルームのレース切替（おすすめ6レース）"></div>
+    <div class="vr-room-head" id="vr-room-head"></div>
+    <div class="vr-actions">
+      <button type="button" class="vr-post-go" id="vr-post-go"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/></svg> 予想を投稿する</button>
+      <button type="button" class="vr-refresh" id="vr-refresh" aria-label="みんなの予想を再読み込み"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/></svg> 更新</button>
+    </div>
+    <p class="vr-status" id="vr-status" role="status" aria-live="polite"></p>
+    <div class="vr-list" id="vr-list" aria-label="みんなの予想"></div>
+    <div class="vr-empty" id="vr-empty" hidden>まだ予想がありません。最初の1人目に！</div>
+    <p class="vr-note">※無料シミュレーション（PGcoin）およびみんなの予想は実際のお金・公営投票とは無関係の独自コンテンツです。登録ニックネーム・予想（買い目・定型タグ）・リアクションのみを保存し、的中を保証するものではありません。</p>
+  </section>
+
 </main>
 
 <footer class="site-footer">
@@ -3612,6 +3924,46 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   </form>
   <p class="nk-note">※登録したカード名義はVIPカードと週間ランキングに表示されます。あとからVIPカードの「名前を変更」で変更できます。</p>
 </div>
+
+
+<div class="vr-mask" id="vr-mask" hidden></div>
+<div class="vr-pop" id="vr-pop" role="dialog" aria-modal="true" aria-labelledby="vr-pop-title" hidden>
+  <div class="vr-pop-head">
+    <div class="vr-pop-head-t">
+      <span class="vr-kicker">VIP ROOM PREDICTION</span>
+      <h3 class="vr-pop-title" id="vr-pop-title">予想を投稿する</h3>
+    </div>
+    <button type="button" class="vr-x" id="vr-pop-close" aria-label="投稿画面を閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+  </div>
+  <p class="vr-pop-race" id="vr-pop-race"></p>
+  <div class="vr-pop-body">
+    <div class="vr-sec-h">3連単フォーメーション<small>1着・2着・3着の艇番をタップ（12点まで）</small></div>
+    <div class="vr-tbl" role="group" aria-label="3連単フォーメーション 艇番選択">
+      <div class="vr-tr vr-tr-h" aria-hidden="true"><span>艇</span><span>選手</span><span>1着</span><span>2着</span><span>3着</span></div>
+      <div id="vr-pop-rows"></div>
+    </div>
+    <p class="vr-count" id="vr-count" role="status" aria-live="polite">有効 <b>0</b> 点 ／ 12点まで</p>
+    <p class="vr-warn" id="vr-count-warn" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4 21.8 20H2.2L12 3.4z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.9" r="1" fill="currentColor" stroke="none"/></svg> 12点以内にしてください</p>
+    <div class="vr-sec-h">定型タグ<small>最大3個・自由入力なし</small></div>
+    <div class="vr-tags" id="vr-pop-tags" role="group" aria-label="定型タグを選択（最大3個）">
+      <button type="button" class="vr-tagbtn" data-vr-tag="イン逃げ鉄板" aria-pressed="false">イン逃げ鉄板</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="差し・まくり" aria-pressed="false">差し・まくり</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="穴狙い" aria-pressed="false">穴狙い</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="展示◎" aria-pressed="false">展示◎</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="モーター注目" aria-pressed="false">モーター注目</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="自信あり" aria-pressed="false">自信あり</button>
+      <button type="button" class="vr-tagbtn" data-vr-tag="波乱警戒" aria-pressed="false">波乱警戒</button>
+    </div>
+    <p class="vr-pop-msg" id="vr-pop-msg" role="status" aria-live="polite"></p>
+  </div>
+  <div class="vr-pop-foot">
+    <p class="vr-pop-note">自由文なし・1人1レース1投稿まで・投稿時の週間ランキング順位が肩書きバッジになります。</p>
+    <button type="button" class="vr-submit" id="vr-submit" disabled>この予想を投稿する</button>
+  </div>
+</div>
+
+
+<button type="button" class="back-pill" id="back-pill" hidden aria-label="元のタブに戻る"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11.5 5.5 5 12l6.5 6.5"/></svg><span class="bp-tx">戻る</span></button>
 
 <script type="application/json" id="pg-score-json">{"03-1":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.74・外枠5号B1 5.70"},"03-2":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.32・2号A1 6.23"},"03-3":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率5.07・3号A1 6.93"},"03-4":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.97・3号A1 6.91"},"03-5":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.78・2号A1 6.79"},"03-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.70・3号A1 6.70"},"03-7":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率2.99・3号A1 6.86"},"03-8":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.50・3号A2 6.34"},"03-9":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率47%"},"03-10":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.60・2号B2 5.01"},"03-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率6.23・2号B1 4.78"},"03-12":{"s":77,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率82.4%"},"06-1":{"s":38,"lv":"波乱","cls":"haran","w":"1号勝率3.80・外枠5号B1 5.23"},"06-2":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.91・3号A1 6.71"},"06-3":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.67・外枠4号A2 5.07"},"06-4":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率5.75・2号B1 5.77"},"06-5":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率4.67・外枠6号A1 6.58"},"06-6":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率54.6%"},"06-7":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率54.6%"},"06-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率5.07・外枠4号B1 5.77"},"06-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.38・外枠4号A2 6.07"},"06-10":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率4.36・外枠6号A1 6.12"},"06-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.36・外枠5号A1 6.71"},"06-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率75%"},"07-1":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率61.8%"},"07-2":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率3.97・2号A2 5.27"},"07-3":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率61.8%"},"07-4":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-5":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率4.93・外枠5号A2 5.97"},"07-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.12・外枠4号A1 7.55"},"07-7":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.8%"},"07-9":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.8%"},"07-10":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.22・1C1着率61.8%"},"07-12":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率61.8%"},"08-1":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.7%"},"08-2":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率61.7%"},"08-3":{"s":65,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率61.7%"},"08-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率5.12・外枠4号A1 7.20"},"08-5":{"s":9,"lv":"波乱","cls":"haran","w":"1号勝率2.04・2号A1 6.94"},"08-6":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-7":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.08・外枠5号A1 6.37"},"08-8":{"s":30,"lv":"波乱","cls":"haran","w":"1号勝率3.60・外枠5号A1 6.78"},"08-9":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-10":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.7%"},"08-11":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.7%"},"08-12":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率69.6%"},"09-1":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-2":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.6%"},"09-3":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 6.32"},"09-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率3.97・外枠4号A1 6.48"},"09-5":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-6":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・外枠4号A1 7.68"},"09-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.40・外枠4号A2 5.96"},"09-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-9":{"s":53,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.99"},"09-10":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.84・外枠5号A1 6.71"},"09-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率83.3%"},"10-1":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率53%"},"10-2":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.12・1C1着率53%"},"10-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率53%"},"10-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率53%"},"10-5":{"s":35,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 6.25"},"10-6":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率3.21・2号A1 7.06"},"10-7":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.06・外枠6号A2 5.61"},"10-8":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.44・3号A1 7.10"},"10-9":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.46・外枠5号A1 7.20"},"10-10":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率3.73・外枠4号A1 6.49"},"10-11":{"s":11,"lv":"波乱","cls":"haran","w":"1号勝率4.09・2号A1 6.25"},"10-12":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率88.5%"},"11-1":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-2":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-3":{"s":70,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-4":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-6":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-7":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-9":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率3.84・外枠4号A2 6.07"},"11-10":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.3%"},"11-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.43・2号A1 6.63"},"11-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率83.3%"},"13-1":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.54・3号A1 7.39"},"13-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.20・外枠6号A1 6.86"},"13-3":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"13-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率4.71・外枠5号A1 6.67"},"13-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.6%"},"13-6":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率58.6%"},"13-7":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.76・外枠4号A1 7.84"},"13-8":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率58.6%"},"13-9":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率4.29・外枠4号A1 7.39"},"13-10":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.43・3号A1 6.86"},"13-11":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.90・2号A1 6.67"},"13-12":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"15-1":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率3.59・外枠6号B1 4.93"},"15-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.39・3号A1 5.99"},"15-3":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率4.10・3号A1 7.05"},"15-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率5.67・外枠4号A1 7.15"},"15-5":{"s":28,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 7.23"},"15-6":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.05・外枠5号A1 6.63"},"15-7":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.72・3号A1 7.14"},"15-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-9":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.03・2号A1 7.15"},"15-10":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.88・外枠4号A1 6.72"},"15-12":{"s":92,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率86.7%"},"17-1":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率60.2%"},"17-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率60.2%"},"17-3":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.68・2号A1 6.72"},"17-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.30・外枠5号A1 7.41"},"17-5":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率60.2%"},"17-6":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.2%"},"17-7":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率60.2%"},"17-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.2%"},"17-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.23・2号A2 6.14"},"17-10":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 5.98"},"17-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率60.2%"},"17-12":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.94・2号A1 7.41"},"18-1":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率59.5%"},"18-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.5%"},"18-3":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-4":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-5":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.05・3号A2 6.68"},"18-6":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.27・外枠6号A1 6.10"},"18-7":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率3.55・3号A1 6.24"},"18-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・2号A2 5.90"},"18-9":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率3.84・外枠5号B1 5.05"},"18-10":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 6.26"},"18-11":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.60・外枠6号A2 6.68"},"18-12":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"19-1":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.75・外枠5号A1 7.06"},"19-3":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.31・3号A1 6.08"},"19-4":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.83・2号A2 5.72"},"19-7":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率63.9%"},"19-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率63.9%"},"19-10":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-11":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-12":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率6.42・3号A1 7.24"},"22-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.7%"},"22-2":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.29・外枠5号A2 6.09"},"22-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率5.45・3号A1 6.67"},"22-4":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.58・2号A2 6.07"},"22-5":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率3.49・外枠5号A2 6.15"},"22-6":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率3.89・外枠6号A1 7.16"},"22-7":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.55・外枠6号A1 6.65"},"22-8":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率59.7%"},"22-9":{"s":66,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-10":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率59.7%"},"22-11":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-12":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率75%"},"23-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.4%"},"23-2":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.4%"},"23-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.88"},"23-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.91・2号A1 6.38"},"23-5":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率6.00・2号A1 6.55"},"23-6":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.37・外枠4号A1 6.98"},"23-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.21・3号A2 6.80"},"23-8":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率4.97・2号B1 4.93"},"23-9":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 5.88"},"23-10":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.88・外枠4号A1 6.38"},"23-11":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.57・3号A1 6.98"},"23-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率80%"},"24-1":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率65.3%"},"24-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.00・外枠4号A1 6.54"},"24-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率65.3%"},"24-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率65.3%"},"24-5":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率4.73・外枠5号A1 7.02"},"24-6":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-7":{"s":81,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率65.3%"},"24-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率65.3%"},"24-10":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率65.3%"},"24-11":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"},"24-12":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"}}</script>
 <script>
@@ -3741,7 +4093,10 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/>',
     trophy: '<path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/>',
     medal: '<circle cx="12" cy="10.4" r="5.6"/><path d="M8.6 15.2 7.2 21l4.8-2.2L16.8 21l-1.4-5.8"/><path d="m12 7.8.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3.8-1.6z" fill="currentColor" stroke="none"/>',
-    check: '<path d="M4.6 12.7l4.6 4.6L19.4 6.6"/>'
+    check: '<path d="M4.6 12.7l4.6 4.6L19.4 6.6"/>',
+    // VIPルーム: 乗ります（挙手）／投稿する（紙飛行機）
+    ride: '<path d="M8.2 12.6V6.4a1.4 1.4 0 0 1 2.8 0v4.8"/><path d="M11 11.2V4.8a1.4 1.4 0 0 1 2.8 0v6.2"/><path d="M13.8 11V5.8a1.4 1.4 0 0 1 2.8 0v5.4"/><path d="M16.6 11.6v4.6c0 3.2-2.4 5.2-5.6 5.2h-1.4c-2.2 0-3.8-1.1-4.9-3l-2.2-3.9a1.4 1.4 0 0 1 2.4-1.4l1.7 2.1"/>',
+    send: '<path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/>'
   };
   function ic(name, cls) {
     var p = IC_PATHS[name] || '';
@@ -4059,35 +4414,41 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   }
   function applyPills() {
     pills.forEach(function (p) {
-      var nameEl = p.querySelector('.rp-name');
-      if (!nameEl) return;
-      var old = nameEl.querySelector('.rp-res');
+      var old = p.querySelector('.rp-res');
       if (old) old.parentNode.removeChild(old);
-      if (!RESULTS || !RESULTS.venues) return;
-      var jcd = p.getAttribute('data-jcd');
-      var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
-      var date = p.getAttribute('data-date') || '';
-      if (date && RESULTS.date && String(RESULTS.date) !== date) return;
-      var v = RESULTS.venues[jcd];
-      var res = v && v[String(fr)];
-      if (res && (res.status === 'canceled' || res.status === 'void')) {
-        // 厳選Rが中止・不成立（返還）: ピルにも中止バッジ
-        var cb = document.createElement('span');
-        cb.className = 'rp-res is-cxl' + (res.status === 'void' ? ' is-void' : '');
-        cb.textContent = res.status === 'void' ? '不成立' : '中止';
-        cb.setAttribute('aria-label', res.status === 'void' ? '不成立（返還）' : '中止（返還）');
-        nameEl.appendChild(cb);
-        return;
-      }
-      if (!res || !res.o || res.o.length < 3) return;
-      var key = res.o.slice(0, 3).join('-');
-      var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
-      var hit = res.hit === true || tickets.indexOf(key) >= 0;
+      // 結果バッジ（的中／不的中／中止）は時刻（右端）のすぐ左に右寄せで縦一列に揃える。
+      // 未確定の間も空の行（.is-wait）を置いて10ボタンの高さ・列を揃える。
       var b = document.createElement('span');
-      b.className = 'rp-res' + (hit ? ' is-hit' : '');
-      if (hit) b.innerHTML = ic('star'); else b.textContent = '済';
-      b.setAttribute('aria-label', hit ? '結果確定 的中' : '結果確定');
-      nameEl.appendChild(b);
+      b.className = 'rp-res is-wait';
+      b.setAttribute('aria-hidden', 'true');
+      var ready = false;
+      if (RESULTS && RESULTS.venues) {
+        var jcd = p.getAttribute('data-jcd');
+        var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
+        var date = p.getAttribute('data-date') || '';
+        var dateOk = !(date && RESULTS.date && String(RESULTS.date) !== date);
+        var v = dateOk ? RESULTS.venues[jcd] : null;
+        var res = v && v[String(fr)];
+        if (res && (res.status === 'canceled' || res.status === 'void')) {
+          b.className = 'rp-res is-cxl' + (res.status === 'void' ? ' is-void' : '');
+          b.textContent = res.status === 'void' ? '不成立' : '中止';
+          b.setAttribute('aria-hidden', 'false');
+          ready = true;
+        } else if (res && res.o && res.o.length >= 3) {
+          var key = res.o.slice(0, 3).join('-');
+          var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
+          var hit = res.hit === true || tickets.indexOf(key) >= 0;
+          b.className = 'rp-res ' + (hit ? 'is-hit' : 'is-miss');
+          b.textContent = hit ? '的中' : '不的中';
+          b.setAttribute('aria-hidden', 'false');
+          ready = true;
+        }
+      }
+      if (!ready) {
+        b.className = 'rp-res is-wait';
+        b.textContent = '';
+      }
+      p.appendChild(b);
     });
   }
   function applyResults() {
@@ -4156,6 +4517,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
           applyResults();
           pgRenderAll();
           renderStats();
+          vrOnResults();
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
@@ -6153,7 +6515,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   // ---------------------------------------------------------------- バーチャルベット時のニックネーム登録ゲート
   // 未登録のまま「バーチャルベットする」「厳選5点をバーチャルベットする」「無料予想でチャレンジ！」を押した時、
   // 発券前に黒×ゴールドの登録モーダルを開き、登録完了後に押したベット操作をそのまま自動続行する。
-  var pgNickGate = { proceed: null, returnEl: null, busy: false };
+  var pgNickGate = { proceed: null, returnEl: null, busy: false, label: '登録してバーチャルベットする' };
   function pgNickGateMsg(text, kind) {
     var el = document.getElementById('nick-gate-msg');
     if (!el) return;
@@ -6166,13 +6528,14 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     if (!btn) return;
     btn.disabled = !!on;
     var tx = btn.querySelector('.nk-go-tx');
-    if (tx) tx.textContent = on ? '登録中…' : '登録してバーチャルベットする';
+    if (tx) tx.textContent = on ? '登録中…' : (pgNickGate.label || '登録してバーチャルベットする');
   }
   function pgNickGateOpen(opts) {
     var pop = document.getElementById('nick-gate');
     if (!pop) { if (opts && opts.proceed) opts.proceed(); return; }
     pgNickGate.proceed = (opts && opts.proceed) || null;
     pgNickGate.returnEl = (opts && opts.returnEl) || document.activeElement;
+    pgNickGate.label = (opts && opts.submitLabel) || '登録してバーチャルベットする';
     var pend = document.getElementById('nick-gate-pend');
     if (pend) {
       if (opts && opts.detail) { pend.textContent = opts.detail; pend.removeAttribute('hidden'); }
@@ -6931,12 +7294,14 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
         var res = resFor(d, i);
         var rfd = res ? null : resRefund(d, i);
         var hit = resHit(d, i, res);
+        // 1R〜12Rピルの結果バッジ: 的中＝金文字の「的中」／外れ＝「不的中」／中止・不成立＝「中止」「不成立」
+        // 確定Rは時刻の代わりにバッジを2行目に表示（見やすく縦に揃う）
         var badge = res
-          ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? ic('target') : '済') + '</span>'
-          : (rfd ? '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>' : '');
-        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定') : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : ''))) + '">' +
+          ? '<span class="r12-res ' + (hit ? 'is-hit' : 'is-miss') + '" aria-hidden="true">' + (hit ? '的中' : '不的中') + '</span>'
+          : (rfd ? '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>' : '<span class="r12-t">' + esc(r.t) + '</span>');
+        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : ''))) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
-          '<span class="r12-no">' + (isF ? badge : '') + i + 'R' + (isF ? '' : badge) + '</span><span class="r12-t">' + esc(r.t) + '</span></button>';
+          '<span class="r12-no">' + i + 'R</span>' + badge + '</button>';
       }
       var h = '';
       h += '<div class="r12-grp" role="group" aria-label="1R〜6R"><span class="r12-tag">1R〜6R</span><div class="r12-row">';
@@ -7234,6 +7599,574 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     if (list) list.innerHTML = D.rows.length ? D.rows.map(statDayRowHtml).join('') : '<li class="sday-empty">集計済みの日はまだありません</li>';
   }
 
+  // ---------------------------------------------------------------- VIPルーム（おすすめ6レース限定・みんなの予想投稿・試作版）
+  // 自由文ゼロ: 3連単フォーメーション（MAX12点）＋定型タグ（最大3個）＋リアクション（激アツ／乗ります）のみ。
+  // バックエンドは Cloudflare Workers の /api/viproom（RANKING_KV: viproom:{date}:{jcd}-{rno}）。
+  var VR_API = './api/viproom';
+  var VR_TAGS = ['イン逃げ鉄板', '差し・まくり', '穴狙い', '展示◎', 'モーター注目', '自信あり', '波乱警戒'];
+  var VR_MAX_COMBOS = 12;
+  var VR_MAX_TAGS = 3;
+  var VR = {
+    inited: false, available: false, ready: false, loading: false,
+    date: '', rooms: [], cur: '', data: {}, fetchedAt: 0, lastQ: '',
+    comp: null, err: ''
+  };
+  function vrDateFromHD() {
+    var s = String(HD || '');
+    return s.length === 8 ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : '';
+  }
+  function vrBuildRooms() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#pickpanel .pk-item[data-pick-jcd]'), function (b) {
+      var jcd = String(b.getAttribute('data-pick-jcd') || '');
+      if (jcd.length === 1) jcd = '0' + jcd;
+      var rno = parseInt(b.getAttribute('data-pick-rno'), 10) || 0;
+      if (!jcd || !rno) return;
+      var venEl = b.querySelector('.pk-ven');
+      var tEl = b.querySelector('.pk-t');
+      out.push({
+        jcd: jcd, rno: rno, key: jcd + '-' + rno,
+        ven: venEl ? venEl.textContent.trim() : '',
+        time: tEl ? tEl.textContent.trim() : '',
+        kind: b.classList.contains('pk-haran') ? 'haran' : 'katai',
+        level: b.getAttribute('data-level') || ''
+      });
+    });
+    return out;
+  }
+  function vrRoomByKey(key) {
+    return VR.rooms.filter(function (r) { return r.key === key; })[0] || null;
+  }
+  function vrCurRoom() { return vrRoomByKey(VR.cur); }
+  function vrInit() {
+    if (VR.inited) return;
+    VR.inited = true;
+    VR.date = vrDateFromHD();
+    VR.available = rankApiOn();
+    VR.rooms = vrBuildRooms();
+    VR.cur = VR.rooms.length ? VR.rooms[0].key : '';
+    // 会場データの date が優先（HD とずれていたら合わせて再取得）
+    var r0 = vrCurRoom();
+    if (r0) {
+      loadVenue(r0.jcd).then(function (d) {
+        if (d && d.date && d.date !== VR.date) {
+          VR.date = d.date;
+          VR.lastQ = '';
+          if (currentMain === 'vip') vrFetch(true);
+        }
+      }).catch(function () {});
+    }
+  }
+  function vrSetStatus(text, kind) {
+    var el = document.getElementById('vr-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'vr-status' + (kind ? ' is-' + kind : '');
+  }
+  function vrFetch(force) {
+    if (!VR.available) { VR.ready = false; return Promise.resolve(); }
+    if (VR.loading) return Promise.resolve();
+    var q = VR.date + '|' + rankCid();
+    if (!force && VR.lastQ === q && Date.now() - VR.fetchedAt < 15000) return Promise.resolve();
+    VR.loading = true;
+    VR.err = '';
+    if (!VR.fetchedAt) vrSetStatus('みんなの予想を読み込み中…');
+    var url = VR_API + '?date=' + encodeURIComponent(VR.date) + '&clientId=' + encodeURIComponent(rankCid()) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store', headers: { accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; });
+      })
+      .then(function (res) {
+        VR.loading = false;
+        var j = res.j;
+        if (!res.ok || !j || j.ok === false) {
+          VR.err = 'load';
+          vrSetStatus('読み込みに失敗しました。時間をおいてお試しください', 'err');
+          vrRender();
+          return;
+        }
+        VR.ready = j.ready !== false;
+        VR.data = (j.rooms && typeof j.rooms === 'object') ? j.rooms : {};
+        VR.lastQ = q;
+        VR.fetchedAt = Date.now();
+        if (!VR.ready) vrSetStatus('VIPルーム準備中です');
+        else vrSetStatus('');
+        vrRender();
+        vrOnResults();
+      })
+      .catch(function () {
+        VR.loading = false;
+        VR.err = 'network';
+        vrSetStatus('通信に失敗しました。もう一度お試しください', 'err');
+        vrRender();
+      });
+  }
+  function vrPosts(key) {
+    var d = VR.data[key];
+    return (d && Array.isArray(d.posts)) ? d.posts : [];
+  }
+  function vrComboCount(form) {
+    var n = 0;
+    var a = (form && form.first) || [], b = (form && form.second) || [], c = (form && form.third) || [];
+    a.forEach(function (x) { b.forEach(function (y) { c.forEach(function (z) { if (x !== y && y !== z && x !== z) n++; }); }); });
+    return n;
+  }
+  function vrResFor(jcd, rno) {
+    if (!RESULTS || !RESULTS.venues) return null;
+    if (RESULTS.date && VR.date && String(RESULTS.date) !== String(VR.date)) return null;
+    var v = RESULTS.venues[String(jcd)];
+    var r = v && v[String(rno)];
+    if (!r || !r.o || r.o.length < 3) return null;
+    return r;
+  }
+  function vrIsHit(post, res) {
+    if (!res) return false;
+    return (post.combos || []).indexOf(res.o.slice(0, 3).join('-')) >= 0;
+  }
+  function vrTimeLabel(iso) {
+    var t = Date.parse(iso || '');
+    if (isNaN(t)) return '';
+    try {
+      return new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
+    } catch (e) { return ''; }
+  }
+  function vrRenderRooms() {
+    var box = document.getElementById('vr-rooms');
+    if (!box) return;
+    box.innerHTML = VR.rooms.map(function (r) {
+      var on = r.key === VR.cur;
+      var haran = r.kind === 'haran';
+      return '<button type="button" class="vr-room' + (on ? ' is-active' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vr-room="' + esc(r.key) + '" aria-label="' + esc(r.ven + ' ' + r.rno + 'R ' + r.time + ' ' + (haran ? '荒れ3選' : '堅い3選') + ' のVIPルームを開く') + '">' +
+        '<span class="vr-room-top"><span class="vr-kind' + (haran ? ' is-haran' : '') + '">' + (haran ? '荒れ' : '堅い') + '</span><span class="vr-room-time">' + esc(r.time) + '</span></span>' +
+        '<span class="vr-room-bot"><b class="vr-room-ven">' + esc(r.ven) + '</b><span class="vr-room-r">' + r.rno + 'R</span></span>' +
+        '</button>';
+    }).join('');
+  }
+  function vrRenderRoomHead() {
+    var el = document.getElementById('vr-room-head');
+    if (!el) return;
+    var r = vrCurRoom();
+    if (!r) { el.innerHTML = '<p class="vr-head-sub">おすすめレースが取得できませんでした。</p>'; return; }
+    var res = vrResFor(r.jcd, r.rno);
+    var rf = null;
+    if (!res && RESULTS && RESULTS.venues && (!RESULTS.date || String(RESULTS.date) === String(VR.date))) {
+      var vv = RESULTS.venues[String(r.jcd)];
+      var rr = vv && vv[String(r.rno)];
+      if (rr && (rr.status === 'canceled' || rr.status === 'void')) rf = rr;
+    }
+    var posts = vrPosts(r.key);
+    var haran = r.kind === 'haran';
+    var order = res ? res.o.slice(0, 3).map(function (n) { return boat(n, 'xs'); }).join('<i>-</i>') : '';
+    var h = '<div class="vr-head-main">' +
+      '<div class="vr-head-top">' +
+      '<span class="vr-kind' + (haran ? ' is-haran' : '') + '">' + (haran ? '荒れ3選' : '堅い3選') + '</span>' +
+      '<h3 class="vr-head-title"><b>' + esc(r.ven) + '</b> <span>' + r.rno + 'R</span></h3>' +
+      '</div>' +
+      '<p class="vr-head-sub">' + esc(r.time) + ' 締切 ・ みんなの予想 <b class="vr-num">' + posts.length + '</b>件' + (res ? '' : (rf ? ' ・ ' + (rf.status === 'void' ? '不成立（返還）' : '中止（返還）') : ' ・ 受付中')) + '</p>' +
+      '<button type="button" class="vr-see" id="vr-see-race">' + ic('flag') + ' レースデータを見る（出走表・オッズ）</button>' +
+      '</div>';
+    if (res) {
+      h += '<div class="vr-head-res" aria-label="確定 3連単 ' + res.o.slice(0, 3).join('-') + '">' + ic('flag') + '<span>確定</span>' + order + (res.p != null ? '<b>' + fmtInt(res.p) + '円</b>' : '') + '</div>';
+    }
+    el.innerHTML = h;
+  }
+  function vrRenderActions() {
+    var btn = document.getElementById('vr-post-go');
+    var r = vrCurRoom();
+    if (!btn) return;
+    if (!r) { btn.disabled = true; return; }
+    var mine = vrPosts(r.key).some(function (p) { return p.isMine; });
+    btn.classList.toggle('is-done', mine);
+    if (mine) {
+      btn.disabled = true;
+      btn.innerHTML = ic('check') + ' このレースは投稿済み';
+    } else {
+      btn.disabled = !VR.available;
+      btn.innerHTML = ic('send') + ' 予想を投稿する';
+    }
+  }
+  function vrPostHtml(p, res) {
+    var hit = vrIsHit(p, res);
+    var badge = p.badge || {};
+    var plat = badge.tier === 'platinum';
+    var badgeTxt = badge.label || 'VIP';
+    var form = p.form || { first: [], second: [], third: [] };
+    function boats(arr) {
+      return (arr || []).map(function (n) { return '<span class="boat b' + n + '">' + n + '</span>'; }).join('');
+    }
+    var combos = (p.combos || []).map(function (c) {
+      var parts = String(c).split('-');
+      return '<span class="vr-cmb">' + parts.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<i>-</i>') + '</span>';
+    }).join('');
+    var tags = (p.tags || []).map(function (t) { return '<span class="vr-tag">' + esc(t) + '</span>'; }).join('');
+    var hotN = Number(p.hot) || 0;
+    var rideN = Number(p.ride) || 0;
+    var myHot = !!(p.mine && p.mine.hot);
+    var myRide = !!(p.mine && p.mine.ride);
+    var h = '<article class="vr-card' + (hit ? ' is-hit' : '') + (p.isMine ? ' is-mine' : '') + '" data-vr-post="' + esc(p.id) + '" aria-label="' + esc((p.nickname || '名無しのVIP') + 'の予想' + (hit ? ' 的中' : '')) + '">';
+    if (hit) {
+      h += '<div class="vr-hit" role="status">' + ic('crown') + '<b>的中！</b><span>3連単 ' + esc(res.o.slice(0, 3).join('-')) + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : '') + '</span></div>';
+    }
+    h += '<div class="vr-card-head">' +
+      '<span class="vr-badge' + (plat ? ' is-plat' : '') + '">' + (plat ? ic('crown') : ic('gem')) + esc(badgeTxt) + '</span>' +
+      '<span class="vr-nick">' + esc(p.nickname || '名無しのVIP') + '</span>' +
+      (p.isMine ? '<span class="vr-mine-tag">あなた</span>' : '') +
+      '<span class="vr-post-time">' + esc(vrTimeLabel(p.createdAt)) + '</span>' +
+      '</div>' +
+      '<div class="vr-form">' +
+      '<div class="vr-frow"><span class="vr-fpos">1着</span><span class="vr-fboats">' + boats(form.first) + '</span></div>' +
+      '<div class="vr-frow"><span class="vr-fpos">2着</span><span class="vr-fboats">' + boats(form.second) + '</span></div>' +
+      '<div class="vr-frow"><span class="vr-fpos">3着</span><span class="vr-fboats">' + boats(form.third) + '</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>' +
+      '</div>' +
+      (combos ? '<div class="vr-cmbs" aria-label="買い目 ' + (p.combos || []).length + '点">' + combos + '</div>' : '') +
+      (tags ? '<div class="vr-tagrow">' + tags + '</div>' : '') +
+      (res && !hit ? '<p class="vr-miss">結果 3連単 ' + esc(res.o.slice(0, 3).join('-')) + ' ／ はずれ</p>' : '') +
+      '<div class="vr-reactrow">' +
+      '<button type="button" class="vr-react vr-react-hot" data-vr-react="hot" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myHot ? 'true' : 'false') + '" aria-label="激アツ ' + hotN + '件">' + ic('flame') + '<span>激アツ</span><b>' + hotN + '</b></button>' +
+      '<button type="button" class="vr-react vr-react-ride" data-vr-react="ride" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myRide ? 'true' : 'false') + '" aria-label="乗ります ' + rideN + '件">' + ic('ride') + '<span>乗ります</span><b>' + rideN + '</b></button>' +
+      '<button type="button" class="vr-bet" data-vr-bet="' + esc(p.id) + '">' + ic('ticket') + ' この買い目でベット</button>' +
+      '</div>' +
+      '</article>';
+    return h;
+  }
+  function vrRenderList() {
+    var list = document.getElementById('vr-list');
+    var empty = document.getElementById('vr-empty');
+    var r = vrCurRoom();
+    if (!list) return;
+    if (!r) { list.innerHTML = ''; if (empty) empty.setAttribute('hidden', ''); return; }
+    var res = vrResFor(r.jcd, r.rno);
+    var posts = vrPosts(r.key);
+    if (empty) { if (posts.length) empty.setAttribute('hidden', ''); else empty.removeAttribute('hidden'); }
+    list.innerHTML = posts.map(function (p) { return vrPostHtml(p, res); }).join('');
+  }
+  function vrRender() {
+    vrRenderRooms();
+    vrRenderRoomHead();
+    vrRenderActions();
+    vrRenderList();
+  }
+  function vrOnShow() {
+    vrInit();
+    vrRender();
+    if (VR.available) {
+      vrFetch(false);
+      vrOnResults();
+    } else {
+      vrSetStatus('現在はプレビュー表示です（サーバー接続時に投稿・リアクションが利用できます）');
+    }
+  }
+  function vrOnResults() {
+    if (!VR.inited) return;
+    vrRenderRoomHead();
+    vrRenderList();
+  }
+  function vrSelectRoom(key) {
+    if (!vrRoomByKey(key)) return;
+    VR.cur = key;
+    vrRender();
+    if (VR.available) vrFetch(false);
+    if (currentMain === 'vip') writeHash('#viproom-' + key);
+  }
+  // ---- 投稿モーダル（自由文なし: 3連単フォーメーション MAX12点＋定型タグ最大3個）
+  function vrCompMsg(text, kind) {
+    var el = document.getElementById('vr-pop-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'vr-pop-msg' + (kind ? ' is-' + kind : '');
+  }
+  function vrRenderComposerRows(d) {
+    var host = document.getElementById('vr-pop-rows');
+    if (!host || !VR.comp) return;
+    var ent = {};
+    if (d && d.races) {
+      var race = d.races[VR.comp.rno - 1];
+      ((race && race.e) || []).forEach(function (e) { ent[String(e.no)] = e; });
+    }
+    var posLabel = { first: '1着', second: '2着', third: '3着' };
+    var h = '';
+    for (var bn = 1; bn <= 6; bn++) {
+      var en = ent[String(bn)] || {};
+      var gr = en.gr || '';
+      var nm = en.nm || '—';
+      h += '<div class="vr-trow" data-vr-no="' + bn + '">' +
+        '<span class="boat sm b' + bn + '" aria-hidden="true">' + bn + '</span>' +
+        '<span class="vr-tinfo">' + (gr ? '<em class="vr-tgr' + (String(gr).charAt(0) === 'A' ? ' is-a' : '') + '">' + esc(gr) + '</em>' : '') + '<b>' + esc(nm) + '</b></span>' +
+        ['first', 'second', 'third'].map(function (pos) {
+          var on = VR.comp[pos].indexOf(bn) >= 0;
+          return '<button type="button" class="vr-tb b' + bn + (on ? ' is-on' : '') + '" data-vr-pos="' + pos + '" data-vr-no="' + bn + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + posLabel[pos] + ' ' + bn + '号艇">' + bn + '</button>';
+        }).join('') +
+        '</div>';
+    }
+    host.innerHTML = h;
+  }
+  function vrRenderComposerTags() {
+    var box = document.getElementById('vr-pop-tags');
+    if (!box || !VR.comp) return;
+    box.innerHTML = VR_TAGS.map(function (t) {
+      var on = VR.comp.tags.indexOf(t) >= 0;
+      return '<button type="button" class="vr-tagbtn' + (on ? ' is-on' : '') + '" data-vr-tag="' + esc(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  function vrUpdateComposer() {
+    if (!VR.comp) return;
+    var n = vrComboCount(VR.comp);
+    var over = n > VR_MAX_COMBOS;
+    var cnt = document.getElementById('vr-count');
+    if (cnt) {
+      cnt.classList.toggle('is-over', over);
+      cnt.innerHTML = '有効 <b>' + n + '</b> 点 ／ 12点まで';
+    }
+    var warn = document.getElementById('vr-count-warn');
+    if (warn) { if (over) warn.removeAttribute('hidden'); else warn.setAttribute('hidden', ''); }
+    var sub = document.getElementById('vr-submit');
+    if (sub) {
+      sub.disabled = !n || over || !!VR.comp.busy;
+      sub.textContent = VR.comp.busy ? '投稿中…' : 'この予想を投稿する';
+    }
+  }
+  function vrOpenComposer() {
+    vrInit();
+    var r = vrCurRoom();
+    if (!r) return;
+    if (!VR.available) { showToast('現在はプレビュー表示のため投稿できません'); return; }
+    if (!rankNickIsSet()) {
+      pgNickGateOpen({
+        detail: r.ven + ' ' + r.rno + 'R への予想投稿には カード名義（ニックネーム）の登録が必要です',
+        submitLabel: '登録して投稿する',
+        proceed: function () { vrOpenComposer(); }
+      });
+      return;
+    }
+    var pop = document.getElementById('vr-pop');
+    if (!pop) return;
+    VR.comp = { jcd: r.jcd, rno: r.rno, first: [], second: [], third: [], tags: [], busy: false };
+    var pr = document.getElementById('vr-pop-race');
+    if (pr) pr.textContent = r.ven + ' ' + r.rno + 'R ・ ' + r.time + ' 締切';
+    vrRenderComposerRows(null);
+    vrRenderComposerTags();
+    vrCompMsg('', '');
+    vrUpdateComposer();
+    pop.removeAttribute('hidden');
+    var mask = document.getElementById('vr-mask');
+    if (mask) mask.removeAttribute('hidden');
+    try { document.documentElement.classList.add('vr-lock'); } catch (e) {}
+    loadVenue(r.jcd).then(function (d) { vrRenderComposerRows(d); vrUpdateComposer(); }).catch(function () {});
+  }
+  function vrCloseComposer() {
+    var pop = document.getElementById('vr-pop');
+    var mask = document.getElementById('vr-mask');
+    if (pop) pop.setAttribute('hidden', '');
+    if (mask) mask.setAttribute('hidden', '');
+    try { document.documentElement.classList.remove('vr-lock'); } catch (e) {}
+    VR.comp = null;
+  }
+  function vrToggleCompBoat(btn) {
+    if (!VR.comp) return;
+    var pos = btn.getAttribute('data-vr-pos');
+    var no = parseInt(btn.getAttribute('data-vr-no'), 10) || 0;
+    if (!VR.comp[pos] || !no) return;
+    var arr = VR.comp[pos];
+    var i = arr.indexOf(no);
+    if (i >= 0) arr.splice(i, 1); else arr.push(no);
+    arr.sort(function (a, b) { return a - b; });
+    btn.classList.toggle('is-on', i < 0);
+    btn.setAttribute('aria-pressed', i < 0 ? 'true' : 'false');
+    vrCompMsg('', '');
+    vrUpdateComposer();
+  }
+  function vrToggleCompTag(btn) {
+    if (!VR.comp) return;
+    var tag = btn.getAttribute('data-vr-tag');
+    var i = VR.comp.tags.indexOf(tag);
+    if (i >= 0) {
+      VR.comp.tags.splice(i, 1);
+    } else {
+      if (VR.comp.tags.length >= VR_MAX_TAGS) { vrCompMsg('定型タグは3個までです', 'err'); return; }
+      VR.comp.tags.push(tag);
+    }
+    vrCompMsg('', '');
+    var on = VR.comp.tags.indexOf(tag) >= 0;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function vrSubmitPost() {
+    var c = VR.comp;
+    if (!c || c.busy) return;
+    var n = vrComboCount(c);
+    if (!n) { vrCompMsg('1着・2着・3着の艇番を選んでください', 'err'); return; }
+    if (n > VR_MAX_COMBOS) { vrCompMsg('12点以内にしてください', 'err'); return; }
+    if (!VR.available) { vrCompMsg('現在はプレビュー表示のため投稿できません', 'err'); return; }
+    c.busy = true;
+    vrCompMsg('', '');
+    vrUpdateComposer();
+    var body = {
+      action: 'post', date: VR.date, jcd: c.jcd, rno: c.rno, clientId: rankCid(),
+      form: { first: c.first.slice(), second: c.second.slice(), third: c.third.slice() },
+      tags: c.tags.slice()
+    };
+    fetch(VR_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
+      })
+      .then(function (res) {
+        c.busy = false;
+        var j = res.j || {};
+        if (!res.ok || j.ok === false) {
+          if (j.error === 'already_posted') {
+            vrCloseComposer();
+            showToast(j.message || 'このレースはすでに投稿済みです');
+            vrFetch(true);
+            return;
+          }
+          if (j.error === 'nickname_required') {
+            vrCloseComposer();
+            vrOpenComposer();
+            return;
+          }
+          vrCompMsg(j.message || '投稿に失敗しました。時間をおいてお試しください', 'err');
+          vrUpdateComposer();
+          return;
+        }
+        VR.comp = null;
+        vrCloseComposer();
+        showToast('予想を投稿しました');
+        vrFetch(true);
+      })
+      .catch(function () {
+        if (!VR.comp) return;
+        VR.comp.busy = false;
+        vrCompMsg('通信に失敗しました。もう一度お試しください', 'err');
+        vrUpdateComposer();
+      });
+  }
+  function vrReact(btn) {
+    var type = btn.getAttribute('data-vr-react');
+    var postId = btn.getAttribute('data-vr-post');
+    var r = vrCurRoom();
+    if (!r || !postId || (type !== 'hot' && type !== 'ride')) return;
+    if (!VR.available) { showToast('現在はプレビュー表示です'); return; }
+    if (btn.getAttribute('aria-pressed') === 'true') {
+      showToast(type === 'hot' ? '激アツはすでに押しています' : '乗りますはすでに押しています');
+      return;
+    }
+    var body = { action: 'react', date: VR.date, jcd: r.jcd, rno: r.rno, postId: postId, type: type, clientId: rankCid() };
+    fetch(VR_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, status: res.status, j: j }; });
+      })
+      .then(function (res) {
+        var j = res.j || {};
+        if (!res.ok || j.ok === false) { showToast(j.message || 'リアクションに失敗しました'); return; }
+        vrPosts(r.key).forEach(function (p) {
+          if (p.id !== postId) return;
+          p.hot = (j.hot != null) ? j.hot : p.hot;
+          p.ride = (j.ride != null) ? j.ride : p.ride;
+          p.mine = { hot: !!j.mineHot, ride: !!j.mineRide };
+        });
+        vrRenderList();
+        showToast(type === 'hot' ? '激アツ！を送りました' : '乗ります！を送りました');
+      })
+      .catch(function () { showToast('通信に失敗しました。もう一度お試しください'); });
+  }
+  // VIPルームから該当レースの全場データ（出走表）へジャンプ（戻るピル付き）
+  function vrSeeRace() {
+    var r = vrCurRoom();
+    if (!r) return;
+    var savedY = window.pageYOffset || 0;
+    var roomKey = VR.cur;
+    loadVenue(r.jcd).then(function () {
+      selectRace(views.all, r.jcd, r.rno, { tab: 'grid', scroll: false, hash: false });
+      activateMain('all', { scroll: false, hash: false });
+      writeHash('#race-' + r.jcd + '-' + r.rno);
+      scrollToEl(views.all.rnav);
+      backNavShow({ tab: 'vip', room: roomKey, scrollY: savedY, hash: '#viproom-' + roomKey, label: 'VIPルームに戻る' });
+    }).catch(function () { showToast('レースデータを読み込めませんでした'); });
+  }
+  // 「この買い目でベット」→ 買い目をバーチャルベット（仮想舟券）のフォームに呼び出して該当レースの仮想舟券タブへ
+  function vrBetOnPost(btn) {
+    var postId = btn.getAttribute('data-vr-bet');
+    var r = vrCurRoom();
+    if (!r || !postId) return;
+    var post = vrPosts(r.key).filter(function (p) { return p.id === postId; })[0];
+    if (!post || !post.form) return;
+    var savedY = window.pageYOffset || 0;
+    var roomKey = VR.cur;
+    loadVenue(r.jcd).then(function () {
+      var key = r.jcd + '-' + r.rno;
+      var st = pgFormState(key);
+      st.first = (post.form.first || []).slice();
+      st.second = (post.form.second || []).slice();
+      st.third = (post.form.third || []).slice();
+      selectRace(views.all, r.jcd, r.rno, { tab: 'air', scroll: false, hash: false });
+      activateMain('all', { scroll: false, hash: false });
+      writeHash('#race-' + r.jcd + '-' + r.rno);
+      backNavShow({ tab: 'vip', room: roomKey, scrollY: savedY, hash: '#viproom-' + roomKey, label: 'VIPルームに戻る' });
+      var tries = 0;
+      (function waitAirbet() {
+        var panel = document.querySelector('#all-area .rcard[data-jcd="' + r.jcd + '"][data-r="' + r.rno + '"] .airbet');
+        if (panel) {
+          var hdr = document.querySelector('.topbar');
+          var hh = (hdr ? hdr.offsetHeight : 0) + barH();
+          var y = panel.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hh - 6;
+          try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+          panel.classList.add('vr-flash');
+          setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
+          showToast('買い目をバーチャルベット（仮想舟券）にセットしました');
+          return;
+        }
+        if (tries++ < 40) setTimeout(waitAirbet, 120);
+      })();
+    }).catch(function () { showToast('レースデータを読み込めませんでした'); });
+  }
+
+  // ---------------------------------------------------------------- 戻るピル（おすすめ・無料予想・VIPルームからレースへジャンプした時）
+  // レースヘッダーやタブを手動で切り替えたら自動で消す。タップで元のタブ＆元のスクロール位置へ一発で戻る。
+  var BACKNAV = { on: false, tab: '', scrollY: 0, hash: '', label: '', room: '' };
+  function backNavShow(info) {
+    info = info || {};
+    BACKNAV = {
+      on: true, tab: info.tab || '', scrollY: (info.scrollY != null ? info.scrollY : (window.pageYOffset || 0)),
+      hash: info.hash || '', label: info.label || '戻る', room: info.room || ''
+    };
+    var b = document.getElementById('back-pill');
+    if (!b) return;
+    var tx = b.querySelector('.bp-tx');
+    if (tx) tx.textContent = BACKNAV.label;
+    b.setAttribute('aria-label', BACKNAV.label);
+    b.removeAttribute('hidden');
+  }
+  function backNavHide() {
+    BACKNAV.on = false;
+    var b = document.getElementById('back-pill');
+    if (b) b.setAttribute('hidden', '');
+  }
+  function backNavGo() {
+    if (!BACKNAV.on) return;
+    var s = BACKNAV;
+    backNavHide();
+    if (s.tab === 'vip') {
+      vrInit();
+      if (s.room && vrRoomByKey(s.room)) VR.cur = s.room;
+      setMain('vip'); currentMain = 'vip'; vrOnShow();
+      writeHash(s.hash || (VR.cur ? '#viproom-' + VR.cur : '#tab-vip'));
+    } else if (s.tab === 'pick') {
+      activateMain('pick', { scroll: false, hash: false });
+      writeHash(s.hash || '#tab-pick');
+    } else if (s.tab === 'free') {
+      activateMain('free', { scroll: false, hash: false });
+      writeHash(s.hash || ('#free-' + ((views.free && views.free.jcd) || firstFreeJcd())));
+    }
+    // スムーズスクロールを一時的に切って、一発で元のスクロール位置へ戻す
+    try {
+      var de = document.documentElement;
+      var prevSb = de.style.scrollBehavior;
+      de.style.scrollBehavior = 'auto';
+      window.scrollTo(0, s.scrollY || 0);
+      de.style.scrollBehavior = prevSb;
+    } catch (e) {}
+  }
+
   // ---------------------------------------------------------------- main tab control
   function firstFreeJcd() {
     var p = pills.filter(function (x) { return x.getAttribute('data-jcd'); })[0];
@@ -7261,11 +8194,13 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   }
   function activateMain(name, opts) {
     opts = opts || {};
+    if (!opts.keepBack) backNavHide();
     setMain(name);
     currentMain = name;
     if (name === 'free') ensureFree();
     if (name === 'all') ensureAll();
     if (name === 'rank') rankOnShow();
+    if (name === 'vip') vrOnShow();
     refreshTileTimes();
     if (opts.scroll) {
       var panel = panels.filter(function (p) { return p.getAttribute('data-panel') === name; })[0];
@@ -7279,6 +8214,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     if (opts.hash !== false) {
       if (name === 'free') writeHash('#free-' + ((views.free && views.free.jcd) || firstFreeJcd()));
       else if (name === 'all') writeHash((views.all && views.all.jcd) ? '#race-' + views.all.jcd + '-' + views.all.rno : '#tab-all');
+      else if (name === 'vip') writeHash(VR.cur ? '#viproom-' + VR.cur : '#tab-vip');
       else writeHash('#tab-' + name);
     }
   }
@@ -7292,9 +8228,13 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 
   pills.forEach(function (p) {
     p.addEventListener('click', function () {
+      var wasFree = (currentMain === 'free');
+      var savedY = window.pageYOffset || 0;
+      var savedHash = location.hash || '';
       if (currentMain !== 'free') activateMain('free', { scroll: false, hash: false });
       freeSubSet('free');
       selectRace(views.free, p.getAttribute('data-jcd'), 12, { tab: 'buy', scroll: true });
+      if (wasFree) backNavShow({ tab: 'free', scrollY: savedY, hash: savedHash || ('#free-' + p.getAttribute('data-jcd')), label: '無料予想に戻る' });
     });
   });
 
@@ -7329,6 +8269,30 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   });
 
   document.addEventListener('click', function (e) {
+    // ---- VIPルーム（おすすめ6レース・みんなの予想投稿）
+    var vrGo = e.target.closest ? e.target.closest('[data-goto-vip]') : null;
+    if (vrGo) {
+      e.preventDefault();
+      activateMain('vip', { scroll: true });
+      return;
+    }
+    var vrRoomBtn = e.target.closest ? e.target.closest('.vr-room[data-vr-room]') : null;
+    if (vrRoomBtn) { vrSelectRoom(vrRoomBtn.getAttribute('data-vr-room')); return; }
+    if (e.target.closest && e.target.closest('#vr-post-go')) { vrOpenComposer(); return; }
+    if (e.target.closest && e.target.closest('#vr-see-race')) { vrSeeRace(); return; }
+    if (e.target.closest && e.target.closest('#back-pill')) { backNavGo(); return; }
+    if (e.target.closest && e.target.closest('#vr-refresh')) { vrFetch(true); return; }
+    if (e.target.closest && e.target.closest('#vr-pop-close')) { vrCloseComposer(); return; }
+    if (e.target.id === 'vr-mask') { vrCloseComposer(); return; }
+    var vrTb = e.target.closest ? e.target.closest('.vr-tb[data-vr-pos]') : null;
+    if (vrTb) { vrToggleCompBoat(vrTb); return; }
+    var vrTagB = e.target.closest ? e.target.closest('.vr-tagbtn[data-vr-tag]') : null;
+    if (vrTagB) { vrToggleCompTag(vrTagB); return; }
+    if (e.target.closest && e.target.closest('#vr-submit')) { vrSubmitPost(); return; }
+    var vrRe = e.target.closest ? e.target.closest('.vr-react[data-vr-react]') : null;
+    if (vrRe) { vrReact(vrRe); return; }
+    var vrBet = e.target.closest ? e.target.closest('.vr-bet[data-vr-bet]') : null;
+    if (vrBet) { vrBetOnPost(vrBet); return; }
     var fsubBtn = e.target.closest ? e.target.closest('.fsub-btn[data-fsub]') : null;
     if (fsubBtn) { e.preventDefault(); freeSubSet(fsubBtn.getAttribute('data-fsub')); return; }
     var glBtn = e.target.closest ? e.target.closest('[data-gloss]') : null;
@@ -7370,6 +8334,8 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
       e.preventDefault();
       var pj = pkBtn.getAttribute('data-pick-jcd');
       var pr = parseInt(pkBtn.getAttribute('data-pick-rno'), 10) || 12;
+      var pkSavedY = window.pageYOffset || 0;
+      var pkFrom = currentMain;
       if (isFreePickRace(pj, pr)) {
         // 厳選10R内 → 無料予想タブのまま該当カードへジャンプ
         if (currentMain !== 'free') activateMain('free', { scroll: false, hash: false });
@@ -7383,6 +8349,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
         }
         selectRace(views.all, pj, pr, { scroll: true });
       }
+      if (pkFrom === 'pick') backNavShow({ tab: 'pick', scrollY: pkSavedY, hash: '#tab-pick', label: 'おすすめに戻る' });
       return;
     }
     var airGo = e.target.closest ? e.target.closest('.air-cta[data-goto-tab]') : null;
@@ -7527,7 +8494,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     if (goTk) { rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { glossClose(); vipGuideClose(); pgNickGateClose(); platShareClose(); }
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { glossClose(); vipGuideClose(); pgNickGateClose(); platShareClose(); vrCloseComposer(); }
   });
 
   // 予算の自由入力（入力中は数字だけ反映し、確定（change）で100円単位に丸める）
@@ -7580,6 +8547,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 
   // ---------------------------------------------------------------- hash / initial
   function applyHash() {
+    backNavHide();
     var h = (location.hash || '').replace('#', '');
     if (!h) return false;
     if (h.indexOf('race-') === 0) {
@@ -7611,6 +8579,15 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     }
     if (h === 'tab-water') { setMain('water'); currentMain = 'water'; return true; }
     if (h === 'tab-rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); return true; }
+    if (h === 'tab-vip' || h === 'vip') { setMain('vip'); currentMain = 'vip'; vrOnShow(); return true; }
+    if (h.indexOf('viproom-') === 0) {
+      var vk = h.slice(8);
+      setMain('vip'); currentMain = 'vip';
+      vrInit();
+      if (vrRoomByKey(vk)) VR.cur = vk;
+      vrOnShow();
+      return true;
+    }
     if (h === 'rank-bets') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'tickets'; rankOnShow(); return true; }
     if (h === 'rank-board') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'rank'; rankOnShow(); return true; }
     if (h === 'tab-note') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
