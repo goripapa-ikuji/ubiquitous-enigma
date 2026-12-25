@@ -742,6 +742,9 @@ async function injectHtmlMarker(res, request) {
   headers.delete('content-length');
   headers.delete('content-encoding');
   headers.delete('etag');
+  // ブラウザキャッシュを短時間（2分）だけ新しめに保つ: 日付切替の裏先読み(fetch)結果を
+  // そのままタップ時の画面遷移で再利用できる（0バイト・即表示）。書き換え後2分で最新に追いつく。
+  headers.set('cache-control', 'public, max-age=120');
   let etag = '';
   try {
     if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
