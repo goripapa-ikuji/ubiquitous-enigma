@@ -21,11 +21,28 @@ results.json 形式:
       "03": {
         "1": {"o": [4, 1, 5], "p": 11270},
         "12": {"o": [1, 4, 6], "p": 2480, "hit": true}
-      }
+      },
+      "15": {
+        "1": {"o": [1, 4, 2], "p": 1170},
+        "9": {"status": "canceled", "reason": "中止"},
+        "10": {"status": "canceled", "reason": "中止"}
+      },
+      "19": {"8": {"status": "void", "reason": "不成立"}}
+    },
+    "canceled": {
+      "15": {"label": "9R以降中止", "from": 9}
     }
   }
   o = 3連単の着順 [1着, 2着, 3着]（艇番）, p = 3連単払戻金(円),
   hit = 厳選10Rの5点買い目に的中（feat がある場の対象Rのみ付与）
+  status = "canceled"（レース中止・開催中止・順延 → 返還）/ "void"（不成立 → 返還）
+    （reason に公式表記。確定したRはこれまでどおり o / p のみ）
+  canceled = 会場単位の中止サマリ（BOAT RACE公式「本日のレース」の表記。例: 9R以降中止 / 中止 / 中止順延）
+    from = 中止が始まるレース番号（全R中止・開催中止なら 1）
+
+中止・不成立の検知元:
+  - 会場の「X R以降中止」: https://www.boatrace.jp/owpc/pc/race/index?hd=YYYYMMDD の会場行
+  - 個別レースの中止/不成立: raceresult ページの「レース中止」「3連単 不成立」
 
 使い方:
   python3 boatrace/scripts/fetch_results.py                # 本番（リポジトリ内のデータを使用）
@@ -50,6 +67,7 @@ DEFAULT_DATA_DIR = os.path.join(REPO_BOATRACE, 'data')
 DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'results.json')
 
 BASE_URL = 'https://www.boatrace.jp/owpc/pc/race/raceresult?rno={rno}&jcd={jcd}&hd={hd}'
+INDEX_URL = 'https://www.boatrace.jp/owpc/pc/race/index?hd={hd}'  # 本日のレース（会場ごとの中止・順延表記）
 
 HDR = {
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
@@ -134,6 +152,57 @@ def parse_result(page):
             if sorted(combo) != sorted(order):
                 pass
     return {'o': order, 'p': payout}
+
+
+def parse_venue_cancellations(page):
+    """「本日のレース」(index) から、会場単位の開催中止・打ち切り・順延を抽出する。
+
+    公式ページの会場行（text_place1_{jcd}.png の直後の td）に
+    「9R以降中止」「中止」「中止順延」「3R以降中止順延」「7R以降中止」のように表示される。
+    戻り値: {jcd: {'label': 原文, 'from': 中止が始まるR（全R中止・開催中止なら1）, 'postponed': 順延を含むか}}
+    """
+    out = {}
+    if not page:
+        return out
+    for m in re.finditer(r'text_place1_(\d{2})\.png.*?</td>\s*<td[^>]*>(.*?)</td>', page, re.S):
+        jcd = m.group(1)
+        label = clean_text(m.group(2))
+        if not label or ('中止' not in label and '順延' not in label):
+            continue
+        fm = re.search(r'(\d+)\s*R\s*以降', label)
+        from_r = int(fm.group(1)) if fm else 1
+        if from_r < 1 or from_r > 12:
+            from_r = 1
+        out[jcd] = {'label': label, 'from': from_r, 'postponed': ('順延' in label)}
+    return out
+
+
+def detect_race_status(page):
+    """raceresult ページがレース中止／不成立なら {'status': ..., 'reason': ...} を返す。
+
+    - レース中止: <h3 class="title12_title is-type1">レース中止</h3>
+    - 不成立: 3連単の払戻欄が「不成立」（全艇フライングなど。全額返還）
+    - 確定・未確定・ページなしは None
+    """
+    if not page:
+        return None
+    if re.search(r'<h3[^>]*class="[^"]*title12_title[^"]*"[^>]*>\s*(?:レース)?中止\s*</h3>', page):
+        return {'status': 'canceled', 'reason': '中止'}
+    if 'レース中止' in page:
+        return {'status': 'canceled', 'reason': '中止'}
+    m = re.search(r'<td[^>]*>\s*3連単\s*</td>(.*?)</tbody>', page, re.S)
+    if m and '不成立' in m.group(1):
+        return {'status': 'void', 'reason': '不成立'}
+    return None
+
+
+def is_done_entry(e):
+    """そのレースの記録がもう完了しているか（確定 or 中止/不成立）"""
+    if not isinstance(e, dict):
+        return False
+    if len(e.get('o') or []) >= 3:
+        return True
+    return e.get('status') in ('canceled', 'void')
 
 
 def fetch_page(url, retries=2, timeout=25):
@@ -228,8 +297,20 @@ def main(argv=None):
     hd = date.replace('-', '')
 
     results = load_results(args.out, date)
+    if not isinstance(results.get('canceled'), dict):
+        results['canceled'] = {}
     changed = False
     fetched = 0
+
+    # 会場単位の中止・順延（本日のレース index）。1回だけ取得し、まだ締切前のレースも含めて即時に記録する。
+    venue_cxl = {}
+    if any(str(d.get('date') or date) == today and str(d.get('date') or date) == date for d in venues):
+        idx_page = fetch_page(INDEX_URL.format(hd=hd))
+        if args.sleep:
+            time.sleep(args.sleep)
+        venue_cxl = parse_venue_cancellations(idx_page)
+        if venue_cxl:
+            log('  venue cancellations:', ', '.join(f"{k}={v['label']}" for k, v in sorted(venue_cxl.items())))
 
     for d in venues:
         jcd = d['_jcd']
@@ -242,6 +323,22 @@ def main(argv=None):
         vres = results['venues'].setdefault(jcd, {})
         feat_r, tickets = featured_tickets(d)
 
+        # --- 会場単位の中止・順延（例: 9R以降中止 / 中止 / 中止順延）
+        vc = venue_cxl.get(jcd)
+        if vc:
+            meta = {'label': vc['label'], 'from': vc['from']}
+            if results['canceled'].get(jcd) != meta:
+                results['canceled'][jcd] = meta
+                changed = True
+            reason = '中止順延' if vc.get('postponed') else '中止'
+            for rno in range(vc['from'], 13):
+                key = str(rno)
+                if is_done_entry(vres.get(key)):
+                    continue
+                vres[key] = {'status': 'canceled', 'reason': reason}
+                changed = True
+                log(f"  {jcd} {rno}R -> CANCELED ({vc['label']})")
+
         for race in d.get('races') or []:
             rno = race.get('r')
             if not isinstance(rno, int):
@@ -250,7 +347,7 @@ def main(argv=None):
                 except Exception:  # noqa: BLE001
                     continue
             key = str(rno)
-            if key in vres and isinstance(vres[key], dict) and len(vres[key].get('o') or []) >= 3:
+            if is_done_entry(vres.get(key)):
                 continue
             close = hhmm_to_min(race.get('t'))
             if close is None or now_mins <= close:
@@ -266,21 +363,31 @@ def main(argv=None):
             if not page:
                 continue
             parsed = parse_result(page)
-            if not parsed or not parsed.get('o'):
-                continue  # まだ確定していない（データなし）／中止など
-
-            entry = {'o': parsed['o'], 'p': parsed['p']}
-            if feat_r == rno:
-                entry['hit'] = ('-'.join(str(x) for x in parsed['o']) in tickets)
-            vres[key] = entry
-            changed = True
-            log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
-                (' HIT' if entry.get('hit') else ''))
+            if parsed and parsed.get('o'):
+                entry = {'o': parsed['o'], 'p': parsed['p']}
+                if feat_r == rno:
+                    entry['hit'] = ('-'.join(str(x) for x in parsed['o']) in tickets)
+                vres[key] = entry
+                changed = True
+                log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
+                    (' HIT' if entry.get('hit') else ''))
+                continue
+            # 確定していない → レース中止 or 不成立（返還）かを確認
+            st = detect_race_status(page)
+            if st:
+                vres[key] = st
+                changed = True
+                log(f"  {jcd} {rno}R -> {st['status'].upper()} ({st['reason']})")
+            # それ以外はまだ確定していない（データなし）→ 次回の実行で再確認
 
     if not results['venues']:
         results['venues'] = {}
     # 空の場は省く（軽量に保つ）
     results['venues'] = {k: v for k, v in results['venues'].items() if v}
+    # 中止サマリは場データがある場だけ残す（空ならキー自体を省く）
+    results['canceled'] = {k: v for k, v in (results.get('canceled') or {}).items() if k in results['venues']}
+    if not results['canceled']:
+        results.pop('canceled', None)
 
     if changed or not os.path.exists(args.out):
         results['updated'] = now.strftime('%Y-%m-%d %H:%M:%S')

@@ -813,6 +813,44 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vtile.is-done .vt-done-tag{display:block}
 .vtile.is-done.dl-warn,.vtile.is-done.dl-urgent{animation:none;box-shadow:none;border-color:rgba(212,175,55,.55)}
 
+/* ---------- 中止・不成立（返還）: タイル中止バッジ / 12Rピル中止 / 中止バー / 返還表示（黒×金VIPトーン＋落ち着いたワインレッド） ---------- */
+.vt-cxl{display:none;margin-top:auto;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.06em;color:#FFE3E6;background:linear-gradient(135deg,#8A3B48 0%,#5C2630 55%,#7C3340 100%);border:1px solid rgba(240,168,176,.42);border-radius:5px;padding:1px 0;text-align:center;line-height:1.55;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.vtile.is-canceled{border-color:rgba(197,107,120,.55);background:linear-gradient(180deg,rgba(38,22,26,.92),rgba(14,11,13,.96))}
+.vtile.has-race.is-canceled{border-left-color:#C56B78}
+.vtile.is-canceled .vt-time{display:none}
+.vtile.is-canceled .vt-done-tag{display:none}
+.vtile.is-canceled .vt-cxl{display:block}
+.vtile.is-canceled .vt-crown{display:none}
+.vtile.is-canceled.dl-warn,.vtile.is-canceled.dl-urgent{animation:none;box-shadow:none;border-color:rgba(197,107,120,.55)}
+
+.r12b.is-canceled{border-color:rgba(197,107,120,.5);background:linear-gradient(180deg,rgba(38,22,26,.92),rgba(14,11,13,.95))}
+.r12b.is-canceled .r12-no{color:#FFC9CE}
+.r12b.is-canceled .r12-t{color:#A88A8F}
+.r12b.is-canceled.is-active{background:linear-gradient(135deg,#F1C3C9 0%,#D98F9B 45%,#B25E6C 100%);border-color:transparent;box-shadow:0 4px 14px rgba(197,107,120,.28)}
+.r12b.is-canceled.is-active .r12-no,.r12b.is-canceled.is-active .r12-t{color:#2a0d12}
+.r12-res.is-cxl{background:linear-gradient(135deg,#F1C3C9,#C56B78);color:#2a0d12}
+.r12b.is-active .r12-res.is-cxl{background:#3a161d;color:#FFD9DC;box-shadow:0 0 0 1px rgba(58,22,29,.4)}
+
+.rp-res.is-cxl{background:linear-gradient(135deg,#F1C3C9,#C56B78);color:#2a0d12}
+
+.rc-result.is-canceled{border-color:rgba(197,107,120,.55);background:linear-gradient(90deg,rgba(56,26,32,.97) 0%,rgba(12,10,12,.985) 52%,rgba(56,26,32,.97) 100%);box-shadow:inset 0 1px 0 rgba(255,200,210,.12),0 4px 12px rgba(0,0,0,.35);color:#FFE3E6}
+.rc-result.is-canceled .rr-kon{background:linear-gradient(135deg,#F5CDD2,#C56B78);color:#2a0d12}
+.rc-result .rr-cxl-tx{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.01em;color:#FFE3E6}
+
+.rc-close.is-canceled{border-color:rgba(197,107,120,.5);background:rgba(197,107,120,.12)}
+.rc-close.is-canceled small{color:#E9B6BC}
+.rc-close.is-canceled b{color:#FFD9DC}
+
+.ab-lock.is-canceled,.ch-lock.is-canceled{background:rgba(197,107,120,.13);border:1px solid rgba(197,107,120,.4);color:#FFD9DC}
+.ab-lock.is-canceled .ic,.ch-lock.is-canceled .ic{color:#E9B6BC}
+
+.rb-item.rb-refund{border-color:rgba(197,107,120,.42);border-left:3px solid #C56B78;background:linear-gradient(90deg,rgba(197,107,120,.1),rgba(11,13,20,.88) 70%)}
+.rb-tag.is-refund{color:#FFD9DC;border:1px solid rgba(220,120,130,.5);background:rgba(220,120,130,.12)}
+.rb-pl.is-zero{color:var(--ink-2)}
+
+.vip-hist-item.is-refund{border-color:rgba(197,107,120,.4);background:linear-gradient(90deg,rgba(197,107,120,.12),rgba(197,107,120,.02))}
+.vip-hist-item.is-refund .vip-hist-txt b{color:#FFD9DC}
+
 @media (max-width:639.98px){
   .rc-result{font-size:11.5px;padding:5px 8px 5px 7px;gap:5px}
   .rc-result .rr-kon{font-size:10px}
@@ -822,6 +860,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .r12-res{font-size:8px}
   .r12-res.is-hit{font-size:10px}
   .vt-done-tag{font-size:9.5px}
+  .vt-cxl{font-size:9.5px}
 }
 @media (max-width:359.98px){
   .rc-result{gap:3px;font-size:10.5px;padding:4px 6px}
@@ -1957,6 +1996,8 @@ input,select,textarea{font-size:16px !important}
 .vtile.is-off{padding-bottom:5px}
 .vtile.is-done{padding-bottom:5px}
 .vtile.is-done .vt-crown{display:none}
+.vtile.is-canceled{padding-bottom:5px}
+.vtile.is-canceled .vt-crown{display:none}
 .vt-time{display:flex;align-items:center;gap:3px;width:100%;min-height:18px}
 .vt-r{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:1px 3px;border-radius:5px;font-family:var(--num);font-weight:700;font-size:12.5px;line-height:1.3;letter-spacing:0;color:#1a1405;background:linear-gradient(135deg,#FFF6D8 0%,#F7E3A1 30%,#D4AF37 68%,#F1D27C 100%);box-shadow:0 1px 6px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.65);white-space:nowrap}
 .vt-time b{flex:0 1 auto;min-width:0;font-family:var(--num);font-weight:700;font-size:14.5px;line-height:1.15;letter-spacing:-.01em;color:#FFF7E2;text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1973,7 +2014,7 @@ input,select,textarea{font-size:16px !important}
 @media (min-width:640px){
   .vtile{min-height:96px;padding-bottom:19px}
   .vtile.has-race{padding-bottom:19px}
-  .vtile.is-off,.vtile.is-done{padding-bottom:6px}
+  .vtile.is-off,.vtile.is-done,.vtile.is-canceled{padding-bottom:6px}
   .vt-time{min-height:20px;gap:4px}
   .vt-r{font-size:13.5px;padding:1px 4px;border-radius:5px}
   .vt-time b{font-size:16px}
@@ -2154,6 +2195,7 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:59</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">平和島</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -2168,36 +2210,42 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:29</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="07" data-grade="一般" data-date="2026-12-25" data-times="15:19,15:43,16:08,16:35,17:01,17:29,17:57,18:25,18:54,19:24,19:57,20:30" aria-label="蒲郡 一般 初日 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:19</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="08" data-grade="一般" data-date="2026-12-25" data-times="10:20,10:49,11:18,11:47,12:24,12:58,13:26,13:57,14:32,15:07,15:34,16:03" aria-label="常滑 一般 4日目 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">4日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:20</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" data-date="2026-12-25" data-times="10:31,11:01,11:27,11:59,12:27,12:55,13:23,13:55,14:24,14:56,15:32,16:10" aria-label="津 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:31</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="10" data-grade="一般" data-date="2026-12-25" data-times="08:51,09:17,09:43,10:09,10:37,11:07,11:39,12:10,12:46,13:16,13:52,14:27" aria-label="三国 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:51</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" data-date="2026-12-25" data-times="10:25,10:50,11:17,11:42,12:08,12:39,13:05,13:40,14:07,14:49,15:24,15:51" aria-label="びわこ 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:25</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">住之江</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -2208,6 +2256,7 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:35</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">鳴門</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -2218,6 +2267,7 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:21</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">児島</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -2228,18 +2278,21 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:18</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" data-date="2026-12-25" data-times="08:43,09:09,09:35,10:01,10:28,10:58,11:33,12:05,12:37,13:08,13:45,14:19" aria-label="徳山 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:43</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" data-date="2026-12-25" data-times="15:23,15:46,16:13,16:41,17:08,17:37,18:04,18:32,19:02,19:32,20:04,20:35" aria-label="下関 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:23</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
   <span class="vt-top"><b class="vt-name">若松</b><span class="vt-kind" aria-hidden="true">—</span></span>
@@ -2254,18 +2307,21 @@ input,select,textarea{font-size:16px !important}
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:46</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" data-date="2026-12-25" data-times="08:35,09:01,09:27,09:53,10:22,10:52,11:22,11:53,12:26,13:00,13:33,14:10" aria-label="唐津 G3 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
   <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-g3">G3</span><span class="vt-day is-yusho">優勝戦</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:35</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="24" data-grade="一般" data-date="2026-12-25" data-times="15:17,15:53,16:26,16:55,17:22,17:51,18:18,18:46,19:16,19:48,20:16,20:45" aria-label="大村 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示">
   <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:17</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
+  <span class="vt-cxl" aria-hidden="true">中止</span>
 </button>
     </div>
 
@@ -3475,6 +3531,41 @@ input,select,textarea{font-size:16px !important}
     if (!r || !r.o || r.o.length < 3) return null;
     return r;
   }
+  // results.json のレース記録そのもの（確定・中止・不成立のどれでも返す。記録なしは null）
+  function resEntry(d, rno) {
+    if (!RESULTS || !RESULTS.venues || !d) return null;
+    if (d.date && RESULTS.date && String(RESULTS.date) !== String(d.date)) return null;
+    var v = RESULTS.venues[String(d.jcd)];
+    if (!v) return null;
+    var r = v[String(rno)];
+    if (!r || typeof r !== 'object') return null;
+    return r;
+  }
+  // 中止（返還）または不成立（返還）のレースならその記録を返す
+  function resRefund(d, rno) {
+    var r = resEntry(d, rno);
+    if (r && (r.status === 'canceled' || r.status === 'void')) return r;
+    return null;
+  }
+  function refundLabel(r) {
+    return (r && r.status === 'void') ? '不成立' : '中止';
+  }
+  // 場の開催中止・打ち切り情報（results.json の canceled サマリ。無ければレース単位の canceled から導出）
+  function venueCanceled(jcd, date) {
+    if (!RESULTS || !RESULTS.venues) return null;
+    if (date && RESULTS.date && String(RESULTS.date) !== String(date)) return null;
+    var s = RESULTS.canceled && RESULTS.canceled[String(jcd)];
+    if (s && typeof s === 'object') return s;
+    var v = RESULTS.venues[String(jcd)];
+    if (!v) return null;
+    var from = 0, n = 0;
+    for (var k = 1; k <= 12; k++) {
+      var e = v[String(k)];
+      if (e && e.status === 'canceled') { n++; if (!from) from = k; }
+    }
+    if (n) return { from: from, label: (from > 1 ? from + 'R以降中止' : '中止') };
+    return null;
+  }
   // 厳選10R（5点＝tickets+ana）の的中判定
   function resHit(d, rno, res) {
     if (!res) return false;
@@ -3486,10 +3577,19 @@ input,select,textarea{font-size:16px !important}
     }
     return false;
   }
-  // レースカード内の1行コンパクト結果バー（確定したRのみ。未終了Rは空文字＝UIゼロ邪魔）
+  // レースカード内の1行コンパクト結果バー（確定したR・中止/不成立のRのみ。未終了Rは空文字＝UIゼロ邪魔）
   function resultBarHtml(d, rno) {
     var res = resFor(d, rno);
-    if (!res) return '';
+    if (!res) {
+      var rfd = resRefund(d, rno);
+      if (!rfd) return '';
+      var isVoid = rfd.status === 'void';
+      var cxlLabel = isVoid ? 'このレースは不成立（返還）となりました' : 'このレースは中止（返還）となりました';
+      return '<div class="rc-result is-canceled' + (isVoid ? ' is-void' : '') + '" role="status" aria-label="' + esc(cxlLabel) + '">' +
+        '<span class="rr-kon">' + (isVoid ? '不成立' : '中止') + '</span>' +
+        '<span class="rr-cxl-tx">' + esc(cxlLabel) + '</span>' +
+        '</div>';
+    }
     var hit = resHit(d, rno, res);
     var o = res.o.slice(0, 3);
     var order = o.map(function (n) { return boat(n, 'xs'); }).join('<span class="rr-dash">-</span>');
@@ -3518,6 +3618,15 @@ input,select,textarea{font-size:16px !important}
       if (date && RESULTS.date && String(RESULTS.date) !== date) return;
       var v = RESULTS.venues[jcd];
       var res = v && v[String(fr)];
+      if (res && (res.status === 'canceled' || res.status === 'void')) {
+        // 厳選Rが中止・不成立（返還）: ピルにも中止バッジ
+        var cb = document.createElement('span');
+        cb.className = 'rp-res is-cxl' + (res.status === 'void' ? ' is-void' : '');
+        cb.textContent = res.status === 'void' ? '不成立' : '中止';
+        cb.setAttribute('aria-label', res.status === 'void' ? '不成立（返還）' : '中止（返還）');
+        nameEl.appendChild(cb);
+        return;
+      }
       if (!res || !res.o || res.o.length < 3) return;
       var key = res.o.slice(0, 3).join('-');
       var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
@@ -3536,18 +3645,34 @@ input,select,textarea{font-size:16px !important}
       var jcd = t.getAttribute('data-jcd');
       var v = RESULTS.venues[jcd];
       var date = t.getAttribute('data-date') || '';
-      var done = false;
-      if (v && (!date || !RESULTS.date || String(RESULTS.date) === date)) {
-        var n = 0;
-        for (var k in v) { if (v[k] && v[k].o && v[k].o.length >= 3) n++; }
-        done = n >= 12;
+      var dateOk = (!date || !RESULTS.date || String(RESULTS.date) === date);
+      var done = false, cxlN = 0, settledN = 0;
+      if (v && dateOk) {
+        for (var k in v) {
+          var e = v[k];
+          if (!e || typeof e !== 'object') continue;
+          if (e.status === 'canceled') cxlN++;
+          else if (e.status === 'void' || (e.o && e.o.length >= 3)) settledN++;
+        }
+        done = settledN >= 12;
       }
+      var vc = dateOk ? venueCanceled(jcd, date) : null;
+      var canceled = (cxlN > 0 || !!vc);
       var was = t.classList.contains('is-done');
-      t.classList.toggle('is-done', done);
-      if (done) {
+      t.classList.toggle('is-canceled', canceled);
+      t.classList.toggle('is-done', done && !canceled);
+      if (canceled) {
         t.classList.remove('dl-warn', 'dl-urgent');
         var dEl = t.querySelector('.vt-dl');
         if (dEl) dEl.textContent = '';
+        var cxlTag = t.querySelector('.vt-cxl');
+        if (cxlTag) cxlTag.textContent = '中止';
+        var al0 = t.getAttribute('aria-label') || '';
+        if (al0.indexOf('中止') < 0) t.setAttribute('aria-label', al0 + ' ' + ((vc && vc.label) ? vc.label : '中止（返還）'));
+      } else if (done) {
+        t.classList.remove('dl-warn', 'dl-urgent');
+        var dEl2 = t.querySelector('.vt-dl');
+        if (dEl2) dEl2.textContent = '';
         if (!was) {
           var al = t.getAttribute('aria-label') || '';
           if (al.indexOf('全R終了') < 0) t.setAttribute('aria-label', al + ' 全R終了');
@@ -3863,10 +3988,12 @@ input,select,textarea{font-size:16px !important}
       if (t.date === today) st.todayStake += Number(t.stake) || 0;
       if (t.status === 'open') { st.open++; return; }
       if (t.status === 'settled') {
-        st.settled++;
         var pay = (Number(t.payout) || 0) + (Number(t.bonus) || 0);
         st.payout += pay;
         if (t.date === today) st.todayPayout += pay;
+        // 中止・不成立の返還（refunded）は払戻＝掛け金で収支±0。的中率の分母には含めない。
+        if (t.refunded) return;
+        st.settled++;
         if (t.hit) st.hits++;
         if (t.hit && t.manbari) {
           var mk = (t.date || '') + ':' + t.jcd + '-' + t.rno;
@@ -4012,6 +4139,12 @@ input,select,textarea{font-size:16px !important}
     if (emp) { if (settled.length) emp.setAttribute('hidden', ''); else emp.removeAttribute('hidden'); }
     box.removeAttribute('hidden');
     ul.innerHTML = settled.map(function (t) {
+      if (t.refunded) {
+        var rl = t.refundReason || '中止';
+        return '<li class="vip-hist-item is-refund" data-tid="' + esc(t.id) + '">' +
+          '<span class="vip-hist-txt"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + esc(rl) + '・返還</b>' +
+          '<small>' + esc(t.date || '') + ' ・ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を全額返還（±0）</small></span></li>';
+      }
       var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
       var pay = t.hit
         ? '+' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + (t.bonus ? '（万舟祝儀 +' + fmtInt(t.bonus) + '）' : '')
@@ -4043,15 +4176,26 @@ input,select,textarea{font-size:16px !important}
   }
   function pgPanelState(jcd, rno, date, close) {
     if (RESULTS && RESULTS.venues) {
+      var dateOk = (!RESULTS.date || !date || String(RESULTS.date) === String(date));
       var v = RESULTS.venues[String(jcd)];
       var r = v && v[String(rno)];
-      if (r && r.o && r.o.length >= 3 && (!RESULTS.date || !date || String(RESULTS.date) === String(date))) return 'resolved';
+      if (r && dateOk) {
+        if (r.status === 'void') return 'void';
+        if (r.status === 'canceled') return 'canceled';
+        if (r.o && r.o.length >= 3) return 'resolved';
+      }
     }
     var now = jstNow();
     if (date && now.date > date) return 'closed';
     var m = raceMinutes(close);
     if (date && now.date === date && m !== null && now.mins >= m) return 'closed';
     return 'open';
+  }
+  // 中止/不成立（返還）のときのロック表示文言（それ以外は空文字）
+  function pgLockCancelMsg(d, rno) {
+    var rfd = resRefund(d, rno);
+    if (!rfd) return '';
+    return rfd.status === 'void' ? 'このレースは不成立（返還）となりました' : 'このレースは中止（返還）となりました';
   }
   function pgRaceState(d, rno, race) {
     return pgPanelState(d.jcd, rno, d.date || '', race ? race.t : '');
@@ -4097,6 +4241,8 @@ input,select,textarea{font-size:16px !important}
     var status;
     if (t.status === 'open') {
       status = '発券済み ・ 結果待ち';
+    } else if (t.refunded) {
+      status = (t.refundReason || '中止') + '・返還 ／ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を全額返還しました';
     } else if (t.hit) {
       var extra = t.bonus > 0 ? ' ＋ 万舟祝儀 +' + fmtInt(t.bonus) : '';
       status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ 払戻 ' + ((t.result && t.result.p != null) ? fmtInt(t.result.p) + '円' : '—') +
@@ -4105,7 +4251,7 @@ input,select,textarea{font-size:16px !important}
       status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ はずれ';
     }
     var per = t.bets.length ? t.bets[0].amt : 0;
-    return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + '" data-tid="' + esc(t.id) + '">' +
+    return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + (t.refunded ? ' is-refund' : '') + '" data-tid="' + esc(t.id) + '">' +
       '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' エア投票控え</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
       '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + (t.kind === 'quick' ? '厳選5点' : 'フォーメーション') + ' ・ ' + t.bets.length + '点</div>' +
       '<div class="ab-rc-bets">' + betChips + '</div>' +
@@ -4125,10 +4271,13 @@ input,select,textarea{font-size:16px !important}
     h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料エア投票</span></div>';
     if (locked) {
       var res = resFor(d, rno);
-      var msg = res
-        ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
-        : '締切済み（投票受付終了）';
-      h += '<p class="ab-lock" role="status">' + ic('lock') + ' ' + esc(msg) + '</p>';
+      var cxlMsg = pgLockCancelMsg(d, rno);
+      var msg = cxlMsg
+        ? cxlMsg
+        : (res
+          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
+          : '締切済み（投票受付終了）');
+      h += '<p class="ab-lock' + (cxlMsg ? ' is-canceled' : '') + '" role="status">' + ic(cxlMsg ? 'warn' : 'lock') + ' ' + esc(msg) + '</p>';
     }
     if (feat) {
       var quickTickets = (feat.tickets || []).concat(feat.ana || []);
@@ -4397,10 +4546,13 @@ input,select,textarea{font-size:16px !important}
     h += '<div class="ch-head"><span class="ch-title">' + ic('bolt') + ' 無料予想でチャレンジ！</span><span class="ch-tag">PGcoin</span></div>';
     if (locked) {
       var res = resFor(d, rno);
-      var msg = res
-        ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
-        : '締切済み（投票受付終了）';
-      h += '<p class="ch-lock" role="status">' + ic('lock') + ' ' + esc(msg) + '</p>';
+      var cxlMsg2 = pgLockCancelMsg(d, rno);
+      var msg = cxlMsg2
+        ? cxlMsg2
+        : (res
+          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
+          : '締切済み（投票受付終了）');
+      h += '<p class="ch-lock' + (cxlMsg2 ? ' is-canceled' : '') + '" role="status">' + ic(cxlMsg2 ? 'warn' : 'lock') + ' ' + esc(msg) + '</p>';
     }
     var chips = [['1000', '1,000', ''], ['10000', '10,000', 'マンバリ'], ['100000', '100,000', ''], ['all', '全ツッパ', '']];
     h += '<div class="ch-amts" role="group" aria-label="1点あたりのPGcoin">' + chips.map(function (ch) {
@@ -4504,6 +4656,26 @@ input,select,textarea{font-size:16px !important}
       if (RESULTS.date && t.date && String(RESULTS.date) !== String(t.date)) return;
       var v = RESULTS.venues[String(t.jcd)];
       var r = v && v[String(t.rno)];
+      // 中止・不成立（返還）: 掛け金を全額残高に戻す（refunded フラグで1回だけ）
+      if (r && (r.status === 'canceled' || r.status === 'void')) {
+        if (t.refunded) return;
+        var rStake = Number(t.stake) || 0;
+        var rReason = (r.status === 'void' || r.reason === '不成立') ? '不成立' : '中止';
+        t.status = 'settled';
+        t.hit = false;
+        t.manbari = false;
+        t.payout = rStake;      // 返還額＝掛け金全額（収支±0）
+        t.bonus = 0;
+        t.bonusSeen = true;
+        t.refunded = true;
+        t.refundReason = rReason;
+        t.refundedAt = Date.now();
+        t.result = { status: r.status, reason: rReason, o: null, p: null };
+        t.settledAt = Date.now();
+        pg.balance += rStake;
+        changed++;
+        return;
+      }
       if (!r || !r.o || r.o.length < 3) return;
       var o = r.o.slice(0, 3);
       var ord = o.join('-');
@@ -4862,6 +5034,17 @@ input,select,textarea{font-size:16px !important}
     }).join('');
     setList.innerHTML = settled.map(function (t) {
       var kind = t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
+      if (t.refunded) {
+        // 中止・不成立（返還）: 掛け金を全額残高に戻し、収支±0で「中止・返還」と表示
+        var rStake = Number(t.stake) || 0;
+        var rLab = t.refundReason || '中止';
+        return '<li class="rb-item rb-refund" data-tid="' + esc(t.id) + '" data-refund="1" data-net="0">' +
+          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
+          '<span class="rb-pl is-zero">±0 PGcoin</span></div>' +
+          '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
+          '<div class="rb-fin"><span class="rb-fin-tx">投資 ' + fmtInt(rStake) + ' → 返還 ' + fmtInt(rStake) + ' PGcoin</span><span class="rb-tag is-refund">' + esc(rLab) + '・返還</span></div>' +
+          '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + esc(rLab) + '（掛け金全額を残高に自動返還）</span>' + rbJumpBtn(t) + '</div></li>';
+      }
       var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
       var stake = Number(t.stake) || 0;
       var payout = Number(t.payout) || 0;
@@ -5158,7 +5341,7 @@ input,select,textarea{font-size:16px !important}
   function refreshTileTimes() {
     var now = jstNow();
     tiles.forEach(function (t) {
-      if (t.classList.contains('is-off') || t.classList.contains('is-done')) return;
+      if (t.classList.contains('is-off') || t.classList.contains('is-done') || t.classList.contains('is-canceled')) return;
       var times = tileTimes(t);
       if (!times || !times.length) return;
       var date = t.getAttribute('data-date') || '';
@@ -5637,9 +5820,12 @@ input,select,textarea{font-size:16px !important}
         var r = d.races[i - 1];
         var isF = (featR === i);
         var res = resFor(d, i);
+        var rfd = res ? null : resRefund(d, i);
         var hit = resHit(d, i, res);
-        var badge = res ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? ic('target') : '済') + '</span>' : '';
-        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定') : '')) + '">' +
+        var badge = res
+          ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? ic('target') : '済') + '</span>'
+          : (rfd ? '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>' : '');
+        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定') : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : ''))) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
           '<span class="r12-no">' + (isF ? badge : '') + i + 'R' + (isF ? '' : badge) + '</span><span class="r12-t">' + esc(r.t) + '</span></button>';
       }
@@ -5715,12 +5901,17 @@ input,select,textarea{font-size:16px !important}
     }
 
     var meetLine = (race.c || '') + (race.d ? ' ' + race.d : '') + ' ・ ' + (d.title || '');
+    // 中止・不成立（返還）のレースはカウントダウンを止め（data-close を付けない）、ヘッダーも中止表示に
+    var cxlHead = resRefund(d, rno);
+    var closeHtml = cxlHead
+      ? '<span class="rc-close is-canceled"><small>' + (cxlHead.status === 'void' ? '不成立（返還）' : '中止（返還）') + '</small><b>' + esc(race.t) + '</b></span>'
+      : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
       '<div class="rc-head-r">' + (feat ? '<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>' : '') +
-      '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span></div></div>' +
+      closeHtml + '</div></div>' +
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +

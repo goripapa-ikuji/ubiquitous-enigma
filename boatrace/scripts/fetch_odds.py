@@ -273,6 +273,17 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=0):
         fetched = 0
         kept = 0
 
+        # results.json に中止・不成立（返還）・確定が載っているレースはオッズを取りに行かない
+        done_entries = {}
+        try:
+            res_path = os.path.join(data_dir, 'results.json')
+            if os.path.exists(res_path):
+                rj = json.load(open(res_path, encoding='utf-8'))
+                if isinstance(rj, dict) and rj.get('date') == date and isinstance(rj.get('venues'), dict):
+                    done_entries = rj['venues']
+        except Exception:  # noqa: BLE001
+            done_entries = {}
+
         feat_keys = set()
         for d in venues:
             jcd = d['_jcd']
@@ -286,6 +297,11 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=0):
             if close is not None and now_mins >= close:
                 kept += 1
                 continue  # 締切済み・確定済み → スキップ（前回の値を保持）
+            rv = done_entries.get(jcd) if isinstance(done_entries, dict) else None
+            re_ = rv.get(str(rno)) if isinstance(rv, dict) else None
+            if isinstance(re_, dict) and (re_.get('status') in ('canceled', 'void') or len(re_.get('o') or []) >= 3):
+                kept += 1
+                continue  # 中止・不成立（返還）または確定済み → 取得しない
             if max_fetch and fetched >= max_fetch:
                 break
             url = ODDS_URL.format(rno=rno, jcd=jcd, hd=hd)
