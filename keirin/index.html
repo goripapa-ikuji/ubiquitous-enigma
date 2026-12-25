@@ -311,7 +311,7 @@ input{font:inherit}
 .bet-chips{margin-top:5px;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
 .bet-chip{position:relative;min-height:44px;border-radius:10px;border:1.5px solid transparent;display:grid;place-items:center;font-family:var(--num);font-size:17px;font-weight:800;padding:0;opacity:.85}
 .bet-chip.is-sel{opacity:1;box-shadow:0 0 0 3px rgba(241,214,138,.85),0 0 12px rgba(212,175,55,.5);border-color:#fff}
-.bet-chip .bc-ck{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#d4af37;color:#241608;display:none;place-items:center;font-size:12px}
+.bet-chip .bc-ck{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#d4af37;color:#241608;display:none;place-items:center}
 .bet-chip.is-sel .bc-ck{display:grid}
 .bet-prev{margin-top:11px;padding:10px;border-radius:12px;border:1px solid var(--hair);background:rgba(21,4,9,.42)}
 .bet-prev-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--gold-pale)}
@@ -992,7 +992,7 @@ input{font:inherit}
         h += '<div class="bet-row"><div class="bet-row-k">' + row[1] + ' <small>' + (betSel[key].length ? betSel[key].length + '車選択中' : '車番をタップ') + '</small></div><div class="bet-chips">' +
           cars.map(function (c) {
             var isSel = betSel[key].indexOf(c) >= 0;
-            return '<button type="button" class="bet-chip c' + c + (isSel ? ' is-sel' : '') + '" data-bet-pick="' + key + '" data-car="' + c + '" aria-pressed="' + isSel + '">' + c + '<span class="bc-ck" aria-hidden="true">✓</span></button>';
+            return '<button type="button" class="bet-chip c' + c + (isSel ? ' is-sel' : '') + '" data-bet-pick="' + key + '" data-car="' + c + '" aria-pressed="' + isSel + '">' + c + '<span class="bc-ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7"/></svg></span></button>';
           }).join('') + '</div></div>';
       });
     } else {
@@ -1000,7 +1000,7 @@ input{font:inherit}
       h += '<div class="bet-row"><div class="bet-row-k">' + (need === 3 ? '3車を選択（1〜3着・順番不問）' : '2車を選択（1・2着・順番不問）') + ' <small>' + betSel.pick.length + ' / ' + need + '車選択中</small></div><div class="bet-chips">' +
         cars.map(function (c) {
           var isSel = betSel.pick.indexOf(c) >= 0;
-          return '<button type="button" class="bet-chip c' + c + (isSel ? ' is-sel' : '') + '" data-bet-pick="pick" data-car="' + c + '" aria-pressed="' + isSel + '">' + c + '<span class="bc-ck" aria-hidden="true">✓</span></button>';
+          return '<button type="button" class="bet-chip c' + c + (isSel ? ' is-sel' : '') + '" data-bet-pick="pick" data-car="' + c + '" aria-pressed="' + isSel + '">' + c + '<span class="bc-ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7"/></svg></span></button>';
         }).join('') + '</div></div>';
     }
 
