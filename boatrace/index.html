@@ -1622,6 +1622,48 @@ input,select,textarea{font-size:16px !important}
 .rk-net.is-minus{color:#FF8A96}
 .rk-empty{padding:12px 10px;text-align:center;font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
 .rk-note{margin-top:8px;font-size:9.5px;line-height:1.6;color:var(--muted)}
+
+/* ---------- カード名義 未登録表示＋金色アウトライン ---------- */
+.vip-holder.is-unset .vip-holder-n,.vip-holder-n.is-unset{color:#FFD766;text-shadow:0 1px 8px rgba(245,200,90,.4)}
+.vip-nick-edit.is-unset{border:2px solid #f7df94;background:linear-gradient(180deg,rgba(96,76,26,.96),rgba(34,27,10,.98));color:#FFF3C4;letter-spacing:.05em;box-shadow:0 0 0 1px rgba(245,215,127,.3),0 0 14px rgba(245,200,90,.45),inset 0 1px 0 rgba(255,245,200,.35);animation:vipNickPulse 1.9s ease-in-out infinite}
+@keyframes vipNickPulse{0%,100%{box-shadow:0 0 0 1px rgba(245,215,127,.3),0 0 10px rgba(245,200,90,.3),inset 0 1px 0 rgba(255,245,200,.35)}50%{box-shadow:0 0 0 1px rgba(245,215,127,.55),0 0 18px rgba(245,200,90,.62),inset 0 1px 0 rgba(255,245,200,.45)}}
+@media (prefers-reduced-motion:reduce){.vip-nick-edit.is-unset{animation:none}}
+.my-head-nick.is-unset,.rk-me-nick.is-unset{color:#FFD766}
+@media (max-width:389.98px){.vip-holder.is-unset .vip-holder-n{font-size:15.5px}.vip-nick-edit.is-unset{padding:0 10px;font-size:12.5px}}
+
+/* ---------- ニックネーム登録ゲートモーダル（黒×ゴールド） ---------- */
+.nk-mask{position:fixed;inset:0;background:rgba(4,6,10,.72);z-index:9996;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.nk-pop{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9997;width:min(440px,calc(100vw - 16px));max-height:86vh;overflow-y:auto;border-radius:16px;padding:13px 14px 12px;color:var(--ink);
+  border:1.5px solid transparent;background:linear-gradient(180deg,rgba(30,27,16,.99),rgba(10,11,16,.995)) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 35%,#f3dc9b 70%,#8a6a1e) border-box;
+  box-shadow:0 18px 50px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)}
+@media (min-width:640px){.nk-pop{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:88vh}}
+.nk-head{display:flex;align-items:center;gap:8px}
+.nk-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;flex-shrink:0;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#CDA637);box-shadow:0 0 12px rgba(212,175,55,.4)}
+.nk-badge .ic{width:17px;height:17px}
+.nk-head-t{min-width:0}
+.nk-kicker{display:block;font-family:var(--num);font-size:9px;letter-spacing:.16em;color:var(--gold-hi);line-height:1.3}
+.nk-title{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.35}
+.nk-x{margin-left:auto;flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--gold-pale);background:rgba(255,255,255,.05);cursor:pointer}
+.nk-x .ic{width:14px;height:14px;display:block}
+.nk-lead{margin-top:9px;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.nk-lead b{color:var(--gold-pale);font-weight:700}
+.nk-pend{margin-top:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(245,215,127,.1),rgba(0,0,0,.2));font-family:var(--num);font-size:11.5px;font-weight:700;line-height:1.5;color:#FFE9A8}
+.nk-form{margin-top:9px}
+.nk-lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;color:#D8C08A;line-height:1.4}
+.nk-in{display:block;width:100%;height:46px;margin-top:5px;padding:0 12px;border-radius:11px;border:1.5px solid rgba(218,180,82,.65);background:rgba(10,11,16,.9);color:#FAF5E4;font-size:16px !important;font-weight:700;letter-spacing:.02em;line-height:1.2;box-shadow:inset 0 1px 0 rgba(255,235,170,.08),0 2px 10px rgba(0,0,0,.35);outline:none}
+.nk-in::placeholder{color:#7d7a70;font-weight:500}
+.nk-in:focus{border-color:#f5d77f;box-shadow:0 0 0 2px rgba(245,215,127,.22),inset 0 1px 0 rgba(255,235,170,.12)}
+.nk-msg{min-height:16px;margin-top:4px;font-size:11px;line-height:1.45;color:var(--muted)}
+.nk-msg.is-err{color:#FF9AA5}
+.nk-msg.is-ok{color:#9FE3C0}
+.nk-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:6px;border-radius:12px;border:1px solid transparent;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 34%,#CDA637 68%,#EFD078 100%);color:#171204;font-size:14px;font-weight:800;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 18px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.65);-webkit-tap-highlight-color:transparent}
+.nk-go:active{transform:scale(.985)}
+.nk-go:disabled{opacity:.55;filter:saturate(.5);cursor:default}
+.nk-go-arrow{font-family:var(--num);font-size:15px;line-height:1}
+.nk-cancel{display:block;width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.nk-note{margin-top:8px;font-size:9.5px;line-height:1.5;color:var(--muted)}
+html.nk-lock,html.nk-lock body{overflow:hidden}
+@media (max-width:389.98px){.nk-title{font-size:15.5px}.nk-lead{font-size:11.5px}}
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -2147,9 +2189,9 @@ input,select,textarea{font-size:16px !important}
     <div class="vip-cno"><span class="vip-k">カード番号</span><span class="vip-cno-v">PGX 2026 •••• 1000</span></div>
   </div>
   <div class="vip-guidebox">
-    <div class="vip-holder">
-      <span class="vip-holder-l"><span class="vip-k">カード名義</span><b class="vip-holder-n" id="vip-holder-name">名無しのVIP</b></span>
-      <button type="button" class="vip-nick-edit" id="vip-nick-edit" aria-expanded="false" aria-controls="vip-nick-form">名前を変更</button>
+    <div class="vip-holder is-unset">
+      <span class="vip-holder-l"><span class="vip-k">カード名義</span><b class="vip-holder-n is-unset" id="vip-holder-name">未設定（要登録）</b></span>
+      <button type="button" class="vip-nick-edit is-unset" id="vip-nick-edit" aria-expanded="false" aria-controls="vip-nick-form">名前を登録</button>
     </div>
     <form class="vip-nick-form" id="vip-nick-form" autocomplete="off" novalidate hidden>
       <div class="rk-nick-row">
@@ -2163,7 +2205,7 @@ input,select,textarea{font-size:16px !important}
     <div class="vp-head"><span class="vp-title">PLATINUM VIP PEGASUS CARD</span><span class="vp-rank" id="vp-rank">WEEKLY RANK #1</span></div>
     <div class="vp-row">
       <span class="vp-gain-k">今週の獲得</span><b class="vp-gain" id="vp-gain">+0</b><small class="vp-gain-u">PGcoin</small>
-      <span class="vp-holder-k">カード名義</span><b class="vp-holder-v" id="vp-holder">名無しのVIP</b>
+      <span class="vp-holder-k">カード名義</span><b class="vp-holder-v is-unset" id="vp-holder">未設定（要登録）</b>
     </div>
     <a class="vip-plat-share" id="vip-plat-share" href="https://twitter.com/intent/tweet?text=%E7%AB%B6%E8%89%87%E3%83%9A%E3%82%AC%E3%82%B5%E3%82%B9" target="_blank" rel="noopener noreferrer"><span class="vip-xg" aria-hidden="true">𝕏</span> プラチナVIP戦績をシェア</a>
   </div>
@@ -3063,7 +3105,7 @@ input,select,textarea{font-size:16px !important}
     <!-- ---------- サブピル: マイ戦績 ---------- -->
     <div class="rk-view" id="rank-view-my">
       <section class="my-card" aria-label="マイ戦績サマリー">
-        <p class="my-head"><span class="my-head-k">MY RECORD</span><span class="my-head-nick" id="my-nick">名無しのVIP</span></p>
+        <p class="my-head"><span class="my-head-k">MY RECORD</span><span class="my-head-nick is-unset" id="my-nick">未設定（要登録）</span></p>
         <dl class="vip-stats my-stats">
           <div class="vip-stat"><dt>今日の収支</dt><dd id="pg-today">±0<small>PGcoin</small></dd></div>
           <div class="vip-stat"><dt>累計的中率</dt><dd id="pg-hitrate">—</dd></div>
@@ -3099,7 +3141,7 @@ input,select,textarea{font-size:16px !important}
       <div class="rk-me-top">
         <div class="rk-me-cell rk-me-pos-wrap"><span class="rk-k">現在の順位</span><b class="rk-me-pos" id="rank-me-pos">—</b></div>
         <div class="rk-me-cell rk-me-net-wrap"><span class="rk-k">今週の獲得</span><b class="rk-me-net" id="rank-me-net">±0<small>PGcoin</small></b></div>
-        <div class="rk-me-cell rk-me-nick-wrap"><span class="rk-k">カード名義</span><b class="rk-me-nick" id="rank-me-nick">名無しのVIP</b></div>
+        <div class="rk-me-cell rk-me-nick-wrap"><span class="rk-k">カード名義</span><b class="rk-me-nick is-unset" id="rank-me-nick">未設定（要登録）</b></div>
       </div>
       <p class="rk-me-state" id="rank-me-state"></p>
       <form class="rk-nick-form" id="rank-nick-form" autocomplete="off" novalidate>
@@ -3188,6 +3230,29 @@ input,select,textarea{font-size:16px !important}
   </div>
   <p class="gl-def" id="gl-def"></p>
   <p class="gl-foot">※用語の横の ? や点線の下線をタップすると、ここで1行解説が出ます。</p>
+</div>
+
+
+<div class="nk-mask" id="nick-gate-mask" hidden></div>
+<div class="nk-pop" id="nick-gate" role="dialog" aria-modal="true" aria-labelledby="nick-gate-title" hidden>
+  <div class="nk-head">
+    <span class="nk-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span>
+    <div class="nk-head-t">
+      <span class="nk-kicker">VIP PEGASUS CARD</span>
+      <h3 class="nk-title" id="nick-gate-title">カード名義を登録して発券</h3>
+    </div>
+    <button type="button" class="nk-x" id="nick-gate-close" aria-label="ニックネーム登録を閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+  </div>
+  <p class="nk-lead">バーチャルベット（仮想舟券）の発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。</p>
+  <p class="nk-pend" id="nick-gate-pend" hidden></p>
+  <form class="nk-form" id="nick-gate-form" autocomplete="off" novalidate>
+    <label class="nk-lbl" for="nick-gate-input">ニックネーム（1〜12文字・同じ名前は使えません）</label>
+    <input type="text" class="nk-in" id="nick-gate-input" name="nickname" maxlength="12" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="nick-gate-msg">
+    <p class="nk-msg" id="nick-gate-msg" role="status" aria-live="polite"></p>
+    <button type="submit" class="nk-go" id="nick-gate-submit"><span class="nk-go-tx">登録してバーチャルベットする</span><span class="nk-go-arrow" aria-hidden="true">→</span></button>
+    <button type="button" class="nk-cancel" id="nick-gate-cancel">キャンセル（ベットしない）</button>
+  </form>
+  <p class="nk-note">※登録したカード名義はVIPカードと週間ランキングに表示されます。あとからVIPカードの「名前を変更」で変更できます。</p>
 </div>
 
 <script type="application/json" id="pg-score-json">{"03-1":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.74・外枠5号B1 5.70"},"03-2":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.32・2号A1 6.23"},"03-3":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率5.07・3号A1 6.93"},"03-4":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.97・3号A1 6.91"},"03-5":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.78・2号A1 6.79"},"03-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.70・3号A1 6.70"},"03-7":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率2.99・3号A1 6.86"},"03-8":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.50・3号A2 6.34"},"03-9":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率47%"},"03-10":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.60・2号B2 5.01"},"03-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率6.23・2号B1 4.78"},"03-12":{"s":77,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率82.4%"},"06-1":{"s":38,"lv":"波乱","cls":"haran","w":"1号勝率3.80・外枠5号B1 5.23"},"06-2":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.91・3号A1 6.71"},"06-3":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.67・外枠4号A2 5.07"},"06-4":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率5.75・2号B1 5.77"},"06-5":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率4.67・外枠6号A1 6.58"},"06-6":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率54.6%"},"06-7":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率54.6%"},"06-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率5.07・外枠4号B1 5.77"},"06-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.38・外枠4号A2 6.07"},"06-10":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率4.36・外枠6号A1 6.12"},"06-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.36・外枠5号A1 6.71"},"06-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率75%"},"07-1":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率61.8%"},"07-2":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率3.97・2号A2 5.27"},"07-3":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率61.8%"},"07-4":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-5":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率4.93・外枠5号A2 5.97"},"07-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.12・外枠4号A1 7.55"},"07-7":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.8%"},"07-9":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.8%"},"07-10":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.22・1C1着率61.8%"},"07-12":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率61.8%"},"08-1":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.7%"},"08-2":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率61.7%"},"08-3":{"s":65,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率61.7%"},"08-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率5.12・外枠4号A1 7.20"},"08-5":{"s":9,"lv":"波乱","cls":"haran","w":"1号勝率2.04・2号A1 6.94"},"08-6":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-7":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.08・外枠5号A1 6.37"},"08-8":{"s":30,"lv":"波乱","cls":"haran","w":"1号勝率3.60・外枠5号A1 6.78"},"08-9":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-10":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.7%"},"08-11":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.7%"},"08-12":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率69.6%"},"09-1":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-2":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.6%"},"09-3":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 6.32"},"09-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率3.97・外枠4号A1 6.48"},"09-5":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-6":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・外枠4号A1 7.68"},"09-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.40・外枠4号A2 5.96"},"09-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-9":{"s":53,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.99"},"09-10":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.84・外枠5号A1 6.71"},"09-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率83.3%"},"10-1":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率53%"},"10-2":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.12・1C1着率53%"},"10-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率53%"},"10-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率53%"},"10-5":{"s":35,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 6.25"},"10-6":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率3.21・2号A1 7.06"},"10-7":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.06・外枠6号A2 5.61"},"10-8":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.44・3号A1 7.10"},"10-9":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.46・外枠5号A1 7.20"},"10-10":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率3.73・外枠4号A1 6.49"},"10-11":{"s":11,"lv":"波乱","cls":"haran","w":"1号勝率4.09・2号A1 6.25"},"10-12":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率88.5%"},"11-1":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-2":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-3":{"s":70,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-4":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-6":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-7":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-9":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率3.84・外枠4号A2 6.07"},"11-10":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.3%"},"11-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.43・2号A1 6.63"},"11-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率83.3%"},"13-1":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.54・3号A1 7.39"},"13-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.20・外枠6号A1 6.86"},"13-3":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"13-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率4.71・外枠5号A1 6.67"},"13-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.6%"},"13-6":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率58.6%"},"13-7":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.76・外枠4号A1 7.84"},"13-8":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率58.6%"},"13-9":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率4.29・外枠4号A1 7.39"},"13-10":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.43・3号A1 6.86"},"13-11":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.90・2号A1 6.67"},"13-12":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"15-1":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率3.59・外枠6号B1 4.93"},"15-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.39・3号A1 5.99"},"15-3":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率4.10・3号A1 7.05"},"15-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率5.67・外枠4号A1 7.15"},"15-5":{"s":28,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 7.23"},"15-6":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.05・外枠5号A1 6.63"},"15-7":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.72・3号A1 7.14"},"15-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-9":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.03・2号A1 7.15"},"15-10":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.88・外枠4号A1 6.72"},"15-12":{"s":92,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率86.7%"},"17-1":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率60.2%"},"17-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率60.2%"},"17-3":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.68・2号A1 6.72"},"17-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.30・外枠5号A1 7.41"},"17-5":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率60.2%"},"17-6":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.2%"},"17-7":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率60.2%"},"17-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.2%"},"17-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.23・2号A2 6.14"},"17-10":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 5.98"},"17-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率60.2%"},"17-12":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.94・2号A1 7.41"},"18-1":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率59.5%"},"18-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.5%"},"18-3":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-4":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-5":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.05・3号A2 6.68"},"18-6":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.27・外枠6号A1 6.10"},"18-7":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率3.55・3号A1 6.24"},"18-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・2号A2 5.90"},"18-9":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率3.84・外枠5号B1 5.05"},"18-10":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 6.26"},"18-11":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.60・外枠6号A2 6.68"},"18-12":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"19-1":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.75・外枠5号A1 7.06"},"19-3":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.31・3号A1 6.08"},"19-4":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.83・2号A2 5.72"},"19-7":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率63.9%"},"19-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率63.9%"},"19-10":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-11":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-12":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率6.42・3号A1 7.24"},"22-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.7%"},"22-2":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.29・外枠5号A2 6.09"},"22-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率5.45・3号A1 6.67"},"22-4":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.58・2号A2 6.07"},"22-5":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率3.49・外枠5号A2 6.15"},"22-6":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率3.89・外枠6号A1 7.16"},"22-7":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.55・外枠6号A1 6.65"},"22-8":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率59.7%"},"22-9":{"s":66,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-10":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率59.7%"},"22-11":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-12":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率75%"},"23-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.4%"},"23-2":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.4%"},"23-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.88"},"23-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.91・2号A1 6.38"},"23-5":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率6.00・2号A1 6.55"},"23-6":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.37・外枠4号A1 6.98"},"23-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.21・3号A2 6.80"},"23-8":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率4.97・2号B1 4.93"},"23-9":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 5.88"},"23-10":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.88・外枠4号A1 6.38"},"23-11":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.57・3号A1 6.98"},"23-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率80%"},"24-1":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率65.3%"},"24-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.00・外枠4号A1 6.54"},"24-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率65.3%"},"24-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率65.3%"},"24-5":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率4.73・外枠5号A1 7.02"},"24-6":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-7":{"s":81,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率65.3%"},"24-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率65.3%"},"24-10":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率65.3%"},"24-11":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"},"24-12":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"}}</script>
@@ -4497,7 +4562,37 @@ input,select,textarea{font-size:16px !important}
     pgSave();
     return tk;
   }
+  // ニックネーム未登録なら発券前に登録モーダルを開く。登録完了後、この関数をそのまま自動続行する。
   function pgPlace(go) {
+    if (!rankNickIsSet()) {
+      var panel0 = go.closest ? go.closest('.airbet') : null;
+      if (!panel0 || panel0.classList.contains('is-locked')) return;
+      var jcd0 = panel0.getAttribute('data-jcd');
+      var rno0 = parseInt(panel0.getAttribute('data-rno'), 10) || 0;
+      var d0 = cache[jcd0];
+      if (!d0) return;
+      var race0 = d0.races[rno0 - 1];
+      if (!race0) return;
+      if (pgRaceState(d0, rno0, race0) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+      var st0 = pgFormState(jcd0 + '-' + rno0);
+      var kind0 = go.getAttribute('data-pg-act');
+      var detail0;
+      if (kind0 === 'quick') {
+        var feat0 = (d0.feat && d0.feat.r === rno0) ? d0.feat : null;
+        var n0 = feat0 ? ((feat0.tickets || []).length + (feat0.ana || []).length) : 0;
+        detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ 厳選5点 ' + n0 + '点 × 各 ' + fmtInt(st0.quick) + ' ＝ 合計 ' + fmtInt(n0 * st0.quick) + ' PGcoin';
+      } else {
+        var combos0 = pgCombos(st0);
+        if (!combos0.length) { showToast('1着・2着・3着を選んでください'); return; }
+        var amt0 = pgClampAmt(st0.amt);
+        detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ フォーメーション ' + combos0.length + '点 × 各 ' + fmtInt(amt0) + ' ＝ 合計 ' + fmtInt(combos0.length * amt0) + ' PGcoin';
+      }
+      pgNickGateOpen({ detail: detail0, returnEl: go, proceed: function () { pgPlaceExec(go); } });
+      return;
+    }
+    pgPlaceExec(go);
+  }
+  function pgPlaceExec(go) {
     var panel = go.closest('.airbet');
     if (!panel || panel.classList.contains('is-locked')) return;
     var jcd = panel.getAttribute('data-jcd');
@@ -4637,7 +4732,28 @@ input,select,textarea{font-size:16px !important}
     st.chal = (v === 'all') ? 'all' : (parseInt(v, 10) || 1000);
     pgChalSync(bar);
   }
+  // ニックネーム未登録なら発券前に登録モーダルを開く。登録完了後、この関数をそのまま自動続行する。
   function pgChalPlace(go) {
+    var bar0 = go.closest ? go.closest('.chbar') : null;
+    if (!bar0 || bar0.classList.contains('is-locked')) return;
+    if (!rankNickIsSet()) {
+      var jcd0 = bar0.getAttribute('data-jcd');
+      var rno0 = parseInt(bar0.getAttribute('data-rno'), 10) || 0;
+      var d0 = cache[jcd0];
+      if (!d0) return;
+      var race0 = d0.races[rno0 - 1];
+      if (!race0) return;
+      if (pgRaceState(d0, rno0, race0) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+      var st0 = pgFormState(jcd0 + '-' + rno0);
+      var c0 = pgChalCalc(d0, rno0, st0);
+      if (!c0.ok) { showToast('残高が足りません'); return; }
+      var detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ 無料予想でチャレンジ ' + c0.n + '点 × 各 ' + fmtInt(c0.per) + ' ＝ 合計 ' + fmtInt(c0.total) + ' PGcoin';
+      pgNickGateOpen({ detail: detail0, returnEl: go, proceed: function () { pgChalPlaceExec(go); } });
+      return;
+    }
+    pgChalPlaceExec(go);
+  }
+  function pgChalPlaceExec(go) {
     var bar = go.closest ? go.closest('.chbar') : null;
     if (!bar || bar.classList.contains('is-locked')) return;
     var jcd = bar.getAttribute('data-jcd');
@@ -4751,6 +4867,7 @@ input,select,textarea{font-size:16px !important}
   var RK_NICK_KEY = 'pegasus_rank_nick_v1';
   var RK_API = './api/ranking';
   var RK_DEFAULT_NICK = '名無しのVIP';
+  var RK_UNSET_LABEL = '未設定（要登録）';
   var RK_SITE = 'https://mansyu.boat-vip.workers.dev/';
   // API 未接続（ローカルプレビュー）時だけ使うサンプル。実ユーザーのデータではありません。
   var RK_SAMPLE = [
@@ -4780,6 +4897,17 @@ input,select,textarea{font-size:16px !important}
     return c;
   }
   function rankNick() { var n = ''; try { n = localStorage.getItem(RK_NICK_KEY) || ''; } catch (e) {} return n; }
+  // 本人が自分でニックネームを登録した状態か（未設定・旧デフォルト「名無しのVIP」のままは未登録扱い）
+  function rankNickIsSet(n) {
+    var v = (n === undefined) ? rankNick() : n;
+    v = v != null ? String(v).trim() : '';
+    return !!v && v.toLowerCase() !== RK_DEFAULT_NICK.toLowerCase();
+  }
+  function rankNickLabel(n) {
+    var v = (n === undefined) ? rankNick() : n;
+    v = v != null ? String(v).trim() : '';
+    return rankNickIsSet(v) ? v : RK_UNSET_LABEL;
+  }
   function rankSaveNick(n) {
     try { if (n) localStorage.setItem(RK_NICK_KEY, n); else localStorage.removeItem(RK_NICK_KEY); } catch (e) {}
   }
@@ -4866,7 +4994,7 @@ input,select,textarea{font-size:16px !important}
       : '先週の週間ランキング TOP10入賞（#' + top.rank + '）';
     return '【競艇ペガサス｜PLATINUM VIP PEGASUS CARD】\n' + rankLine + '\n' +
       '今週の獲得 ' + pgSigned(pgWeeklyNet()) + ' PGcoin\n' +
-      'カード名義: ' + rankDisplayNick(rankNick()) + '\n' +
+      'カード名義: ' + rankNickLabel(rankNick()) + '\n' +
       '#競艇ペガサス #プラチナVIP\n' + RK_SITE;
   }
   function rankPlatShareUrl(top) {
@@ -4881,10 +5009,23 @@ input,select,textarea{font-size:16px !important}
     if (kick) kick.textContent = on ? 'PLATINUM VIP PEGASUS CARD' : 'VIP PEGASUS CARD';
     var plaque = document.getElementById('vip-platinum');
     if (plaque) { if (on) plaque.removeAttribute('hidden'); else plaque.setAttribute('hidden', ''); }
+    var nickSet = rankNickIsSet();
+    var nickNow = rankNick();
     var hn = document.getElementById('vip-holder-name');
-    if (hn) hn.textContent = rankDisplayNick(rankNick());
+    if (hn) {
+      hn.textContent = nickSet ? nickNow : RK_UNSET_LABEL;
+      hn.classList.toggle('is-unset', !nickSet);
+      var hb = hn.closest ? hn.closest('.vip-holder') : null;
+      if (hb) hb.classList.toggle('is-unset', !nickSet);
+    }
+    var eb = document.getElementById('vip-nick-edit');
+    if (eb) {
+      eb.textContent = nickSet ? '名前を変更' : '名前を登録';
+      eb.classList.toggle('is-unset', !nickSet);
+      eb.setAttribute('aria-label', nickSet ? 'カード名義（ニックネーム）を変更' : 'カード名義（ニックネーム）を登録（未登録）');
+    }
     var mn = document.getElementById('my-nick');
-    if (mn) mn.textContent = rankDisplayNick(rankNick());
+    if (mn) { mn.textContent = nickSet ? nickNow : RK_UNSET_LABEL; mn.classList.toggle('is-unset', !nickSet); }
     var mps = document.getElementById('my-plat-share');
     if (mps) {
       if (on) { mps.removeAttribute('hidden'); mps.href = rankPlatShareUrl(top); }
@@ -4896,7 +5037,7 @@ input,select,textarea{font-size:16px !important}
       var g = document.getElementById('vp-gain');
       if (g) g.textContent = pgSigned(pgWeeklyNet());
       var h = document.getElementById('vp-holder');
-      if (h) h.textContent = rankDisplayNick(rankNick());
+      if (h) h.textContent = rankNickIsSet() ? rankNick() : RK_UNSET_LABEL;
       var sh = document.getElementById('vip-plat-share');
       if (sh) sh.href = rankPlatShareUrl(top);
     }
@@ -4937,7 +5078,7 @@ input,select,textarea{font-size:16px !important}
       var badge = r <= 3
         ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
         : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
-      var nm = esc(rankDisplayNick(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
+      var nm = esc(rankNickLabel(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
       var net = Number(e.weeklyNet) || 0;
       var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
       return '<li class="' + cls + '" data-rank="' + r + '">' + badge +
@@ -4970,7 +5111,7 @@ input,select,textarea{font-size:16px !important}
       netEl.className = 'rk-me-net' + (nv > 0 ? ' is-plus' : (nv < 0 ? ' is-minus' : ''));
     }
     var mkEl = document.getElementById('rank-me-nick');
-    if (mkEl) mkEl.textContent = rankDisplayNick(nick);
+    if (mkEl) { mkEl.textContent = rankNickLabel(nick); mkEl.classList.toggle('is-unset', !rankNickIsSet(nick)); }
     var stEl = document.getElementById('rank-me-state');
     if (stEl) stEl.textContent = rankMeState();
     var notice = document.getElementById('rank-notice');
@@ -5115,43 +5256,129 @@ input,select,textarea{font-size:16px !important}
     if (v.toLowerCase() === RK_DEFAULT_NICK.toLowerCase()) return { ok: false, msg: 'その名前は使えません。別の名前にしてください' };
     return { ok: true, value: v };
   }
-  function rankSaveNickname(raw, msgId) {
-    var chk = rankValidateNick(raw);
-    if (!chk.ok) { rankSetMsg(msgId, chk.msg, 'err'); return; }
-    var oldNick = RANK.savedNick || '';
-    var cid = rankCid();
-    rankSaveNick(chk.value);
-    if (RANK.source === 'preview' || !RANK.available) {
-      if (RANK.source === 'preview') rankBuildPreview();
-      RANK.savedNick = chk.value;
-      rankRenderAll();
-      rankSetMsg(msgId, 'ニックネームを保存しました（' + chk.value + '）', 'ok');
-      return;
-    }
-    rankSetMsg(msgId, '保存中…', '');
-    rankRenderAll();
-    rankPost(true).then(function (res) {
-      if (res && res.ok) {
+  // ニックネーム登録（Promise<{ok:true,value}|{ok:false,msg,error}>）。
+  // 既存の /api/ranking（重複チェック）と同じ検証を通し、VIPカード・ランキング双方へ即反映する。
+  function rankRegisterNickname(raw) {
+    return new Promise(function (resolve) {
+      var chk = rankValidateNick(raw);
+      if (!chk.ok) { resolve({ ok: false, msg: chk.msg, error: 'invalid_nickname' }); return; }
+      var oldNick = RANK.savedNick || '';
+      rankSaveNick(chk.value);
+      if (RANK.source === 'preview' || !RANK.available || !RANK.ready) {
+        if (RANK.source === 'preview') rankBuildPreview();
         RANK.savedNick = chk.value;
-        rankSetMsg(msgId, 'ニックネームを保存しました（' + chk.value + '）', 'ok');
-        var f = document.getElementById('vip-nick-form');
-        if (f && msgId === 'vip-nick-msg') f.setAttribute('hidden', '');
-        var eb = document.getElementById('vip-nick-edit');
-        if (eb) eb.setAttribute('aria-expanded', 'false');
-      } else if (res && res.error === 'duplicate_nickname') {
+        rankRenderAll();
+        resolve({ ok: true, value: chk.value });
+        return;
+      }
+      rankRenderAll();
+      rankPost(true).then(function (res) {
+        if (res && res.ok) {
+          RANK.savedNick = chk.value;
+          rankRenderAll();
+          resolve({ ok: true, value: chk.value });
+          return;
+        }
+        // 重複（409）・拒否・通信失敗はローカル保存を元に戻す（未登録の人は未登録のまま）
         rankSaveNick(oldNick);
         RANK.lastSig = '';
         var i1 = document.getElementById('rank-nick-input'); if (i1) i1.value = oldNick;
         var i2 = document.getElementById('vip-nick-input'); if (i2) i2.value = oldNick;
-        rankSetMsg(msgId, rankNickErrorMsg('duplicate_nickname'), 'err');
         rankRenderAll();
+        var err = res && res.error;
+        var msg = rankNickErrorMsg(err) || (res && res.message) || '保存に失敗しました。時間をおいてお試しください';
+        resolve({ ok: false, msg: msg, error: err || '' });
+      });
+    });
+  }
+  function rankSaveNickname(raw, msgId) {
+    var chk = rankValidateNick(raw);
+    if (!chk.ok) { rankSetMsg(msgId, chk.msg, 'err'); return; }
+    rankSetMsg(msgId, '保存中…', '');
+    rankRegisterNickname(chk.value).then(function (res) {
+      if (res.ok) {
+        rankSetMsg(msgId, 'ニックネームを保存しました（' + res.value + '）', 'ok');
+        var f = document.getElementById('vip-nick-form');
+        if (f && msgId === 'vip-nick-msg') f.setAttribute('hidden', '');
+        var eb = document.getElementById('vip-nick-edit');
+        if (eb) eb.setAttribute('aria-expanded', 'false');
       } else {
-        rankSaveNick(oldNick);
-        var i3 = document.getElementById('rank-nick-input'); if (i3) i3.value = oldNick;
-        var i4 = document.getElementById('vip-nick-input'); if (i4) i4.value = oldNick;
-        rankSetMsg(msgId, (res && res.message) || '保存に失敗しました。時間をおいてお試しください', 'err');
-        rankRenderAll();
+        rankSetMsg(msgId, res.msg || '保存に失敗しました。時間をおいてお試しください', 'err');
       }
+    });
+  }
+
+  // ---------------------------------------------------------------- バーチャルベット時のニックネーム登録ゲート
+  // 未登録のまま「バーチャルベットする」「厳選5点をバーチャルベットする」「無料予想でチャレンジ！」を押した時、
+  // 発券前に黒×ゴールドの登録モーダルを開き、登録完了後に押したベット操作をそのまま自動続行する。
+  var pgNickGate = { proceed: null, returnEl: null, busy: false };
+  function pgNickGateMsg(text, kind) {
+    var el = document.getElementById('nick-gate-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'nk-msg' + (kind ? ' is-' + kind : '');
+  }
+  function pgNickGateBusy(on) {
+    pgNickGate.busy = !!on;
+    var btn = document.getElementById('nick-gate-submit');
+    if (!btn) return;
+    btn.disabled = !!on;
+    var tx = btn.querySelector('.nk-go-tx');
+    if (tx) tx.textContent = on ? '登録中…' : '登録してバーチャルベットする';
+  }
+  function pgNickGateOpen(opts) {
+    var pop = document.getElementById('nick-gate');
+    if (!pop) { if (opts && opts.proceed) opts.proceed(); return; }
+    pgNickGate.proceed = (opts && opts.proceed) || null;
+    pgNickGate.returnEl = (opts && opts.returnEl) || document.activeElement;
+    var pend = document.getElementById('nick-gate-pend');
+    if (pend) {
+      if (opts && opts.detail) { pend.textContent = opts.detail; pend.removeAttribute('hidden'); }
+      else { pend.textContent = ''; pend.setAttribute('hidden', ''); }
+    }
+    var inp = document.getElementById('nick-gate-input');
+    if (inp) inp.value = '';
+    pgNickGateMsg('', '');
+    pgNickGateBusy(false);
+    var mask = document.getElementById('nick-gate-mask');
+    pop.removeAttribute('hidden');
+    if (mask) mask.removeAttribute('hidden');
+    try { document.documentElement.classList.add('nk-lock'); } catch (e) {}
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }
+  }
+  function pgNickGateHide() {
+    var pop = document.getElementById('nick-gate');
+    var mask = document.getElementById('nick-gate-mask');
+    if (pop) pop.setAttribute('hidden', '');
+    if (mask) mask.setAttribute('hidden', '');
+    try { document.documentElement.classList.remove('nk-lock'); } catch (e) {}
+  }
+  function pgNickGateClose() {
+    var pop = document.getElementById('nick-gate');
+    if (!pop || pop.hasAttribute('hidden')) return;
+    pgNickGateHide();
+    var ret = pgNickGate.returnEl;
+    pgNickGate.proceed = null; pgNickGate.returnEl = null;
+    pgNickGateBusy(false);
+    if (ret && ret.focus) { try { ret.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function pgNickGateSubmit(e) {
+    if (e) e.preventDefault();
+    if (pgNickGate.busy) return;
+    var inp = document.getElementById('nick-gate-input');
+    var chk = rankValidateNick(inp ? inp.value : '');
+    if (!chk.ok) { pgNickGateMsg(chk.msg, 'err'); if (inp) { try { inp.focus(); } catch (er) {} } return; }
+    pgNickGateBusy(true);
+    pgNickGateMsg('登録中…', '');
+    rankRegisterNickname(chk.value).then(function (res) {
+      pgNickGateBusy(false);
+      if (!res.ok) { pgNickGateMsg(res.msg || '保存に失敗しました。時間をおいてお試しください', 'err'); return; }
+      var proceed = pgNickGate.proceed;
+      pgNickGate.proceed = null; pgNickGate.returnEl = null;
+      pgNickGateHide();
+      pgNickGateMsg('', '');
+      showToast('カード名義「' + res.value + '」で登録しました');
+      if (proceed) proceed();
     });
   }
 
@@ -6106,6 +6333,8 @@ input,select,textarea{font-size:16px !important}
     if (e.target.id === 'gl-mask') { glossClose(); return; }
     if (e.target.closest && e.target.closest('#vip-guide-close')) { vipGuideClose(); return; }
     if (e.target.id === 'vip-guide-mask') { vipGuideClose(); return; }
+    if (e.target.closest && (e.target.closest('#nick-gate-close') || e.target.closest('#nick-gate-cancel'))) { pgNickGateClose(); return; }
+    if (e.target.id === 'nick-gate-mask') { pgNickGateClose(); return; }
     if (e.target.closest && e.target.closest('#vip-nick-edit')) {
       var vnf = document.getElementById('vip-nick-form');
       var vnb = document.getElementById('vip-nick-edit');
@@ -6267,7 +6496,7 @@ input,select,textarea{font-size:16px !important}
     if (goTk) { rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { glossClose(); vipGuideClose(); }
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { glossClose(); vipGuideClose(); pgNickGateClose(); }
   });
 
   // 予算の自由入力（入力中は数字だけ反映し、確定（change）で100円単位に丸める）
@@ -6367,6 +6596,8 @@ input,select,textarea{font-size:16px !important}
       e.preventDefault();
       var i2 = document.getElementById('vip-nick-input');
       rankSaveNickname(i2 ? i2.value : '', 'vip-nick-msg');
+    } else if (f.id === 'nick-gate-form') {
+      pgNickGateSubmit(e);
     }
   });
   document.addEventListener('input', function (e) {
@@ -6374,6 +6605,7 @@ input,select,textarea{font-size:16px !important}
     if (!t || !t.id) return;
     if (t.id === 'rank-nick-input') rankSetMsg('rank-nick-msg', '', '');
     else if (t.id === 'vip-nick-input') rankSetMsg('vip-nick-msg', '', '');
+    else if (t.id === 'nick-gate-input') pgNickGateMsg('', '');
   });
 
   rankInit();
