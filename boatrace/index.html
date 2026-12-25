@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090B10">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
@@ -1188,7 +1188,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
 }
 
 /* ---------- ② 今日の狙い目ピックアップ（堅い3選／荒れ3選） ---------- */
-.pickpanel{position:relative;margin-top:8px;border-radius:14px;border:1px solid var(--line);padding:9px 8px 8px;background:linear-gradient(180deg,rgba(28,25,15,.82),rgba(11,13,20,.97));box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.pickpanel{position:relative;margin-top:4px;border-radius:14px;border:1px solid var(--line);padding:9px 8px 8px;background:linear-gradient(180deg,rgba(28,25,15,.82),rgba(11,13,20,.97));box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
 .pickpanel::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.7),transparent)}
 .pk-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
 .pk-title{display:inline-flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:13.5px;letter-spacing:.05em;color:var(--gold-pale);line-height:1.35}
@@ -1278,6 +1278,24 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
 /* ---------- ① シミュレーターの用語リンク ---------- */
 .sim-terms{display:flex;align-items:center;flex-wrap:wrap;gap:1px 8px;margin-top:3px;font-size:9.5px;color:var(--muted);line-height:1.5}
 .sim-terms-k{font-size:8.5px;letter-spacing:.1em;color:var(--muted-2);border:1px solid var(--hair);border-radius:999px;padding:0 5px;line-height:1.5}
+
+/* ---------- iPhone Safari: 入力欄タップ時の自動ズーム・ダブルタップ拡大を抑止 ---------- */
+html,body,button,a,input,select,textarea,[role="button"],.ab-btn,.ab-all{touch-action:manipulation}
+input,select,textarea{font-size:16px !important}
+.ab-amt-in{width:80px;height:34px;font-size:16px !important;line-height:1.2}
+.sim-bin{width:84px;height:34px;font-size:16px !important;line-height:1.2}
+@media (max-width:389.98px){
+  .ab-amt-in{width:76px}
+  .sim-bin{width:80px}
+}
+
+/* ---------- エア投票タブ: シャンパンゴールド極細ボーダー＋微かな金箔光沢（アクティブは黒×金立体） ---------- */
+.sbtn[data-tab="air"]{position:relative;border:1px solid rgba(245,215,127,.78);background:linear-gradient(180deg,rgba(66,54,23,.94) 0%,rgba(30,25,12,.96) 48%,rgba(14,13,10,.97) 100%);color:#FFE9A8;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(212,175,55,.2),0 2px 8px rgba(0,0,0,.35)}
+.sbtn[data-tab="air"]::after{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,238,170,.22),rgba(255,238,170,0));pointer-events:none}
+.sbtn[data-tab="air"] .ic{width:1.18em;height:1.18em;color:#FFD766;filter:drop-shadow(0 0 3px rgba(245,215,127,.55));flex-shrink:0}
+.sbtn[data-tab="air"].is-active{color:#FFF3C4;border-color:#FFE08A;background:linear-gradient(180deg,#4a3d18 0%,#1c1608 44%,#080704 100%);box-shadow:0 0 0 1px rgba(255,224,138,.95),0 0 14px rgba(245,200,90,.55),inset 0 1px 0 rgba(255,240,184,.65),inset 0 -1px 0 rgba(212,175,55,.35);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.sbtn[data-tab="air"].is-active::after{background:linear-gradient(180deg,rgba(255,225,130,.32),rgba(255,225,130,0) 72%)}
+.sbtn[data-tab="air"].is-active .ic{color:#FFD766;filter:drop-shadow(0 0 4px rgba(255,215,102,.8))}
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
   body{font-size:15.5px}
@@ -1957,6 +1975,28 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
 </button>
     </div>
 
+    <div class="race-area" data-view="all" id="all-area">
+      <div class="rnav" hidden>
+        <div class="rnav-top">
+          <span class="rnav-jcd"></span>
+          <span class="rnav-name"></span>
+          <span class="grd rnav-grd"></span>
+          <span class="rnav-meet"></span>
+        </div>
+        <div class="r12" role="group" aria-label="1R〜6R・7R〜12R レース切替"></div>
+      </div>
+      <div class="rloading" hidden><b>読み込み中…</b><span>出走表データを取得しています</span></div>
+      <div class="rerror" hidden>
+        <b>データを読み込めませんでした</b>
+        <p>通信環境をご確認のうえ、もう一度お試しください。</p>
+        <button type="button" class="btn btn-gold rretry">再読み込み</button>
+      </div>
+      <div class="rcard-host"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: FREE ================= -->
+  <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
 <section class="pickpanel" id="pickpanel" aria-label="今日の狙い目ピックアップ">
   <div class="pk-head">
     <h3 class="pk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg> 今日の狙い目ピックアップ</h3>
@@ -2014,29 +2054,6 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
   </div>
   <p class="pk-foot">※公式出走表の数値（1号艇の<button type="button" class="gl gl-q" data-gloss="1C1着率" aria-label="1C1着率の用語解説を開く">1C1着率<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・全国／当地勝率・<button type="button" class="gl gl-q" data-gloss="モーター2連" aria-label="モーター2連の用語解説を開く">モーター2連<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。</p>
 </section>
-
-    <div class="race-area" data-view="all" id="all-area">
-      <div class="rnav" hidden>
-        <div class="rnav-top">
-          <span class="rnav-jcd"></span>
-          <span class="rnav-name"></span>
-          <span class="grd rnav-grd"></span>
-          <span class="rnav-meet"></span>
-        </div>
-        <div class="r12" role="group" aria-label="1R〜6R・7R〜12R レース切替"></div>
-      </div>
-      <div class="rloading" hidden><b>読み込み中…</b><span>出走表データを取得しています</span></div>
-      <div class="rerror" hidden>
-        <b>データを読み込めませんでした</b>
-        <p>通信環境をご確認のうえ、もう一度お試しください。</p>
-        <button type="button" class="btn btn-gold rretry">再読み込み</button>
-      </div>
-      <div class="rcard-host"></div>
-    </div>
-  </section>
-
-  <!-- ================= TAB: FREE ================= -->
-  <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
     <div class="blk-head" id="race-pills-head">
       <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 本日の厳選10レース 即ジャンプ<small>締切順</small></h2>
       <p class="blk-sub">タップで予想表示</p>
@@ -2699,6 +2716,21 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
 <script type="application/json" id="pg-score-json">{"03-1":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.74・外枠5号B1 5.70"},"03-2":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.32・2号A1 6.23"},"03-3":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率5.07・3号A1 6.93"},"03-4":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.97・3号A1 6.91"},"03-5":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.78・2号A1 6.79"},"03-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.70・3号A1 6.70"},"03-7":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率2.99・3号A1 6.86"},"03-8":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.50・3号A2 6.34"},"03-9":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率47%"},"03-10":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.60・2号B2 5.01"},"03-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率6.23・2号B1 4.78"},"03-12":{"s":77,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率82.4%"},"06-1":{"s":38,"lv":"波乱","cls":"haran","w":"1号勝率3.80・外枠5号B1 5.23"},"06-2":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.91・3号A1 6.71"},"06-3":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.67・外枠4号A2 5.07"},"06-4":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率5.75・2号B1 5.77"},"06-5":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率4.67・外枠6号A1 6.58"},"06-6":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率54.6%"},"06-7":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率54.6%"},"06-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率5.07・外枠4号B1 5.77"},"06-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.38・外枠4号A2 6.07"},"06-10":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率4.36・外枠6号A1 6.12"},"06-11":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.36・外枠5号A1 6.71"},"06-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率75%"},"07-1":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率61.8%"},"07-2":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率3.97・2号A2 5.27"},"07-3":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率61.8%"},"07-4":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-5":{"s":52,"lv":"中穴","cls":"chuana","w":"1号勝率4.93・外枠5号A2 5.97"},"07-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.12・外枠4号A1 7.55"},"07-7":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.8%"},"07-9":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.8%"},"07-10":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.22・1C1着率61.8%"},"07-12":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率61.8%"},"08-1":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率61.7%"},"08-2":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率61.7%"},"08-3":{"s":65,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率61.7%"},"08-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率5.12・外枠4号A1 7.20"},"08-5":{"s":9,"lv":"波乱","cls":"haran","w":"1号勝率2.04・2号A1 6.94"},"08-6":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-7":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.08・外枠5号A1 6.37"},"08-8":{"s":30,"lv":"波乱","cls":"haran","w":"1号勝率3.60・外枠5号A1 6.78"},"08-9":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率61.7%"},"08-10":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率61.7%"},"08-11":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.14・1C1着率61.7%"},"08-12":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率69.6%"},"09-1":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-2":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.6%"},"09-3":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 6.32"},"09-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率3.97・外枠4号A1 6.48"},"09-5":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.6%"},"09-6":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・外枠4号A1 7.68"},"09-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.40・外枠4号A2 5.96"},"09-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-9":{"s":53,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.99"},"09-10":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.84・外枠5号A1 6.71"},"09-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.6%"},"09-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率83.3%"},"10-1":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率53%"},"10-2":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.12・1C1着率53%"},"10-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率53%"},"10-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率53%"},"10-5":{"s":35,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 6.25"},"10-6":{"s":8,"lv":"波乱","cls":"haran","w":"1号勝率3.21・2号A1 7.06"},"10-7":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.06・外枠6号A2 5.61"},"10-8":{"s":15,"lv":"波乱","cls":"haran","w":"1号勝率3.44・3号A1 7.10"},"10-9":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.46・外枠5号A1 7.20"},"10-10":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率3.73・外枠4号A1 6.49"},"10-11":{"s":11,"lv":"波乱","cls":"haran","w":"1号勝率4.09・2号A1 6.25"},"10-12":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率88.5%"},"11-1":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-2":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-3":{"s":70,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-4":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率58.3%"},"11-6":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-7":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率58.3%"},"11-8":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率58.3%"},"11-9":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率3.84・外枠4号A2 6.07"},"11-10":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.3%"},"11-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.43・2号A1 6.63"},"11-12":{"s":78,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率83.3%"},"13-1":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.54・3号A1 7.39"},"13-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.20・外枠6号A1 6.86"},"13-3":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"13-4":{"s":40,"lv":"波乱","cls":"haran","w":"1号勝率4.71・外枠5号A1 6.67"},"13-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率58.6%"},"13-6":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.17・1C1着率58.6%"},"13-7":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.76・外枠4号A1 7.84"},"13-8":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.13・1C1着率58.6%"},"13-9":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率4.29・外枠4号A1 7.39"},"13-10":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.43・3号A1 6.86"},"13-11":{"s":39,"lv":"波乱","cls":"haran","w":"1号勝率4.90・2号A1 6.67"},"13-12":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率58.6%"},"15-1":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率3.59・外枠6号B1 4.93"},"15-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.39・3号A1 5.99"},"15-3":{"s":20,"lv":"波乱","cls":"haran","w":"1号勝率4.10・3号A1 7.05"},"15-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率5.67・外枠4号A1 7.15"},"15-5":{"s":28,"lv":"波乱","cls":"haran","w":"1号勝率4.33・外枠4号A1 7.23"},"15-6":{"s":29,"lv":"波乱","cls":"haran","w":"1号勝率4.05・外枠5号A1 6.63"},"15-7":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率5.72・3号A1 7.14"},"15-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-9":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率5.03・2号A1 7.15"},"15-10":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率55.3%"},"15-11":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.88・外枠4号A1 6.72"},"15-12":{"s":92,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率86.7%"},"17-1":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率60.2%"},"17-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率60.2%"},"17-3":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.68・2号A1 6.72"},"17-4":{"s":46,"lv":"中穴","cls":"chuana","w":"1号勝率6.30・外枠5号A1 7.41"},"17-5":{"s":75,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率60.2%"},"17-6":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.2%"},"17-7":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率60.2%"},"17-8":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.2%"},"17-9":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率5.23・2号A2 6.14"},"17-10":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 5.98"},"17-11":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率60.2%"},"17-12":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.94・2号A1 7.41"},"18-1":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率59.5%"},"18-2":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.5%"},"18-3":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-4":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-5":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率5.05・3号A2 6.68"},"18-6":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率4.27・外枠6号A1 6.10"},"18-7":{"s":26,"lv":"波乱","cls":"haran","w":"1号勝率3.55・3号A1 6.24"},"18-8":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率4.96・2号A2 5.90"},"18-9":{"s":47,"lv":"中穴","cls":"chuana","w":"1号勝率3.84・外枠5号B1 5.05"},"18-10":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.46・外枠4号A2 6.26"},"18-11":{"s":33,"lv":"波乱","cls":"haran","w":"1号勝率4.60・外枠6号A2 6.68"},"18-12":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"19-1":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-2":{"s":34,"lv":"波乱","cls":"haran","w":"1号勝率3.75・外枠5号A1 7.06"},"19-3":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.31・3号A1 6.08"},"19-4":{"s":63,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-5":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率63.9%"},"19-6":{"s":42,"lv":"中穴","cls":"chuana","w":"1号勝率3.83・2号A2 5.72"},"19-7":{"s":62,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.15・1C1着率63.9%"},"19-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率63.9%"},"19-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率63.9%"},"19-10":{"s":64,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-11":{"s":58,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率63.9%"},"19-12":{"s":50,"lv":"中穴","cls":"chuana","w":"1号勝率6.42・3号A1 7.24"},"22-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率59.7%"},"22-2":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.29・外枠5号A2 6.09"},"22-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率5.45・3号A1 6.67"},"22-4":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率4.58・2号A2 6.07"},"22-5":{"s":31,"lv":"波乱","cls":"haran","w":"1号勝率3.49・外枠5号A2 6.15"},"22-6":{"s":37,"lv":"波乱","cls":"haran","w":"1号勝率3.89・外枠6号A1 7.16"},"22-7":{"s":41,"lv":"中穴","cls":"chuana","w":"1号勝率4.55・外枠6号A1 6.65"},"22-8":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率59.7%"},"22-9":{"s":66,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-10":{"s":56,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率59.7%"},"22-11":{"s":59,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-12":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率75%"},"23-1":{"s":68,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率60.4%"},"23-2":{"s":67,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率60.4%"},"23-3":{"s":48,"lv":"中穴","cls":"chuana","w":"1号勝率6.04・3号A2 5.88"},"23-4":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率4.91・2号A1 6.38"},"23-5":{"s":51,"lv":"中穴","cls":"chuana","w":"1号勝率6.00・2号A1 6.55"},"23-6":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率5.37・外枠4号A1 6.98"},"23-7":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率5.21・3号A2 6.80"},"23-8":{"s":44,"lv":"中穴","cls":"chuana","w":"1号勝率4.97・2号B1 4.93"},"23-9":{"s":45,"lv":"中穴","cls":"chuana","w":"1号勝率4.80・2号A2 5.88"},"23-10":{"s":36,"lv":"波乱","cls":"haran","w":"1号勝率5.88・外枠4号A1 6.38"},"23-11":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率6.57・3号A1 6.98"},"23-12":{"s":74,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率80%"},"24-1":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.14・1C1着率65.3%"},"24-2":{"s":43,"lv":"中穴","cls":"chuana","w":"1号勝率4.00・外枠4号A1 6.54"},"24-3":{"s":55,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.17・1C1着率65.3%"},"24-4":{"s":60,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.19・1C1着率65.3%"},"24-5":{"s":49,"lv":"中穴","cls":"chuana","w":"1号勝率4.73・外枠5号A1 7.02"},"24-6":{"s":54,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-7":{"s":81,"lv":"堅い","cls":"katai","w":"1号ST0.15・1C1着率65.3%"},"24-8":{"s":57,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-9":{"s":69,"lv":"堅い","cls":"katai","w":"1号ST0.16・1C1着率65.3%"},"24-10":{"s":61,"lv":"やや堅い","cls":"yayakatai","w":"1号ST0.18・1C1着率65.3%"},"24-11":{"s":71,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"},"24-12":{"s":73,"lv":"堅い","cls":"katai","w":"1号ST0.13・1C1着率65.3%"}}</script>
 <script>
 (function () {
+  // iPhone Safari: ピンチズーム（gesturestart系）・ダブルタップ拡大を抑止
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+  (function () {
+    var lastEnd = 0, lx = 0, ly = 0;
+    document.addEventListener('touchend', function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      var now = Date.now();
+      if (t && now - lastEnd <= 320 && Math.abs(t.clientX - lx) < 32 && Math.abs(t.clientY - ly) < 32) {
+        if (e.cancelable) e.preventDefault();
+      }
+      lastEnd = now; lx = t ? t.clientX : 0; ly = t ? t.clientY : 0;
+    }, { passive: false });
+  })();
   var HD = '20261225';
   var DEFAULT_JCD = '23';
   var cache = {};
@@ -2803,6 +2835,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
     moon: '<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>',
     refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/>',
     ticket: '<path d="M3.6 6.4h16.8v2.8a2.4 2.4 0 0 0 0 4.8v3.6H3.6v-3.6a2.4 2.4 0 0 0 0-4.8V6.4z"/><path d="M14.6 6.8v10.4" stroke-dasharray="2 2.2"/>',
+    airtkt: '<g transform="rotate(-18 9.5 13.8)"><path d="M2.6 9.4h13.8v2.6a1.7 1.7 0 0 0 0 3.4v2.8H2.6v-2.8a1.7 1.7 0 0 0 0-3.4V9.4z"/><path d="M12.4 9.8v10.2" stroke-dasharray="2 2.2"/></g><path d="M19 1.7l.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8.8-2.3z" fill="currentColor" stroke="none"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
     grid: '<rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.4"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.4"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="1.4"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="1.4"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/>'
@@ -4524,16 +4557,17 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
 
     var featTabs = [['buy', ic('crown') + ' 無料予想'], ['heat', ic('bars') + ' ヒートマップ'], ['slit', ic('rocket') + ' スリット隊形']];
     var baseTabs = [['grid', ic('list') + ' 出走表'], ['rates', ic('trend') + ' 勝率・ST'], ['motor', ic('gear') + ' モーター比較'], ['series', ic('cal') + ' 今節成績']];
-    var airTab = ['air', ic('ticket') + ' エア投票'];
+    var airTab = ['air', ic('airtkt') + ' エア投票'];
     var heatTab = ['heat', ic('bars') + ' ヒートマップ'];
     var slitTab = ['slit', ic('rocket') + ' スリット隊形'];
     var tabDefs = [];
+    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「エア投票」は常に先頭行の左から2番目に固定
     if (view.name === 'free') {
-      tabDefs = featTabs.concat([airTab]);
+      tabDefs = [featTabs[0], airTab, heatTab, slitTab];
     } else if (feat) {
-      tabDefs = [featTabs[0], baseTabs[0], heatTab, slitTab, airTab].concat(baseTabs.slice(1));
+      tabDefs = [featTabs[0], airTab, baseTabs[0], heatTab, slitTab].concat(baseTabs.slice(1));
     } else {
-      tabDefs = [baseTabs[0], heatTab, slitTab, airTab].concat(baseTabs.slice(1));
+      tabDefs = [baseTabs[0], airTab, heatTab, slitTab].concat(baseTabs.slice(1));
     }
     if (!tabDefs.some(function (t) { return t[0] === tab; })) tab = tabDefs[0][0];
 
@@ -4651,6 +4685,14 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
     opts.auto = true;
     selectRace(view, jcd, null, opts);
   }
+  // 狙い目ピックアップの対象が「無料予想 10R」タブ（厳選10R＝rpill に載っているレース）かどうか
+  function isFreePickRace(jcd, rno) {
+    return pills.some(function (p) {
+      if (p.getAttribute('data-jcd') !== jcd) return false;
+      var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
+      return fr === rno;
+    });
+  }
   function ensureFree() {
     if (views.free && !views.free.jcd) selectRace(views.free, firstFreeJcd(), 12, { tab: 'buy', scroll: false });
   }
@@ -4732,8 +4774,18 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
       e.preventDefault();
       var pj = pkBtn.getAttribute('data-pick-jcd');
       var pr = parseInt(pkBtn.getAttribute('data-pick-rno'), 10) || 12;
-      if (currentMain !== 'all') activateMain('all', { scroll: false, hash: false });
-      selectRace(views.all, pj, pr, { scroll: true });
+      if (isFreePickRace(pj, pr)) {
+        // 厳選10R内 → 無料予想タブのまま該当カードへジャンプ
+        if (currentMain !== 'free') activateMain('free', { scroll: false, hash: false });
+        selectRace(views.free, pj, pr, { tab: 'buy', scroll: true });
+      } else {
+        // 厳選10R外 → 全場データタブへ切り替えて該当会場・Rへジャンプ
+        if (currentMain !== 'all') {
+          activateMain('all', { scroll: false, hash: false });
+          showToast('「全場データ」タブで表示しました');
+        }
+        selectRace(views.all, pj, pr, { scroll: true });
+      }
       return;
     }
     var airGo = e.target.closest ? e.target.closest('.air-cta[data-goto-tab]') : null;
