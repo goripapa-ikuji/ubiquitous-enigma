@@ -3,8 +3,7 @@
 // - worker.js が /api/ranking（GET/POST）と静的アセット配信（env.ASSETS）を担当します。
 // - HTML 応答には <meta name="pegasus-rank-api" content="1"> を Worker が注入し、
 //   フロントは Worker が有効な時だけ API を呼びます（未デプロイの静的配信では 404 を出さずプレビュー表示）。
-// - KV（RANKING_KV）は Cloudflare ダッシュボードで作成し、この Worker に
-//   「RANKING_KV」という変数名でバインドしてください（下の kv_namespaces は例）。
+// - KV（RANKING_KV）は Cloudflare ダッシュボードで作成済み。本番 namespace ID を下の kv_namespaces に設定済み。
 {
   "name": "mansyu",
   "main": "worker.js",
@@ -13,8 +12,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/", "/index.html", "/api/*"]
-  }
-  // ダッシュボードで KV を紐付けたあと、ダッシュボード側で完結する場合はこのままでOK。
-  // wrangler コマンドでデプロイする場合のみ、以下のように KV namespace ID を追加:
-  // ,"kv_namespaces": [{ "binding": "RANKING_KV", "id": "<KV namespace ID>" }]
+  },
+  // 週間PGcoinランキングの共有ストア（Cloudflare Workers KV）
+  "kv_namespaces": [
+    {
+      "binding": "RANKING_KV",
+      "id": "9992158a6ead451abe96c420d1f90c47"
+    }
+  ]
 }
