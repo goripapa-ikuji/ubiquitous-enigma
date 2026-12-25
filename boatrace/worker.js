@@ -553,6 +553,46 @@ export async function handleVipGet(url, env, now) {
   return jsonResponse({ ok: true, ready: true, date, rooms, total, updatedAt: new Date(now).toISOString() });
 }
 
+
+// ---- VIPルーム 締切ロック（後出しジャンケン防止）: 締切時刻を過ぎた / 確定 / 中止・不成立 のレースは投稿不可 ----
+const VIP_JST_OFFSET = 9 * 60 * 60 * 1000;
+function vipJstParts(ms) {
+  const d = new Date(ms + VIP_JST_OFFSET);
+  return { date: d.toISOString().slice(0, 10), mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+}
+async function vipCloseCheck(env, date, jcd, rno, now) {
+  const jp = vipJstParts(now);
+  if (date < jp.date) return { open: false, error: 'race_closed', message: '締切済み・受付終了' };
+  let closeMin = null;
+  try {
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+      const res = await env.ASSETS.fetch(new Request('https://boat-pegasus.pages.dev/data/' + jcd + '.json'));
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data && String(data.date) === date && Array.isArray(data.races)) {
+          const race = data.races[rno - 1];
+          const m = race && /^(\d{1,2}):(\d{2})$/.exec(String(race.t || ''));
+          if (m) closeMin = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        }
+      }
+      const rr = await env.ASSETS.fetch(new Request('https://boat-pegasus.pages.dev/data/results.json'));
+      if (rr && rr.ok) {
+        const rj = await rr.json();
+        if (rj && String(rj.date) === date && rj.venues) {
+          const e = rj.venues[jcd] && rj.venues[jcd][String(rno)];
+          if (e && (e.status === 'canceled' || e.status === 'void')) {
+            return { open: false, error: 'race_closed', message: (e.status === 'void' ? '不成立' : '中止') + '・受付終了' };
+          }
+        }
+      }
+    }
+  } catch (e) { /* ASSETS 未対応（テスト等）は日付のみで判定 */ }
+  if (closeMin != null && date === jp.date && jp.mins >= closeMin) {
+    return { open: false, error: 'race_closed', message: '締切済み・受付終了' };
+  }
+  return { open: true };
+}
+
 /** POST /api/viproom */
 export async function handleVipPost(request, env, now) {
   now = typeof now === 'number' ? now : Date.now();
@@ -587,6 +627,11 @@ export async function handleVipPost(request, env, now) {
     return jsonResponse({ ok: false, error: 'invalid_race', message: 'レース指定が不正です' }, 400);
   }
   const rKey = vipRoomKey(date, jcd, rno);
+  // 投稿は締切前のみ（後出し防止）。リアクション・取消は従来どおり可能。
+  if (action === 'post') {
+    const gate = await vipCloseCheck(env, date, jcd, rno, now);
+    if (!gate.open) return jsonResponse({ ok: false, error: gate.error, message: gate.message }, 403);
+  }
   const room = vipParseRoom(await kv.get(rKey), date, jcd, rno);
   if (action === 'react') return vipHandleReact(kv, rKey, room, body, clientId, now);
   if (action === 'delete') return vipHandleDelete(kv, rKey, room, body, clientId, now);
