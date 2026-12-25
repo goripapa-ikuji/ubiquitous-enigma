@@ -1,3 +1,4 @@
 worker.js
+_worker.js
 wrangler.jsonc
 .assetsignore
