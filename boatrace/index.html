@@ -4,8 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090B10">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="競艇ペガサス">
+<meta property="og:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
+<meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinエア舟券を無料シミュレーション。">
+<meta property="og:url" content="https://mansyu.boat-vip.workers.dev/">
+<meta property="og:image" content="https://mansyu.boat-vip.workers.dev/assets/pegasus_icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース">
+<meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinエア舟券を無料シミュレーション。">
+<meta name="twitter:image" content="https://mansyu.boat-vip.workers.dev/assets/pegasus_icon.png">
+
 <meta name="format-detection" content="telephone=no">
-<title>万舟夢屋 🎯｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>
+<title>競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>
 <meta name="description" content="2026年12月25日開催の競艇（ボートレース）全15場・1R〜12R（全180レース）の公式出走表を、6艇横並びボートカラー表・勝率ST比較・モーター比較・今節成績でアプリ風タブUIで掲載。厳選10レースは公式データに基づく無料予想（厳選5点買い目・ヒートマップ・スリット隊形）付き。15場の水面データも掲載。">
 <style>
 :root{
@@ -768,7 +783,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 }
 
 
-/* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
+/* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> / 全R終了タイル） ---------- */
 .rc-result{display:flex;align-items:center;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:11px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
 .rc-result.is-hit{border-color:#F5D77F;box-shadow:inset 0 1px 0 rgba(245,215,127,.22),0 0 0 1px rgba(245,215,127,.32),0 4px 14px rgba(212,175,55,.24)}
 .rc-result .rr-kon{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);padding:1px 6px;border-radius:999px;line-height:1.55}
@@ -781,12 +796,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .rc-result .rr-pay small{font-family:var(--sans);font-size:9px;font-weight:600;margin-left:1px;color:var(--gold-hi)}
 .rc-result .rr-hit{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:.03em;color:#1a1405;background:linear-gradient(135deg,#FFF6D8 0%,#F7E3A1 28%,#D4AF37 68%,#F9E7AD 100%);padding:2px 7px;border-radius:999px;line-height:1.5;box-shadow:0 1px 8px rgba(212,175,55,.5),inset 0 1px 0 rgba(255,255,255,.6)}
 
-/* レースピル(1R〜12R)の 済 / 🎯 バッジ（サイズを変えず「1R」の右肩に小さく。厳選Rは👑と重ならないよう左に添える） */
+/* レースピル(1R〜12R)の 済 / <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> バッジ（サイズを変えず「1R」の右肩に小さく。厳選Rは<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg>と重ならないよう左に添える） */
 .r12-res{display:inline-block;font-size:7.5px;font-weight:700;line-height:1.3;letter-spacing:0;padding:0 2px;border-radius:4px;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);vertical-align:top;margin:0 0 0 1px;position:relative;top:-1px;pointer-events:none}
 .r12-res.is-hit{background:none;padding:0;font-size:10px;line-height:1;filter:drop-shadow(0 0 3px rgba(245,215,127,.7))}
 .r12b.is-active .r12-res:not(.is-hit){background:#1b1404;color:#F7E3A1;box-shadow:0 0 0 1px rgba(27,20,4,.4)}
 
-/* 厳選10レース即ジャンプのピル（12R）にも小さく 済 / 🎯 */
+/* 厳選10レース即ジャンプのピル（12R）にも小さく 済 / <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> */
 .rp-res{display:inline-flex;align-items:center;flex-shrink:0;font-size:8px;font-weight:700;line-height:1.5;padding:0 3px;border-radius:4px;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);letter-spacing:.02em}
 .rp-res.is-hit{background:none;padding:0;font-size:10px;line-height:1;filter:drop-shadow(0 0 3px rgba(245,215,127,.8))}
 
@@ -815,6 +830,218 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .rc-result .rr-hit{font-size:9.5px;padding:1px 5px}
   .r12-res{font-size:7px;padding:0 1px}
   .r12-res.is-hit{font-size:9px;padding:0}
+}
+
+/* ---------- champagne-gold inline SVG icon system (100% original vector / 絵文字なし) ---------- */
+.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex-shrink:0}
+.mtab-ic{display:inline-flex;align-items:center;justify-content:center}
+.mtab-ic svg{width:1.18em;height:1.18em;display:block}
+.blk-title .ic{width:1.1em;height:1.1em;margin-right:2px;color:var(--gold-hi);vertical-align:-.18em}
+.sbtn .ic{width:1.05em;height:1.05em;margin-right:2px}
+.route-title .ic{width:1.1em;height:1.1em;margin-right:2px}
+.sim-title .ic{width:1.08em;height:1.08em;margin-right:2px;color:var(--gold-hi)}
+.sim-copy .ic{width:1.15em;height:1.15em}
+.rc-cat .ic{width:1em;height:1em;margin-right:1px;vertical-align:-.14em}
+.rr-hit .ic{width:1.05em;height:1.05em;vertical-align:-.16em}
+.sim-badge .ic{width:1.05em;height:1.05em;vertical-align:-.16em}
+.r12-res.is-hit svg,.rp-res.is-hit svg{width:11px;height:11px;display:block;color:#F5D77F}
+.goto-all .ic{width:1.1em;height:1.1em;color:var(--gold-hi)}
+.stars .ic{width:1.05em;height:1.05em;vertical-align:-.12em}
+.star-on .ic{fill:currentColor}
+.rk-medal{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-family:var(--num);font-weight:700;font-size:9px;line-height:1;font-style:normal;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.vt-crown{display:inline-flex;align-items:center}
+.vt-crown svg{width:12px;height:12px;display:block;color:var(--gold-hi);filter:drop-shadow(0 1px 4px rgba(212,175,55,.5))}
+.r12-crown{display:inline-flex;align-items:center}
+.r12-crown svg{width:10px;height:10px;display:block;color:var(--gold-hi)}
+.vt-kind{display:inline-flex;align-items:center;color:var(--gold-hi)}
+.vt-kind svg{width:12px;height:12px;display:block}
+.nb-flame svg{width:19px;height:19px;display:block;color:var(--gold-hi);filter:drop-shadow(0 0 10px rgba(212,175,55,.6))}
+.premium-title .ic{width:1.05em;height:1.05em;color:var(--gold-hi);vertical-align:-.12em}
+.stats-title .ic{width:1.1em;height:1.1em;margin-right:3px;color:var(--gold-hi)}
+.stats-start .ic{width:1.1em;height:1.1em;margin-right:2px;color:var(--gold-hi);vertical-align:-.16em}
+.wg-goto .ic{width:1.05em;height:1.05em;margin-right:2px}
+.brand-mark.brand-logo-wrap{width:27px;height:27px;padding:0;border:1px solid rgba(245,215,127,.85);background:#0a0a0c;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.5),0 0 12px rgba(212,175,55,.28)}
+.brand-logo{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+@media (min-width:640px){.brand-mark.brand-logo-wrap{width:31px;height:31px}}
+@media (max-width:359.98px){.mtab-ic svg{width:1.05em;height:1.05em}}
+
+/* ---------- VIP PEGASUS CARD (漆黒×ブラッシュドゴールドのブラックカード) ---------- */
+.viptop{margin-top:8px}
+.vipcard{position:relative;border-radius:18px;padding:13px 12px 11px;color:#f4ecd6;overflow:hidden;
+  background:linear-gradient(148deg,#242019 0%,#0c0c0d 30%,#13110c 62%,#1f1a10 100%) padding-box,
+             linear-gradient(135deg,#fbeec4 0%,#c49a34 18%,#3d3113 44%,#d4af37 66%,#f7e6b0 86%,#8a6a1e 100%) border-box;
+  border:1.5px solid transparent;
+  box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 46px rgba(212,175,55,.08)}
+.vipcard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(115deg,rgba(255,235,170,.05) 0 1px,transparent 1px 5px)}
+.vipcard::after{content:"";position:absolute;right:-30%;top:-60%;width:90%;height:200%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(245,215,127,.16),transparent 70%)}
+.vipcard>*{position:relative;z-index:1}
+.vip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vip-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.vip-emblem{width:50px;height:50px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(245,215,127,.78);object-fit:cover;background:#0b0b0c;
+  box-shadow:0 0 0 3px rgba(212,175,55,.16),0 4px 16px rgba(0,0,0,.65)}
+.vip-titles{min-width:0}
+.vip-kicker{font-family:var(--num);font-size:9px;letter-spacing:.24em;color:var(--gold-hi);line-height:1.3;text-transform:uppercase;white-space:nowrap}
+.vip-catch1{margin-top:2px;font-family:var(--serif);font-weight:700;font-size:16.5px;letter-spacing:.06em;line-height:1.25;white-space:nowrap;
+  background:linear-gradient(180deg,#FFF7DC 0%,#F3D67E 42%,#C9A43A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.vip-chip{width:36px;height:28px;flex-shrink:0;border-radius:6px;border:1px solid rgba(245,215,127,.7);display:grid;place-items:center;color:#2a2008;
+  background:linear-gradient(135deg,#f7e6b0,#b38728 55%,#e8c968);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(0,0,0,.5)}
+.vip-chip svg{width:26px;height:20px;display:block}
+.vip-catch2{margin-top:9px;padding:5px 9px;border-radius:9px;border:1px solid rgba(245,215,127,.5);
+  background:linear-gradient(90deg,rgba(212,175,55,.22),rgba(212,175,55,.06) 70%);
+  font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.55;color:var(--gold-pale)}
+.vip-catch2 b{font-family:var(--num);font-size:13px;color:#FFF3C4;letter-spacing:.02em;margin:0 1px}
+.vip-catch2 .c2a{display:block}
+.vip-catch2 .c2b{white-space:nowrap}
+@media (min-width:640px){.vip-catch2 .c2a{display:inline}}
+.vip-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
+.vip-k{display:block;font-size:8.5px;letter-spacing:.14em;color:var(--gold-hi);opacity:.85;line-height:1.3;white-space:nowrap}
+.vip-bal{min-width:0}
+.vip-bal-v{display:flex;align-items:baseline;gap:4px;line-height:1.1;margin-top:1px}
+.vip-bal-v b{font-family:var(--num);font-weight:700;font-size:31px;letter-spacing:.01em;color:#FFF4CD;text-shadow:0 2px 14px rgba(212,175,55,.35);white-space:nowrap}
+.vip-bal-v small{font-family:var(--num);font-size:10.5px;letter-spacing:.08em;color:var(--gold-hi)}
+.vip-cno{text-align:right;flex-shrink:0}
+.vip-cno-v{display:block;font-family:var(--num);font-size:11.5px;letter-spacing:.1em;color:#e9dcb8;margin-top:2px;white-space:nowrap}
+.vip-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0 0}
+.vip-stat{padding:5px 8px 5px;border-radius:9px;border:1px solid rgba(245,215,127,.2);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.18));min-width:0}
+.vip-stat dt{font-size:8.5px;letter-spacing:.08em;color:var(--muted);line-height:1.4;white-space:nowrap}
+.vip-stat dd{margin:1px 0 0;font-family:var(--num);font-weight:700;font-size:16.5px;line-height:1.2;color:var(--gold-pale);white-space:nowrap;letter-spacing:.01em}
+.vip-stat dd small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--gold-hi);margin-left:2px}
+.vip-stat dd.is-plus{color:#9FE3C0}
+.vip-stat dd.is-minus{color:#FF8A96}
+@media (min-width:640px){.vip-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.vip-stat dd{font-size:19px}}
+.vip-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.vip-x{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 150px;min-height:40px;padding:5px 10px;border-radius:10px;border:1px solid rgba(245,215,127,.62);color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));font-size:12px;font-weight:700;letter-spacing:.03em;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.35)}
+.vip-x:active{transform:scale(.985)}
+.vip-xg{font-family:var(--num);font-size:15px;line-height:1;color:#fff}
+.vip-revive{display:flex;align-items:center;justify-content:center;gap:5px;flex:1 1 100%;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+  background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);color:#171204;font-size:12px;font-weight:700;letter-spacing:.02em;
+  box-shadow:0 4px 14px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55);text-align:left}
+.vip-revive span{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.vip-revive small{font-size:8.5px;font-weight:600;color:#3a2c06;white-space:nowrap}
+.vip-revive .ic{width:1.5em;height:1.5em;flex-shrink:0}
+.vip-revive.is-on{animation:revGlow 1.8s ease-in-out infinite}
+@keyframes revGlow{0%,100%{box-shadow:0 4px 14px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 4px 20px rgba(245,215,127,.7),inset 0 1px 0 rgba(255,255,255,.7)}}
+.vip-revive[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default;animation:none}
+.vip-revive[disabled] small{color:var(--muted-2)}
+.vip-note{margin-top:7px;font-size:9px;line-height:1.55;color:var(--muted);letter-spacing:.01em}
+.vip-banner{display:flex;align-items:center;gap:7px;margin:-2px 0 9px;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,246,216,.85);color:#1a1405;
+  background:linear-gradient(100deg,#FFF6D8 0%,#F7E3A1 30%,#E2BF55 60%,#F9E7AD 100%);box-shadow:0 6px 20px rgba(212,175,55,.42),inset 0 1px 0 rgba(255,255,255,.75);
+  animation:vipBang .5s ease-out both}
+.vip-banner-ic{display:inline-flex;flex-shrink:0;color:#1a1405}
+.vip-banner-ic svg{width:22px;height:22px;display:block;fill:currentColor}
+.vip-banner-tx{min-width:0;line-height:1.3;flex:1}
+.vip-banner-tx b{display:block;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.vip-banner-tx small{display:block;font-size:10px;font-weight:600;color:#3d2f08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip-banner-x{margin-left:auto;flex-shrink:0;width:26px;height:26px;border-radius:50%;background:rgba(26,20,5,.12);color:#1a1405;font-size:15px;line-height:1;display:grid;place-items:center}
+@keyframes vipBang{0%{opacity:0;transform:translateY(-6px) scale(.98)}100%{opacity:1;transform:none}}
+.vip-hist{margin-top:6px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94));padding:8px 9px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.vip-hist-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.vip-hist-title{display:inline-flex;align-items:center;gap:4px;font-family:var(--serif);font-size:12.5px;font-weight:600;color:var(--gold-pale);letter-spacing:.04em}
+.vip-hist-title .ic{width:1.1em;height:1.1em;color:var(--gold-hi)}
+.vip-hist-sub{font-size:9px;color:var(--muted-2);white-space:nowrap}
+.vip-hist-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.vip-hist-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:9px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);min-width:0}
+.vip-hist-item.is-hit{border-color:rgba(245,215,127,.5);background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.03))}
+.vip-hist-txt{min-width:0;flex:1;line-height:1.35}
+.vip-hist-txt b{display:block;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip-hist-txt small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vip-hist-item.is-hit .vip-hist-txt b{color:var(--gold-pale)}
+.vip-hist-x{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid rgba(245,215,127,.5);color:#fff;font-family:var(--num);font-size:13px;background:rgba(255,255,255,.05)}
+@media (prefers-reduced-motion:reduce){.vip-banner,.vip-revive.is-on{animation:none}}
+
+/* ---------- 無料エア投票（黒×ゴールド独自マークシート） ---------- */
+.airbet{position:relative;margin-top:9px;border-radius:14px;border:1px solid rgba(212,175,55,.5);padding:9px 9px 9px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(24,22,14,.95) 0%,rgba(8,9,12,.985) 100%);box-shadow:0 10px 26px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.06)}
+.airbet::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.75),transparent)}
+.ab-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ab-title{display:inline-flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:13px;letter-spacing:.05em;color:var(--gold-pale)}
+.ab-title .ic{width:1.15em;height:1.15em;color:var(--gold-hi)}
+.ab-tag{font-family:var(--num);font-size:8.5px;letter-spacing:.1em;padding:1px 5px;border-radius:999px;border:1px solid var(--line-2);color:var(--gold-hi);background:rgba(212,175,55,.08)}
+.ab-bal{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.ab-bal b{font-family:var(--num);font-size:11.5px;color:var(--gold-pale);font-weight:700}
+.ab-lock{display:flex;align-items:center;gap:4px;margin-top:6px;padding:5px 8px;border-radius:8px;border:1px dashed rgba(245,215,127,.35);background:rgba(10,12,18,.6);font-size:10.5px;color:var(--ink-2);line-height:1.45}
+.ab-lock .ic{width:1.1em;height:1.1em;color:var(--gold-hi)}
+.ab-sub2{display:flex;align-items:baseline;gap:4px;margin-top:8px;font-size:11px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em;line-height:1.4}
+.ab-sub2 .ic{width:1.1em;height:1.1em;color:var(--gold-hi)}
+.ab-sub2 span{margin-left:auto;font-size:8.5px;font-weight:400;color:var(--muted-2);white-space:nowrap}
+.ab-qtks{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.ab-qtk{display:inline-flex;align-items:center;gap:1px;padding:2px 4px;border-radius:6px;border:1px solid rgba(245,215,127,.28);background:rgba(255,255,255,.03)}
+.ab-qtk .tb{width:19px;height:19px;font-size:11.5px;border-radius:4px}
+.ab-qtk .t-dash{color:var(--gold-hi);font-size:10px;line-height:1}
+.ab-qamts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.ab-qbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:36px;padding:2px 1px;border-radius:9px;border:1px solid var(--hair);min-width:0;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(26,30,45,.92),rgba(14,17,27,.92));color:var(--ink);font-family:var(--num);font-weight:700;font-size:12.5px;line-height:1.15}
+.ab-qbtn em{font-style:normal;font-family:var(--sans);font-size:8px;font-weight:700;color:var(--gold-hi);letter-spacing:.02em}
+.ab-qbtn.is-active{background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:transparent;color:#171204;box-shadow:0 3px 10px rgba(212,175,55,.3)}
+.ab-qbtn.is-active em{color:#5a4308}
+.ab-qbtn[disabled]{opacity:.4}
+.ab-qsum{margin-top:5px;font-size:10.5px;color:var(--ink-2);line-height:1.45;white-space:nowrap}
+.ab-qsum b{font-family:var(--num);font-size:13px;color:var(--gold-pale);margin:0 1px}
+.ab-qsum small{font-size:8.5px;color:var(--gold-hi)}
+.ab-form .ab-frow{display:flex;align-items:center;gap:5px;margin-top:5px}
+.ab-pos{flex:0 0 26px;font-family:var(--serif);font-size:11.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em;white-space:nowrap}
+.ab-bs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.ab-b{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;font-family:var(--num);font-weight:700;font-size:16px;line-height:1;border:2px solid transparent;opacity:.55;filter:saturate(.55);transition:opacity .12s,transform .12s,box-shadow .12s;min-width:0}
+.ab-b.is-on{opacity:1;filter:none;border-color:#F5D77F;box-shadow:0 0 0 1px rgba(245,215,127,.85),0 0 12px rgba(245,215,127,.5),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
+.ab-b:active{transform:scale(.94)}
+.ab-b[disabled]{opacity:.28;filter:saturate(.2);cursor:default}
+.ab-calc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(245,215,127,.25);font-size:10.5px;color:var(--ink-2);line-height:1.4}
+.ab-c1 b,.ab-c3 b{font-family:var(--num);font-size:14px;color:var(--gold-pale);font-weight:700;margin:0 1px}
+.ab-c2{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.ab-amt-in{width:72px;height:30px;border-radius:8px;border:1px solid var(--line-2);background:rgba(8,10,15,.85);color:var(--gold-pale);font-family:var(--num);font-size:14px;font-weight:700;text-align:right;padding:0 6px}
+.ab-amt-in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,55,.28)}
+.ab-c2 small,.ab-c3 small{font-size:8.5px;color:var(--gold-hi);margin-left:1px}
+.ab-c3{margin-left:auto}
+.ab-go{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+  background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);color:#171204;font-size:12.5px;font-weight:700;letter-spacing:.03em;box-shadow:0 4px 14px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.ab-go .ic{width:1.1em;height:1.1em}
+.ab-go:active{transform:scale(.985)}
+.ab-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default}
+.ab-warn{margin-top:4px;font-size:10px;color:#FFB454;line-height:1.4;display:flex;align-items:center;gap:3px}
+.ab-warn .ic{width:1.05em;height:1.05em}
+.ab-rcpts{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.ab-rcpt{border-radius:11px;border:1px solid transparent;padding:7px 8px 6px;background:linear-gradient(160deg,rgba(20,18,12,.98),rgba(6,6,8,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#b38728 50%,#f3dc9b) border-box;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.ab-rcpt.is-hit{box-shadow:0 4px 18px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.14)}
+.ab-rc-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.ab-rc-tag{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:.08em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);padding:1px 6px;border-radius:999px;line-height:1.55;white-space:nowrap}
+.ab-rc-tag .ic{width:1.05em;height:1.05em}
+.ab-rc-no{font-family:var(--num);font-size:9.5px;letter-spacing:.04em;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-rc-race{margin-top:3px;font-size:10.5px;color:var(--ink-2);line-height:1.4}
+.ab-rc-bets{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.ab-rc-form{font-size:10px;color:var(--gold-pale);line-height:1.4}
+.ab-rc-bet{display:inline-flex;align-items:center;gap:1px;padding:1px 4px;border-radius:6px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);font-family:var(--num);font-size:10.5px;color:var(--gold-pale)}
+.ab-rc-bet .tb{width:17px;height:17px;font-size:10.5px;border-radius:4px}
+.ab-rc-bet .t-dash{font-size:9px;color:var(--gold-hi);line-height:1}
+.ab-rc-bet em{font-style:normal;font-family:var(--sans);font-size:8.5px;color:var(--muted);margin-left:2px}
+.ab-rc-sum{margin-top:4px;font-size:10.5px;color:var(--ink-2);line-height:1.4}
+.ab-rc-sum b{font-family:var(--num);font-size:13.5px;color:var(--gold-pale)}
+.ab-rc-status{margin-top:3px;font-size:10.5px;font-weight:700;color:var(--gold-hi);line-height:1.45}
+.ab-rcpt.is-hit .ab-rc-status{color:#FFF3C4}
+.ab-rc-note{margin-top:3px;font-size:8.5px;color:var(--muted-2);line-height:1.45}
+.ab-note{margin-top:7px;font-size:9px;color:var(--muted);line-height:1.5}
+@media (max-width:389.98px){
+  .vip-catch1{font-size:15px}
+  .vip-catch2{font-size:10px}
+  .vip-catch2 b{font-size:12px}
+  .vip-bal-v b{font-size:28px}
+  .vip-cno-v{font-size:10.5px;letter-spacing:.06em}
+  .ab-qbtn{font-size:11.5px}
+  .ab-b{height:32px;font-size:15px}
+  .ab-amt-in{width:64px}
+}
+@media (min-width:640px){
+  .vipcard{padding:16px 18px 14px}
+  .vip-emblem{width:60px;height:60px}
+  .vip-catch1{font-size:21px}
+  .vip-catch2{font-size:13px}
+  .vip-catch2 b{font-size:15px}
+  .vip-bal-v b{font-size:38px}
+  .ab-b{height:38px;font-size:18px}
+  .ab-go{min-height:44px;font-size:13.5px}
 }
 /* ---------- mobile readability boost (<=639px) ---------- */
 @media (max-width:639.98px){
@@ -1245,14 +1472,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#top" aria-label="万舟夢屋 トップへ">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#F5D77F" stroke-width="1.6">
-          <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="0.9" fill="#F5D77F" stroke="none"/>
-          <path d="M12 1.6v3.2M12 19.2v3.2M1.6 12h3.2M19.2 12h3.2" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="brand-name">万舟夢屋 🎯</span>
+    <a class="brand" href="#top" aria-label="競艇ペガサス トップへ">
+      <span class="brand-mark brand-logo-wrap" aria-hidden="true"><img class="brand-logo" src="./assets/pegasus_icon_128.png" alt="" width="28" height="28"></span>
+      <span class="brand-name">競艇ペガサス</span>
     </a>
     <span class="topbar-date">2026.12.25 ・ 取得 2026年12月25日 07:44時点</span>
   </div>
@@ -1282,12 +1504,56 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   </div>
 </section>
 
+
+<div class="wrap viptop" id="viptop">
+<section class="vipcard" id="vip-card" aria-label="VIP PEGASUS CARD 残高と戦績（無料シミュレーション）">
+  <div class="vip-banner" id="pg-banner" role="status" hidden>
+    <span class="vip-banner-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span>
+    <span class="vip-banner-tx"><b>万舟祝儀 +100,000 PGcoin</b><small id="pg-banner-sub"></small></span>
+    <button type="button" class="vip-banner-x" id="pg-banner-x" aria-label="お祝いバナーを閉じる">×</button>
+  </div>
+  <div class="vip-head">
+    <div class="vip-brand">
+      <img class="vip-emblem" src="./assets/pegasus_icon_128.png" alt="競艇ペガサス 紋章" width="52" height="52">
+      <div class="vip-titles">
+        <p class="vip-kicker">VIP PEGASUS CARD</p>
+        <p class="vip-catch1">VIPな体験をあなたに。</p>
+      </div>
+    </div>
+    <span class="vip-chip" aria-hidden="true"><svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="22" height="14" rx="3"/><path d="M6 11h22M6 15h22M12 6v14M22 6v14"/></svg></span>
+  </div>
+  <p class="vip-catch2"><span class="c2a">完全無料でペガサスコイン（PGcoin）</span><b>1,000,000 coin</b> <span class="c2b">プレゼント！</span></p>
+  <div class="vip-row">
+    <div class="vip-bal">
+      <span class="vip-k">現在残高</span>
+      <span class="vip-bal-v"><b id="pg-balance">1,000,000</b><small>PGcoin</small></span>
+    </div>
+    <div class="vip-cno"><span class="vip-k">カード番号</span><span class="vip-cno-v">PGX 2026 •••• 1000</span></div>
+  </div>
+  <dl class="vip-stats">
+    <div class="vip-stat"><dt>今日の収支</dt><dd id="pg-today">±0<small>PGcoin</small></dd></div>
+    <div class="vip-stat"><dt>累計的中率</dt><dd id="pg-hitrate">—</dd></div>
+    <div class="vip-stat"><dt>回収率</dt><dd id="pg-roi">—</dd></div>
+    <div class="vip-stat"><dt>万舟的中</dt><dd id="pg-manbari">0<small>回</small></dd></div>
+  </dl>
+  <div class="vip-acts">
+    <a class="vip-x" id="pg-share" href="https://twitter.com/intent/tweet?text=%E7%AB%B6%E8%89%87%E3%83%9A%E3%82%AC%E3%82%B5%E3%82%B9" target="_blank" rel="noopener noreferrer"><span class="vip-xg" aria-hidden="true">𝕏</span>戦績を自慢シェア</a>
+    <button type="button" class="vip-revive" id="pg-revive" disabled aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/></svg><span>復活ボーナス<small>1日1回 +100,000 PGcoin（残高1,000未満で利用可）</small></span></button>
+  </div>
+  <p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
+</section>
+<div class="vip-hist" id="pg-hist" hidden>
+  <div class="vip-hist-head"><span class="vip-hist-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> エア舟券 的中履歴</span><span class="vip-hist-sub">タップで X に自慢シェア</span></div>
+  <ul class="vip-hist-list" id="pg-hist-list"></ul>
+</div>
+</div>
+
 <nav class="mtab-bar" aria-label="メインメニュー">
   <div class="wrap mtab-in" role="tablist">
-    <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true">🏁</i>全場データ</button>
-    <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true">🎯</i>無料予想 <span>10R</span></button>
-    <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">🌊</i>水面データ</button>
-    <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">💎</i>有料note</button>
+    <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg></i>全場データ</button>
+    <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg></i>無料予想 <span>10R</span></button>
+    <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg></i>水面データ</button>
+    <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg></i>有料note</button>
   </div>
 </nav>
 
@@ -1296,7 +1562,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <!-- ================= TAB: ALL ================= -->
   <section class="m-panel" data-panel="all" role="tabpanel" aria-label="全場データ 全15場180レース">
     <div class="blk-head">
-      <h2 class="blk-title">🏁 開催場から選ぶ<small>全24場</small></h2>
+      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 開催場から選ぶ<small>全24場</small></h2>
       <p class="blk-sub">タップで直近のレースへ</p>
     </div>
     <div class="vgrid" role="group" aria-label="開催場選択（全24場）">
@@ -1308,10 +1574,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">戸田</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" data-grade="一般" data-date="2026-12-25" data-times="10:59,11:25,11:51,12:17,12:43,13:09,13:35,14:02,14:30,14:59,15:29,16:00" aria-label="江戸川 一般 初日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">江戸川</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="03" data-grade="一般" data-date="2026-12-25" data-times="10:59,11:25,11:51,12:17,12:43,13:09,13:35,14:02,14:30,14:59,15:29,16:00" aria-label="江戸川 一般 初日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">江戸川</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:59</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:59</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -1322,40 +1588,40 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">多摩川</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" data-grade="一般" data-date="2026-12-25" data-times="10:29,10:55,11:20,11:49,12:19,12:48,13:19,13:48,14:22,14:52,15:26,15:58" aria-label="浜名湖 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">浜名湖</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="06" data-grade="一般" data-date="2026-12-25" data-times="10:29,10:55,11:20,11:49,12:19,12:48,13:19,13:48,14:22,14:52,15:26,15:58" aria-label="浜名湖 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">浜名湖</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:29</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:29</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="07" data-grade="一般" data-date="2026-12-25" data-times="15:19,15:43,16:08,16:35,17:01,17:29,17:57,18:25,18:54,19:24,19:57,20:30" aria-label="蒲郡 一般 初日 直近締切のレース（1R〜12R）の出走表を表示">
-  <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
+  <span class="vt-top"><b class="vt-name">蒲郡</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:19</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="08" data-grade="一般" data-date="2026-12-25" data-times="10:20,10:49,11:18,11:47,12:24,12:58,13:26,13:57,14:32,15:07,15:34,16:03" aria-label="常滑 一般 4日目 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="08" data-grade="一般" data-date="2026-12-25" data-times="10:20,10:49,11:18,11:47,12:24,12:58,13:26,13:57,14:32,15:07,15:34,16:03" aria-label="常滑 一般 4日目 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">常滑</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">4日目</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:20</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:20</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" data-date="2026-12-25" data-times="10:31,11:01,11:27,11:59,12:27,12:55,13:23,13:55,14:24,14:56,15:32,16:10" aria-label="津 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="09" data-grade="一般" data-date="2026-12-25" data-times="10:31,11:01,11:27,11:59,12:27,12:55,13:23,13:55,14:24,14:56,15:32,16:10" aria-label="津 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">津</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:31</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:31</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="10" data-grade="一般" data-date="2026-12-25" data-times="08:51,09:17,09:43,10:09,10:37,11:07,11:39,12:10,12:46,13:16,13:52,14:27" aria-label="三国 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="10" data-grade="一般" data-date="2026-12-25" data-times="08:51,09:17,09:43,10:09,10:37,11:07,11:39,12:10,12:46,13:16,13:52,14:27" aria-label="三国 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">三国</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>08:51</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>08:51</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" data-date="2026-12-25" data-times="10:25,10:50,11:17,11:42,12:08,12:39,13:05,13:40,14:07,14:49,15:24,15:51" aria-label="びわこ 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="11" data-grade="一般" data-date="2026-12-25" data-times="10:25,10:50,11:17,11:42,12:08,12:39,13:05,13:40,14:07,14:49,15:24,15:51" aria-label="びわこ 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">びわこ</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:25</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:25</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -1363,7 +1629,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-off">本日開催なし</span>
 </div>
 <button type="button" class="vtile is-held has-race" data-jcd="13" data-grade="一般" data-date="2026-12-25" data-times="10:35,11:03,11:30,11:56,12:22,12:53,13:28,14:00,14:42,15:05,15:41,16:06" aria-label="尼崎 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示">
-  <span class="vt-top"><b class="vt-name">尼崎</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+  <span class="vt-top"><b class="vt-name">尼崎</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:35</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
@@ -1372,10 +1638,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">鳴門</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="15" data-grade="一般" data-date="2026-12-25" data-times="15:21,15:48,16:20,16:48,17:15,17:44,18:11,18:39,19:09,19:40,20:10,20:40" aria-label="丸亀 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">丸亀</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="15" data-grade="一般" data-date="2026-12-25" data-times="15:21,15:48,16:20,16:48,17:15,17:44,18:11,18:39,19:09,19:40,20:10,20:40" aria-label="丸亀 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">丸亀</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>15:21</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>15:21</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -1383,21 +1649,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-off">本日開催なし</span>
 </div>
 <button type="button" class="vtile is-held has-race" data-jcd="17" data-grade="一般" data-date="2026-12-25" data-times="10:18,10:42,11:10,11:37,12:03,12:35,13:03,13:31,14:03,14:28,14:54,15:30" aria-label="宮島 一般 初日 直近締切のレース（1R〜12R）の出走表を表示">
-  <span class="vt-top"><b class="vt-name">宮島</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+  <span class="vt-top"><b class="vt-name">宮島</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>10:18</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="18" data-grade="一般" data-date="2026-12-25" data-times="08:43,09:09,09:35,10:01,10:28,10:58,11:33,12:05,12:37,13:08,13:45,14:19" aria-label="徳山 一般 3日目 直近締切のレース（1R〜12R）の出走表を表示">
-  <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
+  <span class="vt-top"><b class="vt-name">徳山</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">3日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>08:43</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" data-date="2026-12-25" data-times="15:23,15:46,16:13,16:41,17:08,17:37,18:04,18:32,19:02,19:32,20:04,20:35" aria-label="下関 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="19" data-grade="一般" data-date="2026-12-25" data-times="15:23,15:46,16:13,16:41,17:08,17:37,18:04,18:32,19:02,19:32,20:04,20:35" aria-label="下関 一般 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">下関</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-yusho">優勝戦</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>15:23</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>15:23</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <div class="vtile is-off" aria-disabled="true">
@@ -1408,20 +1674,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <span class="vt-top"><b class="vt-name">芦屋</b><span class="vt-kind" aria-hidden="true">—</span></span>
   <span class="vt-off">本日開催なし</span>
 </div>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="22" data-grade="一般" data-date="2026-12-25" data-times="10:46,11:14,11:45,12:14,12:41,13:14,13:44,14:14,14:47,15:12,15:55,16:31" aria-label="福岡 一般 初日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">福岡</b><span class="vt-kind" aria-hidden="true">☀️</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="22" data-grade="一般" data-date="2026-12-25" data-times="10:46,11:14,11:45,12:14,12:41,13:14,13:44,14:14,14:47,15:12,15:55,16:31" aria-label="福岡 一般 初日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">福岡</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">初日</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>10:46</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>10:46</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
-<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" data-date="2026-12-25" data-times="08:35,09:01,09:27,09:53,10:22,10:52,11:22,11:53,12:26,13:00,13:33,14:10" aria-label="唐津 G3 最終日 直近締切のレース（1R〜12R）の出走表を表示 👑無料予想(12R)あり">
-  <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true">🌅</span></span>
+<button type="button" class="vtile is-held has-race has-feat" data-jcd="23" data-grade="G3" data-date="2026-12-25" data-times="08:35,09:01,09:27,09:53,10:22,10:52,11:22,11:53,12:26,13:00,13:33,14:10" aria-label="唐津 G3 最終日 直近締切のレース（1R〜12R）の出走表を表示 無料予想(12R)あり">
+  <span class="vt-top"><b class="vt-name">唐津</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-g3">G3</span><span class="vt-day is-yusho">優勝戦</span></span>
-  <span class="vt-time"><span class="vt-r">1R</span> <b>08:35</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true">👑</span></span>
+  <span class="vt-time"><span class="vt-r">1R</span> <b>08:35</b><span class="vt-dl"></span><span class="vt-crown" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
 </button>
 <button type="button" class="vtile is-held has-race" data-jcd="24" data-grade="一般" data-date="2026-12-25" data-times="15:17,15:53,16:26,16:55,17:22,17:51,18:18,18:46,19:16,19:48,20:16,20:45" aria-label="大村 一般 2日目 直近締切のレース（1R〜12R）の出走表を表示">
-  <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true">🌙</span></span>
+  <span class="vt-top"><b class="vt-name">大村</b><span class="vt-kind" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></span></span>
   <span class="vt-badges"><span class="grd grd-ippan">一般</span><span class="vt-day is-day">2日目</span></span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>15:17</b><span class="vt-dl"></span></span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>
@@ -1451,7 +1717,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <!-- ================= TAB: FREE ================= -->
   <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
     <div class="blk-head" id="race-pills-head">
-      <h2 class="blk-title">🎯 本日の厳選10レース 即ジャンプ<small>締切順</small></h2>
+      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 本日の厳選10レース 即ジャンプ<small>締切順</small></h2>
       <p class="blk-sub">タップで予想表示</p>
     </div>
     <div class="rgrid" role="group" aria-label="厳選レース選択">
@@ -1517,13 +1783,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 </button>
     </div>
 <div class="stats-box" id="stats-box" role="region" aria-label="無料予想 累計的中率・平買い回収率">
-  <div class="stats-top"><span class="stats-title">📈 無料予想 累計成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>
+  <div class="stats-top"><span class="stats-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 17.2 9 11.4l4 3.6 7.4-8"/><path d="M15.4 7h5v5"/></svg> 無料予想 累計成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>
   <div class="stats-grid">
     <div class="stat"><span class="stat-k">累計的中率</span><b class="stat-v">—</b><small class="stat-s">集計待ち</small></div>
     <div class="stat"><span class="stat-k">平買い回収率</span><b class="stat-v">—</b><small class="stat-s">集計待ち</small></div>
     <div class="stat"><span class="stat-k">集計レース</span><b class="stat-v">0<em>R</em></b><small class="stat-s">0的中</small></div>
   </div>
-  <p class="stats-start">🌙 <b>2026/12/25 今夜から集計開始</b><span>本日の全10レース終了後に初回集計（23:00ごろ更新予定）</span></p>
+  <p class="stats-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg> <b>2026/12/25 今夜から集計開始</b><span>本日の全10レース終了後に初回集計（23:00ごろ更新予定）</span></p>
 </div>
     <div class="race-area" data-view="free" id="free-area">
       <div class="rnav" hidden>
@@ -1544,7 +1810,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     </div>
 
     <a class="note-banner" href="https://note.com/mansyujijii" target="_blank" rel="noopener noreferrer">
-      <span class="nb-flame" aria-hidden="true">🔥</span>
+      <span class="nb-flame" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg></span>
       <span class="nb-txt"><b>本日の激アツ有料予想はnoteで公開中</b>勝負レース・買い目と資金配分を公開中</span>
       <span class="nb-arrow" aria-hidden="true">→</span>
     </a>
@@ -1553,7 +1819,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <!-- ================= TAB: WATER ================= -->
   <section class="m-panel" data-panel="water" role="tabpanel" aria-label="15場 水面データ" hidden>
     <div class="blk-head">
-      <h2 class="blk-title">🌊 15場 水面データ<small>イン逃げ力・決まり手・コース別</small></h2>
+      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg> 15場 水面データ<small>イン逃げ力・決まり手・コース別</small></h2>
       <p class="blk-sub">最近3ヶ月</p>
     </div>
 
@@ -1723,7 +1989,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>47.0</em><div class="wg-cbar"><i style="height:13.4px"></i></div><small>1</small></div><div class="wg-cbox"><em>16.0</em><div class="wg-cbar"><i style="height:4.6px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.8</em><div class="wg-cbar"><i style="height:4.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>11.4</em><div class="wg-cbar"><i style="height:3.3px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>4.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-race="03">🎯 江戸川の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-race="03"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 江戸川の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-06">
   <div class="wg-top">
@@ -1747,7 +2013,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>54.6</em><div class="wg-cbar"><i style="height:15.6px"></i></div><small>1</small></div><div class="wg-cbox"><em>13.2</em><div class="wg-cbar"><i style="height:3.8px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.8</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="06">🎯 浜名湖の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="06"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 浜名湖の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-07">
   <div class="wg-top">
@@ -1771,7 +2037,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>61.8</em><div class="wg-cbar"><i style="height:17.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.5</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>イン信頼度が高い水面。1コースを軸にした堅実な組み立てが有効。</p><br><button type="button" class="wg-goto" data-goto-venue="07">🏁 蒲郡の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>イン信頼度が高い水面。1コースを軸にした堅実な組み立てが有効。</p><br><button type="button" class="wg-goto" data-goto-venue="07"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 蒲郡の全12レース出走表を見る →</button>
 </article>
 <article class="wg-card" id="wg-08">
   <div class="wg-top">
@@ -1795,7 +2061,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>61.7</em><div class="wg-cbar"><i style="height:17.6px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>9.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>3</small></div><div class="wg-cbox"><em>11.7</em><div class="wg-cbar"><i style="height:3.3px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="08">🎯 常滑の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="08"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 常滑の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-09">
   <div class="wg-top">
@@ -1819,7 +2085,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>59.6</em><div class="wg-cbar"><i style="height:17.0px"></i></div><small>1</small></div><div class="wg-cbox"><em>13.2</em><div class="wg-cbar"><i style="height:3.8px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.1</em><div class="wg-cbar"><i style="height:3.7px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="09">🎯 津の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="09"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 津の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-10">
   <div class="wg-top">
@@ -1843,7 +2109,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>53.0</em><div class="wg-cbar"><i style="height:15.1px"></i></div><small>1</small></div><div class="wg-cbox"><em>13.9</em><div class="wg-cbar"><i style="height:4.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.7</em><div class="wg-cbar"><i style="height:4.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="10">🎯 三国の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="10"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 三国の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-11">
   <div class="wg-top">
@@ -1867,7 +2133,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>58.3</em><div class="wg-cbar"><i style="height:16.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.1</em><div class="wg-cbar"><i style="height:4.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>10.9</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="11">🎯 びわこの無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="11"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> びわこの無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-13">
   <div class="wg-top">
@@ -1891,7 +2157,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>58.6</em><div class="wg-cbar"><i style="height:16.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>12.7</em><div class="wg-cbar"><i style="height:3.6px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.6</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>0.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="13">🏁 尼崎の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="13"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 尼崎の全12レース出走表を見る →</button>
 </article>
 <article class="wg-card" id="wg-15">
   <div class="wg-top">
@@ -1915,7 +2181,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>55.3</em><div class="wg-cbar"><i style="height:15.8px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.6</em><div class="wg-cbar"><i style="height:4.2px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.1</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>11.3</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="15">🎯 丸亀の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="15"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 丸亀の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-17">
   <div class="wg-top">
@@ -1939,7 +2205,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>60.2</em><div class="wg-cbar"><i style="height:17.2px"></i></div><small>1</small></div><div class="wg-cbox"><em>11.3</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.9</em><div class="wg-cbar"><i style="height:3.4px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="17">🏁 宮島の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="17"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 宮島の全12レース出走表を見る →</button>
 </article>
 <article class="wg-card" id="wg-18">
   <div class="wg-top">
@@ -1963,7 +2229,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>59.5</em><div class="wg-cbar"><i style="height:17.0px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.4</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>2</small></div><div class="wg-cbox"><em>10.8</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="18">🏁 徳山の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="18"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 徳山の全12レース出走表を見る →</button>
 </article>
 <article class="wg-card" id="wg-19">
   <div class="wg-top">
@@ -1987,7 +2253,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>63.9</em><div class="wg-cbar"><i style="height:18.3px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.8</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.1</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>3.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="19">🎯 下関の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="19"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 下関の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-22">
   <div class="wg-top">
@@ -2011,7 +2277,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>59.7</em><div class="wg-cbar"><i style="height:17.1px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.5</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.8</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>0.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="22">🎯 福岡の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="22"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 福岡の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-23">
   <div class="wg-top">
@@ -2035,7 +2301,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>60.4</em><div class="wg-cbar"><i style="height:17.3px"></i></div><small>1</small></div><div class="wg-cbox"><em>12.1</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>2</small></div><div class="wg-cbox"><em>12.1</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="23">🎯 唐津の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="23"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 唐津の無料予想（12R）を見る →</button>
 </article>
 <article class="wg-card" id="wg-24">
   <div class="wg-top">
@@ -2059,7 +2325,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <div class="wg-courses">
     <div class="wg-cbox"><em>65.3</em><div class="wg-cbar"><i style="height:18.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>12.6</em><div class="wg-cbar"><i style="height:3.6px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.3</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>6.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>3.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>0.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="24">🏁 大村の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-venue="24"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 大村の全12レース出走表を見る →</button>
 </article>
     </div>
     <p class="wg-source">出典：BOAT RACE公式「ボートレース場データ」各場ページ（最近3ヶ月 2026/09/01〜2026/11/30、季節別は冬季 2025/12/01〜2026/02/28）。「イン逃げ力」「決まり手比率」「攻略」は当サイト独自の集計・分析であり、的中を保証するものではありません。</p>
@@ -2069,8 +2335,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <section class="m-panel" data-panel="note" role="tabpanel" aria-label="有料note" hidden>
     <div class="premium-frame has-vip">
       <p class="premium-eyebrow">Premium Picks ・ note</p>
-      <h2 class="premium-title">🔥 本日の激アツ有料予想<small>note で公開中</small></h2>
-      <p class="premium-lead">本日いちばん自信のある勝負レース・厳選高配当狙いを、万舟夢屋のnoteにて公開中。無料予想では出し切っていない「もう一歩深い」目線で、厳選レースをまとめています。</p>
+      <h2 class="premium-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 本日の激アツ有料予想<small>note で公開中</small></h2>
+      <p class="premium-lead">本日いちばん自信のある勝負レース・厳選高配当狙いを、競艇ペガサスのnoteにて公開中。無料予想では出し切っていない「もう一歩深い」目線で、厳選レースをまとめています。</p>
       <div class="premium-points">
         <div class="premium-point"><span class="pp-gem"></span><div><b>本日の勝負レース</b><span>その日いちばん自信のあるレースを厳選して掲載</span></div></div>
         <div class="premium-point"><span class="pp-gem"></span><div><b>買い目と資金配分</b><span>3連単の買い目と、予算に応じた配分の目安</span></div></div>
@@ -2079,7 +2345,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       <div class="premium-cta">
         <a class="btn btn-gold btn-xl" href="https://note.com/mansyujijii" target="_blank" rel="noopener noreferrer">noteで有料予想を見る →</a>
       </div>
-      <p class="premium-sub">万舟夢屋 🎯｜note.com/mansyujijii</p>
+      <p class="premium-sub">競艇ペガサス｜note.com/mansyujijii</p>
       <p class="premium-note">※有料予想の内容・価格は、noteの記事ページにてご確認ください。</p>
     </div>
   </section>
@@ -2088,9 +2354,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 <footer class="site-footer">
   <div class="wrap">
-    <p class="foot-disc">※掲載内容はデータに基づく独自の予想であり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>
+    <p class="foot-disc">※無料シミュレーション（PGcoin）および予想表示は実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>
     <p class="foot-src">出典：BOAT RACE公式 出走表（全15場・1R〜12R＝180レース、2026/12/25 07:37〜07:44取得）／レーサー検索 期別成績（2025/11/01〜2026/04/30）・コース別成績（厳選10Rの6艇）／ボートレース場データ（最近3ヶ月 2026/09/01〜11/30）。「—」は公式データなしを示します。締切予定時刻・クラスは発表後に変更される場合があります。予想の的中率・回収率は1点100円×5点＝1R500円の平買いで集計しています。</p>
-    <p class="foot-copy">© 2026 万舟夢屋 🎯</p>
+    <p class="foot-copy">© 2026 競艇ペガサス</p>
   </div>
 </footer>
 
@@ -2170,6 +2436,37 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     return '<span class="boat b' + no + (cls ? ' ' + cls : '') + '">' + no + '</span>';
   }
 
+  // ---------------------------------------------------------------- champagne-gold inline SVG icons (100% original vector shapes)
+  var IC_PATHS = {
+    flag: '<path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/>',
+    target: '<circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/>',
+    wave: '<path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/>',
+    gem: '<path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/>',
+    flame: '<path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/><path d="M12 21.2c-1.7 0-2.9-1.3-2.9-3 0-1.2.9-2.1 1.8-3.2 1 1.1 1.8 2 1.8 3.2.1 1.7-.9 3-1.7 3z" opacity=".8"/>',
+    crown: '<path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/>',
+    bolt: '<path d="M13.4 2.4 5.6 13.4h5.2L10.2 21.6l8.2-11.4h-5.3l.3-7.8z"/>',
+    bars: '<path d="M3.8 20.4h16.4"/><path d="M7 20.4v-6M12 20.4V9.6M17 20.4V4.4" stroke-width="2.6"/>',
+    rocket: '<path d="M14.6 3.8c3.2 0 5.6 2.4 5.6 5.6 0 4.8-4.4 8.8-9 10.6l-2.6-2.6c1.8-4.6 5.6-9.3 6-13.6z"/><circle cx="15.6" cy="8.4" r="1.6"/><path d="M8.6 14.6 4.8 15.6l2.2-4.4M10.4 18l-1 3.8 4.4-2.2"/>',
+    cal: '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/>',
+    list: '<rect x="4.6" y="4.9" width="14.8" height="15.7" rx="2.4"/><path d="M9 3.4h6v2.6H9zM8.2 10.4h7.6M8.2 14h7.6M8.2 17.6h4.6"/>',
+    trend: '<path d="M3.4 17.2 9 11.4l4 3.6 7.4-8"/><path d="M15.4 7h5v5"/>',
+    gear: '<circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="6.4" opacity=".45"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/>',
+    coin: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="6.5" opacity=".35"/><path d="M9.6 16.8V7.4h3.1a2.9 2.9 0 0 1 0 5.8H9.6"/>',
+    warn: '<path d="M12 3.4 21.8 20H2.2L12 3.4z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.9" r="1" fill="currentColor" stroke="none"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
+    sunrise: '<path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/>',
+    moon: '<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/>',
+    ticket: '<path d="M3.6 6.4h16.8v2.8a2.4 2.4 0 0 0 0 4.8v3.6H3.6v-3.6a2.4 2.4 0 0 0 0-4.8V6.4z"/><path d="M14.6 6.8v10.4" stroke-dasharray="2 2.2"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
+    grid: '<rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.4"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.4"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="1.4"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="1.4"/>'
+  };
+  function ic(name, cls) {
+    var p = IC_PATHS[name] || '';
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  }
+
   // ---------------------------------------------------------------- race results (15分おき自動反映)
   function fmtInt(n) {
     return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -2211,7 +2508,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<span class="rr-slash">／</span>' +
       '<span class="rr-g">3連単</span>' +
       '<span class="rr-pay">' + pay + '</span>' +
-      (hit ? '<span class="rr-hit">🎯 的中！</span>' : '') +
+      (hit ? '<span class="rr-hit">' + ic('target') + ' 的中！</span>' : '') +
       '</div>';
   }
   function applyPills() {
@@ -2233,7 +2530,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       var hit = res.hit === true || tickets.indexOf(key) >= 0;
       var b = document.createElement('span');
       b.className = 'rp-res' + (hit ? ' is-hit' : '');
-      b.textContent = hit ? '🎯' : '済';
+      if (hit) b.innerHTML = ic('target'); else b.textContent = '済';
       b.setAttribute('aria-label', hit ? '結果確定 的中' : '結果確定');
       nameEl.appendChild(b);
     });
@@ -2284,7 +2581,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       .then(function (j) {
         if (j && typeof j === 'object' && j.venues && typeof j.venues === 'object') {
           RESULTS = j;
+          pgReconcile();
           applyResults();
+          pgRenderAll();
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
@@ -2414,8 +2713,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   }
   function oddsBadgeHtml(synth) {
     if (synth === null || synth === undefined) return '';
-    if (synth < 1.0) return '<span class="sim-badge is-bad" role="status">⚠ トリガミ（元割れ）</span>';
-    if (synth < 1.2) return '<span class="sim-badge is-warn" role="status">⚠ トリガミ注意</span>';
+    if (synth < 1.0) return '<span class="sim-badge is-bad" role="status">' + ic('warn') + ' トリガミ（元割れ）</span>';
+    if (synth < 1.2) return '<span class="sim-badge is-warn" role="status">' + ic('warn') + ' トリガミ注意</span>';
     return '<span class="sim-badge is-ok">◎ トリガミなし</span>';
   }
   function simKpiHtml(alloc) {
@@ -2473,7 +2772,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   function simCopyText(d, feat, oddsMap) {
     var tickets = simTickets(feat);
     var lines = [];
-    lines.push('🎯 ' + (d.name || '') + ' ' + feat.r + 'R 厳選5点' + (d.date ? '（' + d.date + '）' : ''));
+    lines.push('【競艇ペガサス】' + (d.name || '') + ' ' + feat.r + 'R 厳選5点' + (d.date ? '（' + d.date + '）' : ''));
     if (simOddsReady(feat, oddsMap)) {
       var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
       alloc.rows.forEach(function (r, i) {
@@ -2519,6 +2818,493 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     el.classList.add('is-on');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
+  }
+
+  // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin エア舟券
+  var PG_KEY = 'pegasus_pgx_wallet_v1';
+  var PG_START = 1000000, PG_REVIVE = 100000, PG_MIN_BET = 100, PG_MAX_BET = 100000;
+  var PG_MANBARI_P = 10000, PG_MANBARI_BONUS = 100000;
+  var PG_SITE = 'https://mansyu.boat-vip.workers.dev/';
+  var PG_TAGS = '#競艇ペガサス #PGcoin #マンバリ';
+  var pg = null;
+  var pgForm = {};
+
+  function pgToday() { return jstNow().date; }
+
+  function pgLoad() {
+    var base = null;
+    try {
+      var raw = localStorage.getItem(PG_KEY);
+      if (raw) base = JSON.parse(raw);
+    } catch (e) { base = null; }
+    if (!base || typeof base !== 'object' || typeof base.balance !== 'number' || !isFinite(base.balance)) {
+      base = { v: 1, balance: PG_START, tickets: [], seq: 0, bonusDate: '', bonusAwarded: {}, revives: [] };
+    }
+    if (!Array.isArray(base.tickets)) base.tickets = [];
+    if (!base.bonusAwarded || typeof base.bonusAwarded !== 'object') base.bonusAwarded = {};
+    if (!Array.isArray(base.revives)) base.revives = [];
+    if (typeof base.seq !== 'number') base.seq = 0;
+    if (typeof base.bonusDate !== 'string') base.bonusDate = '';
+    pg = base;
+    return pg;
+  }
+  function pgSave() {
+    try { localStorage.setItem(PG_KEY, JSON.stringify(pg)); } catch (e) {}
+  }
+  function pgStats() {
+    var today = pgToday();
+    var st = { today: today, stake: 0, payout: 0, todayStake: 0, todayPayout: 0, settled: 0, hits: 0, manbari: 0, open: 0 };
+    var mbSeen = {};
+    (pg.tickets || []).forEach(function (t) {
+      st.stake += Number(t.stake) || 0;
+      if (t.date === today) st.todayStake += Number(t.stake) || 0;
+      if (t.status === 'open') { st.open++; return; }
+      if (t.status === 'settled') {
+        st.settled++;
+        var pay = (Number(t.payout) || 0) + (Number(t.bonus) || 0);
+        st.payout += pay;
+        if (t.date === today) st.todayPayout += pay;
+        if (t.hit) st.hits++;
+        if (t.hit && t.manbari) {
+          var mk = (t.date || '') + ':' + t.jcd + '-' + t.rno;
+          if (!mbSeen[mk]) { mbSeen[mk] = 1; st.manbari++; }
+        }
+      }
+    });
+    (pg.revives || []).forEach(function (r) {
+      var a = Number(r.amt) || 0;
+      st.payout += a;
+      if (r.date === today) st.todayPayout += a;
+    });
+    st.todayPl = st.todayPayout - st.todayStake;
+    st.pl = st.payout - st.stake;
+    st.hitRate = st.settled > 0 ? (st.hits / st.settled * 100) : null;
+    st.roi = st.stake > 0 ? (st.payout / st.stake * 100) : null;
+    return st;
+  }
+  function pgSigned(v) {
+    var n = Math.round(v);
+    if (n > 0) return '+' + fmtInt(n);
+    if (n < 0) return '-' + fmtInt(Math.abs(n));
+    return '±0';
+  }
+  function pgShareUrl() {
+    var st = pgStats();
+    var txt = '【競艇ペガサス｜VIP PEGASUS CARD】\n' +
+      '残高: ' + fmtInt(pg.balance) + ' PGcoin\n' +
+      '通算収支: ' + pgSigned(st.pl) + ' PGcoin\n' +
+      '回収率: ' + (st.roi == null ? '—' : st.roi.toFixed(1) + '%') + '\n' +
+      '万舟的中: ' + st.manbari + '回\n' +
+      PG_TAGS + '\n' + PG_SITE;
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
+  }
+  function pgHitShareUrl(t) {
+    var ord = t.result && t.result.o ? t.result.o.join('-') : '';
+    var txt = '【競艇ペガサス】' + (t.venue || '') + ' ' + t.rno + 'R 3連単 ' + ord +
+      (t.result && t.result.p != null ? ' 払戻' + fmtInt(t.result.p) + '円' : '') +
+      (t.manbari ? ' 万舟的中！' : ' 的中！') + '\n' +
+      'PGcoin払戻: +' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' +
+      (t.bonus ? '（万舟祝儀 +' + fmtInt(t.bonus) + '）' : '') + '\n' +
+      PG_TAGS + '\n' + PG_SITE;
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
+  }
+  function pgRenderVip() {
+    if (!pg) return;
+    var st = pgStats();
+    var bEl = document.getElementById('pg-balance');
+    if (bEl) bEl.textContent = fmtInt(pg.balance);
+    var tEl = document.getElementById('pg-today');
+    if (tEl) {
+      tEl.innerHTML = pgSigned(st.todayPl) + '<small>PGcoin</small>';
+      tEl.className = st.todayPl > 0 ? 'is-plus' : (st.todayPl < 0 ? 'is-minus' : '');
+    }
+    var hEl = document.getElementById('pg-hitrate');
+    if (hEl) {
+      hEl.innerHTML = st.hitRate == null ? '—' : st.hitRate.toFixed(1) + '<small>%</small>';
+      hEl.setAttribute('title', '的中 ' + st.hits + ' / 精算済み ' + st.settled + '件');
+    }
+    var rEl = document.getElementById('pg-roi');
+    if (rEl) rEl.innerHTML = st.roi == null ? '—' : st.roi.toFixed(1) + '<small>%</small>';
+    var mEl = document.getElementById('pg-manbari');
+    if (mEl) mEl.innerHTML = st.manbari + '<small>回</small>';
+    var xEl = document.getElementById('pg-share');
+    if (xEl) xEl.href = pgShareUrl();
+    var rev = document.getElementById('pg-revive');
+    if (rev) {
+      var can = pg.balance < 1000 && pg.bonusDate !== st.today;
+      rev.disabled = !can;
+      rev.classList.toggle('is-on', can);
+      rev.setAttribute('aria-disabled', can ? 'false' : 'true');
+    }
+    var bn = document.getElementById('pg-banner');
+    if (bn) {
+      var lb = null;
+      for (var i = pg.tickets.length - 1; i >= 0; i--) {
+        var t = pg.tickets[i];
+        if (t.status === 'settled' && t.bonus > 0 && !t.bonusSeen) { lb = t; break; }
+      }
+      if (lb) {
+        bn.removeAttribute('hidden');
+        var sub = document.getElementById('pg-banner-sub');
+        if (sub) sub.textContent = (lb.venue || '') + ' ' + lb.rno + 'R 3連単 ' + ((lb.result && lb.result.o) ? lb.result.o.join('-') : '') + (lb.result && lb.result.p != null ? ' ・ 払戻 ' + fmtInt(lb.result.p) + '円 的中！' : ' 的中！');
+        bn.setAttribute('data-tid', lb.id);
+      } else {
+        bn.setAttribute('hidden', '');
+      }
+    }
+    pgRenderHist();
+  }
+  function pgRenderHist() {
+    var box = document.getElementById('pg-hist');
+    var ul = document.getElementById('pg-hist-list');
+    if (!box || !ul) return;
+    var settled = [];
+    for (var i = pg.tickets.length - 1; i >= 0 && settled.length < 5; i--) {
+      if (pg.tickets[i].status === 'settled') settled.push(pg.tickets[i]);
+    }
+    if (!settled.length) { box.setAttribute('hidden', ''); return; }
+    box.removeAttribute('hidden');
+    ul.innerHTML = settled.map(function (t) {
+      var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
+      var pay = t.hit
+        ? '+' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + (t.bonus ? '（万舟祝儀 +' + fmtInt(t.bonus) + '）' : '')
+        : 'はずれ −' + fmtInt(t.stake) + ' PGcoin';
+      return '<li class="vip-hist-item' + (t.hit ? ' is-hit' : '') + '" data-tid="' + esc(t.id) + '">' +
+        '<span class="vip-hist-txt"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R ・ 3連単 ' + esc(ord) + (t.manbari ? ' ・ 万舟' : '') + (t.hit ? ' 的中' : ' はずれ') + '</b>' +
+        '<small>' + esc(t.date || '') + ' ・ ' + esc(pay) + '</small></span>' +
+        (t.hit ? '<a class="vip-hist-x" href="' + esc(pgHitShareUrl(t)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc((t.venue || '') + ' ' + t.rno + 'R の的中をXでシェア') + '">𝕏</a>' : '') +
+        '</li>';
+    }).join('');
+  }
+  function pgRenderAll() {
+    if (!pg) return;
+    pgRenderVip();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pg-bal]'), function (el) { el.textContent = fmtInt(pg.balance); });
+  }
+  function pgRefreshCards() {
+    ['all', 'free'].forEach(function (k) {
+      var v = views[k];
+      if (!v || !v.jcd) return;
+      var d = cache[v.jcd];
+      if (d) renderCard(v, d, v.rno || 12, v.tab);
+    });
+  }
+  function pgPanelState(jcd, rno, date, close) {
+    if (RESULTS && RESULTS.venues) {
+      var v = RESULTS.venues[String(jcd)];
+      var r = v && v[String(rno)];
+      if (r && r.o && r.o.length >= 3 && (!RESULTS.date || !date || String(RESULTS.date) === String(date))) return 'resolved';
+    }
+    var now = jstNow();
+    if (date && now.date > date) return 'closed';
+    var m = raceMinutes(close);
+    if (date && now.date === date && m !== null && now.mins >= m) return 'closed';
+    return 'open';
+  }
+  function pgRaceState(d, rno, race) {
+    return pgPanelState(d.jcd, rno, d.date || '', race ? race.t : '');
+  }
+  function pgFormState(key) {
+    if (!pgForm[key]) pgForm[key] = { first: [], second: [], third: [], amt: 100, quick: 100 };
+    return pgForm[key];
+  }
+  function pgCombos(st) {
+    var out = [];
+    st.first.forEach(function (a) {
+      st.second.forEach(function (b) {
+        st.third.forEach(function (c) {
+          if (a === b || b === c || a === c) return;
+          out.push(a + '-' + b + '-' + c);
+        });
+      });
+    });
+    return out;
+  }
+  function pgClampAmt(v) {
+    var n = Math.floor(Number(v) / 100) * 100;
+    if (!isFinite(n) || n < PG_MIN_BET) n = PG_MIN_BET;
+    if (n > PG_MAX_BET) n = PG_MAX_BET;
+    return n;
+  }
+  function pgRaceTickets(jcd, rno) {
+    return (pg.tickets || []).filter(function (t) { return String(t.jcd) === String(jcd) && Number(t.rno) === Number(rno); });
+  }
+  function pgReceiptHtml(t) {
+    var betChips = '';
+    if (t.kind === 'form' && t.bets.length > 8) {
+      var f = t.form || { first: [], second: [], third: [] };
+      betChips = '<span class="ab-rc-form">1着[' + f.first.join(',') + '] → 2着[' + f.second.join(',') + '] → 3着[' + f.third.join(',') + ']（有効' + t.bets.length + '点）</span>';
+    } else {
+      betChips = t.bets.map(function (b) {
+        var p = String(b.t).split('-');
+        return '<span class="ab-rc-bet">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">-</span>') + '<em>' + fmtInt(b.amt) + '</em></span>';
+      }).join('');
+    }
+    var status;
+    if (t.status === 'open') {
+      status = '発券済み ・ 結果待ち';
+    } else if (t.hit) {
+      var extra = t.bonus > 0 ? ' ＋ 万舟祝儀 +' + fmtInt(t.bonus) : '';
+      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ 払戻 ' + ((t.result && t.result.p != null) ? fmtInt(t.result.p) + '円' : '—') +
+        ' → 的中！ +' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + extra;
+    } else {
+      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ はずれ';
+    }
+    var per = t.bets.length ? t.bets[0].amt : 0;
+    return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + '" data-tid="' + esc(t.id) + '">' +
+      '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' エア投票控え</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
+      '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + (t.kind === 'quick' ? '厳選5点' : 'フォーメーション') + ' ・ ' + t.bets.length + '点</div>' +
+      '<div class="ab-rc-bets">' + betChips + '</div>' +
+      '<div class="ab-rc-sum">合計 <b>' + fmtInt(t.stake) + '</b> PGcoin（1点 ' + fmtInt(per) + ' × ' + t.bets.length + '点）</div>' +
+      '<div class="ab-rc-status">' + esc(status) + '</div>' +
+      '<p class="ab-rc-note">※無料シミュレーション（PGcoin）・実際のお金・公営投票とは無関係です。</p>' +
+      '</div>';
+  }
+  function airbetPanelHtml(d, rno, race, feat) {
+    var key = d.jcd + '-' + rno;
+    var st = pgFormState(key);
+    var state = pgRaceState(d, rno, race);
+    var locked = state !== 'open';
+    var bal = pg ? pg.balance : PG_START;
+    var h = '';
+    h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料エア投票 マークシート">';
+    h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料エア投票<span class="ab-tag">PGcoin</span></span>' +
+      '<span class="ab-bal">残高 <b data-pg-bal>' + fmtInt(bal) + '</b> PGcoin</span></div>';
+    if (locked) {
+      var res = resFor(d, rno);
+      var msg = res
+        ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
+        : '締切済み（投票受付終了）';
+      h += '<p class="ab-lock" role="status">' + ic('lock') + ' ' + esc(msg) + '</p>';
+    }
+    if (feat) {
+      var quickTickets = (feat.tickets || []).concat(feat.ana || []);
+      var qTotal = quickTickets.length * st.quick;
+      var amts = [100, 1000, 10000, 100000];
+      h += '<div class="ab-quick">' +
+        '<div class="ab-sub2">' + ic('crown') + ' 厳選5点 ワンタップベット<span>厳選10Rの買い目そのまま</span></div>' +
+        '<div class="ab-qtks">' + quickTickets.map(function (tk) {
+          var p = String(tk).split('-');
+          return '<span class="ab-qtk">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">-</span>') + '</span>';
+        }).join('') + '</div>' +
+        '<div class="ab-qamts" role="group" aria-label="1点あたりの掛け金プリセット">' + amts.map(function (v) {
+          var on = st.quick === v;
+          var lbl = fmtInt(v) + (v === 10000 ? '<em>マンバリ</em>' : (v === 100000 ? '<em>上限</em>' : ''));
+          return '<button type="button" class="ab-qbtn' + (on ? ' is-active' : '') + '" data-amt="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + lbl + '</button>';
+        }).join('') + '</div>' +
+        '<div class="ab-qsum">5点 × 各 <b data-q-amt>' + fmtInt(st.quick) + '</b> ＝ 合計 <b data-q-total>' + fmtInt(qTotal) + '</b> <small>PGcoin</small></div>' +
+        '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' 厳選5点をエア投票する</button>' +
+        '<p class="ab-warn"' + (qTotal > bal && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, qTotal - bal)) + ' PGcoin）</p>' +
+        '</div>';
+    }
+    var posDefs = [['first', '1着'], ['second', '2着'], ['third', '3着']];
+    h += '<div class="ab-form">' +
+      '<div class="ab-sub2">' + ic('grid') + ' 自由フォーメーション マークシート<span>複数タップOK</span></div>';
+    posDefs.forEach(function (pd) {
+      h += '<div class="ab-frow"><span class="ab-pos">' + pd[1] + '</span><div class="ab-bs" role="group" aria-label="' + pd[1] + 'の艇番">';
+      for (var n = 1; n <= 6; n++) {
+        var on = st[pd[0]].indexOf(n) >= 0;
+        h += '<button type="button" class="ab-b b' + n + (on ? ' is-on' : '') + '" data-pos="' + pd[0] + '" data-no="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + pd[1] + ' ' + n + '号艇"' + (locked ? ' disabled' : '') + '>' + n + '</button>';
+      }
+      h += '</div></div>';
+    });
+    var combos = pgCombos(st);
+    var formTotal = combos.length * st.amt;
+    h += '<div class="ab-calc">' +
+      '<span class="ab-c1">有効 <b data-f-count>' + combos.length + '</b> 点</span>' +
+      '<label class="ab-c2"><span>1点あたり</span><input type="number" class="ab-amt-in" inputmode="numeric" min="100" max="100000" step="100" value="' + st.amt + '" aria-label="1点あたりの掛け金（100〜100,000 PGcoin）"' + (locked ? ' disabled' : '') + '><small>PGcoin</small></label>' +
+      '<span class="ab-c3">合計必要 <b data-f-total>' + fmtInt(formTotal) + '</b> <small>PGcoin</small></span>' +
+      '</div>' +
+      '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' エア投票する</button>' +
+      '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 1着・2着・3着の艇番をタップして選んでください</p>' +
+      (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
+      '</div>';
+    var rlist = pgRaceTickets(d.jcd, rno).slice(-3).reverse();
+    if (rlist.length) h += '<div class="ab-rcpts">' + rlist.map(pgReceiptHtml).join('') + '</div>';
+    h += '<p class="ab-note">※無料シミュレーション（PGcoin）・実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。</p>';
+    h += '</section>';
+    return h;
+  }
+  function pgToggleBoat(btn) {
+    var panel = btn.closest('.airbet');
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    var pos = btn.getAttribute('data-pos');
+    var no = parseInt(btn.getAttribute('data-no'), 10) || 0;
+    var arr = st[pos];
+    var i = arr.indexOf(no);
+    if (i >= 0) arr.splice(i, 1); else arr.push(no);
+    arr.sort();
+    btn.classList.toggle('is-on', i < 0);
+    btn.setAttribute('aria-pressed', i < 0 ? 'true' : 'false');
+    pgUpdateForm(panel);
+  }
+  function pgUpdateForm(panel) {
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    var combos = pgCombos(st);
+    var total = combos.length * st.amt;
+    var c = panel.querySelector('[data-f-count]');
+    if (c) c.textContent = String(combos.length);
+    var tt = panel.querySelector('[data-f-total]');
+    if (tt) tt.textContent = fmtInt(total);
+    var locked = panel.classList.contains('is-locked');
+    var go = panel.querySelector('.ab-go-form');
+    if (go) go.disabled = locked || !combos.length || total > pg.balance || st.amt < PG_MIN_BET || st.amt > PG_MAX_BET;
+    var w = panel.querySelector('.ab-form .ab-warn');
+    if (w) {
+      if (!combos.length && !locked) {
+        w.removeAttribute('hidden');
+        w.innerHTML = ic('warn') + ' 1着・2着・3着の艇番をタップして選んでください';
+      } else if (total > pg.balance && !locked) {
+        w.removeAttribute('hidden');
+        w.innerHTML = ic('warn') + ' 残高不足（あと ' + fmtInt(total - pg.balance) + ' PGcoin）';
+      } else {
+        w.setAttribute('hidden', '');
+      }
+    }
+  }
+  function pgPickQuick(btn) {
+    var panel = btn.closest('.airbet');
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    st.quick = parseInt(btn.getAttribute('data-amt'), 10) || 100;
+    Array.prototype.forEach.call(panel.querySelectorAll('.ab-qbtn'), function (b) {
+      var on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var n = panel.querySelectorAll('.ab-qtk').length || 5;
+    var total = n * st.quick;
+    var a = panel.querySelector('[data-q-amt]');
+    if (a) a.textContent = fmtInt(st.quick);
+    var t = panel.querySelector('[data-q-total]');
+    if (t) t.textContent = fmtInt(total);
+    var go = panel.querySelector('.ab-go-quick');
+    if (go) go.disabled = total > pg.balance;
+    var w = panel.querySelector('.ab-quick .ab-warn');
+    if (w) {
+      if (total > pg.balance) {
+        w.removeAttribute('hidden');
+        w.innerHTML = ic('warn') + ' 残高不足（あと ' + fmtInt(total - pg.balance) + ' PGcoin）';
+      } else {
+        w.setAttribute('hidden', '');
+      }
+    }
+  }
+  function pgPlace(go) {
+    var panel = go.closest('.airbet');
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var jcd = panel.getAttribute('data-jcd');
+    var rno = parseInt(panel.getAttribute('data-rno'), 10) || 0;
+    var d = cache[jcd];
+    if (!d) return;
+    var race = d.races[rno - 1];
+    if (!race) return;
+    if (pgRaceState(d, rno, race) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+    var key = jcd + '-' + rno;
+    var st = pgFormState(key);
+    var kind = go.getAttribute('data-pg-act');
+    var bets = [], total = 0, form = null;
+    if (kind === 'quick') {
+      var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
+      if (!feat) return;
+      var tks = (feat.tickets || []).concat(feat.ana || []);
+      if (st.quick < PG_MIN_BET || st.quick > PG_MAX_BET) { showToast('1点あたりは 100〜100,000 PGcoin で指定してください'); return; }
+      total = tks.length * st.quick;
+      if (total > pg.balance) { showToast('残高が足りません'); return; }
+      bets = tks.map(function (tk) { return { t: tk, amt: st.quick }; });
+    } else {
+      var combos = pgCombos(st);
+      if (!combos.length) { showToast('1着・2着・3着を選んでください'); return; }
+      var amt = pgClampAmt(st.amt);
+      st.amt = amt;
+      total = combos.length * amt;
+      if (total > pg.balance) { showToast('残高が足りません'); return; }
+      bets = combos.map(function (c) { return { t: c, amt: amt }; });
+      form = { first: st.first.slice(), second: st.second.slice(), third: st.third.slice() };
+    }
+    pg.seq = (pg.seq || 0) + 1;
+    var id = 'PGX-' + String(d.date || pgToday()).replace(/-/g, '') + '-' + jcd + String(rno).padStart(2, '0') + '-' + String(pg.seq).padStart(4, '0');
+    pg.tickets.push({
+      id: id, date: d.date || pgToday(), betDate: pgToday(), at: Date.now(),
+      jcd: String(jcd), venue: d.name || '', rno: rno, close: race.t || '',
+      kind: kind === 'quick' ? 'quick' : 'form',
+      bets: bets, stake: total, form: form,
+      status: 'open', hit: false, payout: 0, bonus: 0, manbari: false
+    });
+    pg.balance -= total;
+    pgSave();
+    pgRefreshCards();
+    pgRenderAll();
+    showToast('エア投票を発券しました（' + fmtInt(total) + ' PGcoin）');
+  }
+  function pgRevive() {
+    var today = pgToday();
+    if (!(pg.balance < 1000) || pg.bonusDate === today) { showToast('復活ボーナスは残高1,000 PGcoin未満で1日1回です'); return; }
+    pg.balance += PG_REVIVE;
+    pg.bonusDate = today;
+    pg.revives.push({ date: today, amt: PG_REVIVE, at: Date.now() });
+    pgSave();
+    pgRefreshCards();
+    pgRenderAll();
+    showToast('復活ボーナス +100,000 PGcoin を進呈しました');
+  }
+  function pgDismissBanner() {
+    var bn = document.getElementById('pg-banner');
+    if (!bn) return;
+    var id = bn.getAttribute('data-tid');
+    pg.tickets.forEach(function (t) { if (t.id === id) t.bonusSeen = true; });
+    pgSave();
+    pgRenderAll();
+  }
+  function pgReconcile() {
+    if (!pg || !RESULTS || !RESULTS.venues) return 0;
+    var changed = 0;
+    pg.tickets.forEach(function (t) {
+      if (t.status !== 'open') return;
+      if (RESULTS.date && t.date && String(RESULTS.date) !== String(t.date)) return;
+      var v = RESULTS.venues[String(t.jcd)];
+      var r = v && v[String(t.rno)];
+      if (!r || !r.o || r.o.length < 3) return;
+      var o = r.o.slice(0, 3);
+      var ord = o.join('-');
+      var p = Number(r.p);
+      var hasP = r.p !== null && r.p !== undefined && r.p !== '' && isFinite(p) && p > 0;
+      var hitAmt = 0;
+      (t.bets || []).forEach(function (b) { if (String(b.t) === ord) hitAmt += Number(b.amt) || 0; });
+      var hit = hitAmt > 0;
+      var payout = (hit && hasP) ? Math.round((hitAmt / 100) * p) : 0;
+      var manbari = !!(hit && hasP && p >= PG_MANBARI_P);
+      var bonus = 0;
+      var bkey = t.date + ':' + t.jcd + '-' + t.rno;
+      if (manbari && !pg.bonusAwarded[bkey]) {
+        bonus = PG_MANBARI_BONUS;
+        pg.bonusAwarded[bkey] = t.id;
+      }
+      t.status = 'settled';
+      t.hit = hit;
+      t.manbari = manbari;
+      t.payout = payout;
+      t.bonus = bonus;
+      t.bonusSeen = !(bonus > 0);
+      t.result = { o: o, p: hasP ? p : null };
+      t.settledAt = Date.now();
+      pg.balance += payout + bonus;
+      changed++;
+    });
+    if (changed > 0) pgSave();
+    return changed;
+  }
+  function pgUpdateClosings() {
+    var flip = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.airbet[data-close]'), function (el) {
+      var state = pgPanelState(el.getAttribute('data-jcd'), el.getAttribute('data-rno'), el.getAttribute('data-date') || '', el.getAttribute('data-close') || '');
+      if ((state !== 'open') !== el.classList.contains('is-locked')) flip = true;
+    });
+    if (flip) pgRefreshCards();
   }
 
   // ---------------------------------------------------------------- JST clock & nearest race
@@ -2618,6 +3404,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       var d = el.querySelector('.rc-dl');
       if (d) d.textContent = dlText(rem);
     });
+    pgUpdateClosings();
   }
 
   function barH() { return bar ? bar.offsetHeight : 0; }
@@ -2785,9 +3572,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   function paneGrid(d, race, E) {
     return '<div class="spane-head"><h4>1〜6号艇 出走表（全データ）</h4><span class="mx-tag">OFFICIAL RACELIST</span></div>' +
       '<p class="mx-note">BOAT RACE公式 出走表（' + esc(d.fetched) + '取得）。艇番の背景は公式ボートカラーです。期別勝率は2025/11/01〜2026/04/30の期別成績、進入はこの場の枠番別コース取得率（最近3ヶ月）の最頻コースです。</p>' +
-      '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i aria-hidden="true">🥇</i>1位</span><span class="g6-lg r2"><i aria-hidden="true">🥈</i>2位</span><span class="g6-lg r3"><i aria-hidden="true">🥉</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位）</em></div>' +
+      '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位）</em></div>' +
       buildBg6(E) +
-      '<p class="mx-note" style="margin-top:6px">※「—」は公式データなし。今節成績は「🗓️ 今節成績」タブで確認できます。</p>';
+      '<p class="mx-note" style="margin-top:6px">※「—」は公式データなし。今節成績は「' + ic('cal') + ' 今節成績」タブで確認できます。</p>';
   }
 
   // ---------------------------------------------------------------- 勝率・ST
@@ -2907,10 +3694,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var ready = simOddsReady(feat, oddsMap);
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + feat.r + '&jcd=' + d.jcd + '&hd=' + HD;
     var upd = oddsUpdated();
-    var head = '<div class="sim-head"><span class="sim-title">💰 オッズ＆予算配分シミュレーター</span>' +
+    var head = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆予算配分シミュレーター</span>' +
       (ready ? '<span class="sim-upd">3連単' + (upd ? ' オッズ' + esc(upd) + '更新' : '') + '</span>' : '') + '</div>';
-    var headNoUpd = '<div class="sim-head"><span class="sim-title">💰 オッズ＆予算配分シミュレーター</span></div>';
-    var foot = '<div class="sim-foot"><button type="button" class="sim-copy" aria-label="買い目をコピー"><i aria-hidden="true">📋</i> 買い目をコピー</button></div>';
+    var headNoUpd = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆予算配分シミュレーター</span></div>';
+    var foot = '<div class="sim-foot"><button type="button" class="sim-copy" aria-label="買い目をコピー">' + ic('list') + ' 買い目をコピー</button></div>';
     if (!ready) {
       return '<div class="odds-sim is-wait" data-jcd="' + esc(d.jcd) + '" data-rno="' + feat.r + '">' + headNoUpd +
         '<div class="sim-wait">オッズ取得待ち（<a href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer">公式オッズ↗</a>で確認）</div>' +
@@ -2957,13 +3744,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     return '<div class="rc-marks">' + marks + '</div>' +
       '<p class="rc-comment"><span class="rc-comment-label">展開予想</span>' + esc(feat.comment) + '</p>' +
       '<div class="routes">' +
-      '<div class="route route-hon"><div class="route-head"><span class="route-title">👑 王道本線</span><span class="route-pts">' + feat.tickets.length + '点</span></div>' +
+      '<div class="route route-hon"><div class="route-head"><span class="route-title">' + ic('crown') + ' 王道本線</span><span class="route-pts">' + feat.tickets.length + '点</span></div>' +
       '<p class="route-desc">◎本命・○対抗を軸に▲単穴・注押さえへ折り返す、的中率重視の厳選3点。</p>' + ticketChips(feat.tickets, oddsMap) + '</div>' +
-      '<div class="route route-ana"><div class="route-head"><span class="route-title">⚡ 穴・波乱</span><span class="route-pts">' + feat.ana.length + '点</span></div>' +
+      '<div class="route route-ana"><div class="route-head"><span class="route-title">' + ic('bolt') + ' 穴・波乱</span><span class="route-pts">' + feat.ana.length + '点</span></div>' +
       '<p class="route-desc">展開が崩れたときの中穴・波乱を狙う厳選2点。</p>' + ticketChips(feat.ana, oddsMap) + '</div>' +
       '</div>' +
       simHtml(d, feat) +
-      '<p class="mx-note" style="margin-top:6px">※買い目は厳選5点（👑王道本線3点＋⚡穴・波乱2点／1点100円＝1レース500円）に絞って掲載しています。オッズは15分おきに公式から自動更新（変動します）。</p>';
+      '<p class="mx-note" style="margin-top:6px">※買い目は厳選5点（' + ic('crown') + '王道本線3点＋' + ic('bolt') + '穴・波乱2点／1点100円＝1レース500円）に絞って掲載しています。オッズは15分おきに公式から自動更新（変動します）。</p>';
   }
 
   // ---------------------------------------------------------------- ヒートマップ（厳選10R）
@@ -3072,9 +3859,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         var isF = (featR === i);
         var res = resFor(d, i);
         var hit = resHit(d, i, res);
-        var badge = res ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? '🎯' : '済') + '</span>' : '';
+        var badge = res ? '<span class="r12-res' + (hit ? ' is-hit' : '') + '" aria-hidden="true">' + (hit ? ic('target') : '済') + '</span>' : '';
         return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定') : '')) + '">' +
-          (isF ? '<span class="r12-crown" aria-hidden="true">👑</span>' : '') +
+          (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
           '<span class="r12-no">' + (isF ? badge : '') + i + 'R' + (isF ? '' : badge) + '</span><span class="r12-t">' + esc(r.t) + '</span></button>';
       }
       var h = '';
@@ -3098,8 +3885,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
     var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
 
-    var featTabs = [['buy', '👑 無料予想'], ['heat', '📊 ヒートマップ'], ['slit', '🚀 スリット隊形']];
-    var baseTabs = [['grid', '📋 出走表'], ['rates', '📈 勝率・ST'], ['motor', '⚙️ モーター比較'], ['series', '🗓️ 今節成績']];
+    var featTabs = [['buy', ic('crown') + ' 無料予想'], ['heat', ic('bars') + ' ヒートマップ'], ['slit', ic('rocket') + ' スリット隊形']];
+    var baseTabs = [['grid', ic('list') + ' 出走表'], ['rates', ic('trend') + ' 勝率・ST'], ['motor', ic('gear') + ' モーター比較'], ['series', ic('cal') + ' 今節成績']];
     var tabDefs = [];
     if (feat) tabDefs = tabDefs.concat(featTabs);
     if (view.name === 'free' && feat) {
@@ -3117,7 +3904,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<a class="sbtn sbtn-ext" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の直前情報を開く') + '">↗ 直前情報</a>';
 
     var gotoAll = view.name === 'free'
-      ? '<button type="button" class="goto-all" data-goto-venue="' + jcd + '" data-goto-rno="' + rno + '" data-goto-tab="grid">🏁 この場の全12Rデータを見る →</button>'
+      ? '<button type="button" class="goto-all" data-goto-venue="' + jcd + '" data-goto-rno="' + rno + '" data-goto-tab="grid">' + ic('flag') + ' この場の全12Rデータを見る →</button>'
       : '';
 
     var paneFns = {
@@ -3136,7 +3923,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var starsHtml = '';
     if (feat) {
       var s = '';
-      for (var i = 1; i <= 5; i++) s += '<span class="' + (i <= feat.stars ? 'star-on' : 'star-off') + '">★</span>';
+      for (var i = 1; i <= 5; i++) s += '<span class="' + (i <= feat.stars ? 'star-on' : 'star-off') + '">' + ic('star') + '</span>';
       starsHtml = '<span class="stars" aria-label="期待度 5段階中' + feat.stars + '"><span class="stars-label">期待度</span>' + s + '</span>';
     }
 
@@ -3145,13 +3932,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
-      '<div class="rc-head-r">' + (feat ? '<span class="rc-cat">👑 無料予想</span>' : '') +
+      '<div class="rc-head-r">' + (feat ? '<span class="rc-cat">' + ic('crown') + ' 無料予想</span>' : '') +
       '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span></div></div>' +
       resultBarHtml(d, rno) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
+      airbetPanelHtml(d, rno, race, feat) +
       '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「↗ 公式オッズ」「↗ 直前情報」からBOAT RACE公式（' + rno + 'R）で確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
@@ -3345,6 +4133,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       });
       return;
     }
+    // ---- VIP PEGASUS CARD / PGcoin エア舟券
+    var pgRev = e.target.closest ? e.target.closest('#pg-revive') : null;
+    if (pgRev) { pgRevive(); return; }
+    var pgBnX = e.target.closest ? e.target.closest('#pg-banner-x') : null;
+    if (pgBnX) { pgDismissBanner(); return; }
+    var abBoat = e.target.closest ? e.target.closest('.ab-b[data-pos]') : null;
+    if (abBoat) { pgToggleBoat(abBoat); return; }
+    var abQ = e.target.closest ? e.target.closest('.ab-qbtn[data-amt]') : null;
+    if (abQ) { pgPickQuick(abQ); return; }
+    var abGo = e.target.closest ? e.target.closest('.ab-go[data-pg-act]') : null;
+    if (abGo) { pgPlace(abGo); return; }
   });
 
   // 予算の自由入力（入力中は数字だけ反映し、確定（change）で100円単位に丸める）
@@ -3366,6 +4165,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     if (!simEl) return;
     t.value = String(simState.budget);
     renderSim(simEl);
+  });
+
+  // エア舟券フォーメーションの1点あたり金額（100〜100,000 PGcoinに束縛）
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('ab-amt-in')) return;
+    var panel = t.closest ? t.closest('.airbet') : null;
+    if (!panel) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    var raw = String(t.value).replace(/[^\d]/g, '');
+    var v = raw ? parseInt(raw, 10) : 0;
+    if (v > PG_MAX_BET) { v = PG_MAX_BET; t.value = String(v); }
+    st.amt = v || 0;
+    pgUpdateForm(panel);
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('ab-amt-in')) return;
+    var panel = t.closest ? t.closest('.airbet') : null;
+    if (!panel) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    st.amt = pgClampAmt(st.amt);
+    t.value = String(st.amt);
+    pgUpdateForm(panel);
   });
 
   // ---------------------------------------------------------------- hash / initial
@@ -3402,6 +4227,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     return false;
   }
 
+  pgLoad();
+  pgRenderAll();
   if (!applyHash()) {
     setMain('all');
     currentMain = 'all';
@@ -3416,8 +4243,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   // 15分おき自動更新のレース結果・オッズを非同期取得してUIへ反映（無くても通常表示）
   loadResults();
   loadOdds();
+  setInterval(loadResults, 180000);
   setInterval(loadOdds, 300000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshTileTimes(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); } });
 })();
 
 /* ---------- access counter (Abacus: 今日 = JST日別キー / 累計 = mansyu-boat) ---------- */
