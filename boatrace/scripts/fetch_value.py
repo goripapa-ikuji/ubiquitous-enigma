@@ -12,8 +12,10 @@ fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可
         EV(%) = 予想確率 × オッズ × 100
     を計算。EV がしきい値（既定 120% 超）の買い目があるレースを「妙味レース」として
     期待値の高い順に上位最大 TOP 件（既定5R）ピックアップする。
-  - 取得対象は「当日開催・まだ締切前・締切まで WINDOW 分（既定60分）以内」のレースだけ。
-    締切の近い順に最大 MAX_FETCH 件（既定40件）まで。15分おきに各レースを数回チェックする。
+  - 取得対象は「当日開催・まだ締切前・締切まで WINDOW 分（既定45分）以内」のレースだけ。
+    締切の近い順に最大 MAX_FETCH 件（既定24件）まで。15分おきに各レースを数回チェックする。
+    ※ 公式ページの応答が1件10秒前後かかることがあり、GitHub Actions の15分タイムアウトを
+    超えないよう「window=45分・最大24件・リトライなし(timeout 12s)」に抑えている。
   - オッズ発売前（ページにオッズが無い）は何も作らず checked/evaluated だけ記録する。
     捏造・仮数値は一切書かない。フロントは evaluated==0 のとき「オッズ発売待ち」を表示する。
   - いったん妙味レースに選ばれたレースは、再チェックで EV がしきい値を下回ったら外す。
@@ -24,7 +26,7 @@ fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可
   {
     "date": "2026-12-26",
     "updated": "2026-12-26 12:35:10",
-    "threshold": 120, "window": 60, "checked": 26, "evaluated": 24,
+    "threshold": 120, "window": 45, "checked": 16, "evaluated": 16,
     "races": [
       {"jcd": "03", "name": "江戸川", "rno": 5, "time": "12:43",
        "ticket": "1-3-6", "o": 12.4, "p": 11.8, "ev": 146,
@@ -64,11 +66,11 @@ DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'value_races.json')
 ODDS_URL = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno={rno}&jcd={jcd}&hd={hd}'
 
 THRESHOLD = 120.0     # AI期待値(%) これ以上を「妙味」とみなす
-WINDOW_MIN = 60       # 締切の何分前からチェックするか
-MAX_FETCH = 40        # 1回の実行で取得する最大レース数
+WINDOW_MIN = 45       # 締切の何分前からチェックするか
+MAX_FETCH = 24        # 1回の実行で取得する最大レース数（1ページ約10秒かかる時があるため15分タイムアウト内に収まる上限）
 TOP_N = 5             # value_races.json に残す最大レース数
-MIN_PROB = 0.02       # 候補にする買い目の予想確率の下限（2%未満の極端な大穴は除外）
-MAX_ODDS = 500.0      # 候補にする公式オッズの上限（倍）
+MIN_PROB = 0.05       # 候補にする買い目の予想確率の下限（5%未満の極端な大穴は除外）
+MAX_ODDS = 120.0      # 候補にする公式オッズの上限（倍）
 PICKS_PER_RACE = 2    # 1レースあたり残す買い目数
 
 
@@ -262,7 +264,7 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=MAX_F
                 break
             checked += 1
             url = ODDS_URL.format(rno=rno, jcd=jcd, hd=hd)
-            page = fetch_odds.fetch_page(url)
+            page = fetch_odds.fetch_page(url, retries=0, timeout=12)
             if sleep:
                 time.sleep(sleep)
             allodds = fetch_odds.parse_odds(page) if page else {}
