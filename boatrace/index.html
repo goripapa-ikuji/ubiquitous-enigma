@@ -616,6 +616,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .tkt .tb{width:34px;height:34px;font-size:19px}
 }
 
+/* ---------- 今節成績・詳細スタッツ: 構造化チップ（ラベル＋値）と折り返し防止 ---------- */
+.sg-chip{display:inline-flex;align-items:baseline;gap:2px;min-width:0;white-space:nowrap}
+.sg-chip em{font-style:normal;color:var(--muted-2)}
+.sg-series li .sg-r{font-family:var(--num);font-weight:600;color:var(--muted);white-space:nowrap}
+.sg-series li .sg-c{white-space:nowrap}
+.sg-series li .sg-st{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sg-series li b.sg-f{justify-self:end}
+
+/* ---------- 6列出走表: 号艇カラーの右罫線（列境界を上から下まで通すオーバーレイ） ---------- */
+.bg6{position:relative}
+.g6-cols{position:absolute;left:4px;right:4px;top:4px;bottom:5px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;pointer-events:none;z-index:1}
+.g6-cols i{display:block;min-width:0;border-right:1.5px solid transparent;margin-right:-1px}
+.g6-cols i:nth-child(1){border-right-color:rgba(248,250,252,.56)}
+.g6-cols i:nth-child(2){border-right-color:rgba(120,128,144,.66);box-shadow:1px 0 0 rgba(255,255,255,.06)}
+.g6-cols i:nth-child(3){border-right-color:rgba(239,68,68,.6)}
+.g6-cols i:nth-child(4){border-right-color:rgba(59,130,246,.62)}
+.g6-cols i:nth-child(5){border-right-color:rgba(234,179,8,.62)}
+.g6-cols i:nth-child(6){border-right-color:rgba(34,197,94,.62)}
+@media (min-width:640px){.g6-cols{left:6px;right:6px;top:6px;bottom:7px}}
+
 
 /* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
 .rc-result{display:flex;align-items:center;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:11px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
@@ -985,6 +1005,77 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .wg-tech-row span{font-size:11.5px}
   .wg-tech-row b{font-size:14.5px}
   .stat-v{font-size:19px}
+}
+
+/* ---------- スマホ: 6列出走表の文字最大化＋号艇カラー右罫線（390px幅で読める最大サイズ） ---------- */
+@media (max-width:639.98px){
+  .wrap{width:min(100% - 8px,var(--wrap))}
+  .rcard{padding:8px 5px 8px;border-radius:13px}
+  .bg6{padding:3px 2px 4px;border-radius:10px}
+  .g6-row{gap:2px}
+  .g6-row + .g6-row{margin-top:2px}
+  .g6-cols{left:2px;right:2px;top:3px;bottom:4px;gap:2px}
+  .g6-cols i{border-right-width:2px;margin-right:-1px}
+  .g6c{height:32px;font-size:22px;border-radius:8px 8px 4px 4px}
+  .g6-is{height:23px;font-size:13px;gap:3px}
+  .g6-is .g6-g{font-size:10.5px;padding:0 3px;line-height:1.45}
+  .g6-name{height:106px}
+  .g6-name span{font-size:16.5px;font-weight:700;letter-spacing:.08em;color:#FFFFFF}
+  .g6-kv{padding:3.5px 0 4px;border-radius:5px}
+  .g6-kv small{font-size:10px;line-height:1.25;letter-spacing:-.045em;color:#BCC0CE}
+  .g6-kv b{font-size:16px;font-weight:700;line-height:1.22;letter-spacing:-.01em;color:#FBFAF4}
+  .g6-kv b.hi{color:#FFE08A}
+  .g6-kv b.lo{color:var(--ink-2)}
+}
+@media (max-width:389.98px){
+  .g6-kv small{font-size:9.3px;letter-spacing:-.04em}
+  .g6-kv b{font-size:15px}
+  .g6-is{font-size:12.5px}
+  .g6-name span{font-size:16px}
+}
+
+/* ---------- スマホ: 今節成績・詳細スタッツ（1列カード・ST折り返し0・文字拡大） ---------- */
+@media (max-width:639.98px){
+  .sg6{grid-template-columns:minmax(0,1fr);gap:9px}
+  .sg-card{padding:10px 10px 9px;border-radius:12px;background:linear-gradient(180deg,rgba(16,20,31,.9),rgba(9,11,16,.62))}
+  .sg-head{gap:7px;padding-bottom:7px;border-bottom:1px solid var(--hair)}
+  .sg-head .boat.sm{width:30px;height:30px;font-size:16px;border-radius:8px}
+  .sg-name{font-size:17px;font-weight:700;letter-spacing:.02em}
+  .sg-grade{font-size:11px;padding:0 6px;border-radius:4px;line-height:1.6}
+  .sg-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;font-size:13px;line-height:1.25}
+  .sg-chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:5px 8px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);min-width:0;white-space:nowrap}
+  .sg-chip em{display:block;font-style:normal;font-size:11px;color:var(--muted);letter-spacing:.02em;line-height:1.3}
+  .sg-chip b{display:block;font-family:var(--num);font-size:19px;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:.01em}
+  .sg-chip.is-key{border-color:rgba(212,175,55,.34);background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(212,175,55,.035))}
+  .sg-chip.is-key b{color:var(--gold-hi)}
+  .sg-chip.is-sub b{color:var(--ink-2)}
+  .sg-series{margin-top:9px;padding-top:5px;gap:0}
+  .sg-series li{grid-template-columns:44px 40px minmax(0,1fr) 58px;gap:4px;font-size:14px;line-height:1.9;padding:2px 4px;border-radius:6px}
+  .sg-series li:nth-child(even){background:rgba(255,255,255,.03)}
+  .sg-series li .sg-r{font-family:var(--num);font-weight:700;font-size:14.5px;color:var(--ink)}
+  .sg-series li .sg-c{font-family:var(--num);font-weight:600;font-size:14.5px;color:var(--muted)}
+  .sg-series li .sg-st{font-family:var(--num);font-size:12px;color:var(--muted);white-space:nowrap}
+  .sg-series li .sg-st b{font-family:var(--num);font-size:15.5px;font-weight:700;color:var(--ink)}
+  .sg-series li b.sg-f{justify-self:end;font-family:var(--num);font-size:14.5px;font-weight:700;line-height:1.75;white-space:nowrap;color:var(--muted)}
+  .sg-series li b.f-top3{color:var(--ink)}
+  .sg-series li b.f-win{color:#1a1405;background:linear-gradient(135deg,#F9E7AD,#D4AF37);border-radius:6px;padding:0 8px;line-height:1.55;box-shadow:0 2px 8px rgba(212,175,55,.32)}
+  .sg-empty{font-size:13px;padding:8px 0;text-align:center}
+}
+
+/* ---------- スマホ: 勝率・ST / モーター比較の文字サイズ拡大 ---------- */
+@media (max-width:639.98px){
+  .hm-row{padding:8px 8px 9px;gap:6px}
+  .hm-boat{gap:7px}
+  .hm-boat .boat.sm{width:28px;height:28px;font-size:14px;border-radius:7px}
+  .hm-name{font-size:16px;font-weight:700;letter-spacing:.02em}
+  .hm-meta{font-size:11.5px}
+  .hm-cells{gap:4px}
+  .hm-cell{padding:4px 5px 5px;border-radius:8px}
+  .hm-k{font-size:11px;letter-spacing:-.02em;color:#B3B7C6;line-height:1.3}
+  .hm-v{font-size:17px;font-weight:700;line-height:1.2}
+  .hm-bar{height:3px;margin-top:3px}
+  .hm-sub{font-size:12px;gap:1px 8px;line-height:1.6;color:var(--muted)}
+  .hm-sub b{color:var(--ink-2)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}
 </style>
@@ -2263,7 +2354,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     out.push(row('支部', function (e) { return String(e.br || '').split('/')[0] || '—'; }));
     out.push(row('F・L', function (e) { return ((e.f || '') + ' ' + (e.l || '')).trim() || '—'; }));
     out.push(row('進入', function (e) { return e.c + 'C'; }, 'lo'));
-    return '<div class="bg6" role="table" aria-label="1〜6号艇 出走表">' + out.join('') + '</div>';
+    // 号艇カラーの右罫線オーバーレイ（1〜6号艇の列境界を上から下まで通す）
+    var cols = '<div class="g6-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+    return '<div class="bg6" role="table" aria-label="1〜6号艇 出走表">' + cols + out.join('') + '</div>';
   }
 
   function paneGrid(d, race, E) {
@@ -2332,28 +2425,31 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   }
 
   // ---------------------------------------------------------------- 今節成績
+  function sgChip(label, val, cls) {
+    return '<span class="sg-chip' + (cls ? ' ' + cls : '') + '"><em>' + label + '</em><b>' + esc(val) + '</b></span>';
+  }
   function paneSeries(d, race, E) {
     var cards = E.map(function (e) {
       var ss = seriesSummary(e), sst = seriesSt(e);
       var chips = [];
       if (e.se) {
-        chips.push('期別 <b>' + fmt(e.se[0], 2) + '</b>');
-        chips.push('期別2連 <b>' + fmt(e.se[1], 1, '%') + '</b>');
-        chips.push('期別3連 <b>' + fmt(e.se[2], 1, '%') + '</b>');
-        if (e.se[3] != null) chips.push('期別ST <b>' + fmt(e.se[3], 2) + '</b>');
+        chips.push(sgChip('期別勝率', fmt(e.se[0], 2), 'is-key'));
+        chips.push(sgChip('期別2連', fmt(e.se[1], 1, '%')));
+        chips.push(sgChip('期別3連', fmt(e.se[2], 1, '%')));
+        if (e.se[3] != null) chips.push(sgChip('期別ST', fmt(e.se[3], 2)));
       }
+      if (sst != null) chips.push(sgChip('今節ST', sst.toFixed(2), 'is-key'));
+      if (ss) chips.push(sgChip('今節', ss.n + '走' + ss.w + '勝', 'is-key'));
       if (e.k) {
-        chips.push('コース1着 <b>' + fmt(e.k[0], 1, '%') + '</b>');
-        chips.push('コース3連 <b>' + fmt(e.k[1], 1, '%') + '</b>');
-        if (e.k[2] != null) chips.push('進入率 <b>' + fmt(e.k[2], 1, '%') + '</b>');
+        chips.push(sgChip('コース1着', fmt(e.k[0], 1, '%'), 'is-sub'));
+        chips.push(sgChip('コース3連', fmt(e.k[1], 1, '%'), 'is-sub'));
+        if (e.k[2] != null) chips.push(sgChip('進入率', fmt(e.k[2], 1, '%'), 'is-sub'));
       }
-      if (sst != null) chips.push('今節ST <b>' + sst.toFixed(2) + '</b>');
-      if (ss) chips.push('今節 <b>' + ss.n + '走' + ss.w + '勝</b>');
       var items = '';
       srList(e).forEach(function (s) {
         if (!s.f) return;
         var cls = s.f === '1' ? 'f-win' : (s.f === '2' || s.f === '3' ? 'f-top3' : '');
-        items += '<li><span>R' + esc(s.r) + '</span><span>' + (s.c ? esc(s.c) + 'C' : '—') + '</span><span>ST ' + (s.st ? esc(s.st) : '—') + '</span><b class="' + cls + '">' + esc(s.f) + '着</b></li>';
+        items += '<li><span class="sg-r">R' + esc(s.r) + '</span><span class="sg-c">' + (s.c ? esc(s.c) + 'C' : '—') + '</span><span class="sg-st">ST ' + (s.st ? '<b>' + esc(s.st) + '</b>' : '—') + '</span><b class="sg-f ' + cls + '">' + esc(s.f) + '着</b></li>';
       });
       if (!items) items = '<li class="sg-empty">今節成績なし</li>';
       return '<div class="sg-card"><div class="sg-head">' + boat(e.no, 'sm') + '<span class="sg-name">' + esc(e.nm) + '</span><span class="sg-grade">' + esc(e.gr) + '</span></div>' +
