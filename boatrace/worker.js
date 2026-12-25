@@ -730,26 +730,43 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 }
 
 
-async function injectHtmlMarker(res) {
+async function injectHtmlMarker(res, request) {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
   if (!ct.includes('text/html')) return res;
-  if (typeof HTMLRewriter !== 'undefined') {
-    class HeadMetaInject {
-      element(el) { el.append(MARKER, { html: true }); }
-    }
-    const transformed = new HTMLRewriter().on('head', new HeadMetaInject()).transform(res);
-    const headers = new Headers(transformed.headers);
-    headers.delete('etag');
-    return new Response(transformed.body, { status: transformed.status, headers });
-  }
-  // Node テスト等（HTMLRewriter 無し）用のフォールバック
+  // HTMLRewriter のストリーミング変換は ETag を付けられない（再検証できない）ため、本文をバッファして
+  // meta を挿入し、本文ハッシュの ETag を付与。If-None-Match と一致すれば 304 を返す。
+  // → 日付切替の裏先読み(fetch)・再訪が 304 で済み、通信量と待ち時間を減らせる（2026-12-26 軽量化）。
   const text = await res.text();
   const out = text.includes('</head>') ? text.replace('</head>', MARKER + '</head>') : text;
   const headers = new Headers(res.headers);
   headers.delete('content-length');
   headers.delete('content-encoding');
   headers.delete('etag');
+  let etag = '';
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(out));
+      const b = new Uint8Array(buf);
+      let hex = '';
+      for (let i = 0; i < 8; i++) hex += b[i].toString(16).padStart(2, '0');
+      etag = '"' + hex + '"';
+      headers.set('etag', etag);
+    }
+  } catch (e) { /* ignore */ }
+  const inm = request && request.headers && typeof request.headers.get === 'function' ? request.headers.get('if-none-match') : null;
+  if (etag && inm && inm.split(/\s*,\s*/).indexOf(etag) >= 0) {
+    return new Response(null, { status: 304, headers });
+  }
   return new Response(out, { status: res.status, headers });
+}
+
+/** 外部化した CSS/JS（?v=ハッシュ付きURL）は 1 年間キャッシュしてよい（内容が変われば URL も変わる）。 */
+function withAssetCache(res, path) {
+  if (res.status !== 200) return res;
+  if (path !== '/assets/boat.css' && path !== '/assets/boat.js') return res;
+  const headers = new Headers(res.headers);
+  headers.set('cache-control', 'public, max-age=31536000, immutable');
+  return new Response(res.body, { status: res.status, headers });
 }
 
 export default {
@@ -779,7 +796,7 @@ export default {
 
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
       const res = await env.ASSETS.fetch(request);
-      if (request.method === 'GET') return injectHtmlMarker(res);
+      if (request.method === 'GET') return withAssetCache(await injectHtmlMarker(res, request), path);
       return res;
     }
     return jsonResponse({ ok: false, error: 'not_found' }, 404);

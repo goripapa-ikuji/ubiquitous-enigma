@@ -1,0 +1,5 @@
+/assets/boat.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/boat.js
+  Cache-Control: public, max-age=31536000, immutable
