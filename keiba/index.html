@@ -12,9 +12,16 @@
 <meta property="og:site_name" content="競馬ペガサス">
 <meta property="og:title" content="競馬ペガサス｜中央（JRA）＋地方（NAR） 当日の競馬予想 全14場164レース出走表＋厳選予想">
 <meta property="og:description" content="中央競馬（JRA）と地方競馬（NAR）の公式出走データをアプリ風UIで。枠番カラー出走表・厳選馬連5点／3連複10点／3連単16点の無料予想・VIP PEGASUS CARDでPGcoinバーチャルベット（仮想馬券）を無料シミュレーション。">
-<meta property="og:url" content="https://goripapa-ikuji.github.io/ubiquitous-enigma/keiba/">
-<meta property="og:image" content="https://goripapa-ikuji.github.io/ubiquitous-enigma/keiba/assets/pegasus_icon.png">
+<meta property="og:url" content="https://keiba-pegasus.pages.dev/">
+<meta property="og:image" content="https://keiba-pegasus.pages.dev/assets/og_keiba_pegasus.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="競馬ペガサス 金箔押しエンブレム（パールホワイトの白大理石×シャンパンゴールド）">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="競馬ペガサス｜中央（JRA）＋地方（NAR） 当日の競馬予想 全14場164レース出走表＋厳選予想">
+<meta name="twitter:description" content="中央競馬（JRA）と地方競馬（NAR）の公式出走データをアプリ風UIで。枠番カラー出走表・厳選馬連5点／3連複10点／3連単16点の無料予想・VIP PEGASUS CARDでPGcoinバーチャルベット（仮想馬券）を無料シミュレーション。">
+<meta name="twitter:image" content="https://keiba-pegasus.pages.dev/assets/og_keiba_pegasus.png">
+<meta name="twitter:image:alt" content="競馬ペガサス 金箔押しエンブレム（パールホワイトの白大理石×シャンパンゴールド）">
 <meta name="format-detection" content="telephone=no">
 <title>競馬ペガサス｜中央・地方 全14場164レース出走表＋厳選無料予想（馬連5点・3連複10点・3連単16点）（2026年12月25日）</title>
 <meta name="description" content="2026年12月25日（金）の地方競馬（NAR）4場と、12月26日（土）・27日（日）の中央競馬（JRA 中山・阪神）・地方競馬の公式出走表を、枠番カラー出走表・印・脚質・近走つきでアプリ風タブUIに掲載。重賞・メインレースは厳選馬連5点・3連複10点・3連単16点の無料予想と3行解説付き。PGcoinによる無料バーチャルベット（仮想馬券）シミュレーションに対応。">
@@ -101,6 +108,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hero-chips b{font-family:var(--num);font-weight:700;font-size:14.5px;letter-spacing:0;line-height:1;background:linear-gradient(180deg,#5a4405 0%,#8a6a10 48%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media (max-width:759.98px){.hero h1 .h1-seg{display:block}}
 @media (min-width:900px){.hero{padding:22px 0 20px}.hero h1{font-size:36px}.hero-brand{font-size:12.5px}.hero-sub{font-size:14px}.hero-chips li{font-size:13px;padding:4px 13px}.hero-chips b{font-size:15.5px}}
+
+/* ---------- HERO: gold watermark (original inline SVG line-art) + foil emblem stamp ---------- */
+.hero-wm{position:absolute;right:0;top:0;bottom:0;width:76%;max-width:520px;z-index:0;pointer-events:none;opacity:.12;color:#b08618;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 16%,#000 34%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 16%,#000 34%)}
+.hero-wm svg{display:block;width:100%;height:100%}
+.hero-h1wrap{position:relative}
+.hero-seal{position:absolute;right:0;top:50%;transform:translateY(-50%);width:56px;height:56px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(107,80,4,.35))}
+.hero-seal text{font-family:var(--num);font-weight:700}
 
 /* ---------- VIP PEGASUS CARD（白大理石×シャンパンゴールド） ---------- */
 .viptop{margin-top:8px;margin-bottom:14px}
@@ -875,10 +890,68 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 </header>
 
 <section class="hero" id="top">
+  <div class="hero-wm" aria-hidden="true"><svg class="hero-wm-svg" viewBox="0 0 360 200" preserveAspectRatio="xMaxYMid meet" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M232 70 C248 52 266 40 286 34"/>
+    <path d="M286 34 C300 36 318 46 330 58"/>
+    <path d="M330 58 C335 62 334 70 328 70 C322 70 316 66 312 62"/>
+    <path d="M312 62 C304 58 296 52 288 46"/>
+    <path d="M244 96 C258 80 272 62 288 46"/>
+    <path d="M283 34 L283 22 L291 30"/>
+    <path d="M290 32 L295 24 L298 36"/>
+    <path d="M232 70 C210 62 176 60 150 66 C140 68 132 74 128 82"/>
+    <path d="M128 82 C122 90 122 100 128 106"/>
+    <path d="M148 112 C176 120 214 120 242 108"/>
+    <path d="M244 96 C252 100 254 108 250 114"/>
+    <path d="M142 104 C128 110 118 116 108 122 L80 128 L68 130"/>
+    <path d="M72 122 L66 132"/>
+    <path d="M136 110 C124 118 114 126 104 132 L78 138 L66 140"/>
+    <path d="M70 132 L64 142"/>
+    <path d="M244 108 C254 112 262 116 270 120 L294 126 L306 124"/>
+    <path d="M300 118 L308 128"/>
+    <path d="M238 114 C248 120 256 126 264 130 L286 136 L296 136"/>
+    <path d="M290 130 L298 140"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M246 56 C236 62 226 64 216 64"/>
+    <path d="M258 46 C248 52 238 54 228 54"/>
+    <path d="M270 38 C262 42 252 44 242 44"/>
+    <path d="M128 80 C110 68 88 66 68 76 C56 82 48 92 44 104"/>
+    <path d="M126 88 C108 82 90 84 74 94 C64 100 56 110 52 122"/>
+    <path d="M124 96 C110 94 96 98 84 106"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <path d="M20 152 C70 144 130 154 190 148 C240 143 290 150 340 144"/>
+    <path d="M46 168 C100 162 160 170 220 164 C270 159 310 164 344 160"/>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <circle cx="52" cy="146" r="1.8"/><circle cx="70" cy="150" r="1.4"/><circle cx="322" cy="134" r="1.6"/><circle cx="336" cy="126" r="1.4"/>
+    <circle cx="298" cy="46" r="1.6"/>
+  </g>
+</svg></div>
   <div class="hero-in">
     <p class="hero-eyebrow"><b>2026.12.25 FRI</b><i></i><span>年末開催 ・ 中央（JRA）＋地方（NAR）</span></p>
     <p class="hero-brand"><span class="hb-main">HORSE RACING PEGASUS</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
+    <div class="hero-h1wrap">
     <h1><span class="h1-seg">競馬データ ×</span><span class="h1-seg">バーチャルベット</span></h1>
+    <svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="HORSE RACING 金箔エンブレムスタンプ">
+    <defs>
+      <linearGradient id="hsGradKeiba" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff6d2"/><stop offset=".22" stop-color="#e9cb6c"/><stop offset=".46" stop-color="#b08326"/><stop offset=".68" stop-color="#f4de95"/><stop offset=".86" stop-color="#c79b34"/><stop offset="1" stop-color="#8f6a12"/>
+      </linearGradient>
+      <path id="hsArcTopKeiba" d="M 23 61 A 37 37 0 0 1 97 61"/>
+      <path id="hsArcBotKeiba" d="M 23 61 A 37 37 0 0 0 97 61"/>
+    </defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="url(#hsGradKeiba)" stroke-width="2.6"/>
+    <circle cx="60" cy="60" r="50.5" fill="none" stroke="url(#hsGradKeiba)" stroke-width="1.1"/>
+    <circle cx="60" cy="60" r="46.5" fill="none" stroke="url(#hsGradKeiba)" stroke-width=".8" stroke-dasharray=".8 3"/>
+    <text fill="url(#hsGradKeiba)" font-size="11" font-weight="700" letter-spacing="1.4"><textPath href="#hsArcTopKeiba" startOffset="50%" text-anchor="middle">HORSE RACING</textPath></text>
+    <text fill="url(#hsGradKeiba)" font-size="7.5" font-weight="700" letter-spacing="1.4"><textPath href="#hsArcBotKeiba" startOffset="50%" text-anchor="middle">PEGASUS</textPath></text>
+    <path d="M60 42 L63.2 56.8 L78 60 L63.2 63.2 L60 78 L56.8 63.2 L42 60 L56.8 56.8 Z" fill="url(#hsGradKeiba)"/>
+    <path d="M27 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradKeiba)"/>
+    <path d="M86 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradKeiba)"/>
+  </svg>
+    </div>
     <p class="hero-sub"><span class="hs-seg">データで紐解き、夢を賭ける。</span><span class="hs-seg">開いた瞬間、誰もがVIP。全場データと仮想の真剣勝負。</span></p>
     <ul class="hero-chips">
       <li><b>14</b>場開催</li>

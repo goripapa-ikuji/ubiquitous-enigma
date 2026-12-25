@@ -13,11 +13,15 @@
 <meta property="og:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
 <meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベット（仮想舟券）を無料シミュレーション。">
 <meta property="og:url" content="https://boat-pegasus.pages.dev/">
-<meta property="og:image" content="https://boat-pegasus.pages.dev/assets/pegasus_icon.png">
+<meta property="og:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="競艇ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース">
 <meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベット（仮想舟券）を無料シミュレーション。">
-<meta name="twitter:image" content="https://boat-pegasus.pages.dev/assets/pegasus_icon.png">
+<meta name="twitter:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
+<meta name="twitter:image:alt" content="競艇ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 
 <meta name="format-detection" content="telephone=no">
 <title>競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>
@@ -528,6 +532,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .pv-v{font-size:19px}
   .pv-bar{margin:3px 9px}
 }
+
+/* ---------- HERO: gold watermark (original inline SVG line-art) + foil emblem stamp ---------- */
+.hero-wm{position:absolute;right:0;top:0;bottom:0;width:76%;max-width:520px;z-index:0;pointer-events:none;opacity:.13;color:#f7e0a0;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 16%,#000 34%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 16%,#000 34%)}
+.hero-wm svg{display:block;width:100%;height:100%}
+.hero-seal{position:absolute;right:0;top:-6px;width:56px;height:56px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(245,215,127,.3))}
+.hero-seal text{font-family:var(--num);font-weight:700}
 
 
 /* ---------- 4-tab main bar (sticky, 1 row on mobile) ---------- */
@@ -2360,6 +2371,8 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 .vip-mini-rank,.vip-chip,.topbar-bal{position:relative;z-index:3;touch-action:manipulation}
 /* 水面データ: 文字底上げ後のラベル列幅調整 */
 .wg-tech-row{grid-template-columns:76px minmax(0,1fr) 46px}
+/* ヒーロー金箔スタンプと重ならないよう、狭幅ではブランド行を少し詰める */
+@media (max-width:429.98px){.hero .hero-brand{font-size:9px;letter-spacing:.04em}}
 </style>
 </head>
 <body>
@@ -2377,7 +2390,57 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 
 <section class="hero" id="top">
   <div class="hero-bg" role="img" aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"></div>
+  <div class="hero-wm" aria-hidden="true"><svg class="hero-wm-svg" viewBox="0 0 360 200" preserveAspectRatio="xMaxYMid meet" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84 106 C130 96 196 92 246 94 C286 96 318 104 338 114 C324 125 296 132 262 134 L122 134 C102 134 88 124 80 112 C79 109 81 107 84 106 Z"/>
+    <path d="M92 116 C150 124 238 124 324 114"/>
+    <path d="M146 101 C180 97 214 96 246 98"/>
+    <path d="M174 96 L177 108 L229 108 L234 95"/>
+    <path d="M60 96 C60 104 66 108 74 108 L86 108 L86 76 L70 76 C63 76 60 82 60 90 Z"/>
+    <path d="M68 108 L66 128"/>
+    <path d="M58 132 L80 132"/>
+    <path d="M92 92 C112 86 128 84 142 84"/>
+  </g>
+  <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="204" cy="77" r="11"/>
+    <path d="M196 76 Q204 72 213 76"/>
+    <path d="M188 100 C188 92 192 85 199 82"/>
+    <path d="M210 86 C218 89 226 92 232 96"/>
+    <ellipse cx="235" cy="97" rx="5.5" ry="2.6"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M338 114 C346 106 351 94 350 80"/>
+    <path d="M342 120 C352 112 358 100 359 86"/>
+    <path d="M328 118 C336 110 340 100 338 90"/>
+    <path d="M64 140 C42 140 20 128 8 110"/>
+    <path d="M56 134 C38 128 22 114 14 96"/>
+    <path d="M120 138 C146 146 182 146 208 138"/>
+    <path d="M6 152 q13 -7 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0"/>
+    <path d="M26 166 q13 7 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0"/>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <circle cx="344" cy="72" r="2"/><circle cx="352" cy="66" r="1.6"/><circle cx="357" cy="76" r="1.3"/><circle cx="334" cy="70" r="1.4"/><circle cx="350" cy="90" r="1.8"/>
+    <circle cx="40" cy="102" r="2.2"/><circle cx="24" cy="108" r="1.6"/><circle cx="48" cy="94" r="1.5"/><circle cx="18" cy="120" r="1.4"/><circle cx="30" cy="126" r="1.8"/><circle cx="54" cy="118" r="1.3"/>
+  </g>
+</svg></div>
   <div class="hero-in">
+    <svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="BOAT RACE 金箔エンブレムスタンプ">
+  <defs>
+    <linearGradient id="hsGradBoat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6d2"/><stop offset=".22" stop-color="#e9cb6c"/><stop offset=".46" stop-color="#b08326"/><stop offset=".68" stop-color="#f4de95"/><stop offset=".86" stop-color="#c79b34"/><stop offset="1" stop-color="#8f6a12"/>
+    </linearGradient>
+    <path id="hsArcTopBoat" d="M 23 61 A 37 37 0 0 1 97 61"/>
+    <path id="hsArcBotBoat" d="M 23 61 A 37 37 0 0 0 97 61"/>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="url(#hsGradBoat)" stroke-width="2.6"/>
+  <circle cx="60" cy="60" r="50.5" fill="none" stroke="url(#hsGradBoat)" stroke-width="1.1"/>
+  <circle cx="60" cy="60" r="46.5" fill="none" stroke="url(#hsGradBoat)" stroke-width=".8" stroke-dasharray=".8 3"/>
+  <text fill="url(#hsGradBoat)" font-size="11.5" font-weight="700" letter-spacing="1.6"><textPath href="#hsArcTopBoat" startOffset="50%" text-anchor="middle">BOAT RACE</textPath></text>
+  <text fill="url(#hsGradBoat)" font-size="7.5" font-weight="700" letter-spacing="1.4"><textPath href="#hsArcBotBoat" startOffset="50%" text-anchor="middle">PEGASUS</textPath></text>
+  <path d="M60 42 L63.2 56.8 L78 60 L63.2 63.2 L60 78 L56.8 63.2 L42 60 L56.8 56.8 Z" fill="url(#hsGradBoat)"/>
+  <path d="M27 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
+  <path d="M86 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
+</svg>
     <p class="hero-eyebrow"><b>2026.12.25 FRI</b><i></i><span>年末開催 ・ 全15場</span></p>
     <p class="hero-brand"><span class="hb-main">BOAT RACE PEGASUS</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
     <div class="hero-title-row">
@@ -2799,7 +2862,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     <summary class="sdays-sum"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="4.9" width="14.8" height="15.7" rx="2.4"/><path d="M9 3.4h6v2.6H9zM8.2 10.4h7.6M8.2 14h7.6M8.2 17.6h4.6"/></svg> 日別の結果一覧</span><span class="sdays-cnt" id="sdays-cnt">1日分</span><span class="sdays-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <ul class="sdays-list" id="sdays-list"><li class="sday"><div class="sday-l1"><b class="sday-date">12/25</b><span class="sday-res">4/9R 的中</span><span class="sday-roi">127.6<small>%</small></span></div><div class="sday-l2"><span>投資 4,500円</span><span>払戻 5,740円</span><span class="sday-net is-plus">収支 +1,240円</span></div></li></ul>
   </details>
-  <p class="stats-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg> <b>15分おきに results.json で自動集計</b><span>日中は確定Rから途中経過を表示、夜22:30に確定集計</span></p>
+  <p class="stats-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg> <b>15分おきに公式結果から自動集計</b><span>日中は確定Rから途中経過を表示、夜22:30に確定集計</span></p>
 </section>
 <script type="application/json" id="pg-history-json">{"updated":"2026-12-25 23:08","days":[{"date":"2026-12-25","races":9,"hits":4,"stake":4500,"payout":5740,"canceled":["15 丸亀 12R 中止（返還）"]}]}</script>
     <div class="blk-head" id="race-pills-head">
