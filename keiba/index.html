@@ -31,7 +31,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + 54px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
   radial-gradient(960px 520px at 50% -12%,rgba(226,197,120,.42),transparent 62%),
   radial-gradient(640px 420px at 100% 6%,rgba(255,255,255,.9),transparent 60%),
@@ -58,16 +58,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .brand-logo-wrap{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border:1.5px solid #c59b27;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b2414,#0c0b08 70%);box-shadow:0 0 0 3px rgba(197,155,39,.2),0 4px 12px rgba(90,66,10,.32);overflow:hidden}
 .brand-logo{width:38px;height:38px;object-fit:cover;display:block}
 .brand-name{font-family:var(--serif);font-size:21px;font-weight:800;letter-spacing:.03em;line-height:1.1;white-space:nowrap;background:linear-gradient(180deg,#a57c1c 0%,#8a6a10 40%,#5c4404 78%,#8a6a10 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.topbar-date{display:none;margin-left:auto;font-size:9.5px;letter-spacing:.05em;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-date{display:none;margin-left:auto;font-size:12px;letter-spacing:.05em;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar-guide{margin-left:auto;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(166,126,22,.55);background:linear-gradient(180deg,#fffef9,#f5e9c8);color:var(--gold-pale);display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(120,90,20,.12)}
 .topbar-guide .ic{width:18px;height:18px;color:#8a6a10}
-.topbar-bal{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 9px;border-radius:999px;border:1px solid rgba(166,126,22,.6);background:linear-gradient(180deg,#fffef9,#f3e5bb);color:var(--gold-pale);font-family:var(--num);font-size:11px;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(120,90,20,.14)}
-.topbar-bal .tb-k{font-family:var(--sans);font-size:8.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
-.topbar-bal b{font-size:13.5px;font-weight:700;color:#18181b;letter-spacing:.01em}
-.topbar-bal small{font-size:8.5px;color:var(--gold-hi);font-weight:700}
+.topbar-bal{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 9px;border-radius:999px;border:1px solid rgba(166,126,22,.6);background:linear-gradient(180deg,#fffef9,#f3e5bb);color:var(--gold-pale);font-family:var(--num);font-size:12.5px;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(120,90,20,.14)}
+.topbar-bal .tb-k{font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.topbar-bal b{font-size:14.5px;font-weight:700;color:#18181b;letter-spacing:.01em}
+.topbar-bal small{font-size:11.5px;color:var(--gold-hi);font-weight:700}
 .topbar-bal:active{transform:scale(.97)}
 @media (min-width:390px){.topbar-in{gap:8px}.topbar .brand{gap:8px}.topbar .brand-name{font-size:22px}.topbar-bal{gap:4px;padding:0 11px}.topbar-guide{width:38px;height:38px}}
-@media (min-width:760px){:root{--topbar-h:64px}.topbar-date{display:inline-block}.topbar-guide{margin-left:auto}.topbar .brand-name{font-size:23px;letter-spacing:.05em}.brand-logo-wrap{width:44px;height:44px}.brand-logo{width:40px;height:40px}.topbar-bal{height:38px;padding:0 14px;gap:5px}.topbar-bal b{font-size:15px}.topbar-bal .tb-k{font-size:10px}.topbar-bal small{font-size:9px}}
+@media (min-width:760px){:root{--topbar-h:64px}.topbar-date{display:inline-block}.topbar-guide{margin-left:auto}.topbar .brand-name{font-size:23px;letter-spacing:.05em}.brand-logo-wrap{width:44px;height:44px}.brand-logo{width:40px;height:40px}.topbar-bal{height:38px;padding:0 14px;gap:5px}.topbar-bal b{font-size:15.5px}.topbar-bal .tb-k{font-size:12px}.topbar-bal small{font-size:11.5px}}
 @media (min-width:760px){.topbar-guide{width:40px;height:40px}}
 
 /* ---------- HERO: PREMIUM EDITION（パールホワイト×シャンパンゴールド） ---------- */
@@ -81,26 +81,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(247,232,182,0) 0%,#e6cf8a 16%,#c59b27 50%,#e6cf8a 84%,rgba(247,232,182,0) 100%)}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(197,155,39,.5) 50%,transparent)}
 .hero-in{position:relative;z-index:1;width:min(100% - 20px,var(--wrap));margin-inline:auto}
-.hero-eyebrow{display:flex;align-items:center;gap:7px;font-family:var(--num);font-size:10px;letter-spacing:.18em;color:var(--gold-hi);text-transform:uppercase}
+.hero-eyebrow{display:flex;align-items:center;gap:7px;font-family:var(--num);font-size:12px;letter-spacing:.18em;color:var(--gold-hi);text-transform:uppercase}
 .hero-eyebrow i{display:inline-block;width:16px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .hero-eyebrow b{font-weight:700}
-.hero-brand{display:flex;align-items:center;gap:7px;margin-top:7px;font-family:var(--num);font-size:9.5px;letter-spacing:.22em;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.hero-brand{display:flex;align-items:center;gap:7px;margin-top:7px;font-family:var(--num);font-size:12px;letter-spacing:.22em;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 .hero-brand .hb-main{font-weight:700;background:linear-gradient(90deg,#8a6a10 0%,#c59b27 46%,#a07a16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .hero-brand .hb-dash{flex:0 0 auto;letter-spacing:0;color:#c59b27}
-.hero-brand .hb-ed{flex:0 0 auto;padding:2px 6px 1px;border-radius:4px;border:1px solid rgba(197,155,39,.62);font-size:8px;letter-spacing:.18em;color:#6b5004;background:linear-gradient(180deg,#fffef9,#f3e5bb);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(120,90,20,.12)}
+.hero-brand .hb-ed{flex:0 0 auto;padding:2px 6px 1px;border-radius:4px;border:1px solid rgba(197,155,39,.62);font-size:11px;letter-spacing:.18em;color:#6b5004;background:linear-gradient(180deg,#fffef9,#f3e5bb);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(120,90,20,.12)}
 .hero h1{margin-top:5px;font-family:var(--serif);font-weight:800;font-size:clamp(21px,5.4vw,36px);line-height:1.22;letter-spacing:.055em}
 .hero h1 .h1-seg{display:inline-block;white-space:nowrap;background:linear-gradient(180deg,#141210 0%,#2a2210 30%,#6b5008 66%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.hero-sub{margin-top:6px;font-size:11.5px;letter-spacing:.02em;line-height:1.62;color:#3f3a2a}
+.hero-sub{margin-top:6px;font-size:13px;letter-spacing:.02em;line-height:1.62;color:#3f3a2a}
 .hero-sub .hs-seg{display:inline-block;white-space:nowrap}
 .hero-sub .hs-seg + .hs-seg{margin-left:.12em}
 .hero-chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 6px}
-.hero-chips li{position:relative;display:inline-flex;align-items:baseline;gap:4px;padding:3px 11px;border-radius:9px;border:1px solid transparent;font-size:10.5px;font-weight:700;letter-spacing:.06em;line-height:1.65;color:#3f3a2a;white-space:nowrap;
+.hero-chips li{position:relative;display:inline-flex;align-items:baseline;gap:4px;padding:3px 11px;border-radius:9px;border:1px solid transparent;font-size:12.5px;font-weight:700;letter-spacing:.06em;line-height:1.65;color:#3f3a2a;white-space:nowrap;
   background:linear-gradient(180deg,#ffffff 0%,#fbf6e6 48%,#efe1bd 100%) padding-box,linear-gradient(140deg,#f7e8b6 0%,#c59b27 22%,#8a6a10 48%,#e6d5a8 68%,#b08618 86%,#f1dfa4 100%) border-box;
   box-shadow:0 5px 12px rgba(110,82,16,.16),inset 0 1px 0 #fff,inset 0 -7px 9px -7px rgba(197,155,39,.32)}
 .hero-chips li::before{content:"";position:absolute;left:7px;right:7px;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 50%,transparent)}
-.hero-chips b{font-family:var(--num);font-weight:700;font-size:14px;letter-spacing:0;line-height:1;background:linear-gradient(180deg,#5a4405 0%,#8a6a10 48%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero-chips b{font-family:var(--num);font-weight:700;font-size:14.5px;letter-spacing:0;line-height:1;background:linear-gradient(180deg,#5a4405 0%,#8a6a10 48%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media (max-width:759.98px){.hero h1 .h1-seg{display:block}}
-@media (min-width:900px){.hero{padding:22px 0 20px}.hero h1{font-size:36px}.hero-brand{font-size:10.5px}.hero-sub{font-size:13px}.hero-chips li{font-size:11.5px;padding:4px 13px}.hero-chips b{font-size:15.5px}}
+@media (min-width:900px){.hero{padding:22px 0 20px}.hero h1{font-size:36px}.hero-brand{font-size:12.5px}.hero-sub{font-size:14px}.hero-chips li{font-size:13px;padding:4px 13px}.hero-chips b{font-size:15.5px}}
 
 /* ---------- VIP PEGASUS CARD（白大理石×シャンパンゴールド） ---------- */
 .viptop{margin-top:8px;margin-bottom:14px}
@@ -121,20 +121,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vip-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .vip-emblem{width:50px;height:50px;border-radius:50%;flex-shrink:0;border:1.5px solid #c59b27;object-fit:cover;background:#0d0c09;box-shadow:0 0 0 3px rgba(197,155,39,.22),0 4px 14px rgba(90,66,10,.36)}
 .vip-titles{min-width:0}
-.vip-kicker{font-family:var(--num);font-size:9.5px;letter-spacing:.24em;color:var(--gold-hi);line-height:1.3;text-transform:uppercase;white-space:nowrap;font-weight:700}
-.vip-title{margin-top:2px;font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.04em;line-height:1.28;background:linear-gradient(180deg,#5a4405 0%,#8a6a10 48%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;word-break:keep-all;overflow-wrap:normal}
+.vip-kicker{font-family:var(--num);font-size:12px;letter-spacing:.24em;color:var(--gold-hi);line-height:1.3;text-transform:uppercase;white-space:nowrap;font-weight:700}
+.vip-title{margin-top:2px;font-family:var(--serif);font-weight:700;font-size:15.5px;letter-spacing:.04em;line-height:1.28;background:linear-gradient(180deg,#5a4405 0%,#8a6a10 48%,#b08618 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;word-break:keep-all;overflow-wrap:normal}
 .vip-title .vt-seg{display:inline-block;white-space:nowrap}
-@media (max-width:479.98px){.vip-title{font-size:13.5px;letter-spacing:.02em}}
-@media (max-width:389.98px){.hero-eyebrow{font-size:9px;letter-spacing:.1em;white-space:nowrap}.hero-sub{font-size:11px}.vip-title{font-size:13px;letter-spacing:.02em}}
-.vip-mini{display:none;margin-top:2px;font-family:var(--num);font-size:10px;color:var(--gold-hi)}
+@media (max-width:479.98px){.vip-title{font-size:14.5px;letter-spacing:.02em}}
+@media (max-width:389.98px){.hero-eyebrow{font-size:11.5px;letter-spacing:.1em;white-space:nowrap}.hero-sub{font-size:12.5px}.vip-title{font-size:14px;letter-spacing:.02em}}
+.vip-mini{display:none;margin-top:2px;font-family:var(--num);font-size:12px;color:var(--gold-hi)}
 .vipcard.is-compact .vip-mini{display:block}
 .vipcard.is-compact .vip-title,.vipcard.is-compact .vip-catch,.vipcard.is-compact .vip-points,.vipcard.is-compact .vip-row,.vipcard.is-compact .vip-guidebox,.vipcard.is-compact .vip-go-bets,.vipcard.is-compact .vip-note{display:none}
 .vipcard.is-compact{padding:8px 12px}
 .vipcard.is-compact .vip-emblem{width:36px;height:36px}
 .vip-head-r{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.vip-mini-guide{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(166,126,22,.5);color:var(--gold-pale);font-size:11.5px;font-weight:700;background:rgba(255,255,255,.78);white-space:nowrap}
+.vip-mini-guide{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(166,126,22,.5);color:var(--gold-pale);font-size:13px;font-weight:700;background:rgba(255,255,255,.78);white-space:nowrap}
 .vip-mini-guide .ic{width:14px;height:14px}
-.vip-mini-rank{display:none;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:0 8px;border-radius:999px;border:1px solid rgba(166,126,22,.55);background:linear-gradient(180deg,#fffef9,#f5e9c8);color:var(--gold-pale);font-size:10px;font-weight:800;white-space:nowrap;box-shadow:inset 0 1px 0 #fff}
+.vip-mini-rank{display:none;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:0 8px;border-radius:999px;border:1px solid rgba(166,126,22,.55);background:linear-gradient(180deg,#fffef9,#f5e9c8);color:var(--gold-pale);font-size:12px;font-weight:800;white-space:nowrap;box-shadow:inset 0 1px 0 #fff}
 .vip-mini-rank .ic{width:1.05em;height:1.05em;color:var(--gold-hi);display:block}
 .vip-mini-rank:active{transform:scale(.96)}
 .vipcard.is-compact .vip-mini-rank{display:inline-flex}
@@ -147,78 +147,78 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vipcard.is-compact .vip-head{gap:4px}
 .vipcard.is-compact .vip-brand{gap:6px}
 .vipcard.is-compact .vip-emblem{width:34px;height:34px}
-.vipcard.is-compact .vip-kicker{font-size:8px;letter-spacing:.1em}
-.vipcard.is-compact .vip-mini b{font-size:15px}
-.vipcard.is-compact .vip-mini-guide{min-height:28px;padding:0 7px;font-size:10.5px}
-.vipcard.is-compact .vip-mini-rank{min-height:28px;padding:0 6px;font-size:9.5px}
+.vipcard.is-compact .vip-kicker{font-size:11px;letter-spacing:.1em}
+.vipcard.is-compact .vip-mini b{font-size:15.5px}
+.vipcard.is-compact .vip-mini-guide{min-height:28px;padding:0 7px;font-size:12.5px}
+.vipcard.is-compact .vip-mini-rank{min-height:28px;padding:0 6px;font-size:12px}
 .vipcard.is-compact .vip-chip{gap:2px}
 .vipcard.is-compact .vip-chip-face{width:32px;height:24px}
 @media (max-width:419px){
   .vipcard.is-compact .vip-kicker{display:none}
   .vipcard.is-compact .vip-emblem{width:30px;height:30px}
-  .vipcard.is-compact .vip-mini-guide{padding:0 6px;font-size:10px}
-  .vipcard.is-compact .vip-mini-rank{padding:0 5px;font-size:9px}
+  .vipcard.is-compact .vip-mini-guide{padding:0 6px;font-size:12px}
+  .vipcard.is-compact .vip-mini-rank{padding:0 5px;font-size:11.5px}
   .vipcard.is-compact .vip-chip-face{width:30px;height:24px}
 }
-.vip-catch{margin-top:9px;padding:7px 10px 6px;border-radius:10px;border:1px solid rgba(197,155,39,.38);background:linear-gradient(180deg,#fffefb,#fbf5e3);font-size:11.5px;font-weight:700;line-height:1.6;color:#3f3f46;box-shadow:inset 0 1px 0 #fff}
-.vip-catch .vc-main{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#18181b;line-height:1.45}
-.vip-catch b{font-family:var(--num);font-size:14px;color:var(--gold-hi);margin:0 1px}
+.vip-catch{margin-top:9px;padding:7px 10px 6px;border-radius:10px;border:1px solid rgba(197,155,39,.38);background:linear-gradient(180deg,#fffefb,#fbf5e3);font-size:13px;font-weight:700;line-height:1.6;color:#3f3f46;box-shadow:inset 0 1px 0 #fff}
+.vip-catch .vc-main{display:block;font-size:14px;font-weight:800;letter-spacing:.04em;color:#18181b;line-height:1.45}
+.vip-catch b{font-family:var(--num);font-size:14.5px;color:var(--gold-hi);margin:0 1px}
 .vip-points{list-style:none;margin:9px 0 0;padding:8px 11px;border-radius:11px;border:1px solid rgba(197,155,39,.4);background:linear-gradient(180deg,#fffefb,#fbf5e3);display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 1px 0 #fff}
-.vip-points li{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.5;color:#2f2a16}
+.vip-points li{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.5;color:#2f2a16}
 .vip-points .vp-ic{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:15px;height:15px;color:#b08618}
 .vip-points .vp-ic svg{width:100%;height:100%;display:block}
 .vip-points .vp-em{font-style:normal;font-weight:800;color:#8a6a10}
-@media (min-width:640px){.vip-points{padding:10px 14px;gap:6px}.vip-points li{font-size:13.5px}.vip-points .vp-ic{width:16px;height:16px}}
+@media (min-width:640px){.vip-points{padding:10px 14px;gap:6px}.vip-points li{font-size:14.5px}.vip-points .vp-ic{width:16px;height:16px}}
 .vip-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
-.vip-k{display:block;font-size:9px;letter-spacing:.14em;color:var(--gold-hi);line-height:1.3;white-space:nowrap;font-weight:700}
+.vip-k{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--gold-hi);line-height:1.3;white-space:nowrap;font-weight:700}
 .vip-bal-v{display:flex;align-items:baseline;gap:4px;line-height:1.1;margin-top:1px}
 .vip-bal-v b{font-family:var(--num);font-weight:700;font-size:31px;color:#18181b;white-space:nowrap}
-.vip-bal-v small{font-family:var(--num);font-size:10.5px;letter-spacing:.08em;color:var(--gold-hi);font-weight:700}
+.vip-bal-v small{font-family:var(--num);font-size:12.5px;letter-spacing:.08em;color:var(--gold-hi);font-weight:700}
 .vip-cno{text-align:right;flex-shrink:0}
-.vip-cno-v{display:block;font-family:var(--num);font-size:11.5px;letter-spacing:.1em;color:#3f3f46;margin-top:2px;white-space:nowrap}
+.vip-cno-v{display:block;font-family:var(--num);font-size:13px;letter-spacing:.1em;color:#3f3f46;margin-top:2px;white-space:nowrap}
 .vip-guidebox{margin-top:9px;padding:7px 9px;border-radius:11px;border:1px dashed rgba(166,126,22,.5);background:rgba(255,255,255,.7)}
 .vip-holder{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vip-holder-n{display:block;font-size:17px;font-weight:800;color:#18181b;letter-spacing:.03em}
-.vip-nick-edit{flex-shrink:0;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(166,126,22,.6);background:linear-gradient(180deg,#fffef9,#f6ebcc);color:var(--gold-pale);font-size:11.5px;font-weight:700;white-space:nowrap}
+.vip-nick-edit{flex-shrink:0;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(166,126,22,.6);background:linear-gradient(180deg,#fffef9,#f6ebcc);color:var(--gold-pale);font-size:13px;font-weight:700;white-space:nowrap}
 .vip-nick-form{margin-top:7px}
 .rk-nick-row{display:flex;gap:6px}
 .rk-nick-in{flex:1;min-width:0;height:38px;padding:0 10px;border-radius:9px;border:1px solid rgba(166,126,22,.5);background:#fff;color:#18181b;font-size:16px}
 .rk-nick-in::placeholder{color:var(--muted-2)}
-.rk-nick-save{height:38px;padding:0 14px;border-radius:9px;border:0;background:linear-gradient(135deg,#f6e5b0,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);color:#2a2005;font-weight:800;font-size:12.5px}
-.rk-nick-msg{margin-top:4px;font-size:10.5px;color:var(--gold-hi)}
-.vip-go-bets{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;margin-top:9px;border-radius:11px;border:1px solid rgba(197,155,39,.8);background:linear-gradient(180deg,#332b18 0%,#1d180d 100%);color:#f6e3a8;font-size:12.5px;font-weight:700;letter-spacing:.03em;box-shadow:0 4px 12px rgba(60,44,8,.3),inset 0 1px 0 rgba(255,255,255,.16)}
+.rk-nick-save{height:38px;padding:0 14px;border-radius:9px;border:0;background:linear-gradient(135deg,#f6e5b0,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);color:#2a2005;font-weight:800;font-size:14px}
+.rk-nick-msg{margin-top:4px;font-size:12.5px;color:var(--gold-hi)}
+.vip-go-bets{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;margin-top:9px;border-radius:11px;border:1px solid rgba(197,155,39,.8);background:linear-gradient(180deg,#332b18 0%,#1d180d 100%);color:#f6e3a8;font-size:14px;font-weight:700;letter-spacing:.03em;box-shadow:0 4px 12px rgba(60,44,8,.3),inset 0 1px 0 rgba(255,255,255,.16)}
 .vip-go-arrow{color:#e1c36a}
-.vip-note{margin-top:8px;padding-bottom:1px;font-size:10px;line-height:1.6;color:var(--muted)}
+.vip-note{margin-top:8px;padding-bottom:1px;font-size:12px;line-height:1.6;color:var(--muted)}
 
 /* ---------- main tab bar (sticky) ---------- */
 .mtab-bar{position:sticky;top:var(--topbar-h);z-index:60;background:rgba(255,253,247,.95);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(120,90,20,.1)}
 .mtab-in{display:grid;grid-template-columns:1.25fr 1.25fr .95fr 1.05fr;gap:4px;padding:5px 0}
-.mtab{height:36px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;border:1px solid transparent;font-size:10px;font-weight:700;letter-spacing:.01em;color:var(--ink-2);white-space:nowrap;min-width:0;padding:0 2px;transition:background .18s,color .18s,box-shadow .18s}
+.mtab{height:36px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;letter-spacing:.01em;color:var(--ink-2);white-space:nowrap;min-width:0;padding:0 2px;transition:background .18s,color .18s,box-shadow .18s}
 .mtab .ic{width:1.05em;height:1.05em}
 .mtab span{font-family:var(--num);font-size:.88em;font-weight:400;opacity:.85}
 .mtab:hover{color:var(--gold-pale)}
 .mtab.is-active{color:#2a2005;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);box-shadow:0 4px 12px rgba(150,115,25,.3),inset 0 1px 0 rgba(255,255,255,.7)}
-@media (min-width:760px){.mtab{height:40px;font-size:13px}.mtab-in{gap:8px;padding:6px 0}}
+@media (min-width:760px){.mtab{height:40px;font-size:14px}.mtab-in{gap:8px;padding:6px 0}}
 
 /* ---------- block headings & filter pills ---------- */
 .main{padding-top:2px;min-height:60vh}
 .m-panel{padding-top:2px}
 .blk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 5px}
-.blk-title{display:flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.04em;color:var(--gold-pale);line-height:1.3;white-space:nowrap}
+.blk-title{display:flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:15.5px;letter-spacing:.04em;color:var(--gold-pale);line-height:1.3;white-space:nowrap}
 .blk-title .ic{color:var(--gold-hi)}
-.blk-title small{margin-left:2px;font-family:var(--sans);font-weight:500;font-size:10px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
-.blk-sub{font-size:10px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.blk-title small{margin-left:2px;font-family:var(--sans);font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.blk-sub{font-size:12px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 .fpills{display:flex;gap:5px;margin:3px 0 7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .fpills::-webkit-scrollbar{display:none}
-.fpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
-.fpill small{font-family:var(--num);font-size:10px;color:var(--gold-hi);font-weight:700}
+.fpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
+.fpill small{font-family:var(--num);font-size:12px;color:var(--gold-hi);font-weight:700}
 .fpill.is-active{color:#2a2005;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);border-color:transparent;box-shadow:0 3px 10px rgba(150,115,25,.28)}
 .fpill.is-active small{color:#4a3704}
 /* 開催日タブ */
 .dtabs{display:flex;gap:5px;margin:0 0 7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .dtabs::-webkit-scrollbar{display:none}
-.dtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
-.dtab small{font-family:var(--num);font-size:10.5px;color:var(--gold-hi);font-weight:700}
+.dtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
+.dtab small{font-family:var(--num);font-size:12.5px;color:var(--gold-hi);font-weight:700}
 .dtab.is-active{color:#2a2005;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 34%,#c59b27 66%,#e9d79b 100%);border-color:transparent;box-shadow:0 3px 10px rgba(150,115,25,.28)}
 .dtab.is-active small{color:#4a3704}
 
@@ -231,76 +231,76 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vtile:active{transform:scale(.97)}
 .vtile[hidden]{display:none}
 .vt-top{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%}
-.vt-name{font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.01em;color:var(--ink);white-space:nowrap;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
-.org{flex-shrink:0;display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:8.5px;font-weight:800;letter-spacing:.04em;line-height:1;white-space:nowrap}
+.vt-name{font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.01em;color:var(--ink);white-space:nowrap;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.org{flex-shrink:0;display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:11.5px;font-weight:800;letter-spacing:.04em;line-height:1;white-space:nowrap}
 .org-jra{color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#c59b27)}
 .org-nar{color:#2f333c;background:linear-gradient(135deg,#f4f5f8,#c2c7d1)}
 .vt-badges{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
-.vt-day{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
-.grd{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-family:var(--num);font-size:9px;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap}
+.vt-day{font-size:11.5px;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.grd{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-family:var(--num);font-size:11.5px;font-weight:700;letter-spacing:.03em;line-height:1;white-space:nowrap}
 .grd-g1{color:#2a2005;background:linear-gradient(135deg,#fbe9a8,#d4a017 55%,#a87508)}
 .grd-jg1{color:#0e1a0b;background:linear-gradient(135deg,#CFE8A9,#8DB85A)}
 .grd-g2{color:#1a1400;background:linear-gradient(135deg,#EFE7C4,#C5B25C)}
 .grd-g3{color:#10151f;background:linear-gradient(135deg,#D3DFEE,#93A9C4)}
 .grd-jyusho{color:#1c1004;background:linear-gradient(135deg,#E6C79A,#C39A62)}
 .vt-time{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:auto}
-.vt-date{display:inline-flex;align-items:center;height:16px;padding:0 4px;border-radius:4px;font-family:var(--num);font-size:8.5px;font-weight:700;line-height:1}
+.vt-date{display:inline-flex;align-items:center;height:16px;padding:0 4px;border-radius:4px;font-family:var(--num);font-size:11.5px;font-weight:700;line-height:1}
 .vt-date.is-today{color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#d9b654)}
 .vt-date.is-next{color:#5c4404;background:#f7f0dd;border:1px solid rgba(197,155,39,.42)}
-.vt-r{font-family:var(--num);font-size:10px;color:var(--gold-hi);font-weight:700}
-.vt-time b{font-family:var(--num);font-size:11.5px;color:#18181b;letter-spacing:.01em}
+.vt-r{font-family:var(--num);font-size:12px;color:var(--gold-hi);font-weight:700}
+.vt-time b{font-family:var(--num);font-size:13px;color:#18181b;letter-spacing:.01em}
 .vt-crown{display:inline-flex;color:#b08618;margin-left:auto}
 .vt-crown .ic{width:13px;height:13px}
-.vt-done{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:4px;background:#ede7d8;color:#5c5c68;font-size:8px;font-weight:700;letter-spacing:.03em;align-self:flex-start}
+.vt-done{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:4px;background:#ede7d8;color:#5c5c68;font-size:11px;font-weight:700;letter-spacing:.03em;align-self:flex-start}
 
 /* ---------- race area: venue nav + race pills ---------- */
 .race-area{margin-top:10px}
 .rnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:linear-gradient(180deg,#fffefb,#f9f2e2)}
-.rnav-code{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--line-2);font-family:var(--num);font-size:11px;font-weight:700;color:var(--gold-pale);background:#fff}
+.rnav-code{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--line-2);font-family:var(--num);font-size:12.5px;font-weight:700;color:var(--gold-pale);background:#fff}
 .rnav-name{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.03em;color:var(--ink);line-height:1.2}
-.rnav-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-left:auto}
+.rnav-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-left:auto}
 .r12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:7px 8px;border:1px solid var(--line);border-top:1px solid rgba(197,155,39,.18);background:#fdfaf2}
 .rpill{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;padding:3px 1px;border-radius:9px;border:1px solid var(--hair);background:linear-gradient(180deg,#fff,#fbf6ea);min-width:0;box-shadow:0 1px 3px rgba(120,90,20,.07)}
-.rpill .rp-r{font-family:var(--num);font-size:14px;font-weight:700;color:var(--ink);line-height:1.15;white-space:nowrap}
-.rpill .rp-t{font-family:var(--num);font-size:10px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.rpill .rp-r{font-family:var(--num);font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.15;white-space:nowrap}
+.rpill .rp-t{font-family:var(--num);font-size:12px;color:var(--muted);line-height:1.2;white-space:nowrap}
 .rpill.is-done .rp-r{color:#8f8f99}
-.rpill.is-done::after{content:"済";position:absolute;right:2px;top:2px;font-size:7.5px;font-weight:700;color:#8a6a10;background:rgba(197,155,39,.2);border-radius:3px;padding:0 2px;line-height:1.4}
+.rpill.is-done::after{content:"済";position:absolute;right:2px;top:2px;font-size:11px;font-weight:700;color:#8a6a10;background:rgba(197,155,39,.2);border-radius:3px;padding:0 2px;line-height:1.4}
 .rpill.has-feat .rp-r{color:var(--gold-pale)}
-.rpill.has-feat .rp-cr{position:absolute;left:3px;top:2px;font-size:9px;color:#b08618;line-height:1}
+.rpill.has-feat .rp-cr{position:absolute;left:3px;top:2px;font-size:11.5px;color:#b08618;line-height:1}
 .rpill.is-active{border-color:#b08618;background:linear-gradient(180deg,#fdf3d0 0%,#f3e3b0 55%,#ead792 100%);box-shadow:0 0 0 1.5px #c59b27,0 4px 12px rgba(150,115,25,.22)}
 .rpill.is-active .rp-r,.rpill.is-active .rp-t{color:#2a2005}
-@media (min-width:760px){.rpill{min-height:54px}.rpill .rp-r{font-size:16px}.rpill .rp-t{font-size:11px}}
+@media (min-width:760px){.rpill{min-height:54px}.rpill .rp-r{font-size:16px}.rpill .rp-t{font-size:12.5px}}
 
 /* ---------- race card ---------- */
 .rcard{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#fffefb,#fbf7ee);padding:10px 9px 11px;box-shadow:0 10px 24px rgba(120,90,20,.12)}
 .rc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .rc-title{min-width:0}
-.rc-kicker{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--muted);line-height:1.3}
-.rc-kicker b{font-family:var(--serif);font-size:15px;color:var(--ink);font-weight:700;letter-spacing:.02em}
-.rc-kicker .rc-r{font-family:var(--num);font-size:15px;color:var(--gold-pale);font-weight:700}
+.rc-kicker{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);line-height:1.3}
+.rc-kicker b{font-family:var(--serif);font-size:15.5px;color:var(--ink);font-weight:700;letter-spacing:.02em}
+.rc-kicker .rc-r{font-family:var(--num);font-size:15.5px;color:var(--gold-pale);font-weight:700}
 .rc-name{margin-top:1px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.3;word-break:break-word}
-.rc-meta{margin-top:2px;font-size:11.5px;color:var(--ink-2);line-height:1.45}
-.rc-meta b{font-family:var(--num);color:var(--ink);font-weight:700;font-size:13px}
+.rc-meta{margin-top:2px;font-size:13px;color:var(--ink-2);line-height:1.45}
+.rc-meta b{font-family:var(--num);color:var(--ink);font-weight:700;font-size:14px}
 .rc-time{flex-shrink:0;text-align:right;min-width:86px}
-.rc-time-k{display:block;font-size:9px;letter-spacing:.08em;color:var(--gold-hi);line-height:1.3;font-weight:700}
+.rc-time-k{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--gold-hi);line-height:1.3;font-weight:700}
 .rc-time b{display:block;font-family:var(--num);font-size:22px;font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:.01em;white-space:nowrap}
 .rc-time.is-warn b{color:#b45309}
 .rc-time.is-urgent b{color:#c0262e}
 .rc-time.is-done b{font-family:var(--serif);font-size:18px;color:var(--gold-hi);letter-spacing:.08em}
-.rc-cond{margin-top:5px;font-size:11px;color:var(--muted);line-height:1.5;word-break:break-word}
-.rc-prov{display:flex;align-items:flex-start;gap:4px;margin-top:4px;font-size:10.5px;color:var(--gold-hi);line-height:1.5}
+.rc-cond{margin-top:5px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:break-word}
+.rc-prov{display:flex;align-items:flex-start;gap:4px;margin-top:4px;font-size:12.5px;color:var(--gold-hi);line-height:1.5}
 .rc-prov .ic{flex-shrink:0;width:12px;height:12px;margin-top:3px}
 .res-bar{margin-top:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(197,155,39,.5);background:linear-gradient(90deg,rgba(230,213,168,.5),rgba(255,255,255,.45))}
-.res-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--ink);line-height:1.5}
-.res-tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:linear-gradient(135deg,#f6e5b0,#c59b27);color:#2a2005;font-size:9.5px;font-weight:800;letter-spacing:.04em}
-.res-line b{font-family:var(--num);font-size:13px;color:var(--ink)}
-.res-pay{font-size:11px;color:var(--gold-pale);font-weight:700}
-.res-pay b{font-family:var(--num);font-size:13px;color:var(--ink)}
+.res-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;color:var(--ink);line-height:1.5}
+.res-tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:linear-gradient(135deg,#f6e5b0,#c59b27);color:#2a2005;font-size:12px;font-weight:800;letter-spacing:.04em}
+.res-line b{font-family:var(--num);font-size:14px;color:var(--ink)}
+.res-pay{font-size:12.5px;color:var(--gold-pale);font-weight:700}
+.res-pay b{font-family:var(--num);font-size:14px;color:var(--ink)}
 
 /* race pane sub tabs */
 .rc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
 .rc-tabs.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sbtn{height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
+.sbtn{height:40px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(120,90,20,.08)}
 .sbtn .ic{width:1.1em;height:1.1em;color:var(--gold-hi)}
 .sbtn.is-active{color:#2a2005;border-color:#b08618;background:linear-gradient(180deg,#fdf3d0 0%,#f0dfa6 100%);box-shadow:0 0 0 1px rgba(197,155,39,.6),0 3px 10px rgba(150,115,25,.18)}
 .sbtn.is-active .ic{color:#6b5004}
@@ -310,7 +310,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .ent-head{display:none}
 .ent-row{display:grid;grid-template-columns:28px 26px 20px minmax(0,1fr) 62px;align-items:center;column-gap:5px;padding:7px 5px 7px 4px;border-bottom:1px solid rgba(120,90,20,.14);position:relative}
 .ent-row:first-child{border-top:1px solid rgba(120,90,20,.14)}
-.wk{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-family:var(--num);font-size:13px;font-weight:700;border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.wk{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-family:var(--num);font-size:14px;font-weight:700;border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .w0{background:#eceef2;color:#5c5c68;border-color:rgba(0,0,0,.22)}
 .w1{background:#ffffff;color:#18181b;border:1.5px solid #3f3f46;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .w2{background:#1b1b20;color:#fff;border-color:#18181b}
@@ -320,8 +320,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .w6{background:#1f9d55;color:#fff}
 .w7{background:#f08a2a;color:#111}
 .w8{background:#f26ba4;color:#fff}
-.ent-no{font-family:var(--num);font-size:15px;font-weight:700;color:var(--ink);text-align:center}
-.mk{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:700;line-height:1}
+.ent-no{font-family:var(--num);font-size:15.5px;font-weight:700;color:var(--ink);text-align:center}
+.mk{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:700;line-height:1}
 .mk-1{color:#2a2005;background:linear-gradient(135deg,#f8e7ae,#c59b27)}
 .mk-2{color:#1e242e;background:linear-gradient(135deg,#f4f6fa,#b3bfd1)}
 .mk-3{color:#3a1010;background:linear-gradient(135deg,#fbd3d3,#de8b8b)}
@@ -329,167 +329,167 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .mk-6{color:#5a4405;background:rgba(197,155,39,.26);border:1px solid rgba(166,126,22,.6)}
 .mk-0{color:var(--muted-2)}
 .ent-main{min-width:0}
-.e-name{font-size:14px;font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word}
-.e-name .st{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin-left:3px;border-radius:4px;font-size:8.5px;font-weight:700;color:#3f3f46;background:#f1f0f4;border:1px solid #d8d6de;vertical-align:1px;white-space:nowrap}
+.e-name{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word}
+.e-name .st{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin-left:3px;border-radius:4px;font-size:11.5px;font-weight:700;color:#3f3f46;background:#f1f0f4;border:1px solid #d8d6de;vertical-align:1px;white-space:nowrap}
 .e-name .st-s{color:#6b5004;background:#faf0d2;border-color:rgba(197,155,39,.5)}
 .e-name .st-t{color:#1f5a36;background:#e5f4e9;border-color:rgba(80,190,120,.42)}
-.e-sub{font-size:11px;color:var(--ink-2);line-height:1.45;margin-top:1px}
-.e-sub2{font-size:10px;color:var(--muted);line-height:1.4}
+.e-sub{font-size:12.5px;color:var(--ink-2);line-height:1.45;margin-top:1px}
+.e-sub2{font-size:12px;color:var(--muted);line-height:1.4}
 .ent-right{text-align:right;min-width:0}
-.e-pop{font-size:10px;color:var(--muted);line-height:1.3;white-space:nowrap}
-.e-odds{font-family:var(--num);font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap}
-.e-odds small{font-family:var(--sans);font-size:8.5px;color:var(--muted);font-weight:400;margin-left:1px}
+.e-pop{font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
+.e-odds{font-family:var(--num);font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap}
+.e-odds small{font-family:var(--sans);font-size:11.5px;color:var(--muted);font-weight:400;margin-left:1px}
 .ent-row.is-1st{border-color:rgba(197,155,39,.6);background:linear-gradient(90deg,rgba(230,213,168,.6),rgba(230,213,168,.08))}
 .ent-row.is-2nd{background:linear-gradient(90deg,rgba(190,200,215,.32),rgba(190,200,215,.05))}
 .ent-row.is-3rd{background:linear-gradient(90deg,rgba(214,160,110,.3),rgba(214,160,110,.04))}
-.rank-tag{display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-left:3px;vertical-align:1px;color:#2a2005}
+.rank-tag{display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:4px;font-size:11.5px;font-weight:800;margin-left:3px;vertical-align:1px;color:#2a2005}
 .rank-1{background:linear-gradient(135deg,#fbe9a8,#d9a520);color:#2a2005}
 .rank-2{background:linear-gradient(135deg,#eef3f9,#b3c1d4);color:#1e242e}
 .rank-3{background:linear-gradient(135deg,#f0c8a0,#c98b50);color:#3a1f0c}
 @media (min-width:640px){
-  .ent-head{display:grid;grid-template-columns:28px 26px 20px minmax(0,1fr) 62px;column-gap:5px;padding:0 5px 5px 4px;font-size:10px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em;border-bottom:1px solid rgba(166,126,22,.42)}
+  .ent-head{display:grid;grid-template-columns:28px 26px 20px minmax(0,1fr) 62px;column-gap:5px;padding:0 5px 5px 4px;font-size:12px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em;border-bottom:1px solid rgba(166,126,22,.42)}
   .ent-head span:nth-child(4){padding-left:2px}
   .ent-head span:nth-child(5){text-align:right}
   .ent-row{grid-template-columns:28px 26px 20px minmax(0,1fr) 62px;padding:7px 5px 7px 4px}
-  .e-name{font-size:15px}
+  .e-name{font-size:15.5px}
 }
 .payout-grid{margin-top:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .pay-cell{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;border-radius:8px;border:1px solid rgba(197,155,39,.35);background:#fbf7ec;min-width:0}
-.pay-cell span{font-size:10px;color:var(--muted);white-space:nowrap}
-.pay-cell b{font-family:var(--num);font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pay-cell small{font-size:9px;color:var(--gold-hi);white-space:nowrap}
+.pay-cell span{font-size:12px;color:var(--muted);white-space:nowrap}
+.pay-cell b{font-family:var(--num);font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pay-cell small{font-size:11.5px;color:var(--gold-hi);white-space:nowrap}
 @media (min-width:640px){.payout-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---------- バーチャルベット（仮想馬券・PGcoin） ---------- */
 .airbet{margin-top:8px;border-radius:14px;border:1px solid rgba(197,155,39,.42);padding:12px 10px;background:linear-gradient(180deg,#fffdf8 0%,#f9f3e4 100%);box-shadow:0 10px 24px rgba(120,90,20,.12),inset 0 1px 0 #fff}
 .ab-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-.ab-title{display:inline-flex;align-items:center;gap:5px;font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.05em;color:var(--gold-pale)}
+.ab-title{display:inline-flex;align-items:center;gap:5px;font-family:var(--serif);font-weight:700;font-size:15.5px;letter-spacing:.05em;color:var(--gold-pale)}
 .ab-title .ic{color:var(--gold-hi)}
-.ab-bal{font-size:10.5px;color:var(--muted);white-space:nowrap}
-.ab-bal b{font-family:var(--num);font-size:12.5px;color:var(--ink)}
-.ab-lock{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--ink-2);line-height:1.6}
+.ab-bal{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ab-bal b{font-family:var(--num);font-size:14px;color:var(--ink)}
+.ab-lock{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink-2);line-height:1.6}
 .ab-lock .ic{color:var(--gold-hi);margin-top:2px}
-.ab-sub2{display:flex;align-items:center;gap:5px;margin-top:12px;font-family:var(--serif);font-size:13.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em}
+.ab-sub2{display:flex;align-items:center;gap:5px;margin-top:12px;font-family:var(--serif);font-size:14.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em}
 .ab-sub2 .ic{color:var(--gold-hi)}
 .btabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:7px}
-.btab{height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.btab{height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 .btab.is-active{color:#2a2005;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);border-color:transparent}
 .qtks{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.qtk{display:inline-flex;align-items:center;gap:2px;padding:3px 6px;border-radius:8px;border:1px solid rgba(166,126,22,.45);background:#fff;font-family:var(--num);font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
-.qtk .dash{color:var(--gold-hi);font-size:10px;font-family:var(--sans)}
+.qtk{display:inline-flex;align-items:center;gap:2px;padding:3px 6px;border-radius:8px;border:1px solid rgba(166,126,22,.45);background:#fff;font-family:var(--num);font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.qtk .dash{color:var(--gold-hi);font-size:12px;font-family:var(--sans)}
 .qamts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
-.qbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:3px 2px;border-radius:10px;border:1px solid rgba(166,126,22,.38);background:#fff;color:var(--ink);font-family:var(--num);font-weight:700;font-size:14px;line-height:1.15;white-space:nowrap;min-width:0}
-.qbtn em{font-style:normal;font-family:var(--sans);font-size:8.5px;font-weight:700;color:var(--gold-hi)}
+.qbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:3px 2px;border-radius:10px;border:1px solid rgba(166,126,22,.38);background:#fff;color:var(--ink);font-family:var(--num);font-weight:700;font-size:14.5px;line-height:1.15;white-space:nowrap;min-width:0}
+.qbtn em{font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--gold-hi)}
 .qbtn.is-active{background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);border-color:transparent;color:#2a2005}
 .qbtn.is-active em{color:#4a3704}
-.qsum{margin-top:7px;font-size:12px;color:var(--ink-2);line-height:1.5}
-.qsum b{font-family:var(--num);font-size:15px;color:var(--gold-pale);margin:0 2px}
-.gold-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:8px;padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#f8e9b8 0%,#e2c46a 26%,#c59b27 56%,#a87f1c 80%,#e6d5a8 100%);color:#241b04;font-size:14.5px;font-weight:800;letter-spacing:.02em;box-shadow:0 5px 16px rgba(150,115,25,.32),inset 0 1px 0 rgba(255,255,255,.65)}
+.qsum{margin-top:7px;font-size:13px;color:var(--ink-2);line-height:1.5}
+.qsum b{font-family:var(--num);font-size:15.5px;color:var(--gold-pale);margin:0 2px}
+.gold-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:8px;padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#f8e9b8 0%,#e2c46a 26%,#c59b27 56%,#a87f1c 80%,#e6d5a8 100%);color:#241b04;font-size:15.5px;font-weight:800;letter-spacing:.02em;box-shadow:0 5px 16px rgba(150,115,25,.32),inset 0 1px 0 rgba(255,255,255,.65)}
 .gold-btn .ic{width:1.15em;height:1.15em}
 .gold-btn[disabled]{opacity:.42;filter:grayscale(.35);box-shadow:none;cursor:default}
-.ab-divider{display:flex;align-items:center;gap:7px;margin:12px 0 4px;font-size:10.5px;color:var(--gold-hi);letter-spacing:.04em;font-weight:700}
+.ab-divider{display:flex;align-items:center;gap:7px;margin:12px 0 4px;font-size:12.5px;color:var(--gold-hi);letter-spacing:.04em;font-weight:700}
 .ab-divider::before,.ab-divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(176,134,24,.5),transparent)}
 .fm-head,.fm-row{display:grid;grid-template-columns:26px minmax(0,1fr) repeat(3,42px);column-gap:5px;align-items:center}
 .fm-head{padding:0 0 5px;border-bottom:1px solid rgba(166,126,22,.42)}
-.fm-th{font-size:10px;font-weight:700;color:var(--gold-pale);text-align:center;white-space:nowrap}
-.fm-th-info{text-align:left;font-size:10px;color:var(--muted);padding-left:2px}
+.fm-th{font-size:12px;font-weight:700;color:var(--gold-pale);text-align:center;white-space:nowrap}
+.fm-th-info{text-align:left;font-size:12px;color:var(--muted);padding-left:2px}
 .fm-row{padding:4px 0;border-bottom:1px solid rgba(120,90,20,.12)}
-.fm-no{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-family:var(--num);font-size:12.5px;font-weight:700;border:1px solid rgba(0,0,0,.4)}
-.fm-name{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fm-name small{font-weight:500;font-size:9.5px;color:var(--muted);margin-left:3px}
-.fm-btn{height:36px;border-radius:9px;border:1px solid rgba(166,126,22,.38);background:#fff;color:var(--gold-pale);font-family:var(--num);font-size:14px;font-weight:700;line-height:1}
+.fm-no{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-family:var(--num);font-size:14px;font-weight:700;border:1px solid rgba(0,0,0,.4)}
+.fm-name{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fm-name small{font-weight:500;font-size:12px;color:var(--muted);margin-left:3px}
+.fm-btn{height:36px;border-radius:9px;border:1px solid rgba(166,126,22,.38);background:#fff;color:var(--gold-pale);font-family:var(--num);font-size:14.5px;font-weight:700;line-height:1}
 .fm-btn.is-on{background:linear-gradient(135deg,#fdf0c0 0%,#e9cf80 40%,#c59b27 100%);color:#2a2005;border-color:#b08618;box-shadow:0 0 0 1px rgba(197,155,39,.7),0 3px 10px rgba(150,115,25,.3)}
 .fm-solo .fm-head,.fm-solo .fm-row{grid-template-columns:26px minmax(0,1fr) 78px}
 .fm-solo .fm-btn{width:100%}
 .fm-all{display:flex;gap:5px;margin-top:6px}
-.fm-all button{flex:1;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:10.5px;font-weight:700;color:var(--gold-pale)}
-.ab-note{margin-top:8px;font-size:10px;color:var(--muted);line-height:1.55}
+.fm-all button{flex:1;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--gold-pale)}
+.ab-note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.55}
 .ab-amt-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px}
-.ab-amt-lab{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.ab-amt-lab{font-size:13px;color:var(--ink-2);white-space:nowrap}
 .ab-amt-in{width:92px;height:36px;border-radius:9px;border:1px solid rgba(166,126,22,.5);background:#fff;color:var(--ink);font-family:var(--num);font-size:16px;font-weight:700;text-align:right;padding:0 8px}
-.ab-warn{margin-top:6px;font-size:11px;color:#b3242e;line-height:1.4}
+.ab-warn{margin-top:6px;font-size:12.5px;color:#b3242e;line-height:1.4}
 
 /* ---------- 厳選予想（レースカード内 / 無料予想タブ） ---------- */
-.stars{color:#b08618;letter-spacing:.06em;font-size:12px;white-space:nowrap}
+.stars{color:#b08618;letter-spacing:.06em;font-size:13px;white-space:nowrap}
 .stars i{font-style:normal;opacity:.32}
 .whybox{margin-top:8px;padding:8px 9px;border-radius:11px;border:1px solid rgba(197,155,39,.35);background:#fffdf8}
-.why-title{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em}
+.why-title{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em}
 .why-title .ic{color:var(--gold-hi)}
 .why-list{margin-top:4px;display:flex;flex-direction:column;gap:3px}
-.why-list li{font-size:11.5px;line-height:1.6;color:var(--ink-2);padding-left:12px;position:relative}
+.why-list li{font-size:13px;line-height:1.6;color:var(--ink-2);padding-left:12px;position:relative}
 .why-list li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
 .marks-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .marks-row{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:9px;border:1px solid rgba(120,90,20,.14);background:#fffdf8;min-width:0}
 .marks-row.is-top{border-color:rgba(197,155,39,.55);background:linear-gradient(90deg,rgba(230,213,168,.5),rgba(230,213,168,.06))}
 .marks-name{min-width:0;flex:1;line-height:1.35}
-.marks-name b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.marks-name small{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marks-name b{display:block;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marks-name small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marks-odds{text-align:right;flex-shrink:0;line-height:1.3}
-.marks-odds b{display:block;font-family:var(--num);font-size:12.5px;color:var(--ink)}
-.marks-odds small{display:block;font-size:9px;color:var(--muted)}
+.marks-odds b{display:block;font-family:var(--num);font-size:14px;color:var(--ink)}
+.marks-odds small{display:block;font-size:11.5px;color:var(--muted)}
 .free-card{margin-top:9px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#fffefb,#fbf7ee);padding:10px 9px 11px;box-shadow:0 8px 20px rgba(120,90,20,.1)}
 .fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.fc-kicker{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--muted);line-height:1.3}
-.fc-kicker b{font-family:var(--serif);font-size:14px;color:var(--ink);font-weight:700}
+.fc-kicker{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);line-height:1.3}
+.fc-kicker b{font-family:var(--serif);font-size:14.5px;color:var(--ink);font-weight:700}
 .fc-name{margin-top:2px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold-pale);line-height:1.3;word-break:break-word}
-.fc-meta{margin-top:2px;font-size:11px;color:var(--ink-2)}
-.fc-meta b{font-family:var(--num);font-size:12.5px;color:var(--ink)}
+.fc-meta{margin-top:2px;font-size:12.5px;color:var(--ink-2)}
+.fc-meta b{font-family:var(--num);font-size:14px;color:var(--ink)}
 .fc-right{flex-shrink:0;text-align:right}
-.fc-right small{display:block;margin-top:1px;font-size:9.5px;color:var(--muted)}
+.fc-right small{display:block;margin-top:1px;font-size:12px;color:var(--muted)}
 .fc-ftabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
-.fc-ftab{height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:10.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.fc-ftab{height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 .fc-ftab.is-active{color:#2a2005;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);border-color:transparent}
 .fc-picks{margin-top:7px}
 .fc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.chip{display:inline-flex;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;border:1px solid rgba(166,126,22,.45);background:#fff;font-family:var(--num);font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap}
-.chip .dash{font-size:10px;color:var(--gold-hi);font-family:var(--sans)}
-.chip small{font-family:var(--sans);font-size:9px;color:var(--muted);margin-left:2px}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;border:1px solid rgba(166,126,22,.45);background:#fff;font-family:var(--num);font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap}
+.chip .dash{font-size:12px;color:var(--gold-hi);font-family:var(--sans)}
+.chip small{font-family:var(--sans);font-size:11.5px;color:var(--muted);margin-left:2px}
 .chip.is-hit{border-color:#b08618;background:linear-gradient(135deg,#fdf3d0,#f0dfa6);box-shadow:0 0 0 1px rgba(197,155,39,.5)}
-.fc-result{margin-top:6px;font-size:11px;color:var(--gold-hi);line-height:1.45;font-weight:700}
+.fc-result{margin-top:6px;font-size:12.5px;color:var(--gold-hi);line-height:1.45;font-weight:700}
 
 /* ---------- 遊び方・用語 ---------- */
 .guide-box{margin-top:9px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#fffefb,#fbf7ee);padding:12px 11px;box-shadow:0 6px 16px rgba(120,90,20,.08)}
-.guide-title{display:flex;align-items:center;gap:5px;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--gold-pale);letter-spacing:.05em}
+.guide-title{display:flex;align-items:center;gap:5px;font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.05em}
 .guide-title .ic{color:var(--gold-hi)}
 .vg-steps{margin-top:8px;display:flex;flex-direction:column;gap:7px}
 .vg-step{display:flex;gap:8px;align-items:flex-start}
-.vg-num{flex-shrink:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--num);font-size:12px;font-weight:700;color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#c59b27)}
-.vg-step b{font-size:13px;color:var(--ink)}
-.vg-step p{margin-top:1px;font-size:11.5px;line-height:1.65;color:var(--ink-2)}
+.vg-num{flex-shrink:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--num);font-size:13px;font-weight:700;color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#c59b27)}
+.vg-step b{font-size:14px;color:var(--ink)}
+.vg-step p{margin-top:1px;font-size:13px;line-height:1.65;color:var(--ink-2)}
 .terms{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
 @media (min-width:640px){.terms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .term{padding:6px 8px;border-radius:9px;border:1px solid rgba(120,90,20,.14);background:#fffdf8}
-.term dt{font-size:12px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em}
-.term dd{margin-top:1px;font-size:11px;line-height:1.6;color:var(--ink-2)}
-.guide-note{margin-top:9px;font-size:10px;color:var(--muted);line-height:1.6}
+.term dt{font-size:13px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em}
+.term dd{margin-top:1px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.guide-note{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.6}
 
 /* ---------- 戦績・投票照会 ---------- */
 .stats-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
 @media (min-width:640px){.stats-box{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat{padding:7px 9px;border-radius:10px;border:1px solid rgba(197,155,39,.4);background:linear-gradient(180deg,#fffefb,#f9f3e4)}
-.stat dt{font-size:9.5px;color:var(--muted);letter-spacing:.06em;font-weight:700}
+.stat dt{font-size:12px;color:var(--muted);letter-spacing:.06em;font-weight:700}
 .stat dd{margin-top:1px;font-family:var(--num);font-size:17px;font-weight:700;color:var(--gold-pale);line-height:1.2;white-space:nowrap}
-.stat dd small{font-family:var(--sans);font-size:9px;font-weight:600;color:var(--gold-hi);margin-left:2px}
+.stat dd small{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--gold-hi);margin-left:2px}
 .stat dd.is-plus{color:#157a44}.stat dd.is-minus{color:#b3242e}
 .tickets{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .tk{border-radius:12px;border:1px solid rgba(120,90,20,.16);background:linear-gradient(180deg,#fffefb,#fbf7ee);padding:8px 9px}
 .tk.is-hit{border-color:rgba(197,155,39,.65);background:linear-gradient(180deg,#fdf3d0,#f8ecce)}
 .tk-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.tk-race{font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0}
+.tk-race{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0}
 .tk-race .org{margin-right:3px}
-.tk-status{flex-shrink:0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.tk-status{flex-shrink:0;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap}
 .tk-status.is-pending{color:#3f3f46;background:#eceef2}
 .tk-status.is-hit{color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#c59b27)}
 .tk-status.is-miss{color:#b3242e;background:#fde9ea}
-.tk-line{margin-top:3px;font-size:11px;color:var(--ink-2);line-height:1.55;word-break:break-word}
+.tk-line{margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.55;word-break:break-word}
 .tk-line b{font-family:var(--num);color:var(--ink)}
 .tk-picks{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-.tk-pick{font-family:var(--num);font-size:10.5px;color:#3f3f46;padding:1px 5px;border-radius:5px;border:1px solid rgba(120,90,20,.2);background:#fff;white-space:nowrap}
+.tk-pick{font-family:var(--num);font-size:12.5px;color:#3f3f46;padding:1px 5px;border-radius:5px;border:1px solid rgba(120,90,20,.2);background:#fff;white-space:nowrap}
 .tk-pick.is-hit{border-color:#b08618;color:#5a4405;background:rgba(197,155,39,.16)}
 .tk-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
-.tk-view{font-size:10.5px;color:var(--gold-hi);font-weight:700}
-.empty-box{margin-top:8px;padding:16px 12px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;font-size:12px;color:var(--muted);line-height:1.7;background:#fffdf8}
-.revive-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:8px;border-radius:11px;border:0;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);color:#2a2005;font-size:12.5px;font-weight:800}
+.tk-view{font-size:12.5px;color:var(--gold-hi);font-weight:700}
+.empty-box{margin-top:8px;padding:16px 12px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;font-size:13px;color:var(--muted);line-height:1.7;background:#fffdf8}
+.revive-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:8px;border-radius:11px;border:0;background:linear-gradient(135deg,#f6e5b0 0%,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);color:#2a2005;font-size:14px;font-weight:800}
 .revive-btn[disabled]{background:#eceef2;color:var(--muted-2)}
 
 /* ---------- modal / toast / footer ---------- */
@@ -497,31 +497,31 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:91;width:min(100% - 20px,460px);max-height:84vh;overflow:auto;border-radius:16px;border:1.5px solid rgba(166,126,22,.7);background:linear-gradient(180deg,#fffefb,#fbf6e8);padding:14px 12px;box-shadow:0 24px 60px rgba(90,66,10,.35)}
 .modal-head{display:flex;align-items:center;gap:8px}
 .modal-badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(166,126,22,.6);color:var(--gold-hi);background:rgba(197,155,39,.14);flex-shrink:0}
-.modal-kicker{display:block;font-family:var(--num);font-size:8.5px;letter-spacing:.2em;color:var(--gold-hi);font-weight:700}
+.modal-kicker{display:block;font-family:var(--num);font-size:11.5px;letter-spacing:.2em;color:var(--gold-hi);font-weight:700}
 .modal-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold-pale);letter-spacing:.04em}
 .modal-x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);z-index:95;max-width:calc(100% - 24px);padding:9px 14px;border-radius:11px;border:1px solid rgba(166,126,22,.7);background:linear-gradient(180deg,#332b18,#1d180d);color:#f6e3a8;font-size:12.5px;font-weight:700;line-height:1.5;box-shadow:0 12px 30px rgba(60,44,8,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);z-index:95;max-width:calc(100% - 24px);padding:9px 14px;border-radius:11px;border:1px solid rgba(166,126,22,.7);background:linear-gradient(180deg,#332b18,#1d180d);color:#f6e3a8;font-size:14px;font-weight:700;line-height:1.5;box-shadow:0 12px 30px rgba(60,44,8,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
-.footer{margin-top:18px;padding:14px 0 88px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.7}
+.footer{margin-top:18px;padding:14px 0 88px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.7}
 .footer b{color:var(--ink-2)}
 @media (min-width:760px){.footer{padding-bottom:30px}}
 .back-top{position:fixed;right:12px;bottom:14px;z-index:65;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:#fffdf8;color:var(--gold-hi);display:grid;place-items:center;box-shadow:0 6px 18px rgba(120,90,20,.22)}
 .back-top .ic{width:18px;height:18px}
 /* mobile readability boost */
 @media (max-width:639px){
-  .e-name{font-size:14.5px}
+  .e-name{font-size:15.5px}
   .rc-name{font-size:16.5px}
-  .vt-name{font-size:13.5px}
-  .mtab{font-size:9.5px}
+  .vt-name{font-size:14.5px}
+  .mtab{font-size:12px}
   .mtab .ic{width:1em;height:1em}
   .blk-sub{display:none}
-  .blk-title small{font-size:9.5px}
+  .blk-title small{font-size:12px}
   .vip-points{padding:7px 9px;gap:4px}
-  .vip-points li{font-size:11.5px;gap:6px}
+  .vip-points li{font-size:13px;gap:6px}
   .vip-points .vp-ic{width:14px;height:14px}
 }
 @media (max-width:374px){
-  .mtab{font-size:8.4px;gap:1.5px;letter-spacing:0;padding:0 1px}
+  .mtab{font-size:11px;gap:1.5px;letter-spacing:0;padding:0 1px}
   .mtab .ic{width:.92em;height:.92em}
 }
 /* tablet/desktop widen race card */
@@ -530,11 +530,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .ent-row,.ent-head{grid-template-columns:32px 30px 24px minmax(0,1fr) 84px;column-gap:8px}
   .e-odds{font-size:16px}
   .rc-time b{font-size:26px}
-  .btab{height:38px;font-size:12.5px}
+  .btab{height:38px;font-size:14px}
   .fm-head,.fm-row{grid-template-columns:30px minmax(0,1fr) repeat(3,52px);column-gap:8px}
   .fm-solo .fm-head,.fm-solo .fm-row{grid-template-columns:30px minmax(0,1fr) 96px}
-  .fm-btn{height:40px;font-size:15px}
-  .fm-name{font-size:14px}
+  .fm-btn{height:40px;font-size:15.5px}
+  .fm-name{font-size:14.5px}
 }
 
 /* ---------- WHITE × GOLD LUXURY DETAILS ---------- */
@@ -545,7 +545,302 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .w1{box-shadow:0 0 0 1px rgba(24,24,27,.55),inset 0 1px 0 #fff}
 .pay-cell.pay-wide{grid-column:1 / -1;flex-wrap:wrap;justify-content:flex-start;gap:4px 12px}
 .pay-cell.pay-wide b{overflow:visible}
-.ent-note{margin:0 0 4px;padding:4px 8px;border-radius:7px;border:1px solid rgba(197,155,39,.35);background:#fbf7ec;font-size:10px;color:var(--muted);line-height:1.5}
+.ent-note{margin:0 0 4px;padding:4px 8px;border-radius:7px;border:1px solid rgba(197,155,39,.35);background:#fbf7ec;font-size:12px;color:var(--muted);line-height:1.5}
+</style>
+<style id="kp-rank-css">
+/* ================= 週間ランキング・プラチナVIPカード・ニックネーム登録ゲート・豪華的中バッジ（パールホワイト×シャンパンゴールド） ================= */
+.rk-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,#fffefb,#f6efdd);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(120,90,20,.08)}
+.rk-subtab{height:38px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;min-width:0;padding:0 3px;cursor:pointer}
+.rk-subtab.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 3px 12px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.7)}
+.rk-view[hidden]{display:none}
+.my-card{margin-bottom:9px;padding:11px 11px 10px;border-radius:16px;border:1.5px solid transparent;background:linear-gradient(160deg,#fffefb,#f8f1e0) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 34%,#e9d9ac 60%,#d4af37 100%) border-box;box-shadow:0 10px 26px rgba(120,90,20,.18)}
+.my-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.my-head-k{font-family:var(--num);font-size:12px;letter-spacing:.22em;color:var(--gold-hi)}
+.my-head-nick{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-head-nick.is-unset,.rk-me-nick.is-unset{color:#a86a00}
+.my-stats{margin-top:0}
+.my-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.my-acts .vip-x{flex:1 1 150px}
+.vip-x{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 150px;min-height:40px;padding:5px 10px;border-radius:10px;border:1px solid rgba(166,126,22,.6);color:#3a2c06;background:linear-gradient(180deg,#fffef9,#f3e5bb);font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(120,90,20,.12);cursor:pointer}
+.vip-x:active{transform:scale(.985)}
+.vip-xg{font-family:var(--num);font-size:15.5px;line-height:1;color:#3a2c06}
+.my-plat-share{color:#171204;background:linear-gradient(135deg,#ffffff 0%,#e8ecf2 30%,#e8d59c 70%,#f7e7b0 100%);border-color:rgba(166,126,22,.6);font-size:14px;font-weight:800;min-height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 3px 12px rgba(120,90,20,.16),inset 0 1px 0 #fff}
+.my-plat-share .vip-xg{color:#171204}
+.my-acts .revive-btn{flex:1 1 100%;margin-top:0}
+
+/* 投票照会（精算済み・結果待ち） */
+.tickets{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tk{border-radius:12px;border:1px solid rgba(120,90,20,.16);background:linear-gradient(180deg,#fffefb,#fbf7ee);padding:8px 9px}
+.tk.is-hit{border:1.5px solid transparent;background:linear-gradient(180deg,#fffdf5,#fbf2d8) padding-box,linear-gradient(120deg,#f9e7ad 0%,#d4af37 34%,#b88a20 58%,#f3dc9b 82%,#c59b27 100%) border-box;box-shadow:0 0 0 1px rgba(212,175,55,.22),0 0 18px rgba(212,175,55,.32),inset 0 1px 0 #fff}
+.tk-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tk-race{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0}
+.tk-race .org{margin-right:3px}
+.tk-status{flex-shrink:0;font-size:12px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.tk-status.is-pending{color:#3f3f46;background:#eceef2}
+.tk-status.is-miss{color:#b3242e;background:#fde9ea}
+.tk-line{margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.55;word-break:break-word}
+.tk-line b{font-family:var(--num);color:var(--ink)}
+.tk-picks{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.tk-pick{font-family:var(--num);font-size:12.5px;color:#3f3f46;padding:1px 5px;border-radius:5px;border:1px solid rgba(120,90,20,.2);background:#fff;white-space:nowrap}
+.tk-pick.is-hit{position:relative;overflow:hidden;border:1px solid rgba(184,134,11,.8);color:#3a2a05;font-weight:700;background:linear-gradient(115deg,#fff6d8 0%,#f7e3a1 30%,#e2bf55 60%,#f9e7ad 100%);box-shadow:0 0 8px rgba(212,175,55,.5),inset 0 1px 0 rgba(255,255,255,.8)}
+.tk-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
+.tk-view{font-size:12.5px;color:var(--gold-hi);font-weight:700}
+.tk-view:active{opacity:.6}
+
+/* プラチナVIPカード（白銀メタリック） */
+.vipcard.is-platinum{color:#14161a;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.78) 14%,rgba(255,255,255,0) 30%,rgba(255,255,255,.42) 46%,rgba(255,255,255,0) 60%,rgba(255,255,255,.5) 78%,rgba(255,255,255,0) 100%),
+    linear-gradient(148deg,#fbfcfe 0%,#d3d9e3 14%,#f5f7fb 28%,#bcc5d3 44%,#e6eaf1 58%,#ffffff 70%,#c6cdd9 86%,#a7b1c1 100%) padding-box,
+    linear-gradient(135deg,#ffffff 0%,#cdd5e2 16%,#d9b95a 34%,#fbf3d5 48%,#b7c1d1 64%,#d9b95a 82%,#ffffff 100%) border-box;
+  border:1.5px solid transparent;
+  box-shadow:0 14px 34px rgba(46,56,74,.4),0 0 0 1px rgba(46,54,70,.3),0 0 26px rgba(226,235,250,.35),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(96,108,128,.32)}
+.vipcard.is-platinum::before{opacity:.8;background:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 1px,transparent 1px 6px),repeating-linear-gradient(25deg,rgba(84,96,116,.07) 0 1px,transparent 1px 8px)}
+.vipcard.is-platinum::after{background:radial-gradient(closest-side,rgba(150,190,255,.3),rgba(255,208,160,.15) 46%,transparent 72%)}
+.vipcard.is-platinum .vip-kicker{color:#2c313a;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.vipcard.is-platinum .vip-title{background:linear-gradient(180deg,#3a4050 0%,#14161a 55%,#6b5312 100%);-webkit-background-clip:text;background-clip:text}
+.vipcard.is-platinum .vip-emblem{border-color:rgba(186,146,40,.9);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 0 4.5px rgba(176,140,40,.35),0 4px 14px rgba(60,72,92,.4)}
+.vipcard.is-platinum .vip-points{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(226,232,242,.62));border-color:rgba(120,132,152,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.vipcard.is-platinum .vip-points li{color:#1b2029}
+.vipcard.is-platinum .vip-points .vp-ic{color:#8a6a12}
+.vipcard.is-platinum .vip-points .vp-em{color:#6d520c}
+.vipcard.is-platinum .vip-k{color:#475262;opacity:1}
+.vipcard.is-platinum .vip-bal-v b{color:#14161a;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.vipcard.is-platinum .vip-bal-v small{color:#3f4a5c}
+.vipcard.is-platinum .vip-cno-v{color:#2c313a}
+.vipcard.is-platinum .vip-guidebox{background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(224,230,240,.6));border-color:rgba(120,132,152,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.vipcard.is-platinum .vip-holder .vip-k{color:#475262}
+.vipcard.is-platinum .vip-holder-n{color:#14161a;text-shadow:none}
+.vipcard.is-platinum .vip-holder-n.is-unset,.vipcard.is-platinum .vip-holder.is-unset .vip-holder-n{color:#8a4f00;text-shadow:none}
+.vipcard.is-platinum .vip-nick-edit{border:1px solid rgba(84,96,116,.55);background:linear-gradient(180deg,#ffffff,#dde3ec);color:#1e2530;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(40,52,72,.18)}
+.vipcard.is-platinum .vip-nick-edit.is-unset{border:2px solid #b8860b;background:linear-gradient(180deg,#fff8e1,#f1dc9a);color:#3a2b05;box-shadow:0 0 0 1px rgba(184,134,11,.35),0 0 12px rgba(210,160,40,.5),inset 0 1px 0 rgba(255,255,255,.8);animation:none}
+.vipcard.is-platinum .vip-note{color:#4f5a6b}
+.vipcard.is-platinum .vip-go-bets{color:#f7e7b0;border-color:rgba(20,24,32,.55);background:linear-gradient(135deg,#20242c 0%,#14161a 55%,#2c313a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(20,28,42,.35)}
+.vipcard.is-platinum .vip-go-bets .vip-go-arrow{color:#f7e7b0}
+.vipcard.is-platinum .vip-mini-guide{border-color:rgba(84,96,116,.5);background:linear-gradient(180deg,#ffffff,#e2e7ef);color:#1e2530;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(40,52,72,.16)}
+.vipcard.is-platinum .vip-mini-guide .ic{color:#7a5c12}
+.vipcard.is-platinum .vip-mini-rank{border-color:rgba(84,96,116,.5);background:linear-gradient(180deg,#ffffff,#e2e7ef);color:#1e2530;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(40,52,72,.16)}
+.vipcard.is-platinum .vip-mini-rank .ic{color:#7a5c12}
+.vipcard.is-platinum .vip-mini b{color:#14161a;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.vipcard.is-platinum .vip-mini small{color:#3f4a5c}
+.vipcard.is-platinum .vip-chip-cue{border-color:rgba(84,96,116,.55);color:#2c313a;background:rgba(255,255,255,.6)}
+.vip-platinum{position:relative;margin:0 0 9px;border-radius:14px;padding:11px 12px 12px;border:1.5px solid transparent;color:#14161a;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,.6) 44%,rgba(255,255,255,0) 62%,rgba(255,255,255,.45) 100%) padding-box,
+    linear-gradient(160deg,#ffffff 0%,#f1f4f9 36%,#dfe5ee 62%,#fbfcfe 100%) padding-box,
+    linear-gradient(135deg,#b98f2a 0%,#f7e7b0 18%,#ffffff 38%,#c9d2e0 60%,#d9b95a 80%,#8a6a18 100%) border-box;
+  box-shadow:0 10px 24px rgba(40,50,70,.28),inset 0 1px 0 rgba(255,255,255,.95)}
+.vp-top{display:flex;align-items:center;gap:8px}
+.vp-seal{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#3a2b05;background:radial-gradient(circle at 32% 28%,#fff6cf,#f0cf62 46%,#b98f2a 100%);border:1.5px solid #fff;box-shadow:0 2px 8px rgba(140,105,20,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.vp-seal .ic{width:19px;height:19px;display:block}
+.vp-headline{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.vp-cert{font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#6a5210;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-rankline{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 2px;min-width:0}
+.vp-rank{font-family:var(--num);font-size:20px;font-weight:800;letter-spacing:.02em;color:#14161a;line-height:1.15;white-space:nowrap}
+.vp-rank-sub{font-size:12.5px;font-weight:800;color:#2c313a;white-space:nowrap}
+.vp-mode{flex-shrink:0;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 8px;line-height:1.3;white-space:nowrap;border:1px solid transparent}
+.vp-mode.is-live{color:#fff3c4;background:linear-gradient(135deg,#20242c,#0c0e12);border-color:rgba(255,255,255,.3)}
+.vp-mode.is-final{color:#2a1f02;background:linear-gradient(135deg,#fff3c4 0%,#f0cf62 45%,#c99d2e 100%);border-color:#fff;box-shadow:0 2px 8px rgba(180,140,30,.4)}
+.vp-modes{display:flex;gap:5px;margin-top:8px}
+.vp-mode-btn{flex:1 1 0;min-height:30px;border-radius:8px;border:1px solid rgba(84,96,116,.4);background:rgba(255,255,255,.55);color:#2c313a;font-size:12.5px;font-weight:800;letter-spacing:.02em;cursor:pointer;white-space:nowrap;min-width:0;padding:0 4px}
+.vp-mode-btn.is-active{color:#fff3c4;background:linear-gradient(135deg,#20242c,#0c0e12);border-color:#20242c}
+.vp-mode-btn:active{transform:scale(.98)}
+.vp-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px}
+.vp-cell{min-width:0;display:flex;flex-direction:column;gap:1px}
+.vp-cell-holder{text-align:right;align-items:flex-end}
+.vp-gain-k,.vp-holder-k{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#55606f;white-space:nowrap}
+.vp-gain-v{display:flex;align-items:baseline;gap:3px;min-width:0}
+.vp-gain{font-family:var(--num);font-size:21px;font-weight:800;color:#14161a;line-height:1.1;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.vp-gain-u{font-family:var(--num);font-size:11.5px;font-weight:700;color:#6a5210;white-space:nowrap}
+.vp-holder-v{font-size:14.5px;font-weight:800;color:#14161a;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.vp-holder-v.is-unset{color:#8a4f00}
+.vip-plat-share{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:40px;margin-top:9px;border-radius:10px;border:1px solid rgba(255,255,255,.35);font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.03em;color:#fff3c4;background:linear-gradient(135deg,#20242c 0%,#0c0e12 60%,#1b1e25 100%);box-shadow:0 5px 16px rgba(16,22,34,.35),inset 0 1px 0 rgba(255,255,255,.2);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vip-plat-share .vip-xg{color:#fff3c4}
+.vip-plat-share:active{transform:scale(.985)}
+
+/* カード名義 未登録表示 */
+.vip-holder.is-unset .vip-holder-n,.vip-holder-n.is-unset{color:#a86a00}
+.vip-holder-n.is-unset{text-shadow:0 1px 8px rgba(212,160,40,.35)}
+.vip-nick-edit.is-unset{border:2px solid #c59b27;background:linear-gradient(180deg,#fff9e6,#f1dc9a);color:#5a4308;font-weight:800;box-shadow:0 0 0 1px rgba(197,155,39,.35),0 0 14px rgba(212,160,40,.45),inset 0 1px 0 #fff;animation:vipNickPulse 1.9s ease-in-out infinite}
+@keyframes vipNickPulse{0%,100%{box-shadow:0 0 0 1px rgba(197,155,39,.3),0 0 8px rgba(212,160,40,.28),inset 0 1px 0 #fff}50%{box-shadow:0 0 0 1px rgba(197,155,39,.55),0 0 18px rgba(212,160,40,.62),inset 0 1px 0 #fff}}
+@media (prefers-reduced-motion:reduce){.vip-nick-edit.is-unset{animation:none}}
+.vip-mini-rank{font-size:12px;font-weight:800}
+
+/* 週間PGcoinランキング */
+.rk-rule{margin-bottom:10px;padding:10px 11px;border-radius:14px;border:1px solid rgba(197,155,39,.45);background:linear-gradient(180deg,#fffefb,#f8f1e0);box-shadow:0 6px 18px rgba(120,90,20,.12)}
+.rk-rule-list{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.rk-rule-item{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.rk-rule-ic{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1px solid rgba(197,155,39,.55);color:var(--gold-hi);background:linear-gradient(180deg,#fffef9,#f3e5bb)}
+.rk-rule-ic svg{width:15px;height:15px;display:block}
+.rk-rule-tx{min-width:0}
+.rk-rule-tx b{display:block;font-size:14px;font-weight:800;color:var(--gold-pale);letter-spacing:.02em;line-height:1.45}
+.rk-rule-tx em{font-style:normal;display:block;color:var(--ink-2)}
+.rk-rule-vip .rk-rule-tx b{color:#7a5c0a}
+.rk-reset{margin-top:7px;padding-top:6px;border-top:1px dashed var(--hair);font-family:var(--num);font-size:12.5px;color:var(--gold-hi);letter-spacing:.02em}
+.rk-me{margin-bottom:10px;padding:11px 11px 10px;border-radius:16px;border:1.5px solid transparent;background:linear-gradient(160deg,#fffefb,#f8f1e0) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 34%,#e9d9ac 60%,#d4af37 100%) border-box;box-shadow:0 10px 26px rgba(120,90,20,.18)}
+.rk-me-top{display:grid;grid-template-columns:auto minmax(0,1.05fr) minmax(0,.95fr);gap:8px;align-items:end}
+.rk-me-pos-wrap{min-width:70px}
+.rk-me-cell{min-width:0}
+.rk-k{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--gold-hi);line-height:1.3;white-space:nowrap;font-weight:700}
+.rk-me-pos{display:block;font-family:var(--num);font-weight:800;font-size:26px;line-height:1.15;color:var(--gold-pale);white-space:nowrap}
+.rk-me-pos small{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.rk-me-net{display:block;font-family:var(--num);font-weight:700;font-size:18px;line-height:1.25;color:var(--gold-pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-me-net small{font-family:var(--sans);font-size:11.5px;color:var(--gold-hi);margin-left:2px}
+.rk-me-net.is-plus{color:#157a44}
+.rk-me-net.is-minus{color:#b3242e}
+.rk-me-nick{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-me-state{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--gold-pale);line-height:1.5}
+.rk-nick-form{margin-top:8px}
+.rk-nick-lbl{display:block;font-size:12px;letter-spacing:.04em;color:var(--muted);line-height:1.4;margin-bottom:4px;font-weight:700}
+.rk-nick-row{display:flex;gap:5px;align-items:stretch}
+.rk-nick-in{flex:1 1 auto;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line-2);background:#fff;color:var(--ink);padding:0 10px;font-size:16px !important;line-height:1.2;letter-spacing:.02em}
+.rk-nick-in::placeholder{color:var(--muted-2)}
+.rk-nick-in:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(197,155,39,.25)}
+.rk-nick-save{flex:0 0 auto;min-width:86px;height:40px;padding:0 12px;border-radius:9px;border:1px solid transparent;font-size:13px;font-weight:800;letter-spacing:.02em;color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 3px 12px rgba(197,155,39,.3),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer;white-space:nowrap}
+.rk-nick-save:active{transform:scale(.97)}
+.rk-nick-msg{min-height:1.1em;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--muted)}
+.rk-nick-msg.is-ok{color:#157a44}
+.rk-nick-msg.is-err{color:#b3242e}
+.rk-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 7px;flex-wrap:wrap}
+.rk-seg{display:inline-flex;border-radius:9px;border:1px solid var(--line-2);overflow:hidden;background:#fff}
+.rk-seg-btn{min-width:64px;height:32px;padding:0 10px;font-size:13px;font-weight:700;color:var(--ink-2);background:none;border:0;cursor:pointer}
+.rk-seg-btn.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%)}
+.rk-updated{font-family:var(--num);font-size:12px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.rk-notice{margin-bottom:7px;padding:7px 9px;border-radius:10px;border:1px dashed rgba(197,155,39,.5);background:#fbf5e3;font-size:12.5px;line-height:1.55;color:var(--gold-pale)}
+.rk-list{display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0}
+.rk-row{display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 8px;border-radius:10px;border:1px solid rgba(120,90,20,.14);background:linear-gradient(180deg,#fffefb,#fbf7ee)}
+.rk-row.rk-vip10{border-color:rgba(150,166,190,.6);background:linear-gradient(90deg,#eef2f8,#fbf7ee 60%)}
+.rk-row.rk-p1{border-color:rgba(197,155,39,.8);background:linear-gradient(90deg,#fbf0c9,#fffdf5 70%)}
+.rk-row.rk-p2{border-color:rgba(170,184,204,.7);background:linear-gradient(90deg,#eef2f8,#fffdf5 70%)}
+.rk-row.rk-p3{border-color:rgba(120,160,220,.6);background:linear-gradient(90deg,#e6f0fb,#fffdf5 70%)}
+.rk-row.is-me{border-color:var(--gold-hi);box-shadow:inset 0 0 0 1px rgba(197,155,39,.45),0 4px 14px rgba(197,155,39,.22)}
+.rk-no{flex-shrink:0;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:14px;color:var(--ink-2);border-radius:8px;background:#f4eedd;border:1px solid rgba(120,90,20,.14)}
+.rk-medal{flex-shrink:0;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid transparent}
+.rk-medal svg{width:19px;height:19px;display:block}
+.rk-medal-1{color:#3a2a05;background:radial-gradient(circle at 32% 28%,#FFF4C2,#F0C547 45%,#B8860B 100%);border-color:#FFE9A8;box-shadow:0 2px 10px rgba(240,197,71,.45)}
+.rk-medal-2{color:#2c3440;background:radial-gradient(circle at 32% 28%,#FFFFFF,#D7DEE8 45%,#8E99A8 100%);border-color:#F1F4F8;box-shadow:0 2px 10px rgba(215,222,232,.4)}
+.rk-medal-3{color:#0d2a4a;background:radial-gradient(circle at 32% 28%,#D6EBFF,#5AA2F0 45%,#2363B8 100%);border-color:#BFDFFF;box-shadow:0 2px 10px rgba(90,162,240,.4)}
+.rk-name{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--ink);line-height:1.3;overflow:hidden}
+.rk-name b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rk-you{flex-shrink:0;font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#171204;background:linear-gradient(135deg,#F9E7AD,#CDA637);border-radius:999px;padding:1px 6px;line-height:1.5}
+.rk-vip-tag{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;font-family:var(--num);font-size:11px;font-weight:800;letter-spacing:.06em;color:#3f4a5c;border:1px solid rgba(140,156,178,.65);border-radius:999px;padding:1px 5px;line-height:1.45;background:linear-gradient(135deg,#f4f7fb,#e8ecf2)}
+.rk-vip-tag .ic{width:.95em;height:.95em;color:#8a6a12}
+.rk-net{flex-shrink:0;font-family:var(--num);font-weight:700;font-size:14.5px;letter-spacing:.01em;color:var(--gold-pale);white-space:nowrap;text-align:right}
+.rk-net small{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--gold-hi);margin-left:2px}
+.rk-net.is-plus{color:#157a44}
+.rk-net.is-minus{color:#b3242e}
+.rk-empty{padding:12px 10px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.rk-note{margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted)}
+.rb-empty{padding:10px 8px;text-align:center;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+
+/* ニックネーム登録ゲートモーダル */
+.nk-mask{position:fixed;inset:0;background:rgba(30,22,6,.55);z-index:9996;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.nk-pop{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9997;width:min(440px,calc(100vw - 16px));max-height:86vh;overflow-y:auto;border-radius:16px;padding:13px 14px 12px;color:var(--ink);
+  border:1.5px solid transparent;background:linear-gradient(180deg,#fffefb,#fbf4e2) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 35%,#f3dc9b 70%,#8a6a1e) border-box;
+  box-shadow:0 18px 50px rgba(60,44,8,.45),inset 0 1px 0 #fff}
+@media (min-width:640px){.nk-pop{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:88vh}}
+.nk-head{display:flex;align-items:center;gap:8px}
+.nk-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;flex-shrink:0;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#CDA637);box-shadow:0 0 12px rgba(197,155,39,.4)}
+.nk-badge .ic{width:17px;height:17px}
+.nk-head-t{min-width:0}
+.nk-kicker{display:block;font-family:var(--num);font-size:11.5px;letter-spacing:.16em;color:var(--gold-hi);line-height:1.3}
+.nk-title{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.35}
+.nk-x{margin-left:auto;flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--gold-pale);background:#fff;cursor:pointer}
+.nk-x .ic{width:14px;height:14px;display:block}
+.nk-lead{margin-top:9px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.nk-lead b{color:var(--gold-pale);font-weight:700}
+.nk-pend{margin-top:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(197,155,39,.45);background:#fbf5e3;font-family:var(--num);font-size:13px;font-weight:700;line-height:1.5;color:var(--gold-pale)}
+.nk-form{margin-top:9px}
+.nk-lbl{display:block;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-hi);line-height:1.4}
+.nk-in{display:block;width:100%;height:46px;margin-top:5px;padding:0 12px;border-radius:11px;border:1.5px solid rgba(166,126,22,.65);background:#fff;color:var(--ink);font-size:16px !important;font-weight:700;letter-spacing:.02em;line-height:1.2;box-shadow:inset 0 1px 0 #fff,0 2px 10px rgba(120,90,20,.12);outline:none}
+.nk-in::placeholder{color:var(--muted-2);font-weight:500}
+.nk-in:focus{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(197,155,39,.25)}
+.nk-msg{min-height:16px;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.nk-msg.is-err{color:#b3242e}
+.nk-msg.is-ok{color:#157a44}
+.nk-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:6px;border-radius:12px;border:1px solid transparent;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 34%,#CDA637 68%,#EFD078 100%);color:#171204;font-size:14.5px;font-weight:800;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 18px rgba(197,155,39,.32),inset 0 1px 0 rgba(255,255,255,.7);-webkit-tap-highlight-color:transparent}
+.nk-go:active{transform:scale(.985)}
+.nk-go:disabled{opacity:.55;filter:saturate(.5);cursor:default}
+.nk-go-arrow{font-family:var(--num);font-size:15.5px;line-height:1}
+.nk-cancel{display:block;width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px solid rgba(120,90,20,.22);background:#faf6ea;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.nk-note{margin-top:8px;font-size:12px;line-height:1.5;color:var(--muted)}
+html.nk-lock,html.nk-lock body{overflow:hidden}
+@media (max-width:389.98px){.nk-title{font-size:15.5px}.nk-lead{font-size:13px}}
+
+/* プラチナカード画像シェア プレビューモーダル */
+.pl-mask{position:fixed;inset:0;background:rgba(30,22,6,.62);z-index:9998;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.pl-pop{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;width:min(560px,calc(100vw - 16px));max-height:92vh;overflow-y:auto;border-radius:18px;padding:13px 13px 12px;color:var(--ink);
+  border:1.5px solid transparent;background:linear-gradient(180deg,#fffefb,#fbf4e2) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 35%,#f3dc9b 70%,#8a6a1e) border-box;
+  box-shadow:0 22px 60px rgba(60,44,8,.55),inset 0 1px 0 #fff}
+@media (min-width:640px){.pl-pop{bottom:auto;top:50%;transform:translate(-50%,-50%)}}
+.pl-head{display:flex;align-items:center;gap:8px}
+.pl-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;flex-shrink:0;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#CDA637);box-shadow:0 0 12px rgba(197,155,39,.4)}
+.pl-badge .ic{width:17px;height:17px}
+.pl-head-t{min-width:0}
+.pl-kicker{display:block;font-family:var(--num);font-size:11.5px;letter-spacing:.16em;color:var(--gold-hi);line-height:1.3}
+.pl-title{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.35}
+.pl-x{margin-left:auto;flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--gold-pale);background:#fff;cursor:pointer}
+.pl-x .ic{width:14px;height:14px;display:block}
+.pl-prev-wrap{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#0b0d12;border:1px solid rgba(120,132,152,.4);aspect-ratio:16/9}
+.pl-prev-img{display:block;width:100%;height:100%;object-fit:contain;background:#0b0d12}
+.pl-prev-load{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#e9e2c9;background:rgba(8,10,15,.85)}
+.pl-prev-load[hidden]{display:none}
+.pl-status{min-height:1.2em;margin-top:7px;font-size:12.5px;font-weight:700;line-height:1.5;color:#157a44}
+.pl-status.is-err{color:#b3242e}
+.pl-status.is-info{color:var(--gold-pale)}
+.pl-text{margin:7px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(197,155,39,.35);background:#fbf7ec;white-space:pre-wrap;word-break:break-word;font-family:var(--sans);font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.pl-acts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:9px}
+@media (min-width:440px){.pl-acts{grid-template-columns:1fr 1fr}.pl-btn-x{grid-column:1 / -1}}
+.pl-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border-radius:11px;font-size:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;border:1px solid transparent;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pl-btn:active{transform:scale(.985)}
+.pl-btn-x{color:#fff;background:linear-gradient(135deg,#20242c 0%,#0b0d12 100%);border-color:rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.16)}
+.pl-btn-x .vip-xg{color:#fff}
+.pl-btn-save{color:#2a2005;background:linear-gradient(135deg,#f6e5b0,#e2c46a 30%,#c59b27 62%,#e9d79b 100%);border-color:rgba(138,106,16,.45);box-shadow:0 3px 12px rgba(197,155,39,.3),inset 0 1px 0 rgba(255,255,255,.7)}
+.pl-btn-text{color:var(--gold-pale);background:#fff;border-color:rgba(197,155,39,.55)}
+.pl-hint{margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted)}
+
+/* 豪華な的中バッジ＆的中枠（シャンパンゴールド＋glow＋光沢＋自作SVG） */
+@keyframes hitShine{0%{background-position:-140% 0}100%{background-position:240% 0}}
+@keyframes hitGlowPulse{0%,100%{box-shadow:0 0 0 1px rgba(197,155,39,.55),0 4px 16px rgba(197,155,39,.34),inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 1px rgba(240,200,90,.95),0 6px 26px rgba(212,175,55,.6),inset 0 1px 0 rgba(255,255,255,.85)}}
+.hit-badge{position:relative;display:inline-flex;align-items:center;gap:3px;overflow:hidden;color:#1a1405 !important;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 22%,#D4AF37 46%,#FFF0BC 62%,#CDA637 82%,#F9E7AD 100%) !important;border:1px solid rgba(184,134,11,.75) !important;text-shadow:0 1px 0 rgba(255,255,255,.65);box-shadow:0 0 12px rgba(212,175,55,.65),0 2px 8px rgba(120,90,20,.3),inset 0 1px 0 rgba(255,255,255,.9) !important}
+.hit-badge::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 48%,transparent 62%);background-size:240% 100%;animation:hitShine 2.6s linear infinite}
+.hit-badge .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0;filter:drop-shadow(0 0 2px rgba(255,255,255,.8))}
+.tk.is-hit{animation:hitGlowPulse 2.8s ease-in-out infinite}
+.tk-status.is-hit{font-weight:800;padding:2px 8px 2px 6px;border-radius:999px;line-height:1.55}
+.tk-pick.is-hit::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.8) 48%,transparent 62%);background-size:240% 100%;animation:hitShine 2.6s linear infinite}
+.fc-hit{margin-left:4px;padding:1px 8px 1px 6px;border-radius:999px;font-size:12.5px;line-height:1.55;vertical-align:.02em}
+@media (prefers-reduced-motion:reduce){.hit-badge::after,.tk.is-hit,.tk-pick.is-hit::after{animation:none}}
+
+/* ?（遊び方）ボタンのタップ判定を拡大（44px以上・透明ヒットエリア＋z-index前面化） */
+.topbar-guide{position:relative;z-index:5;touch-action:manipulation}
+.topbar-guide::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%}
+.vip-mini-guide{position:relative;z-index:4;touch-action:manipulation}
+.vip-mini-guide::after{content:"";position:absolute;left:-4px;right:-4px;top:-7px;bottom:-7px;border-radius:999px}
+.topbar-bal,.vip-mini-rank,.vip-chip{position:relative;z-index:3;touch-action:manipulation}
+</style>
+<style id="kp-post-css">
+/* ---------- font-boost follow-up: はみ出し調整 ---------- */
+.vip-kicker{letter-spacing:.05em}
+.vp-cert{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}
+@media (max-width:639.98px){
+  .vip-kicker{font-size:11px}
+  .vipcard.is-platinum .vip-kicker{white-space:normal;line-height:1.2;letter-spacing:.02em}
+  .mtab{font-size:11px;letter-spacing:-.03em;gap:2px;padding:0 1px}
+  .mtab .ic{width:.96em;height:.96em}
+}
+@media (max-width:389.98px){
+  .hero-brand{letter-spacing:.08em}
+  .hero-brand .hb-ed{letter-spacing:.06em}
+}
+@media (max-width:374.98px){
+  .vip-kicker{font-size:10.5px;letter-spacing:0}
+  .mtab{font-size:10px;letter-spacing:-.06em;gap:1px;padding:0}
+  .rk-me-nick{font-size:12px}
+  .rk-me-net{font-size:16px}
+  .rk-name{gap:2px;font-size:12.5px}
+  .rk-you{padding:1px 4px}
+  .rk-vip-tag{padding:1px 4px}
+}
 </style>
 </head>
 <body>
@@ -583,18 +878,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     <div class="vip-brand">
       <img class="vip-emblem" src="./assets/pegasus_icon_128.png" alt="競馬ペガサス 紋章" width="50" height="50">
       <div class="vip-titles">
-        <p class="vip-kicker">VIP PEGASUS CARD</p>
+        <p class="vip-kicker" id="vip-kicker">VIP PEGASUS CARD</p>
         <p class="vip-title"><span class="vt-seg">100万ペガコイン</span><span class="vt-seg">(PGcoin)で挑む、</span><span class="vt-seg">VIPな興奮体験。</span></p>
         <p class="vip-mini"><b data-pg-bal>1,000,000</b> PGcoin</p>
       </div>
     </div>
     <div class="vip-head-r">
       <button type="button" class="vip-mini-guide" id="vip-mini-guide" aria-haspopup="dialog" aria-controls="vip-guide" aria-label="遊び方ガイドを開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg><span>遊び方</span></button>
-      <button type="button" class="vip-mini-rank" id="vip-mini-bets" aria-label="戦績・投票照会（マイ戦績・投票履歴）を開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg><span>戦績・投票照会</span></button>
+      <button type="button" class="vip-mini-rank" id="vip-mini-bets" aria-label="戦績・投票照会（マイ戦績・投票履歴）を開く"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg><span>戦績・順位</span></button>
       <button type="button" class="vip-chip" id="vip-chip-toggle" aria-expanded="true" aria-controls="vip-body" aria-label="VIPカードを縮小する（タップで1行バーに折りたたむ）" title="タップで縮小"><span class="vip-chip-face" aria-hidden="true"><svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="22" height="14" rx="3"/><path d="M6 11h22M6 15h22M12 6v14M22 6v14"/></svg></span><span class="vip-chip-cue" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button>
     </div>
   </div>
   <div class="vip-body" id="vip-body">
+    <div class="vip-platinum" id="vip-platinum" hidden>
+      <div class="vp-top">
+        <span class="vp-seal" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span>
+        <div class="vp-headline">
+          <span class="vp-cert" id="vp-cert">OFFICIAL CERTIFIED · 競馬ペガサス認定</span>
+          <span class="vp-rankline"><b class="vp-rank" id="vp-rank">LIVE RANK #1</b><span class="vp-rank-sub" id="vp-rank-sub">（今週の途中経過）</span></span>
+        </div>
+        <span class="vp-mode is-live" id="vp-mode">途中経過</span>
+      </div>
+      <div class="vp-modes" id="vp-modes" role="group" aria-label="プラチナ称号の切替（途中経過／週間確定）" hidden>
+        <button type="button" class="vp-mode-btn is-active" data-plat-mode="live" aria-pressed="true">途中経過 LIVE</button>
+        <button type="button" class="vp-mode-btn" data-plat-mode="final" aria-pressed="false">週間確定 FINAL</button>
+      </div>
+      <div class="vp-row">
+        <div class="vp-cell vp-cell-gain">
+          <span class="vp-gain-k" id="vp-gain-k">今週の獲得</span>
+          <span class="vp-gain-v"><b class="vp-gain" id="vp-gain">±0</b><small class="vp-gain-u">PGcoin</small></span>
+        </div>
+        <div class="vp-cell vp-cell-holder">
+          <span class="vp-holder-k">カード名義</span>
+          <b class="vp-holder-v is-unset" id="vp-holder">未設定（要登録）</b>
+        </div>
+      </div>
+      <button type="button" class="vip-plat-share" id="vip-plat-share"><span class="vip-xg" aria-hidden="true">𝕏</span> プラチナカードを画像付きでシェア</button>
+    </div>
     <ul class="vip-points" id="vip-points" aria-label="VIP PEGASUS CARD の特長">
       <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>完全無料バーチャルベット（仮想馬券）実装</span></li>
       <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>初期100万ペガコイン(PGcoin)でノーリスク体験</span></li>
@@ -608,9 +928,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       <div class="vip-cno"><span class="vip-k">カード番号</span><span class="vip-cno-v">KPG 2026 •••• 1000</span></div>
     </div>
     <div class="vip-guidebox">
-      <div class="vip-holder">
-        <span><span class="vip-k">カード名義</span><b class="vip-holder-n" id="vip-holder-name">名無しのVIP</b></span>
-        <button type="button" class="vip-nick-edit" id="vip-nick-edit" aria-expanded="false" aria-controls="vip-nick-form">名前を変更</button>
+      <div class="vip-holder is-unset">
+        <span><span class="vip-k">カード名義</span><b class="vip-holder-n is-unset" id="vip-holder-name">未設定（要登録）</b></span>
+        <button type="button" class="vip-nick-edit is-unset" id="vip-nick-edit" aria-expanded="false" aria-controls="vip-nick-form">名前を登録</button>
       </div>
       <form class="vip-nick-form" id="vip-nick-form" autocomplete="off" novalidate hidden>
         <div class="rk-nick-row">
@@ -620,7 +940,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         <p class="rk-nick-msg" id="vip-nick-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
-    <button type="button" class="vip-go-bets" id="vip-go-bets"><span>戦績・投票照会を見る</span><span class="vip-go-arrow" aria-hidden="true">→</span></button>
+    <button type="button" class="vip-go-bets" id="vip-go-bets"><span>戦績・順位（マイ戦績・投票・ランキング）</span><span class="vip-go-arrow" aria-hidden="true">→</span></button>
     <p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
   </div>
 </section>
@@ -640,6 +960,52 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     <li class="vg-step"><span class="vg-num">4</span><div><b>結果確定で自動精算</b><p>レース結果が反映されると、的中分の払戻がPGcoinに加算されます。残高が1,000 PGcoinを下回ったら、1日1回「復活ボーナス」で+100,000 PGcoin。</p></div></li>
   </ol>
   <p class="guide-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
+</div>
+
+<div class="nk-mask" id="nick-gate-mask" hidden></div>
+<div class="nk-pop" id="nick-gate" role="dialog" aria-modal="true" aria-labelledby="nick-gate-title" hidden>
+  <div class="nk-head">
+    <span class="nk-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span>
+    <div class="nk-head-t">
+      <span class="nk-kicker">VIP PEGASUS CARD</span>
+      <h3 class="nk-title" id="nick-gate-title">カード名義を登録して発券</h3>
+    </div>
+    <button type="button" class="nk-x" id="nick-gate-close" aria-label="ニックネーム登録を閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+  </div>
+  <p class="nk-lead">バーチャルベット（仮想馬券）の発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。</p>
+  <p class="nk-pend" id="nick-gate-pend" hidden></p>
+  <form class="nk-form" id="nick-gate-form" autocomplete="off" novalidate>
+    <label class="nk-lbl" for="nick-gate-input">ニックネーム（1〜12文字・同じ名前は使えません）</label>
+    <input type="text" class="nk-in" id="nick-gate-input" name="nickname" maxlength="12" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="nick-gate-msg">
+    <p class="nk-msg" id="nick-gate-msg" role="status" aria-live="polite"></p>
+    <button type="submit" class="nk-go" id="nick-gate-submit"><span class="nk-go-tx">登録してバーチャルベットする</span><span class="nk-go-arrow" aria-hidden="true">→</span></button>
+    <button type="button" class="nk-cancel" id="nick-gate-cancel">キャンセル（ベットしない）</button>
+  </form>
+  <p class="nk-note">※登録したカード名義はVIPカードと週間ランキングに表示されます。あとからVIPカードの「名前を変更」で変更できます。</p>
+</div>
+
+<div class="pl-mask" id="plat-share-mask" hidden></div>
+<div class="pl-pop" id="plat-share" role="dialog" aria-modal="true" aria-labelledby="plat-share-title" hidden>
+  <div class="pl-head">
+    <span class="pl-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span>
+    <div class="pl-head-t">
+      <span class="pl-kicker">PLATINUM VIP PEGASUS CARD</span>
+      <h3 class="pl-title" id="plat-share-title">プラチナカードを𝕏でシェア</h3>
+    </div>
+    <button type="button" class="pl-x" id="plat-share-close" aria-label="シェア画面を閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+  </div>
+  <div class="pl-prev-wrap">
+    <img id="plat-prev-img" class="pl-prev-img" alt="名前入りプラチナVIPカード画像のプレビュー" width="1200" height="675">
+    <span class="pl-prev-load" id="plat-prev-load">カード画像を生成中…</span>
+  </div>
+  <p class="pl-status" id="plat-status" role="status" aria-live="polite"></p>
+  <pre class="pl-text" id="plat-prev-text"></pre>
+  <div class="pl-acts">
+    <button type="button" class="pl-btn pl-btn-x" id="plat-share-native"><span class="vip-xg" aria-hidden="true">𝕏</span><span id="plat-share-native-tx">画像付きで𝕏にシェア</span></button>
+    <button type="button" class="pl-btn pl-btn-save" id="plat-save-img">画像を保存（PNG）</button>
+    <button type="button" class="pl-btn pl-btn-text" id="plat-open-x">テキストだけで𝕏を開く</button>
+  </div>
+  <p class="pl-hint" id="plat-hint">iPhoneは共有シートから𝕏を選ぶと、カード画像＋文面がそのまま投稿画面に入ります。PCは「画像付きで𝕏にシェア」で画像を保存し投稿画面を開きます。</p>
 </div>
 
 <nav class="mtab-bar" aria-label="メインメニュー">
@@ -758,15 +1124,75 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     </div>
   </section>
 
-  <!-- ================= 戦績・投票照会 ================= -->
-  <section class="m-panel" data-panel="bets" role="tabpanel" aria-label="戦績・投票照会" hidden>
+  <!-- ================= 戦績・順位（マイ戦績・投票照会・週間ランキング） ================= -->
+  <section class="m-panel" data-panel="bets" role="tabpanel" aria-label="戦績・順位" hidden>
     <div class="blk-head">
-      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 6.4h16.8v2.8a2.4 2.4 0 0 0 0 4.8v3.6H3.6v-3.6a2.4 2.4 0 0 0 0-4.8V6.4z"/><path d="M14.6 6.8v10.4" stroke-dasharray="2 2.2"/></svg>戦績・投票照会<small>PGcoin 無料シミュレーション</small></h2>
-      <p class="blk-sub">結果確定で自動精算</p>
+      <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg>戦績・順位<small>マイ戦績・投票照会・週間ランキング</small></h2>
+      <p class="blk-sub">VIPカードの戦績もここで全部見られます</p>
     </div>
-    <dl class="stats-box" id="bet-stats"></dl>
-    <button type="button" class="revive-btn" id="revive-btn" hidden>復活ボーナス +100,000 PGcoin を受け取る（1日1回）</button>
-    <div class="tickets" id="ticket-list"></div>
+    <div class="rk-subtabs" role="tablist" aria-label="戦績・順位の切替">
+      <button type="button" class="rk-subtab is-active" data-rk-view="my" role="tab" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="4.9" width="14.8" height="15.7" rx="2.4"/><path d="M9 3.4h6v2.6H9zM8.2 10.4h7.6M8.2 14h7.6M8.2 17.6h4.6"/></svg> マイ戦績</button>
+      <button type="button" class="rk-subtab" data-rk-view="tickets" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.6 6.4h16.8v2.8a2.4 2.4 0 0 0 0 4.8v3.6H3.6v-3.6a2.4 2.4 0 0 0 0-4.8V6.4z"/><path d="M14.6 6.8v10.4" stroke-dasharray="2 2.2"/></svg> 投票照会</button>
+      <button type="button" class="rk-subtab" data-rk-view="rank" role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg> 週間ランキング</button>
+    </div>
+
+    <div class="rk-view" id="rank-view-my">
+      <section class="my-card" aria-label="マイ戦績サマリー">
+        <p class="my-head"><span class="my-head-k">MY RECORD</span><span class="my-head-nick is-unset" id="my-nick">未設定（要登録）</span></p>
+        <dl class="stats-box my-stats" id="bet-stats"></dl>
+        <div class="my-acts">
+          <a class="vip-x" id="pg-share" href="https://twitter.com/intent/tweet?text=%E7%AB%B6%E9%A6%AC%E3%83%9A%E3%82%AC%E3%82%B5%E3%82%B9" target="_blank" rel="noopener noreferrer"><span class="vip-xg" aria-hidden="true">𝕏</span>戦績を自慢シェア</a>
+          <button type="button" class="my-plat-share" id="my-plat-share" hidden><span class="vip-xg" aria-hidden="true">𝕏</span>プラチナカードを画像でシェア</button>
+          <button type="button" class="revive-btn" id="revive-btn" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/></svg><span>復活ボーナス +100,000 PGcoin を受け取る（1日1回）</span></button>
+        </div>
+      </section>
+      <p class="rk-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
+    </div>
+
+    <div class="rk-view" id="rank-view-tickets" hidden>
+      <div class="tickets" id="ticket-list"></div>
+    </div>
+
+    <div class="rk-view" id="rank-view-board" hidden>
+      <section class="rk-rule" aria-label="週間ランキングのルール">
+        <ul class="rk-rule-list">
+          <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="rk-rule-tx"><b>毎週月曜 0:00（JST）リセット！</b><em>今週の獲得PGcoin（今週の純増／稼ぎ）で勝負</em></span></li>
+          <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="4.9" width="14.8" height="15.7" rx="2.4"/><path d="M9 3.4h6v2.6H9zM8.2 10.4h7.6M8.2 14h7.6M8.2 17.6h4.6"/></svg></span><span class="rk-rule-tx"><b>上位100名まで掲載</b><em>1〜3位は金・銀・青メダル／4〜10位はプラチナVIP圏内</em></span></li>
+          <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg></span><span class="rk-rule-tx"><b>週間TOP10入賞で「プラチナVIPカード」解放</b><em>＆名前入りプラチナカード画像を𝕏で自慢シェア！</em></span></li>
+          <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="rk-rule-tx"><b>「途中経過 LIVE」と「週間確定 FINAL」を分けて表示</b><em>今週の順位は途中経過（LIVE RANK）。日曜24:00〆の最終TOP10は翌週も確定称号（FINAL RANK）としてカードに残ります</em></span></li>
+        </ul>
+        <p class="rk-reset" id="rank-reset"></p>
+      </section>
+
+      <section class="rk-me" aria-label="自分の現在順位とニックネーム設定">
+        <div class="rk-me-top">
+          <div class="rk-me-cell rk-me-pos-wrap"><span class="rk-k">現在の順位</span><b class="rk-me-pos" id="rank-me-pos">—</b></div>
+          <div class="rk-me-cell rk-me-net-wrap"><span class="rk-k">今週の獲得</span><b class="rk-me-net" id="rank-me-net">±0<small>PGcoin</small></b></div>
+          <div class="rk-me-cell rk-me-nick-wrap"><span class="rk-k">カード名義</span><b class="rk-me-nick is-unset" id="rank-me-nick">未設定（要登録）</b></div>
+        </div>
+        <p class="rk-me-state" id="rank-me-state"></p>
+        <form class="rk-nick-form" id="rank-nick-form" autocomplete="off" novalidate>
+          <label class="rk-nick-lbl" for="rank-nick-input">ニックネーム設定（1〜12文字・同じ名前は使えません）</label>
+          <div class="rk-nick-row">
+            <input type="text" class="rk-nick-in" id="rank-nick-input" name="nickname" maxlength="12" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="rank-nick-msg">
+            <button type="submit" class="rk-nick-save" id="rank-nick-save">保存する</button>
+          </div>
+          <p class="rk-nick-msg" id="rank-nick-msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="rk-list-head">
+        <div class="rk-seg" role="group" aria-label="表示する週">
+          <button type="button" class="rk-seg-btn is-active" data-rk-week="cur" aria-pressed="true">今週（途中経過）</button>
+          <button type="button" class="rk-seg-btn" data-rk-week="prev" aria-pressed="false">先週（確定）</button>
+        </div>
+        <span class="rk-updated" id="rank-updated"></span>
+      </div>
+      <p class="rk-notice" id="rank-notice" role="status" hidden></p>
+      <ol class="rk-list" id="rank-list" aria-label="週間PGcoinランキング TOP100"></ol>
+      <p class="rk-empty" id="rank-empty" hidden></p>
+      <p class="rk-note">※ブラウザ内のPGcoinバーチャルベット（仮想馬券）シミュレーションの成績（今週の払戻・復活ボーナス − 今週の購入）で集計しています。個人情報は扱わず、ランダムID・ニックネーム・スコアのみを保存します。</p>
+    </div>
     <p class="guide-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
   </section>
 
@@ -853,7 +1279,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       list: '<rect x="4.6" y="4.9" width="14.8" height="15.7" rx="2.4"/><path d="M9 3.4h6v2.6H9zM8.2 10.4h7.6M8.2 14h7.6M8.2 17.6h4.6"/>',
       bolt: '<path d="M13.4 2.4 5.6 13.4h5.2L10.2 21.6l8.2-11.4h-5.3l.3-7.8z"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/>',
-      star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>'
+      star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>',
+      trophy: '<path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/>',
+      medal: '<circle cx="12" cy="10.4" r="5.6"/><path d="M8.6 15.2 7.2 21l4.8-2.2L16.8 21l-1.4-5.8"/><path d="m12 7.8.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3.8-1.6z" fill="currentColor" stroke="none"/>'
     };
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || '') + '</svg>';
   }
@@ -974,7 +1402,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       b.hitFlags = hitFlags; b.hits = hits; b.payout = Math.round(payout); b.profit = b.payout - b.cost;
       b.status = 'settled'; add += b.payout; changed = true;
     });
-    if (changed) { setBal(getBal() + add); saveBets(bets); renderBets(); }
+    if (changed) { setBal(getBal() + add); saveBets(bets); renderBets(); rankWalletChanged(); }
     return changed;
   }
 
@@ -986,7 +1414,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     $$('.m-panel[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
-    if (name === 'bets') renderBets();
+    if (name === 'bets') { renderBets(); rankOnShow(); }
     if (name === 'free') renderFree();
   }
   $$('.mtab[data-maintab]').forEach(function (b) {
@@ -1486,7 +1914,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     tickCountdown();
   }
 
+  // ニックネーム未登録なら発券前に登録モーダルを開き、登録完了後に押したベット操作をそのまま自動続行する。
   function submitBet(race, mode) {
+    if (phase(race) !== 'open') { toast('このレースは締切済みです'); renderCard(); return; }
+    if (!rankNickIsSet()) {
+      var detail = (race._v.name || '') + ' ' + race.r + 'R ' + (race.name || '');
+      nickGateOpen({ detail: detail, proceed: function () { submitBetNow(race, mode); } });
+      return;
+    }
+    submitBetNow(race, mode);
+  }
+  function submitBetNow(race, mode) {
     if (phase(race) !== 'open') { toast('このレースは締切済みです'); renderCard(); return; }
     var bs = state.bet; if (!bs) return;
     var points, type;
@@ -1517,6 +1955,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     toast('発券しました！ ' + BET_TYPES[type] + ' ' + points.length + '点・' + fmt(cost) + ' PGcoin（投票照会で確認できます）');
     renderCard();
     renderBets();
+    rankWalletChanged();
   }
 
   function goToBet(rid, type) {
@@ -1560,8 +1999,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       if (res && top3.length === 3) {
         var hit = picks.some(function (sel) { return pointReturn(race, type === 'tanfuku' ? 'tan' : type, sel).hit; });
         if (type === 'tanfuku') hit = hit || (race.picks.fuku || []).some(function (sel) { return pointReturn(race, 'fuku', sel).hit; });
-        hitLine = '<div class="fc-result">結果：' + top3.map(function (f) { return f.rank + '着 ' + f.no + '番 ' + esc(f.name); }).join(' ／ ') +
-          ' ・ ' + pickLabel(type) + (hit ? ' 的中！' : ' はずれ') + '</div>';
+        hitLine = '<div class="fc-result">結果：' + top3.map(function (f) { return f.rank + '着 ' + f.no + ' 番 ' + esc(f.name); }).join(' ／ ') +
+          ' ・ ' + pickLabel(type) + (hit ? ' <span class="hit-badge fc-hit">' + ic('star') + ' 的中！</span>' : ' はずれ') + '</div>';
       }
       var fph = phase(race);
       var actionHtml = fph === 'open'
@@ -1574,7 +2013,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         '<h3 class="fc-name">' + esc(race.name) + '</h3>' +
         '<p class="fc-meta">' + esc(race.time) + '発走 ・ ' + esc(race.dist) + ' ・ ' + (race.headcount || race.entries.length) + '頭</p></div>' +
         '<div class="fc-right">' + starsHtml(race.stars || 3) + '<small>期待度</small>' +
-        '<button type="button" class="fc-ftab" data-gorace="' + race.rid + '" style="margin-top:5px;padding:0 8px;height:28px;font-size:10px">レースを開く →</button></div></div>' +
+        '<button type="button" class="fc-ftab" data-gorace="' + race.rid + '" style="margin-top:5px;padding:0 8px;height:28px;font-size:12px">レースを開く →</button></div></div>' +
         '<div class="fc-ftabs">' + [['umaren', '馬連5点'], ['fuku3', '3連複10点'], ['tan3', '3連単16点'], ['tanfuku', '単勝・複勝']].map(function (t) {
           return '<button type="button" class="fc-ftab' + (type === t[0] ? ' is-active' : '') + '" data-ftype="' + t[0] + '" data-frid="' + race.rid + '">' + t[1] + '</button>';
         }).join('') + '</div>' +
@@ -1624,7 +2063,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     bets.slice().reverse().forEach(function (b) {
       var race = RINDEX[b.rid];
       var status = b.status === 'pending' ? '<span class="tk-status is-pending">結果待ち</span>' :
-        (b.hits > 0 ? '<span class="tk-status is-hit">的中 +' + fmt(b.payout) + '</span>' : '<span class="tk-status is-miss">はずれ</span>');
+        (b.hits > 0 ? '<span class="tk-status is-hit hit-badge">' + ic('star') + ' 的中 +' + fmt(b.payout) + '</span>' : '<span class="tk-status is-miss">はずれ</span>');
       var picks = (b.points || []).map(function (sel, i) {
         var hit = b.hitFlags && b.hitFlags[i];
         return '<span class="tk-pick' + (hit ? ' is-hit' : '') + '">' + sel.join('-') + '</span>';
@@ -1635,7 +2074,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         '<div class="tk-line">' + esc(b.date) + ' ・ ' + BET_TYPES[b.type] + ' ' + (b.points || []).length + '点 × 各 <b>' + fmt(b.amount) + '</b> PGcoin ＝ <b>' + fmt(b.cost) + '</b> PGcoin' +
         (b.status === 'settled' ? ' ／ 払戻 <b>' + fmt(b.payout) + '</b>（収支 <b>' + (b.profit > 0 ? '+' : '') + fmt(b.profit) + '</b>）' : '') + '</div>' +
         '<div class="tk-picks">' + picks + '</div>' +
-        '<div class="tk-foot"><span style="font-size:9.5px;color:var(--muted)">' + new Date(b.ts).toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' 発券</span>' +
+        '<div class="tk-foot"><span style="font-size:12px;color:var(--muted)">' + new Date(b.ts).toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' 発券</span>' +
         '<button type="button" class="tk-view" data-tkrid="' + esc(b.rid) + '">レースを見る →</button></div></div>';
     });
     host.innerHTML = h;
@@ -1645,9 +2084,1131 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
     try { if (localStorage.getItem(K.bonus) === today) return; localStorage.setItem(K.bonus, today); } catch (e) {}
     setBal(getBal() + 100000);
+    try {
+      var blog = JSON.parse(localStorage.getItem('keiba_pegasus_v1_bonus_log') || '[]');
+      if (!Array.isArray(blog)) blog = [];
+      blog.push({ date: today, amt: 100000 });
+      localStorage.setItem('keiba_pegasus_v1_bonus_log', JSON.stringify(blog));
+    } catch (e) {}
     toast('復活ボーナス +100,000 PGcoin を受け取りました');
     renderBets();
+    rankWalletChanged();
   });
+
+  // ---------------------------------------------------------------- 週間PGcoinランキング + プラチナVIPカード（競馬ペガサス版・競艇と独立）
+  //  毎週月曜 0:00 (JST) リセット。今週の獲得PGcoin（今週の純増）で競う TOP100 ランキング。
+  //  ストレージは keiba_pegasus_... で独立、APIは ./api/ranking（KVキーは keiba: プレフィックス）。
+  var RK_CID_KEY = 'keiba_pegasus_rank_cid_v1';
+  var RK_NICK_KEY = K.nick;
+  var RK_API = './api/ranking';
+  var RK_DEFAULT_NICK = '名無しのVIP';
+  var RK_UNSET_LABEL = '未設定（要登録）';
+  var RK_SITE = 'https://keiba-pegasus.pages.dev/';
+  var RK_SAMPLE = [
+    ['ペガサス先輩', 1250000], ['単勝ハンター', 980000], ['シャンパンゴールド', 760000],
+    ['差し切り名人', 610000], ['本命党', 480000], ['PGcoin長者', 350000],
+    ['三連複巧者', 280000], ['馬連職人', 190000], ['大穴ライダー', 120000],
+    ['追込一閃', 85000], ['逃げ切り', 42000], ['競馬見習い', 18000],
+    ['風まかせ', 5000], ['ガチ勢', 0], ['ド素人', -12000]
+  ];
+  var RANK = {
+    inited: false, available: false, ready: false, source: 'preview',
+    weekKey: '', prevWeekKey: '', weekEnd: '',
+    current: [], prev: [], me: null, prevMe: null, total: 0,
+    prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
+    view: 'cur', sub: 'my', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
+    notice: 'ランキング準備中', updatedAt: '', noticeMsg: ''
+  };
+  var rankSyncTimer = null;
+  function kSigned(v) { var n = Math.round(Number(v) || 0); if (n > 0) return '+' + fmt(n); if (n < 0) return '-' + fmt(Math.abs(n)); return '±0'; }
+
+  function rankCid() {
+    var c = '';
+    try { c = localStorage.getItem(RK_CID_KEY) || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(c)) {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') c = window.crypto.randomUUID();
+      else c = 'cid-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem(RK_CID_KEY, c); } catch (e) {}
+    }
+    return c;
+  }
+  function rankNick() { var n = ''; try { n = localStorage.getItem(RK_NICK_KEY) || ''; } catch (e) {} return n; }
+  function rankNickIsSet(n) {
+    var v = (n === undefined) ? rankNick() : n;
+    v = v != null ? String(v).trim() : '';
+    return !!v && v.toLowerCase() !== RK_DEFAULT_NICK.toLowerCase();
+  }
+  function rankNickLabel(n) {
+    var v = (n === undefined) ? rankNick() : n;
+    v = v != null ? String(v).trim() : '';
+    return rankNickIsSet(v) ? v : RK_UNSET_LABEL;
+  }
+  function rankSaveNick(n) {
+    try { if (n) localStorage.setItem(RK_NICK_KEY, n); else localStorage.removeItem(RK_NICK_KEY); } catch (e) {}
+  }
+  function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
+  function rankWeekKey(dateStr) {
+    var p = String(dateStr || '').split('-');
+    if (p.length !== 3) return '';
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    if (isNaN(d.getTime())) return '';
+    var diff = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - diff);
+    return d.toISOString().slice(0, 10);
+  }
+  function rankAddDays(key, n) {
+    var p = String(key).split('-');
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + n * 86400000).toISOString().slice(0, 10);
+  }
+  function kJstDate(ts) {
+    try { return new Date(Number(ts) + 9 * 3600000).toISOString().slice(0, 10); } catch (e) { return ''; }
+  }
+  function rankResetAtMs(weekKey) {
+    var p = String(weekKey || rankCurWeekKey()).split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]) - 9 * 3600000 + 7 * 86400000;
+  }
+  function rankCurWeekKey() { return rankWeekKey(kJstDate(Date.now())); }
+
+  // 今週の獲得PGcoin（純増）= 今週の払戻＋復活ボーナス − 今週の購入
+  function kWeeklyNet(weekKey) {
+    weekKey = weekKey || rankCurWeekKey();
+    var net = 0;
+    getBets().forEach(function (b) {
+      if (rankWeekKey(kJstDate(b.ts || 0)) !== weekKey) return;
+      net -= Number(b.cost) || 0;
+      if (b.status === 'settled') net += Number(b.payout) || 0;
+    });
+    try {
+      var logs = JSON.parse(localStorage.getItem('keiba_pegasus_v1_bonus_log') || '[]');
+      (logs || []).forEach(function (r) { if (r && rankWeekKey(r.date) === weekKey) net += Number(r.amt) || 0; });
+    } catch (e) {}
+    return Math.round(net);
+  }
+  function kWeekActive(weekKey) {
+    weekKey = weekKey || rankCurWeekKey();
+    var hit = false;
+    getBets().forEach(function (b) { if (rankWeekKey(kJstDate(b.ts || 0)) === weekKey) hit = true; });
+    return hit;
+  }
+
+  // API を使えるか：Worker が HTML に注入する <meta name="pegasus-rank-api"> がある時だけ。
+  function rankApiOn() {
+    if (window.__PEGASUS_RANK_API__ === true) return true;
+    return !!document.querySelector('meta[name="pegasus-rank-api"]');
+  }
+
+  function rankBuildPreview() {
+    var cid = rankCid();
+    var net = kWeeklyNet();
+    var rows = RK_SAMPLE.map(function (s, i) {
+      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], weeklyNet: s[1], sample: true, updatedAt: '' };
+    });
+    rows.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), weeklyNet: net, me: true, updatedAt: '' });
+    rows.sort(function (a, b) {
+      if (b.weeklyNet !== a.weeklyNet) return b.weeklyNet - a.weeklyNet;
+      if (a.sample === b.sample) return 0;
+      return a.sample ? 1 : -1;
+    });
+    rows.forEach(function (r, i) { r.rank = i + 1; });
+    RANK.current = rows;
+    RANK.total = rows.length;
+    RANK.me = rows.filter(function (r) { return r.clientId === cid; })[0] || null;
+    if (RANK.source !== 'api') { RANK.prev = []; RANK.prevMe = null; RANK.prevTop10 = null; RANK.prevMeFinal = null; RANK.prevFinal = null; }
+  }
+
+  // ---- プラチナ称号の状態（途中経過 LIVE / 週間確定 FINAL）
+  var RK_PLAT_TAGS = '#競馬 #競馬予想 #競馬ペガサス';
+  var RK_PLAT_LEAD = '完全無料の仮想馬券バトル参戦中👇';
+  var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
+  function rankLiveTop() {
+    var me = RANK.me;
+    if (me && me.rank && me.rank <= 10) {
+      return { rank: me.rank, weeklyNet: (me.weeklyNet != null ? Number(me.weeklyNet) : kWeeklyNet()) };
+    }
+    return null;
+  }
+  function rankFinalTop() {
+    var cid = rankCid();
+    if (RANK.prevMeFinal && RANK.prevMeFinal.rank && RANK.prevMeFinal.rank <= 10) {
+      return { rank: RANK.prevMeFinal.rank, weeklyNet: Number(RANK.prevMeFinal.weeklyNet) || 0 };
+    }
+    if (RANK.prevTop10 && RANK.prevTop10.length) {
+      var hit = null;
+      RANK.prevTop10.forEach(function (e) { if (!hit && e && e.clientId === cid && e.rank <= 10) hit = e; });
+      return hit ? { rank: hit.rank, weeklyNet: Number(hit.weeklyNet) || 0 } : null;
+    }
+    var pm = RANK.prevMe;
+    if (pm && pm.rank && pm.rank <= 10) return { rank: pm.rank, weeklyNet: Number(pm.weeklyNet) || 0 };
+    return null;
+  }
+  function rankPlatState() {
+    var live = rankLiveTop();
+    var fin = rankFinalTop();
+    if (!live && !fin) return null;
+    var mode = RANK.platMode;
+    if (mode === 'live' && !live) mode = 'final';
+    if (mode === 'final' && !fin) mode = 'live';
+    if (mode !== 'live' && mode !== 'final') mode = live ? 'live' : 'final';
+    RANK.platMode = mode;
+    var cur = mode === 'live' ? live : fin;
+    return { mode: mode, live: live, final: fin, rank: cur.rank, weeklyNet: cur.weeklyNet, both: !!(live && fin) };
+  }
+  function rankPlatShareText(stOrTop) {
+    var st = (stOrTop && stOrTop.state) ? stOrTop.state : stOrTop;
+    if (!st || !st.rank) st = rankPlatState();
+    if (!st) return '';
+    var live = st.mode === 'live';
+    var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
+    var signed = kSigned(Number(st.weeklyNet) || 0);
+    var head = live ? '【競馬ペガサス認定・途中経過】' : '【競馬ペガサス認定・週間確定' + RK_PLAT_CROWN + '】';
+    var line = live
+      ? '今週の週間ランキング 第' + st.rank + '位（LIVE）獲得！'
+      : '先週の週間ランキング 第' + st.rank + '位（FINAL）確定！';
+    var gainLbl = live ? '今週 ' : '先週 ';
+    return head + '\n' + line + '\n' +
+      'カード名義：' + nick + '｜' + gainLbl + signed + ' PGcoin\n\n' +
+      RK_PLAT_LEAD + '\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
+  }
+  function rankPlatShareUrl(st) {
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(rankPlatShareText(st));
+  }
+  function rankApplyPlatinum() {
+    var card = document.getElementById('vip-card');
+    var st = rankPlatState();
+    var on = !!st;
+    if (card) {
+      card.classList.toggle('is-platinum', on);
+      if (on) card.setAttribute('data-plat-mode', st.mode); else card.removeAttribute('data-plat-mode');
+    }
+    var compact = card ? card.classList.contains('is-compact') : false;
+    var kick = document.getElementById('vip-kicker');
+    if (kick) kick.textContent = on ? (compact ? 'PLATINUM VIP CARD' : 'PLATINUM VIP PEGASUS CARD') : 'VIP PEGASUS CARD';
+    var plaque = document.getElementById('vip-platinum');
+    if (plaque) { if (on) plaque.removeAttribute('hidden'); else plaque.setAttribute('hidden', ''); }
+    var nickSet = rankNickIsSet();
+    var nickNow = rankNick();
+    var hn = document.getElementById('vip-holder-name');
+    if (hn) {
+      hn.textContent = nickSet ? nickNow : RK_UNSET_LABEL;
+      hn.classList.toggle('is-unset', !nickSet);
+      var hb = hn.closest ? hn.closest('.vip-holder') : null;
+      if (hb) hb.classList.toggle('is-unset', !nickSet);
+    }
+    var eb = document.getElementById('vip-nick-edit');
+    if (eb) {
+      eb.textContent = nickSet ? '名前を変更' : '名前を登録';
+      eb.classList.toggle('is-unset', !nickSet);
+      eb.setAttribute('aria-label', nickSet ? 'カード名義（ニックネーム）を変更' : 'カード名義（ニックネーム）を登録（未登録）');
+    }
+    var mn = document.getElementById('my-nick');
+    if (mn) { mn.textContent = nickSet ? nickNow : RK_UNSET_LABEL; mn.classList.toggle('is-unset', !nickSet); }
+    var mps = document.getElementById('my-plat-share');
+    if (mps) { if (on) mps.removeAttribute('hidden'); else mps.setAttribute('hidden', ''); }
+    if (on) {
+      var rk = document.getElementById('vp-rank');
+      if (rk) rk.textContent = (st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank;
+      var rks = document.getElementById('vp-rank-sub');
+      if (rks) rks.textContent = st.mode === 'live' ? '（今週の途中経過）' : '（先週・週間確定）';
+      var md = document.getElementById('vp-mode');
+      if (md) { md.textContent = st.mode === 'live' ? '途中経過' : '週間確定'; md.className = 'vp-mode ' + (st.mode === 'live' ? 'is-live' : 'is-final'); }
+      var gk = document.getElementById('vp-gain-k');
+      if (gk) gk.textContent = st.mode === 'live' ? '今週の獲得' : '先週の獲得';
+      var g = document.getElementById('vp-gain');
+      if (g) g.textContent = kSigned(Number(st.weeklyNet) || 0);
+      var h = document.getElementById('vp-holder');
+      if (h) { h.textContent = nickSet ? nickNow : RK_UNSET_LABEL; h.classList.toggle('is-unset', !nickSet); }
+      var modes = document.getElementById('vp-modes');
+      if (modes) {
+        if (st.both) modes.removeAttribute('hidden'); else modes.setAttribute('hidden', '');
+        Array.prototype.forEach.call(modes.querySelectorAll('.vp-mode-btn'), function (b) {
+          var m = b.getAttribute('data-plat-mode');
+          var onb = m === st.mode;
+          b.classList.toggle('is-active', onb);
+          b.setAttribute('aria-pressed', onb ? 'true' : 'false');
+          if (m === 'live' && st.live) b.textContent = '途中経過 LIVE #' + st.live.rank;
+          if (m === 'final' && st.final) b.textContent = '週間確定 FINAL #' + st.final.rank;
+        });
+      }
+    }
+    var sh = document.getElementById('pg-share');
+    if (sh) sh.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(kShareText());
+  }
+  function kShareText() {
+    var bets = getBets(); var settled = 0, hits = 0, cost = 0, pay = 0;
+    bets.forEach(function (b) { cost += Number(b.cost) || 0; if (b.status === 'settled') { settled++; pay += Number(b.payout) || 0; if ((b.hits || 0) > 0) hits++; } });
+    return '【競馬ペガサス 🏆 バーチャルベット戦績】\nPGcoin残高：' + fmt(getBal()) + ' PGcoin\n通算収支：' + kSigned(pay - cost) + ' PGcoin\n的中：' + hits + '/' + settled + '件\n\n完全無料の仮想馬券バトル参戦中👇\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
+  }
+
+  // ---------------------------------------------------------------- プラチナVIPカード画像（Canvas PNG）＋𝕏シェア
+  var PLAT_IMG_SRC = './assets/pegasus_icon_128.png';
+  var platImgCache = { img: null, failed: false };
+  var platCard = { open: false, state: null, canvas: null, blob: null, file: null, dataUrl: '', text: '', token: 0, returnEl: null };
+  var PLAT_FONT_SANS = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP","Noto Sans CJK KR","IPAGothic",sans-serif';
+  var PLAT_FONT_SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP","Noto Serif CJK KR",serif';
+  var PLAT_FONT_NUM = 'Georgia,"Times New Roman",serif';
+
+  function platLoadEmblem() {
+    if (platImgCache.img) return Promise.resolve(platImgCache.img);
+    if (platImgCache.failed) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () { platImgCache.img = im; resolve(im); };
+      im.onerror = function () { platImgCache.failed = true; resolve(null); };
+      im.src = PLAT_IMG_SRC;
+    });
+  }
+  function platRoundRect(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.arcTo(x + w, y, x + w, y + rr, rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    ctx.lineTo(x + rr, y + h);
+    ctx.arcTo(x, y + h, x, y + h - rr, rr);
+    ctx.lineTo(x, y + rr);
+    ctx.arcTo(x, y, x + rr, y, rr);
+    ctx.closePath();
+  }
+  function platFitFont(ctx, text, maxW, fontFn, start, min) {
+    var size = start;
+    while (size > min) {
+      ctx.font = fontFn(size);
+      if (ctx.measureText(text).width <= maxW) break;
+      size -= 2;
+    }
+    ctx.font = fontFn(size);
+    return size;
+  }
+  function platDrawChip(ctx, x, y, w, h) {
+    ctx.save();
+    platRoundRect(ctx, x, y, w, h, 12);
+    var g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, '#fff4c4'); g.addColorStop(.35, '#e6c766'); g.addColorStop(.65, '#b38728'); g.addColorStop(1, '#f7e6b0');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(110,80,16,.65)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,80,16,.7)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + w * .34, y + h * .08); ctx.lineTo(x + w * .34, y + h * .92);
+    ctx.moveTo(x + w * .64, y + h * .08); ctx.lineTo(x + w * .64, y + h * .92);
+    ctx.moveTo(x + w * .08, y + h * .36); ctx.lineTo(x + w * .92, y + h * .36);
+    ctx.moveTo(x + w * .08, y + h * .64); ctx.lineTo(x + w * .92, y + h * .64);
+    ctx.stroke();
+    platRoundRect(ctx, x + w * .38, y + h * .28, w * .24, h * .44, 5);
+    ctx.fillStyle = 'rgba(255,248,220,.65)'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function platDrawEmblem(ctx, cx, cy, r, img) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    var ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    ring.addColorStop(0, '#fff6cf'); ring.addColorStop(.35, '#e2bd55'); ring.addColorStop(.65, '#8a6a18'); ring.addColorStop(1, '#f7e7b0');
+    ctx.fillStyle = ring; ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.save();
+    ctx.clip();
+    if (img) {
+      ctx.fillStyle = '#0b0b0c';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      try { ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2); } catch (e) {}
+    } else {
+      var bg = ctx.createRadialGradient(cx - r * .3, cy - r * .4, r * .1, cx, cy, r);
+      bg.addColorStop(0, '#3a3f4a'); bg.addColorStop(.55, '#15171c'); bg.addColorStop(1, '#07080a');
+      ctx.fillStyle = bg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillStyle = '#f5d77f';
+      ctx.beginPath();
+      ctx.moveTo(cx - r * .52, cy + r * .12);
+      ctx.quadraticCurveTo(cx - r * .18, cy - r * .5, cx + r * .5, cy - r * .42);
+      ctx.quadraticCurveTo(cx + r * .16, cy - r * .18, cx + r * .24, cy + r * .06);
+      ctx.quadraticCurveTo(cx - r * .06, cy, cx - r * .12, cy + r * .34);
+      ctx.quadraticCurveTo(cx - r * .3, cy + r * .16, cx - r * .52, cy + r * .12);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ffeeb4'; ctx.lineWidth = Math.max(2, r * .06);
+      ctx.beginPath(); ctx.arc(cx + r * .2, cy + r * .28, r * .26, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#f5d77f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + Math.round(r * .34) + 'px ' + PLAT_FONT_NUM;
+      ctx.fillText('P', cx + r * .2, cy + r * .3);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    var gloss = ctx.createLinearGradient(cx - r, cy - r, cx + r * .3, cy + r * .3);
+    gloss.addColorStop(0, 'rgba(255,255,255,.42)'); gloss.addColorStop(.45, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gloss; ctx.fill();
+    ctx.restore();
+  }
+  function platDrawCard(st, img) {
+    var W = 1200, H = 675;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var live = st.mode === 'live';
+    var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
+    var gain = kSigned(Number(st.weeklyNet) || 0);
+    var balance = fmt(getBal());
+    var rankStr = (live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank;
+    var subStr = live ? '（今週の途中経過）' : '（先週・週間確定）';
+    var gainLbl = live ? '今週の獲得' : '先週の獲得';
+    var modeWord = live ? 'LIVE · 途中経過' : 'FINAL · 週間確定';
+
+    // 1) 白銀メタリック・ベース
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#fdfefe'); bg.addColorStop(.14, '#d6dce6'); bg.addColorStop(.3, '#f7f9fc'); bg.addColorStop(.46, '#b9c2d0');
+    bg.addColorStop(.6, '#eef1f6'); bg.addColorStop(.74, '#ffffff'); bg.addColorStop(.88, '#c3cbd8'); bg.addColorStop(1, '#9ea8b8');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 2) 斜めのヘアライン・シーン（金属反射）
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (var i = 0; i < 6; i++) {
+      var x = -240 + i * 230;
+      var g = ctx.createLinearGradient(x, 0, x + 160, H);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(.45, 'rgba(255,255,255,' + (0.16 + (i % 3) * 0.09) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 130, 0); ctx.lineTo(x + 330, H); ctx.lineTo(x + 200, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // 3) オーロラ反射
+    var a1 = ctx.createRadialGradient(170, 120, 0, 170, 120, 460);
+    a1.addColorStop(0, 'rgba(150,190,255,.42)'); a1.addColorStop(.55, 'rgba(150,190,255,.10)'); a1.addColorStop(1, 'rgba(150,190,255,0)');
+    ctx.fillStyle = a1; ctx.fillRect(0, 0, W, H);
+    var a2 = ctx.createRadialGradient(1060, 610, 0, 1060, 610, 520);
+    a2.addColorStop(0, 'rgba(255,205,150,.38)'); a2.addColorStop(.5, 'rgba(255,215,170,.08)'); a2.addColorStop(1, 'rgba(255,215,170,0)');
+    ctx.fillStyle = a2; ctx.fillRect(0, 0, W, H);
+    var a3 = ctx.createRadialGradient(600, 340, 0, 600, 340, 420);
+    a3.addColorStop(0, 'rgba(255,255,255,.5)'); a3.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = a3; ctx.fillRect(0, 0, W, H);
+    // 4) ヘアライン・ギヨシェ
+    ctx.save();
+    ctx.strokeStyle = 'rgba(90,104,126,.075)'; ctx.lineWidth = 1;
+    for (var y = -H; y < H * 2; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y + 260); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.32)';
+    for (var x2 = -H; x2 < W + H; x2 += 26) { ctx.beginPath(); ctx.moveTo(x2, 0); ctx.lineTo(x2 + 220, H); ctx.stroke(); }
+    ctx.restore();
+    // 5) 額縁
+    ctx.save();
+    var fr = ctx.createLinearGradient(0, 0, W, H);
+    fr.addColorStop(0, '#fff8dd'); fr.addColorStop(.2, '#d0a83e'); fr.addColorStop(.4, '#ffffff'); fr.addColorStop(.6, '#b8c2d2'); fr.addColorStop(.8, '#e2bd55'); fr.addColorStop(1, '#8a6a18');
+    platRoundRect(ctx, 14, 14, W - 28, H - 28, 30); ctx.strokeStyle = fr; ctx.lineWidth = 6; ctx.stroke();
+    platRoundRect(ctx, 26, 26, W - 52, H - 52, 22); ctx.strokeStyle = 'rgba(120,96,32,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    platRoundRect(ctx, 31, 31, W - 62, H - 62, 19); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+
+    // 6) ヘッダー（紋章・認定文・タイトル・ICチップ）
+    platDrawEmblem(ctx, 122, 128, 54, img);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#6a5210';
+    ctx.font = '800 21px ' + PLAT_FONT_SANS;
+    ctx.fillText('OFFICIAL CERTIFIED · 競馬ペガサス認定', 202, 106);
+    ctx.fillStyle = '#14161a';
+    ctx.font = '800 42px ' + PLAT_FONT_SERIF;
+    ctx.fillText('PLATINUM VIP PEGASUS CARD', 202, 160);
+    var lg = ctx.createLinearGradient(202, 0, 780, 0);
+    lg.addColorStop(0, 'rgba(184,140,36,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
+    ctx.fillStyle = lg; ctx.fillRect(202, 174, 580, 3);
+    platDrawChip(ctx, 1016, 92, 104, 72);
+    ctx.fillStyle = '#6a5210'; ctx.font = '700 14px ' + PLAT_FONT_NUM; ctx.textAlign = 'center';
+    ctx.fillText('PLATINUM', 1068, 190);
+    ctx.textAlign = 'left';
+    var dv = ctx.createLinearGradient(60, 0, 1140, 0);
+    dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, 'rgba(168,130,40,.75)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
+    ctx.fillStyle = dv; ctx.fillRect(60, 214, 1080, 2);
+
+    // 7) ランク（LIVE / FINAL）
+    ctx.font = '800 20px ' + PLAT_FONT_SANS;
+    var pw = ctx.measureText(modeWord).width + 36;
+    platRoundRect(ctx, 72, 238, pw, 40, 20);
+    if (live) {
+      ctx.fillStyle = '#14161a'; ctx.fill();
+      ctx.fillStyle = '#ffe9a8'; ctx.fillText(modeWord, 90, 266);
+    } else {
+      var pg2 = ctx.createLinearGradient(72, 238, 72 + pw, 278);
+      pg2.addColorStop(0, '#fff3c4'); pg2.addColorStop(.5, '#f0cf62'); pg2.addColorStop(1, '#c99d2e');
+      ctx.fillStyle = pg2; ctx.fill();
+      ctx.fillStyle = '#2a1f02'; ctx.fillText(modeWord, 90, 266);
+    }
+    var rankTop = 380;
+    var rankFont = function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; };
+    var rs = platFitFont(ctx, rankStr, 610, rankFont, 92, 46);
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.fillText(rankStr, 75, rankTop + 2);
+    var rgr = ctx.createLinearGradient(0, rankTop - rs * .8, 0, rankTop + 6);
+    rgr.addColorStop(0, '#3b4250'); rgr.addColorStop(.5, '#14161a'); rgr.addColorStop(1, '#0b0d11');
+    ctx.fillStyle = rgr;
+    ctx.fillText(rankStr, 72, rankTop);
+    ctx.font = '800 30px ' + PLAT_FONT_SANS;
+    ctx.fillStyle = '#232936';
+    ctx.fillText(subStr, 74, rankTop + 52);
+    ctx.font = '700 19px ' + PLAT_FONT_SANS;
+    ctx.fillStyle = '#55606f';
+    ctx.fillText('完全無料の仮想馬券バトル「競馬ペガサス」週間PGcoinランキング', 74, rankTop + 98);
+
+    // 8) 右インフォパネル（カード名義・獲得・残高）
+    var px = 760, py = 232, pw2 = 380, ph = 356;
+    platRoundRect(ctx, px, py, pw2, ph, 20);
+    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(150,120,40,.65)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1;
+    platRoundRect(ctx, px + 4, py + 4, pw2 - 8, ph - 8, 17); ctx.stroke();
+    var ix = px + 26, iw = pw2 - 52;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
+    ctx.fillText('カード名義', ix, py + 46);
+    ctx.fillStyle = '#14161a';
+    platFitFont(ctx, nick, iw, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_SERIF; }, 40, 22);
+    ctx.fillText(nick, ix, py + 94);
+    ctx.strokeStyle = 'rgba(120,100,40,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ix, py + 112); ctx.lineTo(ix + iw, py + 112); ctx.stroke();
+    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
+    ctx.fillText(gainLbl, ix, py + 148);
+    platFitFont(ctx, gain, iw - 82, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; }, 42, 22);
+    var gainW = ctx.measureText(gain).width;
+    ctx.fillStyle = '#14161a';
+    ctx.fillText(gain, ix, py + 196);
+    ctx.font = '700 19px ' + PLAT_FONT_SANS; ctx.fillStyle = '#6a5210';
+    ctx.fillText('PGcoin', ix + gainW + 8, py + 196);
+    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
+    ctx.fillText('現在残高', ix, py + 248);
+    ctx.fillStyle = '#14161a';
+    platFitFont(ctx, balance, iw - 82, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; }, 36, 20);
+    var balW = ctx.measureText(balance).width;
+    ctx.fillText(balance, ix, py + 292);
+    ctx.font = '700 19px ' + PLAT_FONT_SANS; ctx.fillStyle = '#6a5210';
+    ctx.fillText('PGcoin', ix + balW + 8, py + 292);
+    ctx.fillStyle = '#55606f'; ctx.font = '700 15px ' + PLAT_FONT_SANS;
+    ctx.fillText('WEEK ' + (RANK.weekKey || rankCurWeekKey()), ix, py + 334);
+
+    // 9) フッター（サイトURL・カード番号）
+    ctx.fillStyle = '#2c313a'; ctx.font = '700 22px ' + PLAT_FONT_SANS; ctx.textAlign = 'left';
+    ctx.fillText(RK_SITE, 72, 628);
+    ctx.fillStyle = '#55606f'; ctx.font = '700 15px ' + PLAT_FONT_NUM; ctx.textAlign = 'right';
+    ctx.fillText('PGX 2026 •••• 1000 ・ OFFICIAL PLATINUM MEMBER', 1128, 628);
+    ctx.textAlign = 'left';
+    return c;
+  }
+  function platCanvasToBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (canvas.toBlob) {
+        try { canvas.toBlob(function (b) { resolve(b); }, 'image/png'); } catch (e) { resolve(null); }
+      } else {
+        try {
+          var d = canvas.toDataURL('image/png');
+          var bin = atob(d.split(',')[1]);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: 'image/png' }));
+        } catch (e) { resolve(null); }
+      }
+    });
+  }
+  function platSafeName(nick) {
+    return String(nick || 'vip').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24) || 'vip';
+  }
+  function platBuildShare() {
+    var st = rankPlatState();
+    if (!st) return Promise.resolve(null);
+    var token = ++platCard.token;
+    var text = rankPlatShareText(st);
+    return Promise.all([platLoadEmblem(), (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()]).then(function (arr) {
+      var img = arr[0];
+      if (token !== platCard.token) return null;
+      var canvas = platDrawCard(st, img);
+      var dataUrl = '';
+      try { dataUrl = canvas.toDataURL('image/png'); } catch (e) { dataUrl = ''; }
+      return platCanvasToBlob(canvas).then(function (blob) {
+        if (token !== platCard.token) return null;
+        var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
+        var fname = 'keiba_pegasus_platinum_' + platSafeName(nick) + '_' + st.mode + '.png';
+        var file = null;
+        try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) { file = blob; }
+        platCard.state = st; platCard.canvas = canvas; platCard.blob = blob; platCard.file = file;
+        platCard.dataUrl = dataUrl; platCard.text = text;
+        return platCard;
+      });
+    });
+  }
+  function platShareStatus(msg, kind) {
+    var el = document.getElementById('plat-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'pl-status' + (kind ? ' is-' + kind : '');
+  }
+  function platShareRender() {
+    var st = rankPlatState();
+    if (!st) return;
+    var img = document.getElementById('plat-prev-img');
+    var load = document.getElementById('plat-prev-load');
+    var tx = document.getElementById('plat-prev-text');
+    var nb = document.getElementById('plat-share-native-tx');
+    var nativeOk = !!(navigator.share && navigator.canShare);
+    if (nb) nb.textContent = nativeOk ? '画像付きで𝕏にシェア' : '画像を保存して𝕏を開く';
+    platCard.blob = null; platCard.file = null; platCard.dataUrl = ''; platCard.text = rankPlatShareText(st);
+    if (tx) tx.textContent = platCard.text;
+    if (img) { img.removeAttribute('src'); img.style.visibility = 'hidden'; }
+    if (load) { load.textContent = 'カード画像を生成中…'; load.removeAttribute('hidden'); }
+    platShareStatus('', '');
+    platBuildShare().then(function (res) {
+      if (!res) return;
+      if (tx) tx.textContent = res.text;
+      if (img && res.dataUrl) { img.src = res.dataUrl; img.style.visibility = 'visible'; }
+      if (load) load.setAttribute('hidden', '');
+    }).catch(function () {
+      if (load) load.textContent = 'カード画像を生成できませんでした。テキストのみ𝕏でシェアできます。';
+      platShareStatus('画像の生成に失敗しました。「テキストだけで𝕏を開く」をご利用ください。', 'err');
+    });
+  }
+  function platShareOpen() {
+    if (!rankPlatState()) return;
+    var pop = document.getElementById('plat-share');
+    var mask = document.getElementById('plat-share-mask');
+    if (!pop) return;
+    platCard.open = true;
+    platCard.returnEl = document.activeElement;
+    pop.removeAttribute('hidden');
+    if (mask) mask.removeAttribute('hidden');
+    try { document.documentElement.classList.add('nk-lock'); } catch (e) {}
+    platShareRender();
+    var cl = document.getElementById('plat-share-close');
+    if (cl) { try { cl.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function platShareClose() {
+    var pop = document.getElementById('plat-share');
+    if (!pop || pop.hasAttribute('hidden')) return;
+    pop.setAttribute('hidden', '');
+    var mask = document.getElementById('plat-share-mask');
+    if (mask) mask.setAttribute('hidden', '');
+    try { document.documentElement.classList.remove('nk-lock'); } catch (e) {}
+    platCard.open = false;
+    var ret = platCard.returnEl; platCard.returnEl = null;
+    if (ret && ret.focus) { try { ret.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function platDownload() {
+    if (!platCard.dataUrl) return false;
+    try {
+      var st = platCard.state || rankPlatState();
+      var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
+      var a = document.createElement('a');
+      a.href = platCard.dataUrl;
+      a.download = 'keiba_pegasus_platinum_' + platSafeName(nick) + '_' + (st ? st.mode : 'live') + '.png';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 400);
+      return true;
+    } catch (e) { return false; }
+  }
+  function platFallbackX(text) {
+    // 非対応ブラウザ: PNG自動ダウンロード＋𝕏投稿画面を開く
+    var saved = platDownload();
+    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+    try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+    platShareStatus((saved ? 'カード画像（PNG）を保存しました。' : '') + '𝕏の投稿画面を開きました。' + (saved ? '「画像を追加」から保存したPNGを添付してください。' : ''), 'info');
+  }
+  function platNativeShare() {
+    var st = platCard.state || rankPlatState();
+    if (!st) return;
+    var text = platCard.text || rankPlatShareText(st);
+    var file = platCard.file;
+    var canFiles = !!(file && navigator.share && navigator.canShare);
+    if (canFiles) { try { canFiles = !!navigator.canShare({ files: [file] }); } catch (e) { canFiles = false; } }
+    if (canFiles) {
+      platShareStatus('共有シートを開いています…', 'info');
+      navigator.share({ files: [file], text: text }).then(function () {
+        platShareStatus('共有シートへ渡しました。𝕏を選ぶと画像＋文面でそのまま投稿できます。', '');
+      }).catch(function (err) {
+        if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) { platShareStatus('', ''); return; }
+        platFallbackX(text);
+      });
+      return;
+    }
+    platFallbackX(text);
+  }
+  function platOpenXText() {
+    var st = platCard.state || rankPlatState();
+    if (!st) return;
+    var text = platCard.text || rankPlatShareText(st);
+    var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+    var w = null;
+    try { w = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+    if (!w) platShareStatus('ポップアップがブロックされました。文面をコピーして𝕏に貼り付けてください。', 'err');
+    else platShareStatus('𝕏の投稿画面を開きました（テキストのみ）。', 'info');
+  }
+
+
+  function rankRenderReset() {
+    var rs = document.getElementById('rank-reset');
+    if (!rs) return;
+    var left = rankResetAtMs(RANK.weekKey || rankCurWeekKey()) - Date.now();
+    if (left <= 0) { rs.textContent = 'まもなくリセットされます'; return; }
+    var dys = Math.floor(left / 86400000);
+    var hrs = Math.floor((left % 86400000) / 3600000);
+    var mns = Math.floor((left % 3600000) / 60000);
+    rs.textContent = '次回リセットまで あと ' + dys + '日 ' + hrs + '時間 ' + mns + '分';
+  }
+
+  function rankMeState() {
+    if (RANK.source === 'preview') return 'プレビュー表示中：サーバー接続後に全ユーザーの週間ランキングが反映されます';
+    if (RANK.view === 'prev') {
+      var pm = RANK.prevMe;
+      if (!pm) return '先週はランキング参加なし';
+      return pm.rank <= 10 ? '先週TOP10入賞（週間確定 FINAL #' + pm.rank + '）！ プラチナVIPカード保持中' : '先週は ' + pm.rank + ' 位でした';
+    }
+    var me = RANK.me;
+    if (!me) return 'バーチャルベットをするとランキングに参加できます';
+    if (me.rank <= 10) return 'TOP10入賞（途中経過 LIVE #' + me.rank + '）！ プラチナVIPカード解放中';
+    if (me.rank <= 100) return 'TOP10まであと ' + (me.rank - 10) + ' 位';
+    return 'TOP100圏外（あと ' + (me.rank - 100) + ' 位上）';
+  }
+
+  function rankListHtml() {
+    var cid = rankCid();
+    var arr = RANK.view === 'prev' ? RANK.prev : RANK.current;
+    if (!arr || !arr.length) return '';
+    return arr.slice(0, 100).map(function (e) {
+      var r = e.rank;
+      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (e.clientId === cid ? ' is-me' : '');
+      var badge = r <= 3
+        ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
+        : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
+      var nm = esc(rankNickLabel(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
+      var net = Number(e.weeklyNet) || 0;
+      var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
+      return '<li class="' + cls + '" data-rank="' + r + '">' + badge +
+        '<span class="rk-name"><b>' + nm + '</b>' + (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
+        (r <= 10 ? '<span class="rk-vip-tag">' + ic('crown') + 'VIP</span>' : '') + '</span>' +
+        '<span class="rk-net' + netCls + '">' + kSigned(net) + '<small>PGcoin</small></span></li>';
+    }).join('');
+  }
+
+  function rankRenderAll() {
+    if (!RANK.inited) return;
+    var nick = rankNick();
+    var inp = document.getElementById('rank-nick-input');
+    if (inp && document.activeElement !== inp) inp.value = nick;
+    var vinp = document.getElementById('vip-nick-input');
+    if (vinp && document.activeElement !== vinp) vinp.value = nick;
+    var isPrev = RANK.view === 'prev';
+    var mv = isPrev ? RANK.prevMe : RANK.me;
+    var posEl = document.getElementById('rank-me-pos');
+    if (posEl) {
+      if (mv) posEl.innerHTML = '#' + mv.rank + '<small>/' + (RANK.total || 0) + '人中</small>';
+      else posEl.innerHTML = '<span class="rk-me-none">—</span>';
+    }
+    var netEl = document.getElementById('rank-me-net');
+    if (netEl) {
+      var nv = isPrev ? (RANK.prevMe ? RANK.prevMe.weeklyNet : 0) : kWeeklyNet();
+      netEl.innerHTML = kSigned(nv) + '<small>PGcoin</small>';
+      netEl.className = 'rk-me-net' + (nv > 0 ? ' is-plus' : (nv < 0 ? ' is-minus' : ''));
+    }
+    var mkEl = document.getElementById('rank-me-nick');
+    if (mkEl) { mkEl.textContent = rankNickLabel(nick); mkEl.classList.toggle('is-unset', !rankNickIsSet(nick)); }
+    var stEl = document.getElementById('rank-me-state');
+    if (stEl) stEl.textContent = rankMeState();
+    var notice = document.getElementById('rank-notice');
+    if (notice) {
+      if (RANK.source === 'preview') {
+        notice.removeAttribute('hidden');
+        notice.textContent = 'ランキング準備中 — ' + (RANK.noticeMsg || '現在はプレビュー表示（サンプル＋あなたの成績）です。');
+      } else {
+        notice.setAttribute('hidden', '');
+        notice.textContent = '';
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.rk-seg-btn[data-rk-week]'), function (b) {
+      var on = b.getAttribute('data-rk-week') === RANK.view;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var ol = document.getElementById('rank-list');
+    if (ol) ol.innerHTML = rankListHtml();
+    var em = document.getElementById('rank-empty');
+    if (em) {
+      var arr = RANK.view === 'prev' ? RANK.prev : RANK.current;
+      if (arr && arr.length) { em.setAttribute('hidden', ''); }
+      else {
+        em.removeAttribute('hidden');
+        em.textContent = RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。バーチャルベットで1位を狙おう！';
+      }
+    }
+    var up = document.getElementById('rank-updated');
+    if (up) up.textContent = RANK.source === 'api' ? (RANK.total ? RANK.total + '人参加' : '') : 'プレビュー';
+    rankApplyPlatinum();
+    rankRenderReset();
+    renderBets();
+  }
+
+  // サブピル切替（マイ戦績／投票照会／週間ランキング）
+  function rankSetSub(sub) {
+    RANK.sub = (sub === 'tickets' || sub === 'rank') ? sub : 'my';
+    Array.prototype.forEach.call(document.querySelectorAll('.rk-subtab[data-rk-view]'), function (b) {
+      var on = b.getAttribute('data-rk-view') === RANK.sub;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var my = document.getElementById('rank-view-my');
+    var tk = document.getElementById('rank-view-tickets');
+    var bd = document.getElementById('rank-view-board');
+    if (my) { if (RANK.sub === 'my') my.removeAttribute('hidden'); else my.setAttribute('hidden', ''); }
+    if (tk) { if (RANK.sub === 'tickets') tk.removeAttribute('hidden'); else tk.setAttribute('hidden', ''); }
+    if (bd) { if (RANK.sub === 'rank') bd.removeAttribute('hidden'); else bd.setAttribute('hidden', ''); }
+    if (RANK.sub === 'tickets' || RANK.sub === 'my') renderBets();
+    if (RANK.sub === 'rank' && RANK.available && !RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
+  }
+
+  function rankNickErrorMsg(err) {
+    if (err === 'duplicate_nickname') return 'このニックネームはすでに使われています。別の名前にしてください';
+    if (err === 'reserved_nickname') return 'その名前は使えません。別の名前にしてください';
+    return '';
+  }
+  function rankSetMsg(id, text, kind) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'rk-nick-msg' + (kind ? ' is-' + kind : '');
+  }
+  function rankValidateNick(raw) {
+    var v = String(raw == null ? '' : raw);
+    try { v = v.normalize('NFKC'); } catch (e) {}
+    v = v.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+    if (!v) return { ok: false, msg: 'ニックネームを入力してください（1〜12文字）' };
+    if (/[<>"'`\\&]/.test(v)) return { ok: false, msg: '使用できない文字が含まれています（< > " \' など）' };
+    if (Array.from(v).length > 12) return { ok: false, msg: 'ニックネームは12文字以内で入力してください' };
+    if (v.toLowerCase() === RK_DEFAULT_NICK.toLowerCase()) return { ok: false, msg: 'その名前は使えません。別の名前にしてください' };
+    return { ok: true, value: v };
+  }
+  function rankRegisterNickname(raw) {
+    return new Promise(function (resolve) {
+      var chk = rankValidateNick(raw);
+      if (!chk.ok) { resolve({ ok: false, msg: chk.msg, error: 'invalid_nickname' }); return; }
+      var oldNick = RANK.savedNick || '';
+      rankSaveNick(chk.value);
+      if (RANK.source === 'preview' || !RANK.available || !RANK.ready) {
+        if (RANK.source === 'preview') rankBuildPreview();
+        RANK.savedNick = chk.value;
+        rankRenderAll();
+        resolve({ ok: true, value: chk.value });
+        return;
+      }
+      rankRenderAll();
+      rankPost(true).then(function (res) {
+        if (res && res.ok) {
+          RANK.savedNick = chk.value;
+          rankRenderAll();
+          resolve({ ok: true, value: chk.value });
+          return;
+        }
+        rankSaveNick(oldNick);
+        RANK.lastSig = '';
+        var i1 = document.getElementById('rank-nick-input'); if (i1) i1.value = oldNick;
+        var i2 = document.getElementById('vip-nick-input'); if (i2) i2.value = oldNick;
+        rankRenderAll();
+        var err = res && res.error;
+        var msg = rankNickErrorMsg(err) || (res && res.message) || '保存に失敗しました。時間をおいてお試しください';
+        resolve({ ok: false, msg: msg, error: err || '' });
+      });
+    });
+  }
+  function rankSaveNickname(raw, msgId) {
+    var chk = rankValidateNick(raw);
+    if (!chk.ok) { rankSetMsg(msgId, chk.msg, 'err'); return; }
+    rankSetMsg(msgId, '保存中…', '');
+    rankRegisterNickname(chk.value).then(function (res) {
+      if (res.ok) {
+        rankSetMsg(msgId, 'ニックネームを保存しました（' + res.value + '）', 'ok');
+        var f = document.getElementById('vip-nick-form');
+        if (f && msgId === 'vip-nick-msg') f.setAttribute('hidden', '');
+        var eb = document.getElementById('vip-nick-edit');
+        if (eb) eb.setAttribute('aria-expanded', 'false');
+      } else {
+        rankSetMsg(msgId, res.msg || '保存に失敗しました。時間をおいてお試しください', 'err');
+      }
+    });
+  }
+
+  // ---- バーチャルベット時のニックネーム登録ゲート
+  var nickGate = { proceed: null, returnEl: null, busy: false };
+  function nickGateMsg(text, kind) {
+    var el = document.getElementById('nick-gate-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'nk-msg' + (kind ? ' is-' + kind : '');
+  }
+  function nickGateBusy(on) {
+    nickGate.busy = !!on;
+    var btn = document.getElementById('nick-gate-submit');
+    if (!btn) return;
+    btn.disabled = !!on;
+    var tx = btn.querySelector('.nk-go-tx');
+    if (tx) tx.textContent = on ? '登録中…' : '登録してバーチャルベットする';
+  }
+  function nickGateOpen(opts) {
+    var pop = document.getElementById('nick-gate');
+    if (!pop) { if (opts && opts.proceed) opts.proceed(); return; }
+    nickGate.proceed = (opts && opts.proceed) || null;
+    nickGate.returnEl = (opts && opts.returnEl) || document.activeElement;
+    var pend = document.getElementById('nick-gate-pend');
+    if (pend) {
+      if (opts && opts.detail) { pend.textContent = opts.detail; pend.removeAttribute('hidden'); }
+      else { pend.textContent = ''; pend.setAttribute('hidden', ''); }
+    }
+    var inp = document.getElementById('nick-gate-input');
+    if (inp) inp.value = '';
+    nickGateMsg('', '');
+    nickGateBusy(false);
+    var mask = document.getElementById('nick-gate-mask');
+    pop.removeAttribute('hidden');
+    if (mask) mask.removeAttribute('hidden');
+    try { document.documentElement.classList.add('nk-lock'); } catch (e) {}
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }
+  }
+  function nickGateHide() {
+    var pop = document.getElementById('nick-gate');
+    var mask = document.getElementById('nick-gate-mask');
+    if (pop) pop.setAttribute('hidden', '');
+    if (mask) mask.setAttribute('hidden', '');
+    try { document.documentElement.classList.remove('nk-lock'); } catch (e) {}
+  }
+  function nickGateClose() {
+    var pop = document.getElementById('nick-gate');
+    if (!pop || pop.hasAttribute('hidden')) return;
+    nickGateHide();
+    var ret = nickGate.returnEl;
+    nickGate.proceed = null; nickGate.returnEl = null;
+    nickGateBusy(false);
+    if (ret && ret.focus) { try { ret.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function nickGateSubmit(e) {
+    if (e) e.preventDefault();
+    if (nickGate.busy) return;
+    var inp = document.getElementById('nick-gate-input');
+    var chk = rankValidateNick(inp ? inp.value : '');
+    if (!chk.ok) { nickGateMsg(chk.msg, 'err'); if (inp) { try { inp.focus(); } catch (er) {} } return; }
+    nickGateBusy(true);
+    nickGateMsg('登録中…', '');
+    rankRegisterNickname(chk.value).then(function (res) {
+      nickGateBusy(false);
+      if (!res.ok) { nickGateMsg(res.msg || '保存に失敗しました。時間をおいてお試しください', 'err'); return; }
+      var proceed = nickGate.proceed;
+      nickGate.proceed = null; nickGate.returnEl = null;
+      nickGateHide();
+      nickGateMsg('', '');
+      toast('カード名義「' + res.value + '」で登録しました');
+      if (proceed) proceed();
+    });
+  }
+
+  // API 取得（GET /api/ranking）
+  function rankFetch(silent) {
+    if (!RANK.available || RANK.loading) return Promise.resolve();
+    RANK.loading = true;
+    var cid = rankCid();
+    return fetch(RK_API + '?clientId=' + encodeURIComponent(cid) + '&t=' + Date.now(), { cache: 'no-store', headers: { accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; });
+      })
+      .then(function (res) {
+        RANK.loading = false;
+        var j = res.j;
+        if (!res.ok || !j || j.ok === false) { rankFallback(); return; }
+        RANK.ready = j.ready !== false;
+        if (j.weekKey) RANK.weekKey = j.weekKey;
+        if (j.prevWeekKey) RANK.prevWeekKey = j.prevWeekKey;
+        if (j.weekEnd) RANK.weekEnd = j.weekEnd;
+        if (!RANK.ready) {
+          RANK.source = 'preview';
+          RANK.noticeMsg = 'RANKING_KV が接続されると、みんなの週間ランキングが自動で反映されます。';
+          rankBuildPreview();
+          rankRenderAll();
+          return;
+        }
+        var prevSource = RANK.source;
+        RANK.source = 'api';
+        RANK.current = Array.isArray(j.ranking) ? j.ranking : [];
+        RANK.prev = Array.isArray(j.prevRanking) ? j.prevRanking : [];
+        RANK.prevTop10 = Array.isArray(j.prevTop10) ? j.prevTop10 : null;
+        RANK.prevMeFinal = j.prevMeFinal || null;
+        RANK.prevFinal = j.prevFinal || null;
+        RANK.total = Number(j.total) || RANK.current.length;
+        var localNet = kWeeklyNet();
+        if (j.me) RANK.me = j.me;
+        else if (RANK.me && RANK.me.weeklyNet === localNet) { /* 書き込み直後の結果整合は楽観表示を維持 */ }
+        else RANK.me = null;
+        RANK.prevMe = j.prevMe || null;
+        RANK.updatedAt = j.updatedAt || '';
+        RANK.lastFetch = Date.now();
+        rankRenderAll();
+        if (prevSource !== 'api') rankWalletChanged();
+        else if (!silent) rankScheduleSync();
+      })
+      .catch(function () { RANK.loading = false; rankFallback(); });
+  }
+  function rankFallback() {
+    RANK.source = 'preview';
+    RANK.noticeMsg = '現在はプレビュー表示（サンプル＋あなたの成績）です。';
+    rankBuildPreview();
+    rankRenderAll();
+  }
+
+  // API 保存（POST /api/ranking）
+  function rankPost(force) {
+    if (!RANK.available || !RANK.ready) return Promise.resolve(null);
+    var cid = rankCid();
+    var nick = rankNick();
+    var net = kWeeklyNet();
+    var wk = rankCurWeekKey();
+    var bal = getBal();
+    var sig = [wk, cid, nick, net, Math.round(bal)].join('|');
+    if (!force && sig === RANK.lastSig) return Promise.resolve(null);
+    RANK.lastSig = sig;
+    var body = { clientId: cid, nickname: nick, weekKey: wk, weeklyNet: net, balance: Math.max(0, Math.round(bal)) };
+    return fetch(RK_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
+      })
+      .then(function (res) {
+        var j = res.j || {};
+        if (!res.ok || j.ok === false) {
+          RANK.lastSig = '';
+          if (j.error === 'kv_not_bound') { RANK.ready = false; rankFallback(); }
+          return { ok: false, error: j.error || ('http_' + res.status), message: j.message || '' };
+        }
+        RANK.ready = true;
+        RANK.source = 'api';
+        RANK.savedNick = nick;
+        if (j.weekKey) RANK.weekKey = j.weekKey;
+        RANK.me = {
+          rank: j.rank, weeklyNet: j.weeklyNet != null ? j.weeklyNet : net,
+          nickname: j.nickname != null ? j.nickname : nick,
+          displayNickname: j.displayNickname || rankDisplayNick(nick),
+          total: j.total, inTop100: j.inTop100, top10: j.top10
+        };
+        RANK.total = Number(j.total) || RANK.total;
+        rankRenderAll();
+        rankFetch(true);
+        return { ok: true, j: j };
+      })
+      .catch(function () { RANK.lastSig = ''; return { ok: false, error: 'network', message: '' }; });
+  }
+
+  function rankScheduleSync() {
+    if (!RANK.inited || !RANK.available || !RANK.ready) return;
+    if (!rankNick() && !kWeekActive()) return;
+    clearTimeout(rankSyncTimer);
+    rankSyncTimer = setTimeout(function () { rankPost(false); }, 600);
+  }
+  function rankWalletChanged() {
+    if (!RANK.inited) return;
+    if (!RANK.available || RANK.source === 'preview') {
+      rankBuildPreview();
+      rankRenderAll();
+      return;
+    }
+    rankRenderAll();
+    rankScheduleSync();
+  }
+  function rankOnShow() {
+    if (!RANK.inited) return;
+    rankSetSub(RANK.sub);
+    if (RANK.available) {
+      if (!RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
+      else rankRenderAll();
+    } else {
+      rankBuildPreview();
+      rankRenderAll();
+    }
+  }
+  function rankTick() {
+    rankRenderReset();
+    var wk = rankCurWeekKey();
+    if (RANK.inited && wk && wk !== RANK.weekKey) {
+      RANK.weekKey = wk;
+      RANK.prevWeekKey = rankAddDays(wk, -7);
+      RANK.weekEnd = rankAddDays(wk, 7);
+      RANK.lastSig = '';
+      RANK.platMode = '';
+      if (RANK.available) rankFetch(true); else { rankBuildPreview(); rankRenderAll(); }
+    }
+  }
+  function rankInit() {
+    RANK.inited = true;
+    RANK.available = rankApiOn();
+    RANK.weekKey = rankCurWeekKey();
+    RANK.prevWeekKey = rankAddDays(RANK.weekKey, -7);
+    RANK.weekEnd = rankAddDays(RANK.weekKey, 7);
+    RANK.savedNick = rankNick();
+    if (!RANK.available) { rankBuildPreview(); rankRenderAll(); return; }
+    rankFetch(true);
+  }
+
+  // ---- イベント（サブタブ・名前登録・ゲート・プラチナシェア）
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var sub = t.closest('.rk-subtab[data-rk-view]');
+    if (sub) { rankSetSub(sub.getAttribute('data-rk-view')); return; }
+    var wk = t.closest('.rk-seg-btn[data-rk-week]');
+    if (wk) { RANK.view = wk.getAttribute('data-rk-week') === 'prev' ? 'prev' : 'cur'; rankRenderAll(); return; }
+    var ne = t.closest('#vip-nick-edit');
+    if (ne) {
+      var vnf = document.getElementById('vip-nick-form');
+      if (vnf) {
+        var willOpen = vnf.hasAttribute('hidden');
+        if (willOpen) vnf.removeAttribute('hidden'); else vnf.setAttribute('hidden', '');
+        ne.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) { var vni = document.getElementById('vip-nick-input'); if (vni) { vni.value = rankNick(); try { vni.focus(); } catch (er) {} } }
+        rankSetMsg('vip-nick-msg', '', '');
+      }
+      return;
+    }
+    var pm = t.closest('.vp-mode-btn[data-plat-mode]');
+    if (pm) {
+      var m = pm.getAttribute('data-plat-mode');
+      if (m === 'live' || m === 'final') { RANK.platMode = m; rankApplyPlatinum(); if (platCard.open) platShareRender(); }
+      return;
+    }
+    if (t.closest('#vip-plat-share,#my-plat-share')) { platShareOpen(); return; }
+    if (t.closest('#plat-share-close,#plat-share-mask')) { platShareClose(); return; }
+    if (t.closest('#plat-share-native')) { platNativeShare(); return; }
+    if (t.closest('#plat-save-img')) {
+      if (platDownload()) platShareStatus('カード画像（PNG）を保存しました。', '');
+      else platShareStatus('画像を保存できませんでした。もう一度お試しください。', 'err');
+      return;
+    }
+    if (t.closest('#plat-open-x')) { platOpenXText(); return; }
+    if (t.closest('#nick-gate-close,#nick-gate-cancel,#nick-gate-mask')) { nickGateClose(); return; }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.id) return;
+    if (f.id === 'rank-nick-form') {
+      e.preventDefault();
+      var i1 = document.getElementById('rank-nick-input');
+      rankSaveNickname(i1 ? i1.value : '', 'rank-nick-msg');
+    } else if (f.id === 'vip-nick-form') {
+      e.preventDefault();
+      var i2 = document.getElementById('vip-nick-input');
+      rankSaveNickname(i2 ? i2.value : '', 'vip-nick-msg');
+    } else if (f.id === 'nick-gate-form') {
+      nickGateSubmit(e);
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'rank-nick-input') rankSetMsg('rank-nick-msg', '', '');
+    else if (t.id === 'vip-nick-input') rankSetMsg('vip-nick-msg', '', '');
+    else if (t.id === 'nick-gate-input') nickGateMsg('', '');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { nickGateClose(); platShareClose(); }
+  });
+  rankInit();
+  setInterval(rankTick, 30000);
 
   // ---------------------------------------------------------------- countdown
   function fmtCd(ms) {
@@ -1692,29 +3253,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       var on = !card.classList.contains('is-compact'); setCompact(on);
       try { localStorage.setItem(K.compact, on ? '1' : '0'); } catch (e) {}
     });
-    // nickname
-    var nick = ''; try { nick = localStorage.getItem(K.nick) || ''; } catch (e) {}
-    var nameEl = $('#vip-holder-name'); if (nameEl) nameEl.textContent = nick || '名無しのVIP';
-    var edit = $('#vip-nick-edit'), form = $('#vip-nick-form'), input = $('#vip-nick-input'), msg = $('#vip-nick-msg');
-    if (edit && form) {
-      edit.addEventListener('click', function () {
-        var open = form.hidden; form.hidden = !open; edit.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open && input) { input.value = nick; input.focus(); }
-      });
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var val = (input.value || '').trim();
-        if (!val || val.length > 12) { if (msg) msg.textContent = '1〜12文字で入力してください'; return; }
-        nick = val; try { localStorage.setItem(K.nick, val); } catch (er) {}
-        if (nameEl) nameEl.textContent = val;
-        form.hidden = true; edit.setAttribute('aria-expanded', 'false'); if (msg) msg.textContent = '';
-        toast('カード名義を「' + val + '」に変更しました');
-      });
-    }
+    // nickname（週間ランキング/ニックネーム登録ゲートと共通：rankモジュールで処理）
     var goBets = $('#vip-go-bets');
-    if (goBets) goBets.addEventListener('click', function () { switchTab('bets'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    if (goBets) goBets.addEventListener('click', function () { rankSetSub('my'); switchTab('bets'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     var miniBets = $('#vip-mini-bets');
-    if (miniBets) miniBets.addEventListener('click', function () { switchTab('bets'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    if (miniBets) miniBets.addEventListener('click', function () { rankSetSub('my'); switchTab('bets'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   })();
 
   // ---------------------------------------------------------------- guide modal

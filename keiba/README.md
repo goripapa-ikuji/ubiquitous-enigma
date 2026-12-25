@@ -47,7 +47,7 @@ cron 例（15分おき）:
 */15 * * * * cd /path/to/keiba && python3 scripts/fetch_results.py >> /tmp/keiba_results.log 2>&1 && git add data/results.json && git commit -m "Keiba: update race results" && git push
 ```
 
-Cloudflare Workers 移植時は `scripts/fetch_results.py` の `parse_result()` / `race_ids_for_date()` をそのまま JS に移植し、KV に `results.json` を保存する構成にできます。
+公開URL: https://keiba-pegasus.pages.dev/ （Cloudflare Pages プロジェクト `keiba-pegasus`・Build output directory `keiba`）。`keiba/_worker.js`（Advanced mode）が `/api/ranking`（週間PGcoinランキング GET/POST）と静的アセット配信を担当し、競艇ペガサスと同じ `RANKING_KV` を **`keiba:` プレフィックス**で独立利用します（Pages の Functions → KV namespace bindings に `RANKING_KV` = `9992158a6ead451abe96c420d1f90c47` をバインド）。
 
 ## フロントエンド仕様
 
@@ -58,7 +58,8 @@ Cloudflare Workers 移植時は `scripts/fetch_results.py` の `parse_result()` 
 - 厳選予想: 馬連5点／3連複10点／3連単16点／単勝・複勝の4タブ切替、買い目の説明（軸・流し・フォーメーション）、なぜこの買い目？（3行解説）、印一覧、「無料予想でチャレンジ！」1タップバー
 - 遊び方・用語: 遊び方4ステップ、券種解説、競馬用語ミニ辞典24語（軸・流しを追加）
 - VIP PEGASUS CARD: 特長3行（完全無料バーチャルベット（仮想馬券）実装／初期100万ペガコインでノーリスク体験／残高不足でも1日1回復活ボーナス配布）、残高1,000,000 PGcoin、カード縮小トグル（縮小時は「戦績・投票照会」ショートカット）、カード名義変更、戦績・投票照会ボタン（投票履歴・自動精算・残高1,000未満で1日1回復活ボーナス+100,000）
-- localStorage キー（競艇ペガサスと独立）: `keiba_pegasus_v1_balance` / `keiba_pegasus_v1_bets` / `keiba_pegasus_v1_nick` / `keiba_pegasus_v1_bonus_date` / `keiba_pegasus_vip_compact_v1`
+- localStorage キー（競艇ペガサスと独立）: `keiba_pegasus_v1_balance` / `keiba_pegasus_v1_bets` / `keiba_pegasus_v1_nick` / `keiba_pegasus_v1_bonus_date` / `keiba_pegasus_v1_bonus_log` / `keiba_pegasus_vip_compact_v1` / `keiba_pegasus_rank_cid_v1`
+- 週間ランキング＆プラチナVIPカード: 戦績・照会タブ内のサブタブ（マイ戦績／投票照会／週間ランキング）。初回バーチャルベット時にカード名義（ニックネーム）登録モーダル。TOP10入りで白銀プラチナVIPカード昇格＋名前・順位入りCanvas PNGシェア（#競馬 #競馬予想 #競馬ペガサス）。
 - アイコンは全て自作SVG（絵文字なし）、レスポンシブ（360/390/1280px 横はみ出し0）
 - テーマ: パールホワイト `#f7f4ec`／アイボリー `#fdfbf6`／カード面 `#ffffff` × シャンパンゴールド `#c59b27`・`#b08618`・`#e6d5a8`、文字は濃いチャコール `#18181b`。VIPカードは白大理石＋シャンパンゴールドのヘアライン、ペガサス紋章・faviconは競艇ペガサスと共通のゴールド紋章
 

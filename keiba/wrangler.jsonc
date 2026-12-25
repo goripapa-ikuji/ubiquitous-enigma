@@ -1,0 +1,14 @@
+// 競馬ペガサス — Cloudflare Pages（Advanced mode）設定メモ
+// keiba-pegasus プロジェクトでは Build output directory: keiba として、
+// このフォルダの _worker.js が /api/ranking（GET/POST）と静的アセット配信を担当します。
+// RANKING_KV は競艇ペガサスと同じ KV ネームスペースを、KVキー keiba: プレフィックスで独立利用します。
+{
+  "name": "keiba-pegasus",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "RANKING_KV",
+      "id": "9992158a6ead451abe96c420d1f90c47"
+    }
+  ]
+}
