@@ -2037,7 +2037,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .airbet.vr-flash{animation:vrFlash 1.1s ease-in-out 2}
 
 /* ================= 2026-12-26 追加: 日付切替・開催日バッジ・ポセイドン式ランキング・VIPルーム締切ロック ================= */
-.dayswitch{display:flex;align-items:center;gap:5px;margin:8px 0 4px}
+.dayswitch{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h,55px));z-index:55;display:flex;align-items:center;gap:5px;margin:2px -4px 6px;padding:6px 4px;background:linear-gradient(180deg,rgba(9,11,16,.97),rgba(11,13,20,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,175,55,.28);box-shadow:0 6px 14px rgba(0,0,0,.28)}
 .ds-k{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
 .ds-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:4px 6px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(26,29,42,.9),rgba(12,14,21,.95));color:var(--ink-2);text-decoration:none;line-height:1.2;white-space:nowrap}
 .ds-pill .ds-date{font-family:var(--num);font-size:14.5px;font-weight:700;letter-spacing:.01em}
@@ -6904,9 +6904,11 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
       var nm = esc(rankNickLabel(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
       var net = Number(e.weeklyNet) || 0;
       var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
+      // 並び: 順位メダル → [VIPバッジ] → ニックネーム →（自分の行だけ右側に）あなた → 獲得PGcoin
       return '<li class="' + cls + '" data-rank="' + r + '">' + badge +
-        '<span class="rk-name"><b>' + nm + '</b>' + (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
-        (r <= 10 ? '<span class="rk-vip-tag">' + ic('crown') + 'VIP</span>' : '') + '</span>' +
+        (r <= 10 ? '<span class="rk-vip-tag">' + ic('crown') + 'VIP</span>' : '') +
+        '<span class="rk-name"><b>' + nm + '</b></span>' +
+        (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
         '<span class="rk-net' + netCls + '">' + pgSigned(net) + '<small>PGcoin</small></span></li>';
     }).join('');
   }
@@ -8999,7 +9001,83 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
     }
   });
 
+  // ---------------------------------------------------------------- 開催日切替（前日 確定結果 ｜ 本日開催）
+  //  別ページ（index.html ⇄ {date}.html）へ移るが、タップした時のタブ・スクロール位置・選択中のレースを
+  //  sessionStorage で引き継ぎ、遷移先でそのまま復元する（いちいち一番上へ戻らない）。
+  var DS_KEY = 'pg_dayswitch_v1';
+  function daySwitchState() {
+    var st = { v: 1, tab: currentMain || 'all', y: Math.round(window.pageYOffset || document.documentElement.scrollTop || 0) };
+    if (st.tab === 'all') { st.jcd = views.all.jcd || ''; st.rno = views.all.rno || 0; }
+    if (st.tab === 'free') { st.jcd = views.free.jcd || ''; }
+    if (st.tab === 'vip') { st.room = VR.cur || ''; }
+    if (st.tab === 'pick') { st.sort = RR.sort; st.filter = RR.filter; }
+    return st;
+  }
+  function daySwitchGo(href, date) {
+    try {
+      var st = daySwitchState();
+      st.date = String(date || '');
+      st.href = String(href || '');
+      sessionStorage.setItem(DS_KEY, JSON.stringify(st));
+    } catch (e) { /* ignore */ }
+    if (href) location.href = href;
+  }
+  function daySwitchRestore() {
+    var st = null;
+    try {
+      var raw = sessionStorage.getItem(DS_KEY);
+      if (!raw) return false;
+      sessionStorage.removeItem(DS_KEY);
+      st = JSON.parse(raw);
+    } catch (e) { return false; }
+    if (!st || st.v !== 1 || String(st.date) !== String(DAY.date)) return false;
+    var tab = st.tab || 'all';
+    if (tab === 'all') {
+      setMain('all'); currentMain = 'all';
+      var okVenue = st.jcd && document.querySelector('.vtile.is-held[data-jcd="' + st.jcd + '"]');
+      if (okVenue) {
+        if (st.rno >= 1 && st.rno <= 12) selectRace(views.all, st.jcd, st.rno, { scroll: false, hash: false });
+        else selectVenueNearest(views.all, st.jcd, { scroll: false, hash: false });
+      } else {
+        selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+      }
+    } else if (tab === 'free') {
+      setMain('free'); currentMain = 'free'; freeSubSet('free');
+      var okf = st.jcd && document.querySelector('#panel-free .rpill[data-jcd="' + st.jcd + '"]');
+      selectRace(views.free, okf ? st.jcd : firstFreeJcd(), 12, { tab: 'buy', scroll: false, hash: false });
+    } else if (tab === 'vip') {
+      setMain('vip'); currentMain = 'vip';
+      vrInit();
+      if (st.room && vrRoomByKey(st.room)) VR.cur = st.room;
+      vrOnShow();
+    } else if (tab === 'water') { setMain('water'); currentMain = 'water'; }
+    else if (tab === 'rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); }
+    else if (tab === 'pick') {
+      setMain('pick'); currentMain = 'pick';
+      if (st.sort) RR.sort = st.sort === 'time' ? 'time' : 'score';
+      if (st.filter) RR.filter = st.filter;
+      rrApply();
+    }
+    // スクロール位置の復元（レースデータの非同期読み込みで高さが変わるので、少しの間くり返し合わせる）
+    var y = Math.max(0, Math.round(Number(st.y) || 0));
+    var doScroll = function () { try { window.scrollTo(0, y); } catch (e) { /* ignore */ } };
+    requestAnimationFrame(doScroll);
+    var tries = 0;
+    var timer = setInterval(function () {
+      doScroll();
+      if (++tries >= 16) clearInterval(timer);
+    }, 80);
+    return true;
+  }
+
   document.addEventListener('click', function (e) {
+    // ---- 開催日切替ピル（前日 確定結果｜本日開催）: スクロール位置・タブを保ったまま切り替え
+    var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href]') : null;
+    if (dsPill) {
+      e.preventDefault();
+      daySwitchGo(dsPill.getAttribute('href'), dsPill.getAttribute('data-date'));
+      return;
+    }
     // ---- VIPルーム（おすすめ6レース・みんなの予想投稿）
     var vrGoRoom = e.target.closest ? e.target.closest('[data-goto-vip-room]') : null;
     if (vrGoRoom) {
@@ -9396,6 +9474,18 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
     // 初期表示も12R固定にせず、現在のJST直後に締め切るレースで開く
     selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
   }
+  // 開催日切替（前日⇄本日）で来た場合は、タブとスクロール位置を引き継いで復元
+  daySwitchRestore();
+  // 日付切替ピルはタブバーの下に追従（sticky）させるため、タブバーの高さをCSS変数へ
+  (function () {
+    function syncMtabH() {
+      var b = document.querySelector('.mtab-bar');
+      if (b && b.offsetHeight) document.documentElement.style.setProperty('--mtabbar-h', b.offsetHeight + 'px');
+    }
+    syncMtabH();
+    window.addEventListener('resize', syncMtabH);
+    setTimeout(syncMtabH, 300);
+  })();
   window.addEventListener('hashchange', applyHash);
 
   // 24場グリッドの時刻表示を現在のJST時刻に合わせる（30秒ごと＋タブ復帰時）
