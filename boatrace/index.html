@@ -641,6 +641,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .g6-name{background:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.022) 55%,rgba(0,0,0,.14) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.45)}
 .g6-kv{background:linear-gradient(180deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,.02) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.45)}
 
+/* ---------- 6艇比較 1〜3位ランキング色付け（金・銀・青）＋凡例 ---------- */
+.g6-leg{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:7px 1px 4px;line-height:1.3}
+.g6-leg em{font-style:normal;font-size:10px;color:var(--muted);letter-spacing:.01em}
+.g6-lg{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 5px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.55;white-space:nowrap;letter-spacing:.02em}
+.g6-lg i{font-style:normal;font-size:10px;line-height:1}
+.g6-lg.r1{color:#1C1300;background:linear-gradient(180deg,#FFF0B8 0%,#F2CE5C 45%,#C99A1E 100%);box-shadow:0 1px 6px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.g6-lg.r2{color:#111A27;background:linear-gradient(180deg,#F6F8FC 0%,#C9D3E1 45%,#8E9CB2 100%);box-shadow:0 1px 6px rgba(180,195,215,.25),inset 0 1px 0 rgba(255,255,255,.75)}
+.g6-lg.r3{color:#04121E;background:linear-gradient(180deg,#9BD9F5 0%,#57AEE4 45%,#2E7FBF 100%);box-shadow:0 1px 6px rgba(60,150,215,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.g6-kv.r1,.g6-kv.r2,.g6-kv.r3{position:relative}
+.g6-kv.r1{background:linear-gradient(180deg,#FFF1BC 0%,#F6D66C 40%,#CFA022 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px rgba(255,236,165,.7),0 0 12px rgba(245,205,80,.4),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r1 small{color:#5A4105}
+.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#1C1300;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.g6-kv.r2{background:linear-gradient(180deg,#F7F9FD 0%,#CCD6E3 42%,#93A1B6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(228,236,247,.6),0 0 10px rgba(190,205,225,.28),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r2 small{color:#3B4759}
+.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#0E1520;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.g6-kv.r3{background:linear-gradient(180deg,#9BD9F5 0%,#57AEE4 42%,#2E7FBF 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(140,210,248,.6),0 0 10px rgba(60,150,215,.28),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r3 small{color:#0A2C47}
+.g6-kv.r3 b,.g6-kv.r3 b.hi{color:#04121E;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+/* 勝率・ST / モーター比較ヒートマップの1〜3位アクセント（同じ金・銀・青の枠） */
+.hm-cell.rk1{border-color:#F5D77F;box-shadow:inset 0 0 0 1.5px rgba(245,215,127,.92),0 0 10px rgba(245,215,127,.3)}
+.hm-cell.rk1 .hm-v{color:#FFF3C4}
+.hm-cell.rk2{border-color:#CBD5E4;box-shadow:inset 0 0 0 1.5px rgba(203,213,228,.9),0 0 8px rgba(203,213,228,.22)}
+.hm-cell.rk2 .hm-v{color:#ECF2FA}
+.hm-cell.rk3{border-color:#57AEE4;box-shadow:inset 0 0 0 1.5px rgba(87,174,228,.9),0 0 8px rgba(87,174,228,.22)}
+.hm-cell.rk3 .hm-v{color:#C6E8FB}
+.rk-t{font-weight:700}
+.rk-t.r1{color:#F5D77F}
+.rk-t.r2{color:#DCE4EE}
+.rk-t.r3{color:#7CC9F2}
+
 
 /* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
 .rc-result{display:flex;align-items:center;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:11px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
@@ -2350,11 +2380,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       return invert ? 1 - t : t;
     });
   }
-  function heatCell(label, valueStr, t) {
-    if (t === null) return '<div class="hm-cell is-na"><span class="hm-k">' + label + '</span><span class="hm-v">—</span></div>';
+  // ---------------------------------------------------------------- 6艇順位（1〜3位ハイライト）
+  // 値の配列から順位を返す（dir=-1 は小さい方が上位）。欠損(null/''/NaN)は null。
+  // 同率は同順位（競技順位: 例 0.16,0.16,0.15 → 3位,3位,1位）。画面の表示値と同じ丸め（toFixed）で比較し、見えている数字と順位が食い違わないようにする。
+  // 平均ST は 0 以下を「データなし」として順位から除外する。
+  function rankList(vals, dir, dec) {
+    var dg = dec == null ? 3 : dec;
+    var r = vals.map(function (v) {
+      var n = num(v);
+      if (n === null) return null;
+      if (dir < 0 && n <= 0) return null;
+      return Number(n.toFixed(dg));
+    });
+    return r.map(function (v) {
+      if (v === null) return null;
+      var better = 0;
+      for (var i = 0; i < r.length; i++) {
+        if (r[i] === null) continue;
+        if (dir < 0 ? r[i] < v : r[i] > v) better++;
+      }
+      return 1 + better;
+    });
+  }
+  function rankCls(rk) { return rk && rk <= 3 ? ' r' + rk : ''; }
+
+  function heatCell(label, valueStr, t, rk) {
+    var rc = rk && rk <= 3 ? ' rk' + rk : '';
+    if (t === null) return '<div class="hm-cell is-na' + rc + '"><span class="hm-k">' + label + '</span><span class="hm-v">—</span></div>';
     var h = Math.max(0, Math.min(5, Math.round(t * 5)));
     var w = Math.max(10, Math.min(100, 12 + t * 88));
-    return '<div class="hm-cell h' + h + '"><span class="hm-k">' + label + '</span><span class="hm-v">' + esc(valueStr) + '</span><span class="hm-bar"><i style="width:' + w.toFixed(0) + '%"></i></span></div>';
+    return '<div class="hm-cell h' + h + rc + '"><span class="hm-k">' + label + '</span><span class="hm-v">' + esc(valueStr) + '</span><span class="hm-bar"><i style="width:' + w.toFixed(0) + '%"></i></span></div>';
   }
 
   // ---------------------------------------------------------------- 出走表 (6-col grid)
@@ -2370,22 +2425,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       return '<div class="g6-is"><em class="g6-g' + gcls + '">' + esc(e.gr) + '</em>' + esc(e.to) + '</div>';
     }).join('') + '</div>');
     out.push('<div class="g6-row">' + nos.map(function (n) { return '<div class="g6-name"><span>' + esc(by[n].nm) + '</span></div>'; }).join('') + '</div>');
-    function row(label, fn, cls) {
-      return '<div class="g6-row">' + nos.map(function (n) {
+    // rank: { get: 数値取り出し, dir: 1=大きい方が上位 / -1=小さい方が上位, dec: 表示桁 } を渡すと6艇の順位（1〜3位）を色分け
+    function row(label, fn, cls, rank) {
+      var rks = rank ? rankList(nos.map(function (n) { return rank.get(by[n]); }), rank.dir, rank.dec) : null;
+      return '<div class="g6-row">' + nos.map(function (n, i) {
         var s = fn(by[n]);
-        return '<div class="g6-kv"><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + (s === null || s === undefined || s === '' ? '—' : esc(s)) + '</b></div>';
+        var rc = rks ? rankCls(rks[i]) : '';
+        return '<div class="g6-kv' + rc + '"><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + (s === null || s === undefined || s === '' ? '—' : esc(s)) + '</b></div>';
       }).join('') + '</div>';
     }
-    out.push(row('全国勝率', function (e) { return fmt(e.nr, 2); }, 'hi'));
-    out.push(row('2連対率', function (e) { return fmt(e.n2, 1, '%'); }));
-    out.push(row('3連対率', function (e) { return fmt(e.n3, 1, '%'); }));
-    out.push(row('当地勝率', function (e) { return fmt(e.lr, 2); }, 'hi'));
-    out.push(row('平均ST', function (e) { return fmt(e.st, 2); }));
-    out.push(row('期別勝率', function (e) { return e.se ? fmt(e.se[0], 2) : '—'; }, 'hi'));
+    out.push(row('全国勝率', function (e) { return fmt(e.nr, 2); }, 'hi', { get: function (e) { return e.nr; }, dir: 1, dec: 2 }));
+    out.push(row('2連対率', function (e) { return fmt(e.n2, 1, '%'); }, null, { get: function (e) { return e.n2; }, dir: 1, dec: 1 }));
+    out.push(row('3連対率', function (e) { return fmt(e.n3, 1, '%'); }, null, { get: function (e) { return e.n3; }, dir: 1, dec: 1 }));
+    out.push(row('当地勝率', function (e) { return fmt(e.lr, 2); }, 'hi', { get: function (e) { return e.lr; }, dir: 1, dec: 2 }));
+    out.push(row('平均ST', function (e) { return fmt(e.st, 2); }, null, { get: function (e) { return e.st; }, dir: -1, dec: 2 }));
+    out.push(row('期別勝率', function (e) { return e.se ? fmt(e.se[0], 2) : '—'; }, 'hi', { get: function (e) { return e.se ? e.se[0] : null; }, dir: 1, dec: 2 }));
     out.push(row('モーター', function (e) { return e.m || '—'; }));
-    out.push(row('モーター2連', function (e) { return fmt(e.m2, 1, '%'); }, 'hi'));
+    out.push(row('モーター2連', function (e) { return fmt(e.m2, 1, '%'); }, 'hi', { get: function (e) { return e.m2; }, dir: 1, dec: 1 }));
     out.push(row('ボート', function (e) { return e.b || '—'; }));
-    out.push(row('ボート2連', function (e) { return fmt(e.b2, 1, '%'); }));
+    out.push(row('ボート2連', function (e) { return fmt(e.b2, 1, '%'); }, null, { get: function (e) { return e.b2; }, dir: 1, dec: 1 }));
     out.push(row('支部', function (e) { return String(e.br || '').split('/')[0] || '—'; }));
     out.push(row('F・L', function (e) { return ((e.f || '') + ' ' + (e.l || '')).trim() || '—'; }));
     out.push(row('進入', function (e) { return e.c + 'C'; }, 'lo'));
@@ -2398,6 +2456,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   function paneGrid(d, race, E) {
     return '<div class="spane-head"><h4>1〜6号艇 出走表（全データ）</h4><span class="mx-tag">OFFICIAL RACELIST</span></div>' +
       '<p class="mx-note">BOAT RACE公式 出走表（' + esc(d.fetched) + '取得）。艇番の背景は公式ボートカラーです。期別勝率は2025/11/01〜2026/04/30の期別成績、進入はこの場の枠番別コース取得率（最近3ヶ月）の最頻コースです。</p>' +
+      '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i aria-hidden="true">🥇</i>1位</span><span class="g6-lg r2"><i aria-hidden="true">🥈</i>2位</span><span class="g6-lg r3"><i aria-hidden="true">🥉</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位）</em></div>' +
       buildBg6(E) +
       '<p class="mx-note" style="margin-top:6px">※「—」は公式データなし。今節成績は「🗓️ 今節成績」タブで確認できます。</p>';
   }
@@ -2409,8 +2468,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var se = E.map(function (e) { return e.se ? num(e.se[0]) : null; });
     var st = E.map(function (e) { return num(e.st); });
     var tNat = heatNorm(nat), tLoc = heatNorm(loc), tSe = heatNorm(se), tSt = heatNorm(st, true);
+    var rkNat = rankList(nat, 1, 2), rkLoc = rankList(loc, 1, 2), rkSe = rankList(se, 1, 2), rkSt = rankList(st, -1, 2);
     var rows = E.map(function (e, i) {
-      var cells = heatCell('全国勝率', fmt(e.nr, 2), tNat[i]) + heatCell('当地勝率', fmt(e.lr, 2), tLoc[i]) + heatCell('期別勝率', e.se ? fmt(e.se[0], 2) : '—', tSe[i]) + heatCell('平均ST', fmt(e.st, 2), tSt[i]);
+      var cells = heatCell('全国勝率', fmt(e.nr, 2), tNat[i], rkNat[i]) + heatCell('当地勝率', fmt(e.lr, 2), tLoc[i], rkLoc[i]) + heatCell('期別勝率', e.se ? fmt(e.se[0], 2) : '—', tSe[i], rkSe[i]) + heatCell('平均ST', fmt(e.st, 2), tSt[i], rkSt[i]);
       var ss = seriesSummary(e), sst = seriesSt(e);
       var subs = [];
       if (e.se) subs.push('<span>期別2連 <b>' + fmt(e.se[1], 1, '%') + '</b></span>');
@@ -2430,7 +2490,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         '<div class="hm-cells">' + cells + '</div><div class="hm-sub">' + subs.join('') + '</div></div>';
     });
     return '<div class="spane-head"><h4>勝率・ST 視覚比較</h4><span class="mx-tag">RATES &amp; ST</span></div>' +
-      '<p class="mx-note">全国勝率・当地勝率・期別勝率・平均ST（小さいほど鋭い＝上位）を6艇で相対比較。ゴールドが濃いほど上位評価です。</p>' +
+      '<p class="mx-note">全国勝率・当地勝率・期別勝率・平均ST（小さいほど鋭い＝上位）を6艇で相対比較。ゴールドが濃いほど上位評価で、枠の色が <b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">青=3位</b>（同率は同順位）。</p>' +
       '<div class="hm-list">' + rows.join('') + '</div>';
   }
 
@@ -2441,13 +2501,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     var b2 = E.map(function (e) { return num(e.b2); });
     var b3 = E.map(function (e) { return num(e.b3); });
     var tM2 = heatNorm(m2), tM3 = heatNorm(m3), tB2 = heatNorm(b2), tB3 = heatNorm(b3);
+    var rkM2 = rankList(m2, 1, 1), rkM3 = rankList(m3, 1, 1), rkB2 = rankList(b2, 1, 1), rkB3 = rankList(b3, 1, 1);
     var idx = E.map(function (e, i) { return i; }).sort(function (a, b) {
       var x = m2[a] === null ? -1 : m2[a], y = m2[b] === null ? -1 : m2[b];
       return y - x;
     });
     var rows = idx.map(function (i, k) {
       var e = E[i];
-      var cells = heatCell('モーター2連', fmt(e.m2, 1, '%'), tM2[i]) + heatCell('モーター3連', fmt(e.m3, 1, '%'), tM3[i]) + heatCell('ボート2連', fmt(e.b2, 1, '%'), tB2[i]) + heatCell('ボート3連', fmt(e.b3, 1, '%'), tB3[i]);
+      var cells = heatCell('モーター2連', fmt(e.m2, 1, '%'), tM2[i], rkM2[i]) + heatCell('モーター3連', fmt(e.m3, 1, '%'), tM3[i], rkM3[i]) + heatCell('ボート2連', fmt(e.b2, 1, '%'), tB2[i], rkB2[i]) + heatCell('ボート3連', fmt(e.b3, 1, '%'), tB3[i], rkB3[i]);
       var subs = '<span>モーターNo <b>' + esc(e.m) + '</b></span><span>ボートNo <b>' + esc(e.b) + '</b></span>';
       if (e.se && e.se[3] != null) subs += '<span>期別ST <b>' + fmt(e.se[3], 2) + '</b></span>';
       var meta = 'M' + esc(e.m) + '（2連 ' + (k + 1) + '位） ・ B' + esc(e.b);
@@ -2456,7 +2517,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         '<div class="hm-cells">' + cells + '</div><div class="hm-sub">' + subs + '</div></div>';
     });
     return '<div class="spane-head"><h4>モーター・ボート比較</h4><span class="mx-tag">MOTOR POWER</span></div>' +
-      '<p class="mx-note">モーター2連率の高い順に並べ替え（1位は金枠）。数値は公式出走表のモーター2連・3連対率、ボート2連・3連対率です。</p>' +
+      '<p class="mx-note">モーター2連率の高い順に並べ替え（1位は金枠）。数値は公式出走表のモーター2連・3連対率、ボート2連・3連対率です。<b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">青=3位</b>（各項目内の6艇比較）。</p>' +
       '<div class="hm-list">' + rows.join('') + '</div>';
   }
 
