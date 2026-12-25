@@ -819,14 +819,32 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 .topbar-bal,.vip-mini-rank,.vip-chip{position:relative;z-index:3;touch-action:manipulation}
 </style>
 <style id="kp-post-css">
-/* ---------- font-boost follow-up: はみ出し調整 ---------- */
+/* ---------- font-boost follow-up: はみ出し調整＋横スクロールタブバー ---------- */
 .vip-kicker{letter-spacing:.05em}
 .vp-cert{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}
+/* メインタブバー: 横スクロール（スクロールバー非表示・右端に次タブが覗く） */
+.mtab-in{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:6px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:6px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}
+.mtab-in::-webkit-scrollbar{display:none}
+.mtab{flex:0 0 auto;min-width:max-content;height:42px;padding:0 14px;gap:5px;font-size:14px;letter-spacing:0;scroll-snap-align:start}
+.mtab .ic{width:1.08em;height:1.08em}
+.mtab span{font-size:.86em}
+@media (min-width:760px){.mtab{height:44px;font-size:15px;padding:0 20px}.mtab-in{gap:8px;padding:6px 16px}}
+/* レース内サブタブ（出走表／バーチャルベット／厳選予想・券種タブ・無料予想の券種タブ）も横スクロール */
+.rc-tabs,.btabs,.fc-ftabs{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
+.rc-tabs::-webkit-scrollbar,.btabs::-webkit-scrollbar,.fc-ftabs::-webkit-scrollbar{display:none}
+.rc-tabs .sbtn,.btabs .btab,.fc-ftabs .fc-ftab{flex:0 0 auto;min-width:max-content;padding:0 12px;white-space:nowrap;scroll-snap-align:start}
+/* 戦績・順位のサブピルも横スクロール可能に */
+.rk-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rk-subtabs::-webkit-scrollbar{display:none}
+.rk-subtab{flex:0 0 auto;min-width:max-content;padding:0 12px}
 @media (max-width:639.98px){
   .vip-kicker{font-size:11px}
   .vipcard.is-platinum .vip-kicker{white-space:normal;line-height:1.2;letter-spacing:.02em}
-  .mtab{font-size:11px;letter-spacing:-.03em;gap:2px;padding:0 1px}
-  .mtab .ic{width:.96em;height:.96em}
+  .topbar-in{gap:5px}
+  .topbar .brand-name{font-size:20px}
+  .topbar-bal{padding:0 8px;gap:2px}
+  .topbar-bal .tb-k,.topbar-bal small{font-size:10px}
+  .topbar-bal b{font-size:13px}
 }
 @media (max-width:389.98px){
   .hero-brand{letter-spacing:.08em}
@@ -834,7 +852,6 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 }
 @media (max-width:374.98px){
   .vip-kicker{font-size:10.5px;letter-spacing:0}
-  .mtab{font-size:10px;letter-spacing:-.06em;gap:1px;padding:0}
   .rk-me-nick{font-size:12px}
   .rk-me-net{font-size:16px}
   .rk-name{gap:2px;font-size:12.5px}
@@ -1414,6 +1431,13 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
       b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     $$('.m-panel[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    // 横スクロールタブバー: 選択中のタブが中央に見えるように横だけスクロール
+    var actTab = $('.mtab.is-active');
+    var tabCont = actTab && actTab.closest ? actTab.closest('.mtab-in') : null;
+    if (tabCont && tabCont.scrollWidth > tabCont.clientWidth) {
+      var tabLeft = actTab.offsetLeft - (tabCont.clientWidth - actTab.offsetWidth) / 2;
+      try { tabCont.scrollTo({ left: Math.max(0, tabLeft), behavior: 'smooth' }); } catch (e) { tabCont.scrollLeft = Math.max(0, tabLeft); }
+    }
     if (name === 'bets') { renderBets(); rankOnShow(); }
     if (name === 'free') renderFree();
   }

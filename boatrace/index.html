@@ -531,7 +531,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 
 /* ---------- 4-tab main bar (sticky, 1 row on mobile) ---------- */
-.mtab-in{grid-template-columns:1fr 1.14fr .92fr .82fr;gap:3px;padding:5px 0}
+.mtab-in{grid-template-columns:1.06fr 1.24fr .9fr;gap:3px;padding:5px 0}
 .mtab{height:36px;gap:2px;font-size:12.5px;letter-spacing:-.01em;padding:0 1px}
 .mtab-ic{font-style:normal;font-size:1.02em;line-height:1;flex-shrink:0}
 .mtab span{font-family:var(--num);font-size:.84em;font-weight:400;opacity:.85;letter-spacing:0}
@@ -2309,28 +2309,27 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   .vt-crown{right:6px;bottom:5px;font-size:13px}
 }
 
-/* ---------- 4-tab bar（全場データ｜無料予想 10R｜水面データ｜有料note）※戦績・順位はVIPカード側のボタンから開く ---------- */
-.mtab-in{grid-template-columns:1.04fr 1.22fr .9fr .84fr;gap:3px}
-@media (min-width:760px){.mtab-in{grid-template-columns:1fr 1.2fr .9fr .84fr;gap:8px}}
+/* ---------- 横スクロールのメインタブバー（全場データ｜おすすめ｜無料予想 10R｜水面データ｜戦績・順位） ---------- */
+.mtab-in{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:6px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:6px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}
+.mtab-in::-webkit-scrollbar{display:none}
+.mtab{flex:0 0 auto;min-width:max-content;height:42px;padding:0 14px;gap:5px;font-size:14.5px;letter-spacing:0;scroll-snap-align:start}
+.mtab-ic{font-size:1em}
+.mtab-ic svg{width:1.08em;height:1.08em}
+.mtab span{font-size:.86em;letter-spacing:0}
+@media (min-width:760px){.mtab{height:44px;font-size:15.5px;padding:0 20px}.mtab-in{gap:8px;padding:6px 16px}}
+/* レース内サブタブ（無料予想／仮想舟券／ヒートマップ…）も横スクロールに */
+.sgrid{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
+.sgrid::-webkit-scrollbar{display:none}
+.sgrid .sbtn{flex:0 0 auto;min-width:max-content;padding:0 12px;white-space:nowrap;scroll-snap-align:start}
+/* 週間ランキングのサブピル・切替も横スクロール可能に */
+.rk-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rk-subtabs::-webkit-scrollbar{display:none}
+.rk-subtab{flex:0 0 auto;min-width:max-content;padding:0 12px}
 @media (max-width:639.98px){
-  .mtab{font-size:12.5px;letter-spacing:-.02em;gap:2px;padding:0 1px}
-  .mtab-ic{font-size:.98em}
-  .mtab-ic svg{width:1.1em;height:1.1em}
-  .mtab span{font-size:.8em}
   .rk-me-pos{font-size:24px}
   .rk-name{font-size:14px}
   .rk-net{font-size:14px}
   .vp-title{font-size:11.5px;letter-spacing:.12em}
-}
-@media (max-width:389.98px){
-  .mtab{font-size:12.5px;letter-spacing:-.03em;gap:1.5px}
-  .mtab-ic{font-size:.94em}
-  .mtab-ic svg{width:1em;height:1em}
-  .mtab span{font-size:.86em}
-}
-@media (max-width:359.98px){
-  .mtab{font-size:12px;letter-spacing:-.04em}
-  .mtab-ic svg{width:.95em;height:.95em}
 }
 
 /* ---------- VIPカード見出し: 文節単位の改行（「操る」途中改行の防止） ---------- */
@@ -2526,11 +2525,12 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 </div>
 
 <nav class="mtab-bar" aria-label="メインメニュー">
-  <div class="wrap mtab-in" role="tablist">
+  <div class="wrap mtab-in" role="tablist" aria-label="メインメニュー（横にスクロールできます）">
     <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg></i>全場データ</button>
+    <button type="button" class="mtab" data-maintab="pick" role="tab" aria-selected="false" aria-controls="panel-pick"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></i>おすすめ</button>
     <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg></i>無料予想 <span>10R</span></button>
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg></i>水面データ</button>
-    <button type="button" class="mtab" data-maintab="note" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg></i>有料note</button>
+    <button type="button" class="mtab" data-maintab="rank" role="tab" aria-selected="false" aria-controls="panel-rank"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg></i>戦績・順位</button>
   </div>
 </nav>
 
@@ -2706,13 +2706,69 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     </div>
   </section>
 
+  <!-- ================= TAB: PICK（おすすめ） ================= -->
+  <section class="m-panel" data-panel="pick" id="panel-pick" role="tabpanel" aria-label="おすすめ（今日の狙い目ピックアップ）" hidden>
+<section class="pickpanel" id="pickpanel" aria-label="今日の狙い目ピックアップ">
+  <div class="pk-head">
+    <h3 class="pk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg> 今日の狙い目ピックアップ</h3>
+    <span class="pk-tag">全180Rから自動抽出</span>
+  </div>
+  <div class="pk-cols">
+    <div class="pk-col">
+      <div class="pk-col-h"><span class="pk-h-lv">堅い3選</span><span class="pk-h-s"><button type="button" class="gl gl-q" data-gloss="イン逃げ期待度" aria-label="イン逃げ期待度の用語解説を開く">イン逃げ期待度<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>が高い順</span></div>
+<button type="button" class="pk-item pk-katai" data-pick-jcd="15" data-pick-rno="12" data-level="堅い" data-score="92" aria-label="丸亀 12R 20:40 波乱度堅い イン逃げ期待度92% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">1</span>
+  <span class="pk-main"><b class="pk-ven">丸亀</b><span class="pk-r">12R</span><span class="pk-t">20:40</span></span>
+  <span class="rbg-lv">堅い</span>
+  <span class="pk-val">92<small>%</small></span>
+  <span class="pk-why">1号ST0.15・1C1着率86.7%</span>
+</button>
+<button type="button" class="pk-item pk-katai" data-pick-jcd="24" data-pick-rno="7" data-level="堅い" data-score="81" aria-label="大村 7R 18:18 波乱度堅い イン逃げ期待度81% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">2</span>
+  <span class="pk-main"><b class="pk-ven">大村</b><span class="pk-r">7R</span><span class="pk-t">18:18</span></span>
+  <span class="rbg-lv">堅い</span>
+  <span class="pk-val">81<small>%</small></span>
+  <span class="pk-why">1号ST0.15・1C1着率65.3%</span>
+</button>
+<button type="button" class="pk-item pk-katai" data-pick-jcd="06" data-pick-rno="12" data-level="堅い" data-score="78" aria-label="浜名湖 12R 15:58 波乱度堅い イン逃げ期待度78% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">3</span>
+  <span class="pk-main"><b class="pk-ven">浜名湖</b><span class="pk-r">12R</span><span class="pk-t">15:58</span></span>
+  <span class="rbg-lv">堅い</span>
+  <span class="pk-val">78<small>%</small></span>
+  <span class="pk-why">1号ST0.16・1C1着率75%</span>
+</button>
+    </div>
+    <div class="pk-col">
+      <div class="pk-col-h"><span class="pk-h-lv pk-h-haran">荒れ3選</span><span class="pk-h-s"><button type="button" class="gl gl-q" data-gloss="波乱度" aria-label="波乱度の用語解説を開く">波乱度<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>が高い順</span></div>
+<button type="button" class="pk-item pk-haran" data-pick-jcd="03" data-pick-rno="7" data-level="波乱" data-score="8" aria-label="江戸川 7R 13:35 波乱度波乱 イン逃げ期待度8% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">1</span>
+  <span class="pk-main"><b class="pk-ven">江戸川</b><span class="pk-r">7R</span><span class="pk-t">13:35</span></span>
+  <span class="rbg-lv">波乱</span>
+  <span class="pk-val">8<small>%</small></span>
+  <span class="pk-why">1号勝率2.99・3号A1 6.86</span>
+</button>
+<button type="button" class="pk-item pk-haran" data-pick-jcd="10" data-pick-rno="6" data-level="波乱" data-score="8" aria-label="三国 6R 11:07 波乱度波乱 イン逃げ期待度8% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">2</span>
+  <span class="pk-main"><b class="pk-ven">三国</b><span class="pk-r">6R</span><span class="pk-t">11:07</span></span>
+  <span class="rbg-lv">波乱</span>
+  <span class="pk-val">8<small>%</small></span>
+  <span class="pk-why">1号勝率3.21・2号A1 7.06</span>
+</button>
+<button type="button" class="pk-item pk-haran" data-pick-jcd="08" data-pick-rno="5" data-level="波乱" data-score="9" aria-label="常滑 5R 12:24 波乱度波乱 イン逃げ期待度9% このレースへジャンプ">
+  <span class="pk-rank" aria-hidden="true">3</span>
+  <span class="pk-main"><b class="pk-ven">常滑</b><span class="pk-r">5R</span><span class="pk-t">12:24</span></span>
+  <span class="rbg-lv">波乱</span>
+  <span class="pk-val">9<small>%</small></span>
+  <span class="pk-why">1号勝率2.04・2号A1 6.94</span>
+</button>
+    </div>
+  </div>
+  <p class="pk-foot">※公式出走表の数値（1号艇の<button type="button" class="gl gl-q" data-gloss="1C1着率" aria-label="1C1着率の用語解説を開く">1C1着率<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・全国／当地勝率・<button type="button" class="gl gl-q" data-gloss="モーター2連" aria-label="モーター2連の用語解説を開く">モーター2連<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。</p>
+</section>
+  </section>
+
   <!-- ================= TAB: FREE ================= -->
   <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
-    <div class="fsub" role="tablist" aria-label="無料予想の切替">
-      <button type="button" class="fsub-btn is-active" data-fsub="free" role="tab" aria-selected="true" aria-controls="fsub-free" id="fsub-btn-free"><span class="fsub-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg></span>無料予想 10R</button>
-      <button type="button" class="fsub-btn" data-fsub="pick" role="tab" aria-selected="false" aria-controls="fsub-pick" id="fsub-btn-pick"><span class="fsub-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span>おすすめレース</button>
-    </div>
-    <div class="fsub-pane" id="fsub-free" role="tabpanel" aria-labelledby="fsub-btn-free">
 <section class="stats-box" id="stats-box" role="region" aria-label="無料予想 今日の結果・累計成績・日別の結果一覧">
   <div class="stats-top"><span class="stats-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 17.2 9 11.4l4 3.6 7.4-8"/><path d="M15.4 7h5v5"/></svg> 無料予想 成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>
   <div class="stats-duo">
@@ -2828,72 +2884,6 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
         <button type="button" class="btn btn-gold rretry">再読み込み</button>
       </div>
       <div class="rcard-host"></div>
-    </div>
-
-    <a class="note-banner" href="https://note.com/mansyujijii" target="_blank" rel="noopener noreferrer">
-      <span class="nb-flame" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg></span>
-      <span class="nb-txt"><b>本日の激アツ有料予想はnoteで公開中</b>勝負レース・買い目と資金配分を公開中</span>
-      <span class="nb-arrow" aria-hidden="true">→</span>
-    </a>
-    </div>
-    <div class="fsub-pane" id="fsub-pick" role="tabpanel" aria-labelledby="fsub-btn-pick" hidden>
-<section class="pickpanel" id="pickpanel" aria-label="今日の狙い目ピックアップ">
-  <div class="pk-head">
-    <h3 class="pk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg> 今日の狙い目ピックアップ</h3>
-    <span class="pk-tag">全180Rから自動抽出</span>
-  </div>
-  <div class="pk-cols">
-    <div class="pk-col">
-      <div class="pk-col-h"><span class="pk-h-lv">堅い3選</span><span class="pk-h-s"><button type="button" class="gl gl-q" data-gloss="イン逃げ期待度" aria-label="イン逃げ期待度の用語解説を開く">イン逃げ期待度<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>が高い順</span></div>
-<button type="button" class="pk-item pk-katai" data-pick-jcd="15" data-pick-rno="12" data-level="堅い" data-score="92" aria-label="丸亀 12R 20:40 波乱度堅い イン逃げ期待度92% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">1</span>
-  <span class="pk-main"><b class="pk-ven">丸亀</b><span class="pk-r">12R</span><span class="pk-t">20:40</span></span>
-  <span class="rbg-lv">堅い</span>
-  <span class="pk-val">92<small>%</small></span>
-  <span class="pk-why">1号ST0.15・1C1着率86.7%</span>
-</button>
-<button type="button" class="pk-item pk-katai" data-pick-jcd="24" data-pick-rno="7" data-level="堅い" data-score="81" aria-label="大村 7R 18:18 波乱度堅い イン逃げ期待度81% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">2</span>
-  <span class="pk-main"><b class="pk-ven">大村</b><span class="pk-r">7R</span><span class="pk-t">18:18</span></span>
-  <span class="rbg-lv">堅い</span>
-  <span class="pk-val">81<small>%</small></span>
-  <span class="pk-why">1号ST0.15・1C1着率65.3%</span>
-</button>
-<button type="button" class="pk-item pk-katai" data-pick-jcd="06" data-pick-rno="12" data-level="堅い" data-score="78" aria-label="浜名湖 12R 15:58 波乱度堅い イン逃げ期待度78% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">3</span>
-  <span class="pk-main"><b class="pk-ven">浜名湖</b><span class="pk-r">12R</span><span class="pk-t">15:58</span></span>
-  <span class="rbg-lv">堅い</span>
-  <span class="pk-val">78<small>%</small></span>
-  <span class="pk-why">1号ST0.16・1C1着率75%</span>
-</button>
-    </div>
-    <div class="pk-col">
-      <div class="pk-col-h"><span class="pk-h-lv pk-h-haran">荒れ3選</span><span class="pk-h-s"><button type="button" class="gl gl-q" data-gloss="波乱度" aria-label="波乱度の用語解説を開く">波乱度<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>が高い順</span></div>
-<button type="button" class="pk-item pk-haran" data-pick-jcd="03" data-pick-rno="7" data-level="波乱" data-score="8" aria-label="江戸川 7R 13:35 波乱度波乱 イン逃げ期待度8% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">1</span>
-  <span class="pk-main"><b class="pk-ven">江戸川</b><span class="pk-r">7R</span><span class="pk-t">13:35</span></span>
-  <span class="rbg-lv">波乱</span>
-  <span class="pk-val">8<small>%</small></span>
-  <span class="pk-why">1号勝率2.99・3号A1 6.86</span>
-</button>
-<button type="button" class="pk-item pk-haran" data-pick-jcd="10" data-pick-rno="6" data-level="波乱" data-score="8" aria-label="三国 6R 11:07 波乱度波乱 イン逃げ期待度8% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">2</span>
-  <span class="pk-main"><b class="pk-ven">三国</b><span class="pk-r">6R</span><span class="pk-t">11:07</span></span>
-  <span class="rbg-lv">波乱</span>
-  <span class="pk-val">8<small>%</small></span>
-  <span class="pk-why">1号勝率3.21・2号A1 7.06</span>
-</button>
-<button type="button" class="pk-item pk-haran" data-pick-jcd="08" data-pick-rno="5" data-level="波乱" data-score="9" aria-label="常滑 5R 12:24 波乱度波乱 イン逃げ期待度9% このレースへジャンプ">
-  <span class="pk-rank" aria-hidden="true">3</span>
-  <span class="pk-main"><b class="pk-ven">常滑</b><span class="pk-r">5R</span><span class="pk-t">12:24</span></span>
-  <span class="rbg-lv">波乱</span>
-  <span class="pk-val">9<small>%</small></span>
-  <span class="pk-why">1号勝率2.04・2号A1 6.94</span>
-</button>
-    </div>
-  </div>
-  <p class="pk-foot">※公式出走表の数値（1号艇の<button type="button" class="gl gl-q" data-gloss="1C1着率" aria-label="1C1着率の用語解説を開く">1C1着率<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・全国／当地勝率・<button type="button" class="gl gl-q" data-gloss="モーター2連" aria-label="モーター2連の用語解説を開く">モーター2連<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.5-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg></button>・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。</p>
-</section>
     </div>
   </section>
 
@@ -3511,24 +3501,6 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     </div>
   </section>
 
-  <!-- ================= TAB: NOTE ================= -->
-  <section class="m-panel" data-panel="note" role="tabpanel" aria-label="有料note" hidden>
-    <div class="premium-frame has-vip">
-      <p class="premium-eyebrow">Premium Picks ・ note</p>
-      <h2 class="premium-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 本日の激アツ有料予想<small>note で公開中</small></h2>
-      <p class="premium-lead">本日いちばん自信のある勝負レース・厳選高配当狙いを、競艇ペガサスのnoteにて公開中。無料予想では出し切っていない「もう一歩深い」目線で、厳選レースをまとめています。</p>
-      <div class="premium-points">
-        <div class="premium-point"><span class="pp-gem"></span><div><b>本日の勝負レース</b><span>その日いちばん自信のあるレースを厳選して掲載</span></div></div>
-        <div class="premium-point"><span class="pp-gem"></span><div><b>買い目と資金配分</b><span>3連単の買い目と、予算に応じた配分の目安</span></div></div>
-        <div class="premium-point"><span class="pp-gem"></span><div><b>データの深掘り解説</b><span>モーター・当地・今節成績まで踏み込んだ展開予想</span></div></div>
-      </div>
-      <div class="premium-cta">
-        <a class="btn btn-gold btn-xl" href="https://note.com/mansyujijii" target="_blank" rel="noopener noreferrer">noteで有料予想を見る →</a>
-      </div>
-      <p class="premium-sub">競艇ペガサス｜note.com/mansyujijii</p>
-      <p class="premium-note">※有料予想の内容・価格は、noteの記事ページにてご確認ください。</p>
-    </div>
-  </section>
 
 </main>
 
@@ -6451,6 +6423,13 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     panels.forEach(function (p) {
       if (p.getAttribute('data-panel') === name) { p.removeAttribute('hidden'); } else { p.setAttribute('hidden', ''); }
     });
+    // 横スクロールタブバー: 選択中のタブが中央に見えるように横だけスクロール
+    var act = mainTabs.filter(function (b) { return b.getAttribute('data-maintab') === name; })[0];
+    var cont = act && act.closest ? act.closest('.mtab-in') : null;
+    if (cont && cont.scrollWidth > cont.clientWidth) {
+      var left = act.offsetLeft - (cont.clientWidth - act.offsetWidth) / 2;
+      try { cont.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch (e) { cont.scrollLeft = Math.max(0, left); }
+    }
   }
 
   function syncActive(view) {
@@ -7559,6 +7538,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
       return true;
     }
     if (h === 'tab-free' || h === 'free') { setMain('free'); currentMain = 'free'; freeSubSet('free'); ensureFree(); return true; }
+    if (h === 'tab-pick' || h === 'pick') { setMain('pick'); currentMain = 'pick'; return true; }
     if (h === 'tab-all' || h === 'all') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     if (h.indexOf('water-') === 0) {
       setMain('water'); currentMain = 'water';
@@ -7570,7 +7550,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     if (h === 'tab-rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); return true; }
     if (h === 'rank-bets') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'tickets'; rankOnShow(); return true; }
     if (h === 'rank-board') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'rank'; rankOnShow(); return true; }
-    if (h === 'tab-note') { setMain('note'); currentMain = 'note'; return true; }
+    if (h === 'tab-note') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     return false;
   }
 
