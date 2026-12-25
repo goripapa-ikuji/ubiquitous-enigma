@@ -410,6 +410,14 @@ def main(argv=None):
                            sleep=max(1.1, args.sleep))
         except Exception as e:  # noqa: BLE001
             log('odds skipped:', e)
+        # 🚨 緊急・妙味レース（AI予想確率 × 公式3連単オッズ の期待値が高いレース → value_races.json）
+        try:
+            import fetch_value
+            fetch_value.run(data_dir=args.data_dir,
+                            out=os.path.join(args.data_dir, 'value_races.json'),
+                            sleep=max(1.1, args.sleep))
+        except Exception as e:  # noqa: BLE001
+            log('value races skipped:', e)
 
     return 0
 

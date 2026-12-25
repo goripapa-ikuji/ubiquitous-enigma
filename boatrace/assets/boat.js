@@ -136,7 +136,10 @@
     check: '<path d="M4.6 12.7l4.6 4.6L19.4 6.6"/>',
     // VIPルーム: 乗ります（挙手）／投稿する（紙飛行機）
     ride: '<path d="M8.2 12.6V6.4a1.4 1.4 0 0 1 2.8 0v4.8"/><path d="M11 11.2V4.8a1.4 1.4 0 0 1 2.8 0v6.2"/><path d="M13.8 11V5.8a1.4 1.4 0 0 1 2.8 0v5.4"/><path d="M16.6 11.6v4.6c0 3.2-2.4 5.2-5.6 5.2h-1.4c-2.2 0-3.8-1.1-4.9-3l-2.2-3.9a1.4 1.4 0 0 1 2.4-1.4l1.7 2.1"/>',
-    send: '<path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/>'
+    send: '<path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/>',
+    // 緊急・妙味レース: パトランプ（siren）／オッズ発売待ち（hourglass）
+    siren: '<path d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z"/><path d="M12 3.4v2.8M4.2 7.6l1.9 1.9M19.8 7.6l-1.9 1.9"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/>',
+    hourglass: '<path d="M6.2 3.8h11.6M6.2 20.2h11.6"/><path d="M7.8 3.8v3.6l4.2 4.4 4.2-4.4V3.8M7.8 20.2v-3.6l4.2-4.4 4.2 4.4v3.6"/>'
   };
   function ic(name, cls) {
     var p = IC_PATHS[name] || '';
@@ -647,6 +650,7 @@
           RESULTS = j;
           pgReconcile();
           applyResults();
+          applyValueResults();
           pgRenderAll();
           renderStats();
           vrOnResults();
@@ -705,6 +709,208 @@
         });
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
+  }
+
+  // ---------------------------------------------------------------- 緊急・妙味レース（AI期待値の歪みを自動検知）
+  //  GitHub Actions が15分おきに ./data/value_races.json を更新（fetch_value.py）。
+  //  中身: {date, updated, threshold, checked, evaluated, races:[{jcd,name,rno,time,ticket,o,p,ev,picks,at,closed}]}
+  //  ・オッズ発売前（evaluated==0 やファイル未生成）は「本日のオッズ発売待ち」だけを出す（捏造しない）
+  //  ・確定後は results.json と照合して 的中/不的中・決まり目・3連単配当（万舟は金強調）を自動表示
+  //  ・前日アーカイブ（DAY.isCurrent=false）では静かに非表示
+  var VALUE = null;
+  var VALUE_RAW = '';
+  function evrHm(s) {
+    var m = /(\d{1,2}:\d{2})/.exec(String(s || ''));
+    return m ? m[1] : '';
+  }
+  function evrNum(v, d) {
+    var n = num(v);
+    if (n === null) return '—';
+    return d ? n.toFixed(d) : String(Math.round(n));
+  }
+  function evrTkHtml(t) {
+    var p = String(t || '').split('-');
+    var out = [];
+    p.forEach(function (x, i) {
+      if (i) out.push('<span class="evr-dash" aria-hidden="true">-</span>');
+      out.push('<span class="tb b' + esc(x) + '">' + esc(x) + '</span>');
+    });
+    return out.join('');
+  }
+  function evrWaitHtml(title, sub) {
+    return '<p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">' + ic('hourglass') + '</span><span><b>' + esc(title) + '</b>（' + esc(sub) + '）</span></p>';
+  }
+  function evrCardHtml(r, i) {
+    var jcd = String(r.jcd || '');
+    var rno = parseInt(r.rno, 10) || 0;
+    var ticket = String(r.ticket || '');
+    var picks = (Array.isArray(r.picks) && r.picks.length) ? r.picks : [{ t: ticket, o: r.o, p: r.p, ev: r.ev }];
+    var extra = picks.slice(1).filter(function (x) { return x && x.t; });
+    var closed = !!r.closed || r.closed === 'true';
+    var extraTxt = extra.map(function (x) {
+      return evrTkHtml(x.t) + ' <em>' + evrNum(x.ev, 0) + '%</em>（' + fmtOdds(x.o) + '倍）';
+    }).join('　／　');
+    return '<li class="evr-card' + (closed ? ' is-closed' : '') + '" data-evr-jcd="' + esc(jcd) + '" data-evr-rno="' + rno + '" data-evr-ticket="' + esc(ticket) + '">' +
+      '<div class="evr-top">' +
+        '<span class="evr-no" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<b class="evr-ven">' + esc(r.name || '') + '</b>' +
+        '<span class="evr-r">' + rno + 'R</span>' +
+        '<span class="evr-time">' + ic('cal') + '締切 ' + esc(r.time || '—') + '</span>' +
+        (closed ? '<span class="evr-closed">締切済</span>' : '') +
+      '</div>' +
+      '<div class="evr-main">' +
+        '<span class="evr-tklbl">注目買い目</span>' +
+        '<span class="evr-tk" aria-label="注目買い目 ' + esc(ticket) + '">' + evrTkHtml(ticket) + '</span>' +
+        '<span class="evr-evb"><em>AI期待値</em><b>' + evrNum(r.ev, 0) + '</b><small>%</small></span>' +
+      '</div>' +
+      '<div class="evr-meta">' +
+        '<span class="evr-od">公式オッズ <b>' + (fmtOdds(r.o) || '—') + '</b><small>倍</small></span>' +
+        '<span class="evr-pr">AI予想確率 <b>' + evrNum(r.p, 1) + '</b><small>%</small></span>' +
+      '</div>' +
+      (extra.length ? '<div class="evr-sub">他に ' + extraTxt + '</div>' : '') +
+      '<div class="evr-res" data-evr-res></div>' +
+      '<div class="evr-btns">' +
+        '<button type="button" class="evr-btn evr-gobtn" data-evr-go="' + esc(jcd + '-' + rno) + '">全場データで見る <span aria-hidden="true">→</span></button>' +
+        (closed ? '' : '<button type="button" class="evr-btn evr-betbtn" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(ticket) + '">' + ic('ticket') + ' この買い目でバーチャルベット</button>') +
+      '</div>' +
+    '</li>';
+  }
+  function evrResultFor(jcd, rno) {
+    if (!RESULTS || !RESULTS.venues) return null;
+    if (RESULTS.date && DAY.date && String(RESULTS.date) !== String(DAY.date)) return null;
+    var v = RESULTS.venues[String(jcd)];
+    var e = v ? v[String(rno)] : null;
+    return (e && typeof e === 'object') ? e : null;
+  }
+  function applyValueResults() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.evr-card[data-evr-jcd]'));
+    if (!cards.length) return;
+    cards.forEach(function (card) {
+      var slot = card.querySelector('[data-evr-res]');
+      if (!slot) return;
+      var jcd = card.getAttribute('data-evr-jcd');
+      var rno = parseInt(card.getAttribute('data-evr-rno'), 10) || 0;
+      var ticket = card.getAttribute('data-evr-ticket') || '';
+      var e = evrResultFor(jcd, rno);
+      var betBtn = card.querySelector('.evr-betbtn');
+      slot.className = 'evr-res';
+      if (!e) { slot.innerHTML = ''; return; }
+      if (e.status === 'canceled' || e.status === 'void') {
+        slot.className = 'evr-res is-cxl';
+        slot.innerHTML = '<span class="evr-res-badge">' + (e.status === 'void' ? '不成立・返還' : '中止・返還') + '</span>';
+        card.classList.add('is-closed');
+        if (betBtn) betBtn.parentNode && betBtn.parentNode.removeChild(betBtn);
+        return;
+      }
+      if (!e.o || e.o.length < 3) { slot.innerHTML = ''; return; }
+      var o = e.o.slice(0, 3);
+      var oStr = o.join('-');
+      var hit = (oStr === ticket);
+      var pay = (e.p !== null && e.p !== undefined && e.p !== '') ? Number(e.p) : null;
+      var manbari = !!(hit && pay !== null && isFinite(pay) && pay >= 10000);
+      slot.className = 'evr-res ' + (hit ? 'is-hit' : 'is-miss') + (manbari ? ' is-manbari' : '');
+      var h = '<span class="evr-res-badge">' + (hit ? (manbari ? '的中・万舟' : '的中') : '不的中') + '</span>';
+      h += '<span class="evr-res-ord">決まり目 ' + evrTkHtml(oStr) + '</span>';
+      if (pay !== null && isFinite(pay)) h += '<span class="evr-res-pay">3連単 <b>' + fmtInt(pay) + '</b><small>円</small></span>';
+      slot.innerHTML = h;
+      card.classList.add('is-closed');
+      if (betBtn) betBtn.parentNode && betBtn.parentNode.removeChild(betBtn);
+    });
+  }
+  function renderValueRaces() {
+    var sec = document.getElementById('evr');
+    if (!sec) return;
+    var body = document.getElementById('evr-body');
+    var foot = document.getElementById('evr-foot');
+    var live = document.getElementById('evr-live');
+    if (!body) return;
+    if (DAY && DAY.isCurrent === false) { sec.setAttribute('hidden', ''); return; }
+    sec.removeAttribute('hidden');
+    var dstr = String(DAY.date || '');
+    var v = (VALUE && VALUE.date && (!dstr || String(VALUE.date) === dstr)) ? VALUE : null;
+    if (!v) {
+      body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します');
+      if (foot) foot.textContent = '';
+      if (live) live.setAttribute('hidden', '');
+      return;
+    }
+    var races = Array.isArray(v.races) ? v.races : [];
+    var upd = evrHm(v.updated);
+    if (!races.length) {
+      if (!(Number(v.evaluated) > 0)) {
+        body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します');
+      } else {
+        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、AI期待値 ' + esc(String(v.threshold || 120)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
+      }
+      if (live) live.setAttribute('hidden', '');
+    } else {
+      body.innerHTML = '<ol class="evr-list">' + races.map(evrCardHtml).join('') + '</ol>';
+      var anyOpen = races.some(function (r) { return !r.closed; });
+      if (live) { if (anyOpen) live.removeAttribute('hidden'); else live.setAttribute('hidden', ''); }
+      applyValueResults();
+    }
+    if (foot) {
+      var bits = [];
+      if (upd) {
+        bits.push('最終チェック ' + upd);
+        if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R（オッズ取得 ' + (v.evaluated || 0) + 'R）');
+        bits.push('しきい値 AI期待値 ' + (v.threshold || 120) + '%超');
+      }
+      foot.textContent = bits.join(' ・ ');
+    }
+  }
+  // ページ表示時・5分ごとに ./data/value_races.json?t=... を非同期取得（無くても通常表示のまま）
+  function loadValueRaces() {
+    // 前日アーカイブは対象外（セクション非表示）なので取得もしない（404 ノイズ回避）
+    if (DAY && DAY.isCurrent === false) { renderValueRaces(); return Promise.resolve(); }
+    return fetch(DATA_BASE + 'value_races.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || typeof j !== 'object' || !Array.isArray(j.races)) throw new Error('bad json');
+        var raw = JSON.stringify(j);
+        if (raw === VALUE_RAW) return;
+        VALUE_RAW = raw; VALUE = j;
+        renderValueRaces();
+      })
+      .catch(function () {
+        // 未配信（404/HTMLフォールバック）でもエラーにせず「発売待ち」表示のまま
+        if (!VALUE) { VALUE_RAW = ''; renderValueRaces(); }
+      });
+  }
+  // 「この買い目でバーチャルベット」→ 1点の買い目をフォームにセットして仮想舟券（air）タブへ
+  function evrBetOnCard(btn) {
+    var parts = String(btn.getAttribute('data-evr-bet') || '').split('-');
+    var jcd = parts[0] || '';
+    var rno = parseInt(parts[1], 10) || 0;
+    var tk = String(btn.getAttribute('data-ticket') || '').split('-').map(function (x) { return parseInt(x, 10); });
+    if (!jcd || !rno || tk.length !== 3 || tk.some(function (x) { return !(x >= 1 && x <= 6); })) return;
+    var savedY = window.pageYOffset || 0;
+    loadVenue(jcd).then(function () {
+      var st = pgFormState(jcd + '-' + rno);
+      st.first = [tk[0]]; st.second = [tk[1]]; st.third = [tk[2]];
+      selectRace(views.all, jcd, rno, { tab: 'air', scroll: false, hash: false });
+      activateMain('all', { scroll: false, hash: false, skipAuto: true });
+      writeHash('#race-' + jcd + '-' + rno);
+      backNavShow({ tab: 'pick', scrollY: savedY, hash: '#tab-pick', label: 'おすすめに戻る' });
+      var tries = 0;
+      (function waitAirbet() {
+        var panel = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"] .airbet');
+        if (panel) {
+          var hdr = document.querySelector('.topbar');
+          var hh = (hdr ? hdr.offsetHeight : 0) + barH();
+          var y = panel.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hh - 6;
+          try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+          panel.classList.add('vr-flash');
+          setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
+          showToast('買い目をバーチャルベット（仮想舟券）にセットしました');
+          return;
+        }
+        if (tries++ < 40) setTimeout(waitAirbet, 120);
+      })();
+    }).catch(function () { showToast('レースデータを読み込めませんでした'); });
   }
 
   // ---------------------------------------------------------------- 予算配分シミュレーター
@@ -4458,7 +4664,7 @@
     setMain(name);
     currentMain = name;
     if (name === 'free') ensureFree();
-    if (name === 'all') ensureAll();
+    if (name === 'all' && !opts.skipAuto) ensureAll();
     if (name === 'rank') rankOnShow();
     if (name === 'vip') vrOnShow();
     refreshTileTimes();
@@ -4709,6 +4915,27 @@
       return;
     }
     if (e.target.closest && e.target.closest('#vip-mini-guide')) { vipGuideOpen(); return; }
+    // ---- 緊急・妙味レース: 全場データで見る → / この買い目でバーチャルベット
+    var evrGo = e.target.closest ? e.target.closest('.evr-gobtn[data-evr-go]') : null;
+    if (evrGo) {
+      e.preventDefault();
+      var egp = String(evrGo.getAttribute('data-evr-go') || '').split('-');
+      var egj = egp[0] || '';
+      var egr = parseInt(egp[1], 10) || 0;
+      if (!egj || !egr) return;
+      var evrSavedY = window.pageYOffset || 0;
+      activateMain('all', { scroll: false, hash: false, skipAuto: true });
+      selectRace(views.all, egj, egr, { scroll: true });
+      backNavShow({ tab: 'pick', scrollY: evrSavedY, hash: '#tab-pick', label: 'おすすめに戻る' });
+      return;
+    }
+    var evrBetBtn = e.target.closest ? e.target.closest('.evr-betbtn[data-evr-bet]') : null;
+    if (evrBetBtn) {
+      e.preventDefault();
+      if (evrBetBtn.disabled) return;
+      evrBetOnCard(evrBetBtn);
+      return;
+    }
     var pkBtn = e.target.closest ? e.target.closest('.pk-item[data-pick-jcd], .rr-item[data-pick-jcd]') : null;
     if (pkBtn) {
       e.preventDefault();
@@ -5021,14 +5248,18 @@
     try { compact = localStorage.getItem(VIP_COMPACT_KEY) === '1'; } catch (e) {}
     if (compact !== c.classList.contains('is-compact')) vipSetCompact(compact, false);
   })();
-  if (!applyHash()) {
-    setMain('all');
-    currentMain = 'all';
-    // 初期表示も12R固定にせず、現在のJST直後に締め切るレースで開く
-    selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+  // 開催日切替（前日⇄本日）で来た場合は、タブとスクロール位置を引き継いで復元。
+  // ※ 先に復元を試し、復元できたら既定の「直近締切レース」自動選択は走らせない
+  //   （両方走ると非同期ロードの順番で selected race が入れ替わる競合が起きるため）
+  var _dsRestored = daySwitchRestore();
+  if (!_dsRestored) {
+    if (!applyHash()) {
+      setMain('all');
+      currentMain = 'all';
+      // 初期表示も12R固定にせず、現在のJST直後に締め切るレースで開く
+      selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+    }
   }
-  // 開催日切替（前日⇄本日）で来た場合は、タブとスクロール位置を引き継いで復元
-  daySwitchRestore();
   // 日付切替ピルはタブバーの下に追従（sticky）させるため、タブバーの高さをCSS変数へ
   (function () {
     function syncMtabH() {
@@ -5049,11 +5280,13 @@
   // 15分おき自動更新のレース結果・オッズを非同期取得してUIへ反映（無くても通常表示）
   loadResults();
   loadOdds();
+  loadValueRaces();
   renderStats();
   rrApply();
   setInterval(loadResults, 180000);
   setInterval(loadOdds, 300000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); } });
+  setInterval(loadValueRaces, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); } });
   // 開催日切替（前日⇄本日）の裏先読み: 初回描画が落ち着いてから別開催日のページを取得してHTTPキャッシュへ。
   // Worker が HTML に本文ハッシュ ETag を付けるので、タップ時は If-None-Match → 304 で即表示になる。
   (function () {

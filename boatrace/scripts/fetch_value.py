@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""🚨 緊急・妙味レース検知: AI予想確率 × 公式3連単オッズ の期待値が高いレースを data/value_races.json へ。
+
+GitHub Actions (.github/workflows/update_boatrace_results.yml) の15分おき実行で
+fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可）。
+
+仕組み:
+  - boatrace/data/{jcd}.json（当日の出走表）から value_model.race_probs() で
+    3連単120通りの予想確率を算出。
+  - BOAT RACE 公式 odds3t（3連単オッズ）を取得し、買い目ごとに
+        EV(%) = 予想確率 × オッズ × 100
+    を計算。EV がしきい値（既定 120% 超）の買い目があるレースを「妙味レース」として
+    期待値の高い順に上位最大 TOP 件（既定5R）ピックアップする。
+  - 取得対象は「当日開催・まだ締切前・締切まで WINDOW 分（既定60分）以内」のレースだけ。
+    締切の近い順に最大 MAX_FETCH 件（既定40件）まで。15分おきに各レースを数回チェックする。
+  - オッズ発売前（ページにオッズが無い）は何も作らず checked/evaluated だけ記録する。
+    捏造・仮数値は一切書かない。フロントは evaluated==0 のとき「オッズ発売待ち」を表示する。
+  - いったん妙味レースに選ばれたレースは、再チェックで EV がしきい値を下回ったら外す。
+    締切後（レース確定待ち〜確定後）は最後に取得した値をそのまま残す（結果はフロントが
+    results.json と照合して的中/不的中・決まり目・3連単配当を表示する）。
+
+出力形式（軽量）:
+  {
+    "date": "2026-12-26",
+    "updated": "2026-12-26 12:35:10",
+    "threshold": 120, "window": 60, "checked": 26, "evaluated": 24,
+    "races": [
+      {"jcd": "03", "name": "江戸川", "rno": 5, "time": "12:43",
+       "ticket": "1-3-6", "o": 12.4, "p": 11.8, "ev": 146,
+       "picks": [{"t": "1-3-6", "o": 12.4, "p": 11.8, "ev": 146}, ...],
+       "at": "2026-12-26 12:35:10"}
+    ]
+  }
+  o = 公式3連単オッズ(倍), p = AI予想確率(%), ev = AI期待値(%), ticket = 注目買い目（picks[0]）
+
+使い方:
+  python3 boatrace/scripts/fetch_value.py                 # 本番
+  python3 boatrace/scripts/fetch_value.py --date 2026-12-26 --now 2026-12-26T12:30:00+09:00 \
+      --data-dir /path/to/data --out /path/to/value_races.json   # テスト用
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+import fetch_odds  # noqa: E402  (parse_odds / fetch_page / hhmm_to_min を共用)
+import value_model  # noqa: E402
+
+JST = timezone(timedelta(hours=9))
+REPO_BOATRACE = os.path.dirname(SCRIPT_DIR)          # .../boatrace
+REPO_ROOT = os.path.dirname(REPO_BOATRACE)           # repo root
+DEFAULT_DATA_DIR = os.path.join(REPO_BOATRACE, 'data')
+DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'value_races.json')
+
+ODDS_URL = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno={rno}&jcd={jcd}&hd={hd}'
+
+THRESHOLD = 120.0     # AI期待値(%) これ以上を「妙味」とみなす
+WINDOW_MIN = 60       # 締切の何分前からチェックするか
+MAX_FETCH = 40        # 1回の実行で取得する最大レース数
+TOP_N = 5             # value_races.json に残す最大レース数
+MIN_PROB = 0.02       # 候補にする買い目の予想確率の下限（2%未満の極端な大穴は除外）
+MAX_ODDS = 500.0      # 候補にする公式オッズの上限（倍）
+PICKS_PER_RACE = 2    # 1レースあたり残す買い目数
+
+
+def log(*args):
+    print(*args, flush=True)
+
+
+def now_jst():
+    return datetime.now(JST)
+
+
+def safe_now(override):
+    if not override:
+        return now_jst()
+    dt = datetime.fromisoformat(override)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=JST)
+    return dt.astimezone(JST)
+
+
+def hhmm_to_min(t):
+    return fetch_odds.hhmm_to_min(t)
+
+
+def load_venues(data_dir):
+    venues = []
+    try:
+        names = sorted(os.listdir(data_dir))
+    except Exception:  # noqa: BLE001
+        return venues
+    for fn in names:
+        if not re.match(r'^\d{2}\.json$', fn):
+            continue
+        try:
+            d = json.load(open(os.path.join(data_dir, fn), encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(d, dict):
+            continue
+        races = d.get('races')
+        if not isinstance(races, list) or len(races) != 12:
+            continue
+        d['_jcd'] = fn[:2]
+        venues.append(d)
+    venues.sort(key=lambda x: x['_jcd'])
+    return venues
+
+
+def load_done_races(data_dir, date):
+    """results.json に中止・不成立・確定が載っているレース {(jcd, rno): entry}"""
+    out = {}
+    p = os.path.join(data_dir, 'results.json')
+    if not os.path.exists(p):
+        return out
+    try:
+        rj = json.load(open(p, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return out
+    if not isinstance(rj, dict) or rj.get('date') != date or not isinstance(rj.get('venues'), dict):
+        return out
+    for j, v in rj['venues'].items():
+        if not isinstance(v, dict):
+            continue
+        for rno, e in v.items():
+            if not isinstance(e, dict):
+                continue
+            if e.get('status') in ('canceled', 'void') or len(e.get('o') or []) >= 3:
+                out[(str(j), str(rno))] = e
+    return out
+
+
+def load_prev(path, date):
+    """前回の value_races.json（同じ日付のときだけ races を引き継ぐ）。races はリスト。"""
+    base = {'date': date, 'updated': '', 'races': []}
+    if not os.path.exists(path):
+        return base
+    try:
+        old = json.load(open(path, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return base
+    if not isinstance(old, dict) or old.get('date') != date:
+        return base
+    races = old.get('races')
+    if isinstance(races, dict):          # 旧形式（dict）も一応読めるように
+        races = list(races.values())
+    if not isinstance(races, list):
+        races = []
+    base['races'] = [r for r in races if isinstance(r, dict)]
+    base['updated'] = str(old.get('updated') or '')
+    return base
+
+
+def evaluate_race(race, allodds, threshold=THRESHOLD, min_prob=MIN_PROB, max_odds=MAX_ODDS):
+    """1レース分の妙味買い目を返す（EV降順、最大 PICKS_PER_RACE 点）。無ければ []。"""
+    probs = value_model.race_probs(race)
+    if not probs or not allodds:
+        return []
+    picks = []
+    for tk, o in allodds.items():
+        p = probs.get(tk)
+        if p is None or p < min_prob:
+            continue
+        try:
+            o = float(o)
+        except Exception:  # noqa: BLE001
+            continue
+        if o <= 1.2 or o > max_odds:
+            continue
+        ev = p * o * 100.0
+        if ev < threshold:
+            continue
+        picks.append({'t': tk, 'o': round(o, 1), 'p': round(p * 100.0, 1), 'ev': int(round(ev))})
+    picks.sort(key=lambda x: (-x['ev'], -x['p'], x['t']))
+    return picks[:PICKS_PER_RACE]
+
+
+def git_stage_if_ci(path):
+    """GitHub Actions 上でだけ value_races.json を git add（ワークフロー未変更でもコミット対象へ）。"""
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        return
+    if not os.path.exists(path):
+        return
+    try:
+        rel = os.path.relpath(os.path.abspath(path), REPO_ROOT)
+        cp = subprocess.run(['git', '-C', REPO_ROOT, 'add', '--', rel],
+                            capture_output=True, text=True, timeout=30)
+        if cp.returncode == 0:
+            log('git add', rel)
+        else:
+            log('git add skipped:', (cp.stderr or '').strip()[:200])
+    except Exception as e:  # noqa: BLE001
+        log('git add skipped:', e)
+
+
+def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=MAX_FETCH,
+        window=WINDOW_MIN, threshold=THRESHOLD, top=TOP_N):
+    """妙味レースを検知して value_races.json を更新する。失敗しても例外を外へ出さない。"""
+    data_dir = data_dir or DEFAULT_DATA_DIR
+    out = out or os.path.join(data_dir, 'value_races.json')
+    try:
+        now_dt = safe_now(now)
+        today = now_dt.strftime('%Y-%m-%d')
+        now_mins = now_dt.hour * 60 + now_dt.minute
+
+        venues = load_venues(data_dir)
+        if not venues:
+            log('value: no venue data in', data_dir)
+            return 0
+
+        date = date or str(venues[0].get('date') or today)
+        hd = date.replace('-', '')
+        stamp = now_dt.strftime('%Y-%m-%d %H:%M:%S')
+
+        prev = load_prev(out, date)
+        entries = {}
+        for r in (prev.get('races') or []):
+            if isinstance(r, dict) and r.get('jcd') and r.get('rno'):
+                entries[(str(r['jcd']), str(r['rno']))] = dict(r)
+
+        done = load_done_races(data_dir, date)
+
+        # 取得対象（当日開催・締切まで window 分以内・締切前・未確定）を締切の近い順に
+        cands = []
+        if date == today:
+            for d in venues:
+                jcd = d['_jcd']
+                if str(d.get('date') or date) != today:
+                    continue
+                for race in d.get('races') or []:
+                    rno = race.get('r')
+                    try:
+                        rno = int(rno)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    close = hhmm_to_min(race.get('t'))
+                    if close is None or now_mins >= close:
+                        continue
+                    if close - now_mins > window:
+                        continue
+                    if (jcd, str(rno)) in done:
+                        continue
+                    if (jcd, str(rno)) in entries and entries[(jcd, str(rno))].get('closed'):
+                        continue
+                    cands.append((close, jcd, rno, race, d.get('name') or ''))
+        cands.sort(key=lambda x: (x[0], x[1], x[2]))
+
+        checked = 0
+        evaluated = 0
+        for close, jcd, rno, race, vname in cands:
+            if max_fetch and checked >= max_fetch:
+                break
+            checked += 1
+            url = ODDS_URL.format(rno=rno, jcd=jcd, hd=hd)
+            page = fetch_odds.fetch_page(url)
+            if sleep:
+                time.sleep(sleep)
+            allodds = fetch_odds.parse_odds(page) if page else {}
+            if not allodds:
+                continue  # 未発売・オッズなし → 既存エントリはそのまま
+            evaluated += 1
+            picks = evaluate_race(race, allodds, threshold=threshold)
+            key = (jcd, str(rno))
+            old = entries.get(key)
+            if picks:
+                p0 = picks[0]
+                ent = {
+                    'jcd': jcd, 'name': vname, 'rno': rno, 'time': str(race.get('t') or ''),
+                    'ticket': p0['t'], 'o': p0['o'], 'p': p0['p'], 'ev': p0['ev'],
+                    'picks': picks, 'at': stamp,
+                }
+                entries[key] = ent
+                log(f"  value {jcd} {rno}R -> {p0['t']} odds {p0['o']} prob {p0['p']}% EV {p0['ev']}%")
+            elif old is not None:
+                del entries[key]
+                log(f"  value {jcd} {rno}R -> dropped (no longer >= {int(threshold)}%)")
+
+        # 締切済みのエントリは凍結（closed フラグ）
+        for key, ent in entries.items():
+            close = hhmm_to_min(ent.get('time'))
+            is_closed = close is None or now_mins >= close
+            if is_closed and not ent.get('closed'):
+                ent['closed'] = True
+            elif not is_closed and ent.get('closed'):
+                ent.pop('closed', None)
+
+        # 並び順: まだ発売中 → EV降順 / 締切後 → 締切が新しい順。上位 top 件だけ残す
+        def sort_key(ent):
+            close = hhmm_to_min(ent.get('time'))
+            open_ = close is not None and now_mins < close
+            return (0 if open_ else 1, -float(ent.get('ev') or 0), -close if close else 0, ent.get('jcd', ''), ent.get('rno', 0))
+        ranked = sorted(entries.values(), key=sort_key)
+        kept = ranked[:top]
+        races = []
+        for ent in kept:
+            e = {k: ent[k] for k in ('jcd', 'name', 'rno', 'time', 'ticket', 'o', 'p', 'ev', 'picks', 'at') if k in ent}
+            if ent.get('closed'):
+                e['closed'] = True
+            races.append(e)
+
+        # 毎回書き出す（updated = 最後に15分おきチェックが走った時刻。フロントが「最終チェック HH:MM」に使う）。
+        # 発売前で何も取れなかった回も checked/evaluated を残す（フロントの「発売待ち」判定用）。
+        payload = {
+            'date': date, 'updated': stamp,
+            'threshold': int(threshold), 'window': int(window),
+            'checked': checked, 'evaluated': evaluated,
+            'races': races,
+        }
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        tmp = out + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False, separators=(',', ':'))
+            f.write('\n')
+        os.replace(tmp, out)
+        log('wrote', out, 'checked=', checked, 'evaluated=', evaluated, 'races=', len(races))
+        git_stage_if_ci(out)
+    except Exception as e:  # noqa: BLE001
+        log('value: skipped due to error:', e)
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Detect value races (AI prob x official trifecta odds) into value_races.json')
+    ap.add_argument('--data-dir', default=DEFAULT_DATA_DIR)
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--date', default=None, help='対象日 YYYY-MM-DD（テスト用・省略時は data の date）')
+    ap.add_argument('--now', default=None, help='現在JST時刻の上書き（テスト用 ISO8601）')
+    ap.add_argument('--sleep', type=float, default=1.1, help='取得間隔（秒・1以上推奨）')
+    ap.add_argument('--max-fetch', type=int, default=MAX_FETCH, help='1回の最大取得件数')
+    ap.add_argument('--window', type=int, default=WINDOW_MIN, help='締切の何分前からチェックするか')
+    ap.add_argument('--threshold', type=float, default=THRESHOLD, help='妙味とみなすAI期待値(%)')
+    ap.add_argument('--top', type=int, default=TOP_N, help='残す最大レース数')
+    args = ap.parse_args(argv)
+    return run(data_dir=args.data_dir, out=args.out, date=args.date, now=args.now,
+               sleep=args.sleep, max_fetch=args.max_fetch, window=args.window,
+               threshold=args.threshold, top=args.top)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
