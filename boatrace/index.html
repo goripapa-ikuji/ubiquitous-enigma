@@ -460,10 +460,44 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .foot-copy{margin-top:5px;font-size:9px;letter-spacing:.06em;color:var(--muted-2)}
 
 
-/* ---------- hero: 全場データ × 厳選予想 ---------- */
-.hero h1 .h1-x{display:inline-block;margin:0 .18em;font-family:var(--num);font-weight:400;font-size:.86em;letter-spacing:0;line-height:1;vertical-align:.02em}
-.hero-sub{margin-top:5px;font-size:10.5px;letter-spacing:.05em;color:var(--ink-2);line-height:1.5;text-shadow:0 2px 10px rgba(0,0,0,.75)}
-@media (min-width:760px){.hero-sub{font-size:13px;letter-spacing:.06em}}
+/* ---------- HERO: PREMIUM EDITION（漆黒×シャンパンゴールド） ---------- */
+.hero{padding:15px 0 13px;min-height:154px;border-bottom:1px solid rgba(212,175,55,.42)}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:3;background:linear-gradient(90deg,rgba(249,231,173,0) 0%,rgba(249,231,173,.55) 16%,#F7E6AE 50%,rgba(249,231,173,.55) 84%,rgba(249,231,173,0) 100%);box-shadow:0 0 14px rgba(245,215,127,.45)}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(70% 110% at 96% -10%,rgba(233,199,110,.34) 0%,rgba(212,175,55,.10) 38%,transparent 66%),
+  radial-gradient(60% 110% at 2% 106%,rgba(212,175,55,.16) 0%,transparent 64%),
+  repeating-linear-gradient(115deg,rgba(247,226,160,.06) 0 1px,transparent 1px 9px)}
+.hero-in{position:relative;z-index:1}
+.hero-bg::after{background:linear-gradient(90deg,rgba(7,8,12,.92) 0%,rgba(8,10,15,.70) 46%,rgba(9,11,16,.28) 100%),linear-gradient(180deg,rgba(7,8,12,.40) 0%,rgba(7,8,12,0) 40%,rgba(7,8,12,.86) 100%)}
+.hero .hero-eyebrow{display:flex;align-items:center;gap:7px;font-family:var(--num);font-size:9.5px;letter-spacing:.18em;color:var(--gold-hi);text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.hero .hero-eyebrow i{display:inline-block;width:16px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero .hero-eyebrow b{font-weight:700}
+.hero-brand{display:flex;align-items:center;gap:7px;margin-top:7px;font-family:var(--num);font-size:9.5px;letter-spacing:.22em;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.hero-brand .hb-main{font-weight:700;background:linear-gradient(90deg,#F9E7AD 0%,#E6C766 46%,#F7E6AE 74%,#C9A13A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.hero-brand .hb-dash{flex:0 0 auto;letter-spacing:0;color:#D4AF37}
+.hero-brand .hb-ed{flex:0 0 auto;padding:2px 6px 1px;border-radius:4px;border:1px solid rgba(212,175,55,.55);font-size:8px;letter-spacing:.18em;color:#F7E6AE;background:linear-gradient(180deg,rgba(52,44,22,.72),rgba(18,16,10,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 4px rgba(0,0,0,.45)}
+.hero .hero-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:6px}
+.hero .hero-title-row h1{margin-top:0;min-width:0;font-family:var(--serif);font-weight:600;font-size:clamp(20px,5.4vw,33px);line-height:1.22;letter-spacing:.055em;color:var(--ink);text-shadow:none}
+.hero .hero-title-row h1 .h1-seg{display:inline-block;white-space:nowrap;background:linear-gradient(180deg,#FFFDF4 0%,#FBF0C8 26%,#EFD27A 52%,#C9A13A 74%,#F3DD97 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 12px rgba(0,0,0,.7))}
+.hero-sub{margin-top:6px;font-size:10.5px;letter-spacing:.04em;color:#d8cfb4;line-height:1.65;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.hero-sub .hs-seg{display:inline-block;white-space:nowrap}
+.hero-sub .hs-seg + .hs-seg{margin-left:.12em}
+.hero .hero-chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 6px}
+.hero .hero-chips li{position:relative;display:inline-flex;align-items:baseline;gap:4px;padding:3px 11px;border-radius:9px;border:1px solid transparent;font-size:10px;font-weight:600;letter-spacing:.06em;line-height:1.65;color:#e8dcbe;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(38,33,20,.92) 0%,rgba(13,14,19,.94) 50%,rgba(26,22,13,.96) 100%) padding-box,linear-gradient(140deg,rgba(252,240,196,.9) 0%,rgba(197,155,39,.5) 28%,rgba(94,74,22,.6) 54%,rgba(245,215,127,.82) 78%,rgba(140,112,36,.45) 100%) border-box;
+  box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -7px 9px -7px rgba(212,175,55,.28)}
+.hero .hero-chips li::before{content:"";position:absolute;left:6px;right:6px;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(252,240,196,.85) 50%,transparent)}
+.hero .hero-chips b{font-family:var(--num);font-weight:700;font-size:13px;letter-spacing:0;line-height:1;background:linear-gradient(180deg,#FFF8E1 0%,#F7DF95 40%,#E2BF55 68%,#B89432 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@media (min-width:900px){
+  .hero{padding:24px 0 21px;min-height:176px}
+  .hero .hero-eyebrow{font-size:10px}
+  .hero-brand{font-size:10.5px}
+  .hero .hero-title-row{margin-top:7px;gap:10px 18px}
+  .hero .hero-title-row h1{font-size:34px}
+  .hero-sub{font-size:13px;letter-spacing:.05em}
+  .hero .hero-chips li{font-size:11px;padding:4px 13px}
+  .hero .hero-chips b{font-size:15px}
+}
 
 /* ---------- hero access counter: 漆黒ガラス × 極細シャンパンゴールド枠 (今日 / 累計) ---------- */
 .hero-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:3px}
@@ -911,12 +945,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vip-mini-rank:active{transform:scale(.96)}
 .vip-mini-rank:focus-visible{outline:none;box-shadow:0 0 0 2px #0b0b0c,0 0 0 4px #f5d77f}
 .vipcard.is-compact .vip-mini-rank{display:inline-flex}
-.viptop{margin-top:8px}
-.vipcard{position:relative;border-radius:18px;padding:13px 12px 11px;color:#f4ecd6;overflow:hidden;
+.viptop{margin-top:8px;margin-bottom:14px}
+.vipcard{position:relative;border-radius:18px;padding:13px 12px 13px;color:#f4ecd6;overflow:hidden;
   background:linear-gradient(148deg,#242019 0%,#0c0c0d 30%,#13110c 62%,#1f1a10 100%) padding-box,
              linear-gradient(135deg,#fbeec4 0%,#c49a34 18%,#3d3113 44%,#d4af37 66%,#f7e6b0 86%,#8a6a1e 100%) border-box;
   border:1.5px solid transparent;
-  box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 46px rgba(212,175,55,.08)}
+  box-shadow:0 10px 24px rgba(0,0,0,.62),0 2px 6px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 46px rgba(212,175,55,.08)}
 .vipcard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:repeating-linear-gradient(115deg,rgba(255,235,170,.05) 0 1px,transparent 1px 5px)}
 .vipcard::after{content:"";position:absolute;right:-30%;top:-60%;width:90%;height:200%;pointer-events:none;
@@ -987,7 +1021,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @keyframes revGlow{0%,100%{box-shadow:0 4px 14px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 4px 20px rgba(245,215,127,.7),inset 0 1px 0 rgba(255,255,255,.7)}}
 .vip-revive[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default;animation:none}
 .vip-revive[disabled] small{color:var(--muted-2)}
-.vip-note{margin-top:7px;font-size:9px;line-height:1.55;color:var(--muted);letter-spacing:.01em}
+.vip-note{margin-top:8px;padding-bottom:1px;font-size:9px;line-height:1.6;color:var(--muted);letter-spacing:.01em}
 .vip-banner{display:flex;align-items:center;gap:7px;margin:-2px 0 9px;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,246,216,.85);color:#1a1405;
   background:linear-gradient(100deg,#FFF6D8 0%,#F7E3A1 30%,#E2BF55 60%,#F9E7AD 100%);box-shadow:0 6px 20px rgba(212,175,55,.42),inset 0 1px 0 rgba(255,255,255,.75);
   animation:vipBang .5s ease-out both}
@@ -2220,6 +2254,12 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   .mtab{font-size:10px;letter-spacing:-.04em}
   .mtab-ic svg{width:.95em;height:.95em}
 }
+
+/* ---------- VIPカード見出し: 文節単位の改行（「操る」途中改行の防止） ---------- */
+.vip-title{word-break:keep-all;overflow-wrap:normal}
+.vip-title .vt-seg{display:inline-block;white-space:nowrap}
+@media (max-width:479.98px){.vip-title{font-size:14.5px}}
+@media (max-width:359.98px){.hero .hero-title-row h1{font-size:18.5px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}
 </style>
 </head>
@@ -2240,8 +2280,9 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   <div class="hero-bg" role="img" aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"></div>
   <div class="hero-in">
     <p class="hero-eyebrow"><b>2026.12.25 FRI</b><i></i><span>年末開催 ・ 全15場</span></p>
+    <p class="hero-brand"><span class="hb-main">BOAT RACE PEGASUS</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
     <div class="hero-title-row">
-      <h1>全場データ<span class="h1-x gold-text">×</span>厳選予想</h1>
+      <h1><span class="h1-seg">水面を制する、</span><span class="h1-seg">極上の予想体験。</span></h1>
       <div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
         <span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.6 5.2 12 5.2 22.2 12 22.2 12 18.4 18.8 12 18.8 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></span>
         <span class="pv-cell"><span class="pv-k">今日</span><span class="pv-v" id="pv-today">—</span></span>
@@ -2249,13 +2290,12 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
         <span class="pv-cell"><span class="pv-k">累計</span><span class="pv-v" id="pv-total">—</span></span>
       </div>
     </div>
-    <p class="hero-sub">全15場180R公式データ ・ 厳選5点無料予想 ・ 水面攻略</p>
+    <p class="hero-sub"><span class="hs-seg">全15場・180レースの公式データと厳選5点予想を、</span><span class="hs-seg">広告ゼロのVIP空間で。</span></p>
     <ul class="hero-chips">
       <li><b>15</b>場開催</li>
       <li><b>180</b>レース</li>
       <li><b>5</b>優勝戦</li>
       <li><b>10</b>R無料予想</li>
-      <li><b>15</b>場水面データ</li>
     </ul>
   </div>
 </section>
@@ -2273,7 +2313,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
       <img class="vip-emblem" src="./assets/pegasus_icon_128.png" alt="競艇ペガサス 紋章" width="52" height="52">
       <div class="vip-titles">
         <p class="vip-kicker" id="vip-kicker">VIP PEGASUS CARD</p>
-        <p class="vip-title">100万コインを自在に操る、VIPな興奮体験。</p>
+        <p class="vip-title"><span class="vt-seg">100万コインを</span><span class="vt-seg">自在に操る、</span><span class="vt-seg">VIPな興奮体験。</span></p>
         <p class="vip-mini"><b data-pg-bal>1,000,000</b><small>PGcoin</small></p>
       </div>
     </div>
