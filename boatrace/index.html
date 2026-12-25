@@ -1457,6 +1457,13 @@ input,select,textarea{font-size:16px !important}
 .rb-item{border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(22,26,39,.82),rgba(11,13,20,.88));padding:8px 9px 8px;min-width:0}
 .rb-item.rb-open{border-left:3px solid #F0C547}
 .rb-item.rb-hit{border-color:rgba(245,215,127,.55);background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(11,13,20,.88) 70%)}
+.rb-item.rb-trigami{border-color:rgba(255,138,150,.42);background:linear-gradient(90deg,rgba(255,138,150,.09),rgba(11,13,20,.88) 70%)}
+.rb-fin{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.rb-fin-tx{min-width:0;font-family:var(--num);font-size:11.5px;font-weight:700;line-height:1.4;color:var(--gold-pale);overflow-wrap:anywhere}
+.rb-tag{flex-shrink:0;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.rb-tag.is-hit{color:#9FE3C0;border:1px solid rgba(159,227,192,.45);background:rgba(159,227,192,.08)}
+.rb-tag.is-trigami{color:#FF8A96;border:1px solid rgba(255,138,150,.5);background:rgba(255,138,150,.1)}
+.rb-tag.is-miss{color:var(--muted);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
 .rb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .rb-race{min-width:0;display:flex;align-items:baseline;gap:5px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-race b{font-family:var(--serif);font-weight:700;color:var(--ink)}
@@ -1472,7 +1479,7 @@ input,select,textarea{font-size:16px !important}
 .rb-bet em{font-style:normal;margin-left:3px;font-size:10.5px;font-weight:700;color:var(--gold-pale)}
 .rb-bet-form{display:block;width:100%;font-size:10.5px;line-height:1.5;color:var(--ink-2)}
 .rb-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.1)}
-.rb-date{min-width:0;font-size:9.5px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-date{min-width:0;font-size:9.5px;line-height:1.45;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 .rb-jump{flex-shrink:0;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(64,52,22,.92),rgba(24,20,10,.92));color:#FFE9A8;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;cursor:pointer}
 .rb-jump:active{transform:scale(.97)}
 .rb-empty{padding:10px 8px;text-align:center;font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
@@ -4854,17 +4861,21 @@ input,select,textarea{font-size:16px !important}
     setList.innerHTML = settled.map(function (t) {
       var kind = t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
       var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
-      var pl = t.hit ? ((Number(t.payout) || 0) + (Number(t.bonus) || 0)) : -(Number(t.stake) || 0);
-      var detail;
-      if (t.hit) {
-        detail = '3連単 ' + esc(ord) + (t.result && t.result.p != null ? ' ・ 払戻 ' + fmtInt(t.result.p) + '円' : '') + ' ・ 的中！ +' + fmtInt(pl) + ' PGcoin' + (t.bonus ? '（万舟祝儀 +' + fmtInt(t.bonus) + '）' : '');
-      } else {
-        detail = '3連単 ' + esc(ord) + ' ・ はずれ −' + fmtInt(Math.abs(pl)) + ' PGcoin';
-      }
-      return '<li class="rb-item' + (t.hit ? ' rb-hit' : '') + '" data-tid="' + esc(t.id) + '" data-hit="' + (t.hit ? '1' : '0') + '">' +
+      var stake = Number(t.stake) || 0;
+      var payout = Number(t.payout) || 0;
+      var bonus = Number(t.bonus) || 0;
+      // 純収支＝払戻＋万舟祝儀−掛け金。的中でも払戻＜投資のトリガミはマイナス（赤）で表示する。
+      var net = payout + bonus - stake;
+      var trigami = !!(t.hit && net < 0);
+      var fin = '投資 ' + fmtInt(stake) + ' → 払戻 ' + fmtInt(payout) + ' PGcoin' + (bonus ? ' ＋ 万舟祝儀 +' + fmtInt(bonus) : '');
+      var tag = t.hit ? (trigami ? '的中・トリガミ' : '的中！') : 'はずれ';
+      var tagCls = t.hit ? (trigami ? 'is-trigami' : 'is-hit') : 'is-miss';
+      var detail = '3連単 ' + esc(ord) + (t.result && t.result.p != null ? ' ・ 公式 ' + fmtInt(t.result.p) + '円' : '');
+      return '<li class="rb-item' + (t.hit ? ' rb-hit' : '') + (trigami ? ' rb-trigami' : '') + '" data-tid="' + esc(t.id) + '" data-hit="' + (t.hit ? '1' : '0') + '" data-net="' + net + '">' +
         '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
-        '<span class="rb-pl ' + (pl >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(pl) + ' PGcoin</span></div>' +
+        '<span class="rb-pl ' + (net >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(net) + ' PGcoin</span></div>' +
         '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
+        '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span><span class="rb-tag ' + tagCls + '">' + tag + '</span></div>' +
         '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + detail + '</span>' + rbJumpBtn(t) + '</div></li>';
     }).join('');
   }
