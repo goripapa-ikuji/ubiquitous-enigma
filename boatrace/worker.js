@@ -4,7 +4,7 @@
  * 個人情報ゼロ: ブラウザ生成のランダムID（UUID）・ニックネーム・週間スコアのみを KV (RANKING_KV) に保存します。
  *
  * Routes:
- *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、自分の順位
+ *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、自分の順位、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance } を保存して順位を返す
  *   *                                → env.ASSETS.fetch(request)（静的アセット配信）
  *
@@ -13,6 +13,8 @@
  *
  * KV schema:
  *   entry:{weekKey}:{clientId} → { clientId, nickname, weeklyNet, balance, updatedAt }  (TTL 60日)
+ *   final:{weekKey}            → { weekKey, finalizedAt, top10:[{rank, clientId, nickname, displayNickname, weeklyNet}] }
+ *                                週が切り替わった最初の GET で先週分を確定スナップショットとして保存（TTL 180日）＝翌週も FINAL RANK を出せる
  *   nick:{normalizedNickname}  → clientId   （ニックネーム一意性: 別クライアントが同じ名前を使うと 409）
  *   cnick:{clientId}           → normalizedNickname（現在のニックネーム。変更時に古い nick: を解放）
  */
@@ -24,6 +26,8 @@ const MAX_WEEKLY_NET = 1e9;      // 異常値上限（±10億PGcoin）
 const MAX_BALANCE = 1e12;        // 異常値上限（1兆PGcoin）
 const MAX_ENTRIES = 1000;        // KV list の上限
 const ENTRY_TTL = 60 * 24 * 60 * 60; // 60日
+const FINAL_TTL = 180 * 24 * 60 * 60; // 180日（週間確定スナップショット）
+const FINAL_TOP_N = 10;
 const NICK_MAX = 12;
 const DEFAULT_NICK = '名無しのVIP';
 const RESERVED_NICKS = ['名無しのvip'];
@@ -168,6 +172,47 @@ function meOf(list, clientId) {
   };
 }
 
+function finalKeyOf(weekKey) { return 'final:' + weekKey; }
+
+/** 先週の週間確定スナップショット（TOP10）を KV から取得。無ければ先週エントリから作成して保存する。 */
+async function ensurePrevFinal(kv, prevWeekKey, prevRanked, now) {
+  const key = finalKeyOf(prevWeekKey);
+  let snap = null;
+  try {
+    const raw = await kv.get(key);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.top10)) snap = p;
+    }
+  } catch (e) { snap = null; }
+  if (snap) return snap;
+  if (!prevRanked || !prevRanked.length) return null;
+  const top10 = prevRanked.slice(0, FINAL_TOP_N).map((e) => ({
+    rank: e.rank,
+    clientId: e.clientId,
+    nickname: e.nickname || '',
+    displayNickname: e.nickname || DEFAULT_NICK,
+    weeklyNet: e.weeklyNet
+  }));
+  snap = { weekKey: prevWeekKey, finalizedAt: new Date(now).toISOString(), top10 };
+  try { await kv.put(key, JSON.stringify(snap), { expirationTtl: FINAL_TTL }); } catch (e) { /* snapshot is best-effort */ }
+  return snap;
+}
+
+function snapshotRankOf(snap, clientId) {
+  if (!snap || !clientId || !Array.isArray(snap.top10)) return null;
+  const e = snap.top10.find((x) => x && x.clientId === clientId);
+  if (!e || !(e.rank <= FINAL_TOP_N)) return null;
+  return {
+    rank: e.rank,
+    weeklyNet: e.weeklyNet,
+    nickname: e.nickname || '',
+    displayNickname: e.nickname || DEFAULT_NICK,
+    weekKey: snap.weekKey,
+    final: true
+  };
+}
+
 function baseInfo(now) {
   const weekKey = weekKeyAt(now);
   const prevWeekKey = addDaysKey(weekKey, -7);
@@ -188,7 +233,8 @@ export async function handleGet(url, env, now) {
   if (!kv) {
     return jsonResponse(Object.assign({
       ok: true, ready: false, reason: 'kv_not_bound',
-      total: 0, ranking: [], prevRanking: [], me: null, prevMe: null, updatedAt: new Date(now).toISOString()
+      total: 0, ranking: [], prevRanking: [], prevTop10: [], prevFinal: null, me: null, prevMe: null, prevMeFinal: null,
+      updatedAt: new Date(now).toISOString()
     }, base));
   }
   const rawCid = url.searchParams.get('clientId') || '';
@@ -196,13 +242,27 @@ export async function handleGet(url, env, now) {
   const [curRaw, prevRaw] = await Promise.all([loadWeek(kv, base.weekKey), loadWeek(kv, base.prevWeekKey)]);
   const cur = rankEntries(curRaw);
   const prev = rankEntries(prevRaw);
+  // 週替わり後の最初の GET で先週 TOP10 を確定スナップショットとして保存（翌週の FINAL RANK 用）
+  const prevSnap = await ensurePrevFinal(kv, base.prevWeekKey, prev, now);
+  const prevTop10 = prevSnap ? prevSnap.top10 : [];
+  const prevMeFinal = snapshotRankOf(prevSnap, clientId);
+  let prevMe = meOf(prev, clientId);
+  if (prevMeFinal) {
+    prevMe = {
+      rank: prevMeFinal.rank, weeklyNet: prevMeFinal.weeklyNet, nickname: prevMeFinal.nickname,
+      displayNickname: prevMeFinal.displayNickname, total: prev.length, inTop100: true, top10: true, final: true
+    };
+  }
   return jsonResponse(Object.assign({
     ok: true, ready: true,
     total: cur.length,
     ranking: cur.slice(0, 100).map(publicEntry),
     prevRanking: prev.slice(0, 100).map(publicEntry),
+    prevTop10,
+    prevFinal: prevSnap ? { weekKey: prevSnap.weekKey, finalizedAt: prevSnap.finalizedAt } : null,
     me: meOf(cur, clientId),
-    prevMe: meOf(prev, clientId),
+    prevMe,
+    prevMeFinal,
     updatedAt: new Date(now).toISOString()
   }, base));
 }
