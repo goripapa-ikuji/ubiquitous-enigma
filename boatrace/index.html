@@ -624,17 +624,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .sg-series li .sg-st{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sg-series li b.sg-f{justify-self:end}
 
-/* ---------- 6列出走表: 号艇カラーの右罫線（列境界を上から下まで通すオーバーレイ） ---------- */
+/* ---------- 6列出走表: 号艇カラーの右罫線（ピル行の下〜最下段カードの下端に収める）＋上品な立体感 ---------- */
 .bg6{position:relative}
-.g6-cols{position:absolute;left:4px;right:4px;top:4px;bottom:5px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;pointer-events:none;z-index:1}
-.g6-cols i{display:block;min-width:0;border-right:1.5px solid transparent;margin-right:-1px}
-.g6-cols i:nth-child(1){border-right-color:rgba(248,250,252,.56)}
-.g6-cols i:nth-child(2){border-right-color:rgba(120,128,144,.66);box-shadow:1px 0 0 rgba(255,255,255,.06)}
-.g6-cols i:nth-child(3){border-right-color:rgba(239,68,68,.6)}
-.g6-cols i:nth-child(4){border-right-color:rgba(59,130,246,.62)}
-.g6-cols i:nth-child(5){border-right-color:rgba(234,179,8,.62)}
-.g6-cols i:nth-child(6){border-right-color:rgba(34,197,94,.62)}
-@media (min-width:640px){.g6-cols{left:6px;right:6px;top:6px;bottom:7px}}
+.bg6-body{position:relative;margin-top:2px}
+.g6-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;pointer-events:none;z-index:1}
+.g6-cols i{--gc:248,250,252;display:block;min-width:0;border-right:2px solid transparent;margin-right:-1px;filter:drop-shadow(0 0 3px rgba(var(--gc),.7))}
+.g6-cols i:nth-child(1){--gc:248,250,252;border-right-color:rgba(248,250,252,.88)}
+.g6-cols i:nth-child(2){--gc:148,163,184;border-right-color:rgba(148,163,184,.88)}
+.g6-cols i:nth-child(3){--gc:248,113,113;border-right-color:rgba(248,113,113,.88)}
+.g6-cols i:nth-child(4){--gc:96,165,250;border-right-color:rgba(96,165,250,.88)}
+.g6-cols i:nth-child(5){--gc:250,204,21;border-right-color:rgba(250,204,21,.88)}
+.g6-cols i:nth-child(6){--gc:74,222,128;border-right-color:rgba(74,222,128,.88)}
+/* 立体感: ピル（号艇番号）・選手名カード・数値セルに上辺の淡いハイライトと底面の落とし影 */
+.g6c{box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -3px 5px rgba(0,0,0,.2),0 3px 7px rgba(0,0,0,.5)}
+.g6c.b2{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(245,215,127,.6),inset 0 -3px 5px rgba(0,0,0,.35),0 3px 7px rgba(0,0,0,.5)}
+.g6-name{background:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.022) 55%,rgba(0,0,0,.14) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.45)}
+.g6-kv{background:linear-gradient(180deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,.02) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.45)}
 
 
 /* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
@@ -1014,8 +1019,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .bg6{padding:3px 2px 4px;border-radius:10px}
   .g6-row{gap:2px}
   .g6-row + .g6-row{margin-top:2px}
-  .g6-cols{left:2px;right:2px;top:3px;bottom:4px;gap:2px}
-  .g6-cols i{border-right-width:2px;margin-right:-1px}
+  .g6-cols{inset:0;gap:2px}
+  .g6-cols i{border-right-width:2px;margin-right:-1px;filter:drop-shadow(0 0 3px rgba(var(--gc),.75))}
   .g6c{height:32px;font-size:22px;border-radius:8px 8px 4px 4px}
   .g6-is{height:23px;font-size:13px;gap:3px}
   .g6-is .g6-g{font-size:10.5px;padding:0 3px;line-height:1.45}
@@ -2354,9 +2359,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
     out.push(row('支部', function (e) { return String(e.br || '').split('/')[0] || '—'; }));
     out.push(row('F・L', function (e) { return ((e.f || '') + ' ' + (e.l || '')).trim() || '—'; }));
     out.push(row('進入', function (e) { return e.c + 'C'; }, 'lo'));
-    // 号艇カラーの右罫線オーバーレイ（1〜6号艇の列境界を上から下まで通す）
+    // 号艇カラーの右罫線オーバーレイ（1〜6号艇の列境界。ピル行の下＝データ領域だけに収め、ピルの角丸からはみ出さない）
     var cols = '<div class="g6-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
-    return '<div class="bg6" role="table" aria-label="1〜6号艇 出走表">' + cols + out.join('') + '</div>';
+    var pills = out.shift();
+    return '<div class="bg6" role="table" aria-label="1〜6号艇 出走表">' + pills + '<div class="bg6-body">' + cols + out.join('') + '</div></div>';
   }
 
   function paneGrid(d, race, E) {
