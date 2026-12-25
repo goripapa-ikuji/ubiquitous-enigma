@@ -10,6 +10,8 @@ GitHub Actions (.github/workflows/update_boatrace_results.yml) から15分おき
 - 3連単の着順（1-2-3着の艇番）と3連単払戻金を抽出し、厳選10R（feat）がある場は
   5点（tickets + ana）の的中判定も付ける。
 - 差分があれば results.json を書き換える（git commit / push は workflow 側）。
+- 続けて同じ実行の中で fetch_odds.py（厳選10Rの3連単オッズ → odds.json）も静かに更新する
+  （本番実行のみ。--now 指定のテスト実行や --no-odds ではスキップ。失敗しても結果は壊さない）。
 
 results.json 形式:
   {
@@ -207,6 +209,7 @@ def main(argv=None):
     ap.add_argument('--now', default=None, help='現在JST時刻の上書き（テスト用 ISO8601）')
     ap.add_argument('--sleep', type=float, default=0.8, help='取得間隔（秒）')
     ap.add_argument('--max-fetch', type=int, default=0, help='1回の最大取得件数（0=無制限）')
+    ap.add_argument('--no-odds', action='store_true', help='厳選10Rオッズ(odds.json)の更新をスキップ')
     args = ap.parse_args(argv)
 
     now = safe_now(args.now)
@@ -289,6 +292,18 @@ def main(argv=None):
             'races=', sum(len(v) for v in results['venues'].values()))
     else:
         log('no changes (fetched', fetched, 'pages)')
+
+    # 厳選10Rの3連単オッズ（odds.json）も同じ15分実行で更新する。
+    # 本番実行（--now 未指定）のみ。--now 指定はテストなので触らない。失敗しても結果は壊さない。
+    if not args.no_odds and args.now is None:
+        try:
+            import fetch_odds
+            fetch_odds.run(data_dir=args.data_dir,
+                           out=os.path.join(args.data_dir, 'odds.json'),
+                           sleep=max(1.1, args.sleep))
+        except Exception as e:  # noqa: BLE001
+            log('odds skipped:', e)
+
     return 0
 
 

@@ -650,15 +650,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .g6-lg.r2{color:#111A27;background:linear-gradient(180deg,#F6F8FC 0%,#C9D3E1 45%,#8E9CB2 100%);box-shadow:0 1px 6px rgba(180,195,215,.25),inset 0 1px 0 rgba(255,255,255,.75)}
 .g6-lg.r3{color:#04121E;background:linear-gradient(180deg,#9BD9F5 0%,#57AEE4 45%,#2E7FBF 100%);box-shadow:0 1px 6px rgba(60,150,215,.25),inset 0 1px 0 rgba(255,255,255,.45)}
 .g6-kv.r1,.g6-kv.r2,.g6-kv.r3{position:relative}
-.g6-kv.r1{background:linear-gradient(180deg,#FFF1BC 0%,#F6D66C 40%,#CFA022 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px rgba(255,236,165,.7),0 0 12px rgba(245,205,80,.4),0 2px 6px rgba(0,0,0,.5)}
-.g6-kv.r1 small{color:#5A4105}
-.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#1C1300;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-.g6-kv.r2{background:linear-gradient(180deg,#F7F9FD 0%,#CCD6E3 42%,#93A1B6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(228,236,247,.6),0 0 10px rgba(190,205,225,.28),0 2px 6px rgba(0,0,0,.5)}
-.g6-kv.r2 small{color:#3B4759}
-.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#0E1520;text-shadow:0 1px 0 rgba(255,255,255,.45)}
-.g6-kv.r3{background:linear-gradient(180deg,#9BD9F5 0%,#57AEE4 42%,#2E7FBF 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(140,210,248,.6),0 0 10px rgba(60,150,215,.28),0 2px 6px rgba(0,0,0,.5)}
-.g6-kv.r3 small{color:#0A2C47}
-.g6-kv.r3 b,.g6-kv.r3 b.hi{color:#04121E;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+/* 1〜3位セル: ベタ塗り→透明度高めの半透明グラス調（黒×ゴールドを壊さず、金・銀・青の色相でひと目で区別） */
+.g6-kv.r1{background:linear-gradient(180deg,rgba(255,236,170,.28) 0%,rgba(212,175,55,.20) 60%,rgba(120,88,10,.16) 100%);box-shadow:inset 0 0 0 1px rgba(245,215,127,.78),inset 0 1px 0 rgba(255,255,255,.22),0 0 10px rgba(245,205,80,.22),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r1 small{color:#F3E3B0}
+.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#FFE08A;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.g6-kv.r2{background:linear-gradient(180deg,rgba(226,234,246,.26) 0%,rgba(170,186,208,.19) 60%,rgba(80,95,120,.16) 100%);box-shadow:inset 0 0 0 1px rgba(220,229,242,.75),inset 0 1px 0 rgba(255,255,255,.22),0 0 9px rgba(190,205,225,.18),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r2 small{color:#DCE5F2}
+.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#F8FAFC;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.g6-kv.r3{background:linear-gradient(180deg,rgba(120,200,248,.28) 0%,rgba(60,150,220,.20) 60%,rgba(20,70,120,.18) 100%);box-shadow:inset 0 0 0 1px rgba(120,200,245,.75),inset 0 1px 0 rgba(255,255,255,.18),0 0 9px rgba(60,150,215,.2),0 2px 6px rgba(0,0,0,.5)}
+.g6-kv.r3 small{color:#C7E6FA}
+.g6-kv.r3 b,.g6-kv.r3 b.hi{color:#F8FAFC;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 /* 勝率・ST / モーター比較ヒートマップの1〜3位アクセント（同じ金・銀・青の枠） */
 .hm-cell.rk1{border-color:#F5D77F;box-shadow:inset 0 0 0 1.5px rgba(245,215,127,.92),0 0 10px rgba(245,215,127,.3)}
 .hm-cell.rk1 .hm-v{color:#FFF3C4}
@@ -670,6 +671,101 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .rk-t.r1{color:#F5D77F}
 .rk-t.r2{color:#DCE4EE}
 .rk-t.r3{color:#7CC9F2}
+
+/* ---------- 厳選10R オッズ表示（買い目チップ）＋オッズ＆予算配分シミュレーター ---------- */
+.tkt-odds{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:baseline;gap:1px;padding:2px 7px 2px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.42);background:linear-gradient(180deg,rgba(30,26,13,.92),rgba(12,12,10,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-family:var(--num);font-weight:700;font-size:14px;line-height:1.25;letter-spacing:.01em;color:var(--gold-pale);white-space:nowrap}
+.tkt-odds small{font-family:var(--sans);font-size:9px;font-weight:600;color:var(--gold-hi);margin-left:1px}
+@media (min-width:640px){.tkt-odds{font-size:15.5px;padding:3px 9px}.tkt-odds small{font-size:10px}}
+
+.odds-sim{position:relative;margin-top:9px;border-radius:13px;border:1px solid var(--line-2);padding:9px 10px 10px;background:linear-gradient(180deg,rgba(30,27,15,.86),rgba(10,12,18,.97));box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.odds-sim::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.7),transparent)}
+.sim-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:1px 8px}
+.sim-title{font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.03em;color:var(--gold-pale);line-height:1.35}
+.sim-upd{font-family:var(--num);font-size:9.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.sim-kpi{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:5px}
+.sim-synth{font-size:11px;color:var(--ink-2);line-height:1.2;white-space:nowrap}
+.sim-synth b{font-family:var(--num);font-size:19px;font-weight:700;color:var(--gold-hi);letter-spacing:.01em;margin:0 1px}
+.sim-synth small{font-size:9.5px;color:var(--gold-hi);font-family:var(--sans);margin-left:1px}
+.sim-synth.is-warn b{color:#FFB454}
+.sim-synth.is-bad b{color:#FF6B7A}
+.sim-badge{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1.55;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.sim-badge.is-ok{color:#9FE3C0;background:rgba(20,70,50,.4);border-color:rgba(64,196,140,.5)}
+.sim-badge.is-warn{color:#1b1300;background:linear-gradient(135deg,#FFD07A,#F0932B);border-color:rgba(255,180,90,.8);box-shadow:0 1px 8px rgba(240,147,43,.35)}
+.sim-badge.is-bad{color:#fff;background:linear-gradient(135deg,#FF6B7A,#D92B3E);border-color:rgba(255,140,150,.8);box-shadow:0 1px 8px rgba(217,43,62,.4)}
+.sim-ctl{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.sim-budget{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.sim-lab{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-right:1px;white-space:nowrap}
+.sim-bbtn{display:inline-flex;align-items:baseline;gap:1px;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid var(--hair);background:linear-gradient(180deg,rgba(26,30,45,.92),rgba(14,17,27,.92));color:var(--ink);font-family:var(--num);font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.sim-bbtn small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--muted);margin-left:1px}
+.sim-bbtn.is-active{background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:transparent;color:#171204;box-shadow:0 3px 10px rgba(212,175,55,.3)}
+.sim-bbtn.is-active small{color:#3a2c06}
+.sim-bin-wrap{position:relative;display:inline-flex;align-items:baseline;gap:2px;margin-left:auto;white-space:nowrap}
+.sim-bin{width:74px;height:30px;border-radius:8px;border:1px solid var(--line-2);background:rgba(8,10,15,.85);color:var(--gold-pale);font-family:var(--num);font-size:14px;font-weight:700;text-align:right;padding:0 6px;letter-spacing:.01em}
+.sim-bin:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,55,.28)}
+.sim-bin-wrap small{font-size:9.5px;color:var(--muted);font-family:var(--sans)}
+.sim-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sim-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sim-mbtn{display:flex;align-items:baseline;justify-content:center;gap:3px;min-height:32px;padding:3px 4px;border-radius:8px;border:1px solid var(--hair);background:rgba(15,18,28,.85);color:var(--ink-2);font-size:11.5px;font-weight:700;letter-spacing:.01em;line-height:1.25;white-space:nowrap;min-width:0}
+.sim-mbtn small{font-size:8.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.sim-mbtn.is-active{border-color:var(--line-2);background:linear-gradient(135deg,rgba(245,215,127,.26),rgba(212,175,55,.08));color:var(--gold-pale);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.sim-mbtn.is-active small{color:var(--gold-hi)}
+.sim-body{margin-top:7px}
+.sim-hd,.sim-row{display:grid;grid-template-columns:15px 72px 47px 54px minmax(0,1fr);align-items:center;gap:4px}
+.sim-hd{font-size:8.5px;color:var(--muted-2);letter-spacing:.02em;line-height:1.3;padding:0 2px 3px;white-space:nowrap}
+.sim-hd span:last-child{text-align:right}
+.sim-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.sim-row{padding:3px 2px;border-radius:8px;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.028);min-height:30px}
+.sim-i{font-family:var(--num);font-size:10px;color:var(--muted-2);text-align:center}
+.sim-tk{display:inline-flex;align-items:center;gap:1px;min-width:0}
+.sim-tk .tb{width:20px;height:20px;border-radius:5px;font-size:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.sim-tk .t-dash{font-size:10px;margin:0;color:var(--gold-hi)}
+.sim-od{font-family:var(--num);font-size:12.5px;font-weight:700;color:var(--gold-pale);white-space:nowrap;letter-spacing:-.01em}
+.sim-od small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--gold-hi);margin-left:1px}
+.sim-am{font-family:var(--num);font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.sim-am small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--muted);margin-left:1px}
+.sim-am.is-zero{color:var(--muted-2)}
+.sim-pay{font-family:var(--num);font-size:12.5px;font-weight:700;color:var(--gold-hi);text-align:right;white-space:nowrap;letter-spacing:-.01em}
+.sim-pay small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--gold-hi);margin-left:1px}
+.sim-total{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(245,215,127,.25);font-size:10.5px;color:var(--ink-2);line-height:1.4}
+.sim-total b{font-family:var(--num);font-size:15px;color:var(--gold-pale);font-weight:700;letter-spacing:.01em}
+.sim-total small{font-family:var(--sans);font-size:9px;color:var(--gold-hi);margin-left:1px}
+.sim-min b{color:#9FE3C0}
+.sim-mode-tag{margin-left:auto;font-size:9px;color:var(--muted);white-space:nowrap}
+.sim-note{margin-top:5px;font-size:10px;line-height:1.5;color:var(--muted)}
+.sim-note.is-warn{color:#FFB454}
+.sim-wait{margin-top:6px;padding:8px 9px;border-radius:9px;border:1px dashed var(--line-2);background:rgba(10,12,18,.6);font-size:11.5px;color:var(--ink-2);line-height:1.5;text-align:center}
+.sim-wait a{color:var(--gold-hi);text-decoration:underline;font-weight:700}
+.sim-foot{margin-top:7px}
+.sim-copy{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:38px;border-radius:10px;border:1px solid var(--line-2);background:linear-gradient(135deg,rgba(245,215,127,.16),rgba(212,175,55,.05));color:var(--gold-pale);font-size:12px;font-weight:700;letter-spacing:.03em;padding:4px 8px}
+.sim-copy i{font-style:normal;font-size:13px;line-height:1}
+.sim-copy:active{transform:scale(.985)}
+.sim-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:9999;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 40%,#CDA637 100%);color:#171204;font-size:13px;font-weight:700;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(245,215,127,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.sim-toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:639.98px){
+  .sim-title{font-size:14px}
+  .sim-synth{font-size:12px}
+  .sim-synth b{font-size:21px}
+  .sim-badge{font-size:11px;padding:1px 9px}
+  .sim-bbtn{min-height:34px;font-size:13.5px;padding:3px 9px}
+  .sim-bin{height:34px;width:80px;font-size:15px}
+  .sim-mbtn{min-height:36px;font-size:12.5px}
+  .sim-hd,.sim-row{grid-template-columns:16px 76px 50px 58px minmax(0,1fr);gap:4px}
+  .sim-tk .tb{width:22px;height:22px;font-size:13px}
+  .sim-od,.sim-am,.sim-pay{font-size:13.5px}
+  .sim-i{font-size:11px}
+  .sim-row{min-height:34px;padding:4px 2px}
+  .sim-total{font-size:11px}
+  .sim-total b{font-size:16.5px}
+  .sim-copy{min-height:42px;font-size:13px}
+  .tkt-odds{font-size:15px}
+  .tkt-odds small{font-size:9.5px}
+}
+@media (max-width:379.98px){
+  .sim-hd,.sim-row{grid-template-columns:13px 68px 44px 50px minmax(0,1fr);gap:3px}
+  .sim-tk .tb{width:20px;height:20px;font-size:12px}
+  .sim-od,.sim-am,.sim-pay{font-size:12px}
+  .sim-bin{width:70px}
+}
 
 
 /* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
@@ -2005,6 +2101,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   var cache = {};
   var currentMain = 'all';
   var RESULTS = null;   // ./data/results.json（15分おき自動反映のレース結果）
+  var ODDS = null;      // ./data/odds.json（15分おき自動反映の厳選10R 3連単オッズ）
+  var ODDS_RAW = '';
 
   var mainTabs = Array.prototype.slice.call(document.querySelectorAll('.mtab[data-maintab]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.m-panel[data-panel]'));
@@ -2190,6 +2288,237 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
+  }
+
+  // ---------------------------------------------------------------- 厳選10Rオッズ（15分おき自動反映）
+  function fmtOdds(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return null;
+    var r = Math.round(n * 10) / 10;
+    return r % 1 === 0 ? String(r) : r.toFixed(1);
+  }
+  function oddsDateOk(d) {
+    if (!ODDS || !ODDS.races) return false;
+    if (d && d.date && ODDS.date && String(ODDS.date) !== String(d.date)) return false;
+    return true;
+  }
+  // そのレースの5点買い目オッズ { "5-1-4": 146.1, ... }（無ければ null）
+  function oddsFor(d, rno) {
+    if (!oddsDateOk(d)) return null;
+    var r = ODDS.races[String(d.jcd) + '-' + rno];
+    if (!r || typeof r !== 'object') return null;
+    var out = {}, any = false;
+    for (var k in r) {
+      if (!Object.prototype.hasOwnProperty.call(r, k)) continue;
+      var v = num(r[k]);
+      if (v !== null && v > 0) { out[k] = v; any = true; }
+    }
+    return any ? out : null;
+  }
+  function oddsUpdated() {
+    if (!ODDS || !ODDS.updated) return '';
+    var m = /(\d{1,2}:\d{2})/.exec(String(ODDS.updated));
+    return m ? m[1] : '';
+  }
+  // ページ表示時・5分ごとに ./data/odds.json?t=... を非同期取得（無くても通常表示のまま）
+  function loadOdds() {
+    return fetch('./data/odds.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || typeof j !== 'object' || !j.races || typeof j.races !== 'object') return;
+        var raw = JSON.stringify(j);
+        if (raw === ODDS_RAW) return;
+        ODDS_RAW = raw; ODDS = j;
+        ['all', 'free'].forEach(function (k) {
+          var v = views[k];
+          if (!v || !v.jcd) return;
+          var d = cache[v.jcd];
+          if (d) renderCard(v, d, v.rno || 12, v.tab);
+        });
+      })
+      .catch(function () { /* 無ければ通常表示のまま */ });
+  }
+
+  // ---------------------------------------------------------------- 予算配分シミュレーター
+  var SIM_KEY_BUDGET = 'mansyu_br_sim_budget';
+  var SIM_KEY_MODE = 'mansyu_br_sim_mode';
+  var simState = { budget: 1000, mode: 'even' };
+  try {
+    var sb = parseInt(localStorage.getItem(SIM_KEY_BUDGET) || '', 10);
+    if (isFinite(sb) && sb >= 100) simState.budget = Math.floor(sb / 100) * 100;
+    var sm = localStorage.getItem(SIM_KEY_MODE);
+    if (sm === 'even' || sm === 'flat') simState.mode = sm;
+  } catch (e) {}
+  function saveSimState() {
+    try {
+      localStorage.setItem(SIM_KEY_BUDGET, String(simState.budget));
+      localStorage.setItem(SIM_KEY_MODE, simState.mode);
+    } catch (e) {}
+  }
+  function clampBudget(v) {
+    var n = Math.floor(Number(v) / 100) * 100;
+    if (!isFinite(n) || n < 0) n = 0;
+    if (n > 1000000) n = 1000000;
+    return n;
+  }
+  function simTickets(feat) {
+    return (feat.tickets || []).concat(feat.ana || []);
+  }
+  function simOddsReady(feat, oddsMap) {
+    if (!oddsMap) return false;
+    var tk = simTickets(feat);
+    if (!tk.length) return false;
+    return tk.every(function (t) { return oddsMap[t] != null; });
+  }
+  // 100円単位の配分を計算。mode='even' 均等払戻（トリガミ防止） / mode='flat' 均等買い
+  function simAlloc(tickets, oddsMap, budget, mode) {
+    var items = tickets.map(function (t) { return { t: t, odds: oddsMap[t] }; });
+    var n = items.length;
+    var totalUnits = Math.floor(budget / 100);
+    var units = items.map(function () { return 0; });
+    var i, k;
+    if (mode === 'flat') {
+      var base = Math.floor(totalUnits / n), rem = totalUnits % n;
+      for (i = 0; i < n; i++) units[i] = base + (i < rem ? 1 : 0);
+    } else {
+      var left = totalUnits;
+      if (totalUnits >= n) {
+        for (i = 0; i < n; i++) units[i] = 1;      // まず各点100円を確保
+        left = totalUnits - n;
+      }
+      for (k = 0; k < left; k++) {
+        var best = -1, bestVal = Infinity;
+        for (i = 0; i < n; i++) {
+          var nxt = (units[i] + 1) * items[i].odds;  // 1単位足したときの払戻
+          if (nxt < bestVal - 1e-9) { bestVal = nxt; best = i; }
+        }
+        if (best < 0) break;
+        units[best]++;
+      }
+    }
+    var total = 0;
+    var rows = items.map(function (it, idx) {
+      var amt = units[idx] * 100;
+      total += amt;
+      return { t: it.t, odds: it.odds, amt: amt, payout: amt > 0 ? Math.round(amt * it.odds) : 0 };
+    });
+    var inv = 0;
+    items.forEach(function (it) { inv += 1 / it.odds; });
+    var synth = inv > 0 ? 1 / inv : null;
+    var minPayout = null;
+    rows.forEach(function (r) { if (r.amt > 0 && (minPayout === null || r.payout < minPayout)) minPayout = r.payout; });
+    return { rows: rows, total: total, synth: synth, minPayout: minPayout };
+  }
+  function oddsBadgeHtml(synth) {
+    if (synth === null || synth === undefined) return '';
+    if (synth < 1.0) return '<span class="sim-badge is-bad" role="status">⚠ トリガミ（元割れ）</span>';
+    if (synth < 1.2) return '<span class="sim-badge is-warn" role="status">⚠ トリガミ注意</span>';
+    return '<span class="sim-badge is-ok">◎ トリガミなし</span>';
+  }
+  function simKpiHtml(alloc) {
+    var s = alloc.synth;
+    var cls = (s !== null && s < 1.0) ? ' is-bad' : ((s !== null && s < 1.2) ? ' is-warn' : '');
+    return '<span class="sim-synth' + cls + '">合成オッズ <b>' + (s != null ? s.toFixed(2) : '—') + '</b><small>倍</small></span>' + oddsBadgeHtml(s);
+  }
+  function simBodyHtml(alloc, mode, budget) {
+    var h = '<div class="sim-hd" aria-hidden="true"><span></span><span>買い目</span><span>オッズ</span><span>購入</span><span>的中時 払戻目安</span></div><ol class="sim-rows">';
+    h += alloc.rows.map(function (r, i) {
+      var p = String(r.t).split('-');
+      return '<li class="sim-row">' +
+        '<span class="sim-i">' + (i + 1) + '</span>' +
+        '<span class="sim-tk">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">-</span>') + '</span>' +
+        '<span class="sim-od">' + fmtOdds(r.odds) + '<small>倍</small></span>' +
+        '<span class="sim-am' + (r.amt > 0 ? '' : ' is-zero') + '">' + fmtInt(r.amt) + '<small>円</small></span>' +
+        '<span class="sim-pay">' + (r.amt > 0 ? fmtInt(r.payout) + '<small>円</small>' : '—') + '</span>' +
+        '</li>';
+    }).join('') + '</ol>' +
+      '<div class="sim-total"><span>合計 <b>' + fmtInt(alloc.total) + '</b><small>円</small></span>' +
+      (alloc.minPayout !== null ? '<span class="sim-min">最低払戻 <b>' + fmtInt(alloc.minPayout) + '</b><small>円</small></span>' : '') +
+      '<span class="sim-mode-tag">' + (mode === 'even' ? '均等払戻（トリガミ防止）' : '均等買い（各同額）') + '</span></div>';
+    if (budget < 500) h += '<p class="sim-note is-warn">※5点買いには500円以上が必要です。予算を増やすか点数を絞ってください。</p>';
+    return h;
+  }
+  function renderSim(simEl) {
+    if (!simEl) return;
+    var jcd = simEl.getAttribute('data-jcd');
+    var rno = parseInt(simEl.getAttribute('data-rno'), 10) || 0;
+    var d = cache[jcd];
+    if (!d) return;
+    var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
+    if (!feat) return;
+    var oddsMap = oddsFor(d, rno);
+    if (!simOddsReady(feat, oddsMap)) return;
+    var tickets = simTickets(feat);
+    var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
+    var kpi = simEl.querySelector('.sim-kpi');
+    if (kpi) kpi.innerHTML = simKpiHtml(alloc);
+    var body = simEl.querySelector('.sim-body');
+    if (body) body.innerHTML = simBodyHtml(alloc, simState.mode, simState.budget);
+    Array.prototype.forEach.call(simEl.querySelectorAll('.sim-bbtn'), function (b) {
+      var on = parseInt(b.getAttribute('data-budget'), 10) === simState.budget;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var inp = simEl.querySelector('.sim-bin');
+    if (inp && document.activeElement !== inp) inp.value = String(simState.budget);
+    Array.prototype.forEach.call(simEl.querySelectorAll('.sim-mbtn'), function (b) {
+      var on = b.getAttribute('data-mode') === simState.mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function simCopyText(d, feat, oddsMap) {
+    var tickets = simTickets(feat);
+    var lines = [];
+    lines.push('🎯 ' + (d.name || '') + ' ' + feat.r + 'R 厳選5点' + (d.date ? '（' + d.date + '）' : ''));
+    if (simOddsReady(feat, oddsMap)) {
+      var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
+      alloc.rows.forEach(function (r, i) {
+        lines.push((i + 1) + '. ' + r.t + '　オッズ' + fmtOdds(r.odds) + '倍　' + fmtInt(r.amt) + '円');
+      });
+      lines.push('合計 ' + fmtInt(alloc.total) + '円（' + (simState.mode === 'even' ? '均等払戻' : '均等買い') + '）／合成オッズ ' + (alloc.synth != null ? alloc.synth.toFixed(2) : '—') + '倍');
+    } else {
+      tickets.forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
+    }
+    lines.push('※オッズは購入時点で変動します');
+    return lines.join('\n');
+  }
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function showToast(msg) {
+    var el = document.getElementById('sim-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sim-toast';
+      el.className = 'sim-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
   }
 
   // ---------------------------------------------------------------- JST clock & nearest race
@@ -2559,16 +2888,52 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   }
 
   // ---------------------------------------------------------------- 無料予想（厳選10R）
-  function ticketChips(list) {
+  function ticketChips(list, oddsMap) {
     return '<ol class="tickets">' + (list || []).map(function (t, i) {
       var p = String(t).split('-');
-      return '<li class="tkt" aria-label="買い目' + (i + 1) + ' ' + esc(p.join('-')) + '">' +
+      var oTxt = oddsMap && oddsMap[t] != null ? fmtOdds(oddsMap[t]) : null;
+      return '<li class="tkt" aria-label="買い目' + (i + 1) + ' ' + esc(p.join('-')) + (oTxt ? ' オッズ ' + oTxt + '倍' : '') + '">' +
         '<span class="tkt-no" aria-hidden="true">' + (i + 1) + '</span>' +
-        '<span class="tkt-nums" aria-hidden="true">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">–</span>') + '</span></li>';
+        '<span class="tkt-nums" aria-hidden="true">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">–</span>') + '</span>' +
+        (oTxt ? '<span class="tkt-odds" aria-hidden="true">' + oTxt + '<small>倍</small></span>' : '') +
+        '</li>';
     }).join('') + '</ol>';
   }
 
+  // 買い目5点の下に置く「オッズ＆予算配分シミュレーター」
+  function simHtml(d, feat) {
+    var tickets = simTickets(feat);
+    var oddsMap = oddsFor(d, feat.r);
+    var ready = simOddsReady(feat, oddsMap);
+    var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + feat.r + '&jcd=' + d.jcd + '&hd=' + HD;
+    var upd = oddsUpdated();
+    var head = '<div class="sim-head"><span class="sim-title">💰 オッズ＆予算配分シミュレーター</span>' +
+      (ready ? '<span class="sim-upd">3連単' + (upd ? ' オッズ' + esc(upd) + '更新' : '') + '</span>' : '') + '</div>';
+    var headNoUpd = '<div class="sim-head"><span class="sim-title">💰 オッズ＆予算配分シミュレーター</span></div>';
+    var foot = '<div class="sim-foot"><button type="button" class="sim-copy" aria-label="買い目をコピー"><i aria-hidden="true">📋</i> 買い目をコピー</button></div>';
+    if (!ready) {
+      return '<div class="odds-sim is-wait" data-jcd="' + esc(d.jcd) + '" data-rno="' + feat.r + '">' + headNoUpd +
+        '<div class="sim-wait">オッズ取得待ち（<a href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer">公式オッズ↗</a>で確認）</div>' +
+        foot + '</div>';
+    }
+    var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
+    var btn = function (v, label) { return '<button type="button" class="sim-bbtn' + (simState.budget === v ? ' is-active' : '') + '" data-budget="' + v + '" aria-pressed="' + (simState.budget === v ? 'true' : 'false') + '">' + label + '<small>円</small></button>'; };
+    return '<div class="odds-sim" data-jcd="' + esc(d.jcd) + '" data-rno="' + feat.r + '">' + head +
+      '<div class="sim-kpi">' + simKpiHtml(alloc) + '</div>' +
+      '<div class="sim-ctl">' +
+        '<div class="sim-budget" role="group" aria-label="予算プリセット"><span class="sim-lab">予算</span>' +
+          btn(1000, '1,000') + btn(3000, '3,000') + btn(5000, '5,000') +
+          '<label class="sim-bin-wrap"><span class="sim-sr">予算を自由入力（円）</span><input type="number" class="sim-bin" inputmode="numeric" min="0" step="100" value="' + simState.budget + '" aria-label="予算を自由入力（円）"><small>円</small></label>' +
+        '</div>' +
+        '<div class="sim-mode" role="group" aria-label="配分モード"><button type="button" class="sim-mbtn' + (simState.mode === 'even' ? ' is-active' : '') + '" data-mode="even" aria-pressed="' + (simState.mode === 'even' ? 'true' : 'false') + '">均等払戻<small>トリガミ防止</small></button>' +
+          '<button type="button" class="sim-mbtn' + (simState.mode === 'flat' ? ' is-active' : '') + '" data-mode="flat" aria-pressed="' + (simState.mode === 'flat' ? 'true' : 'false') + '">均等買い<small>各同額</small></button></div>' +
+      '</div>' +
+      '<div class="sim-body">' + simBodyHtml(alloc, simState.mode, simState.budget) + '</div>' +
+      foot + '</div>';
+  }
+
   function paneBuy(d, race, E, feat) {
+    var oddsMap = oddsFor(d, feat.r);
     var by = {};
     E.forEach(function (e) { by[e.no] = e; });
     var defs = [['honmei', '◎ 本命', 'pick-honmei'], ['taikou', '○ 対抗', 'pick-taikou'], ['tanka', '▲ 単穴', 'pick-tanka'], ['osae', '注 押さえ', 'pick-osae']];
@@ -2593,11 +2958,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       '<p class="rc-comment"><span class="rc-comment-label">展開予想</span>' + esc(feat.comment) + '</p>' +
       '<div class="routes">' +
       '<div class="route route-hon"><div class="route-head"><span class="route-title">👑 王道本線</span><span class="route-pts">' + feat.tickets.length + '点</span></div>' +
-      '<p class="route-desc">◎本命・○対抗を軸に▲単穴・注押さえへ折り返す、的中率重視の厳選3点。</p>' + ticketChips(feat.tickets) + '</div>' +
+      '<p class="route-desc">◎本命・○対抗を軸に▲単穴・注押さえへ折り返す、的中率重視の厳選3点。</p>' + ticketChips(feat.tickets, oddsMap) + '</div>' +
       '<div class="route route-ana"><div class="route-head"><span class="route-title">⚡ 穴・波乱</span><span class="route-pts">' + feat.ana.length + '点</span></div>' +
-      '<p class="route-desc">展開が崩れたときの中穴・波乱を狙う厳選2点。</p>' + ticketChips(feat.ana) + '</div>' +
+      '<p class="route-desc">展開が崩れたときの中穴・波乱を狙う厳選2点。</p>' + ticketChips(feat.ana, oddsMap) + '</div>' +
       '</div>' +
-      '<p class="mx-note" style="margin-top:6px">※買い目は厳選5点（👑王道本線3点＋⚡穴・波乱2点／1点100円＝1レース500円）に絞って掲載しています。</p>';
+      simHtml(d, feat) +
+      '<p class="mx-note" style="margin-top:6px">※買い目は厳選5点（👑王道本線3点＋⚡穴・波乱2点／1点100円＝1レース500円）に絞って掲載しています。オッズは15分おきに公式から自動更新（変動します）。</p>';
   }
 
   // ---------------------------------------------------------------- ヒートマップ（厳選10R）
@@ -2950,6 +3316,56 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
       else selectVenueNearest(views.all, vj, { tab: vtab, scroll: true });
       return;
     }
+    // ---- 予算配分シミュレーター
+    var simEl = e.target.closest ? e.target.closest('.odds-sim') : null;
+    var budgetBtn = e.target.closest ? e.target.closest('.sim-bbtn') : null;
+    if (budgetBtn && simEl) {
+      simState.budget = clampBudget(budgetBtn.getAttribute('data-budget'));
+      saveSimState();
+      renderSim(simEl);
+      return;
+    }
+    var modeBtn = e.target.closest ? e.target.closest('.sim-mbtn') : null;
+    if (modeBtn && simEl) {
+      var md = modeBtn.getAttribute('data-mode');
+      if (md === 'even' || md === 'flat') simState.mode = md;
+      saveSimState();
+      renderSim(simEl);
+      return;
+    }
+    var copyBtn = e.target.closest ? e.target.closest('.sim-copy') : null;
+    if (copyBtn && simEl) {
+      var cj = simEl.getAttribute('data-jcd');
+      var cr = parseInt(simEl.getAttribute('data-rno'), 10) || 0;
+      var cd = cache[cj];
+      if (!cd || !cd.feat || cd.feat.r !== cr) return;
+      var txt = simCopyText(cd, cd.feat, oddsFor(cd, cr));
+      copyText(txt).then(function (ok) {
+        showToast(ok ? 'コピーしました！' : 'コピーできませんでした（手動で選択してください）');
+      });
+      return;
+    }
+  });
+
+  // 予算の自由入力（入力中は数字だけ反映し、確定（change）で100円単位に丸める）
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('sim-bin')) return;
+    var simEl = t.closest ? t.closest('.odds-sim') : null;
+    if (!simEl) return;
+    var raw = String(t.value).replace(/[^\d]/g, '');
+    var v = raw ? parseInt(raw, 10) : 0;
+    simState.budget = clampBudget(v);
+    saveSimState();
+    renderSim(simEl);
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('sim-bin')) return;
+    var simEl = t.closest ? t.closest('.odds-sim') : null;
+    if (!simEl) return;
+    t.value = String(simState.budget);
+    renderSim(simEl);
   });
 
   // ---------------------------------------------------------------- hash / initial
@@ -2997,8 +3413,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   // 24場グリッドの時刻表示を現在のJST時刻に合わせる（30秒ごと＋タブ復帰時）
   refreshTileTimes();
   setInterval(refreshTileTimes, 30000);
-  // 15分おき自動更新のレース結果を非同期取得してUIへ反映（無くても通常表示）
+  // 15分おき自動更新のレース結果・オッズを非同期取得してUIへ反映（無くても通常表示）
   loadResults();
+  loadOdds();
+  setInterval(loadOdds, 300000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshTileTimes(); });
 })();
 
