@@ -677,25 +677,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .g6-leg em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.01em}
 .g6-lg{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 5px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.55;white-space:nowrap;letter-spacing:.02em}
 .g6-lg i{font-style:normal;font-size:12px;line-height:1}
-.g6-lg.r1{color:#FFF8E7;background:linear-gradient(135deg,rgba(244,63,74,.20) 0%,rgba(220,38,38,.05) 60%,rgba(0,0,0,0) 100%);border:1.5px solid #FFD75E;box-shadow:0 1px 6px rgba(245,205,80,.28),inset 0 1px 0 rgba(255,255,255,.22)}
-.g6-lg.r2{color:#F3F8FF;background:linear-gradient(180deg,rgba(59,130,246,.13) 0%,rgba(59,130,246,.02) 100%);border:1px solid #DCE4EF;box-shadow:0 1px 5px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.20)}
+.g6-lg.r1{color:#FFD95A;background:linear-gradient(135deg,rgba(255,95,109,.30) 0%,rgba(255,118,130,.10) 65%,rgba(0,0,0,0) 100%);border:1.5px solid #FFD75E;box-shadow:0 1px 6px rgba(245,205,80,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+.g6-lg.r2{color:#FFF3C4;background:linear-gradient(180deg,rgba(59,130,246,.13) 0%,rgba(59,130,246,.02) 100%);border:1px solid #DCE4EF;box-shadow:0 1px 5px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.20)}
 .g6-lg.r3{color:#F2F3F6;background:linear-gradient(180deg,rgba(226,232,240,.09) 0%,rgba(226,232,240,.015) 100%);border:1px solid rgba(255,255,255,.36);box-shadow:none}
 .g6-kv.r1,.g6-kv.r2,.g6-kv.r3{position:relative}
 /* 1〜3位セル（出走表 .bg6）: A改1（1位=金枠1.5px+明るめ赤グラデ・数字クッキリ／2位=銀枠1px+薄青グラデ／3位=白枠1px+薄グレーグラデ） */
-.g6-kv.r1{background:linear-gradient(135deg,rgba(244,63,74,.20) 0%,rgba(220,38,38,.05) 60%,rgba(0,0,0,0) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.g6-kv.r1{background:linear-gradient(135deg,rgba(255,95,109,.30) 0%,rgba(255,118,130,.10) 65%,rgba(0,0,0,0) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
 .g6-kv.r1 small{color:#FFE3DE}
-.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#FFF8E7;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#FFD95A;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
 .g6-kv.r2{background:linear-gradient(180deg,rgba(59,130,246,.13) 0%,rgba(59,130,246,.02) 100%);box-shadow:inset 0 0 0 1px #DCE4EF,0 2px 5px rgba(0,0,0,.45)}
 .g6-kv.r2 small{color:#D6E4FF}
-.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#F3F8FF;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#FFF3C4;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .g6-kv.r3{background:linear-gradient(180deg,rgba(226,232,240,.09) 0%,rgba(226,232,240,.015) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),0 2px 5px rgba(0,0,0,.45)}
 .g6-kv.r3 small{color:#C8CCD4}
 .g6-kv.r3 b,.g6-kv.r3 b.hi{color:#F2F3F6;font-weight:700;text-shadow:none}
 /* 勝率・ST / モーター比較ヒートマップの1〜3位アクセント（A改1: 同じ配色・4〜6位は完全無色） */
-.hm-cell.rk1{background:linear-gradient(135deg,rgba(244,63,74,.20) 0%,rgba(220,38,38,.05) 60%,rgba(0,0,0,0) 100%);border-color:#FFD75E;box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.22)}
-.hm-cell.rk1 .hm-v{color:#FFF8E7}
+.hm-cell.rk1{background:linear-gradient(135deg,rgba(255,95,109,.30) 0%,rgba(255,118,130,.10) 65%,rgba(0,0,0,0) 100%);border-color:#FFD75E;box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.22)}
+.hm-cell.rk1 .hm-v{color:#FFD95A}
 .hm-cell.rk2{background:linear-gradient(180deg,rgba(59,130,246,.13) 0%,rgba(59,130,246,.02) 100%);border-color:#DCE4EF;box-shadow:inset 0 0 0 1px #DCE4EF}
-.hm-cell.rk2 .hm-v{color:#F3F8FF}
+.hm-cell.rk2 .hm-v{color:#FFF3C4}
 .hm-cell.rk3{background:linear-gradient(180deg,rgba(226,232,240,.09) 0%,rgba(226,232,240,.015) 100%);border-color:rgba(255,255,255,.36);box-shadow:inset 0 0 0 1px rgba(255,255,255,.36)}
 .hm-cell.rk3 .hm-v{color:#F2F3F6}
 .rk-t{font-weight:700}
@@ -2886,10 +2886,10 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .cmp6 td.cmp6-v.h4:not(.r1):not(.r2):not(.r3),
 .cmp6 td.cmp6-v.h5:not(.r1):not(.r2):not(.r3){background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.018) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.38)}
 /* 1〜3位ハイライト（A改1: 1位=金枠1.5px+明るめ赤グラデ・数字クッキリ／2位=銀枠1px+薄青グラデ／3位=白枠1px+薄グレーグラデ・4〜6位=完全無色） */
-.cmp6 td.cmp6-v.r1{background:linear-gradient(135deg,rgba(244,63,74,.20) 0%,rgba(220,38,38,.05) 60%,rgba(0,0,0,0) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
-.cmp6 td.cmp6-v.r1 b{color:#FFF8E7;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.cmp6 td.cmp6-v.r1{background:linear-gradient(135deg,rgba(255,95,109,.30) 0%,rgba(255,118,130,.10) 65%,rgba(0,0,0,0) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.cmp6 td.cmp6-v.r1 b{color:#FFD95A;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
 .cmp6 td.cmp6-v.r2{background:linear-gradient(180deg,rgba(59,130,246,.13) 0%,rgba(59,130,246,.02) 100%);box-shadow:inset 0 0 0 1px #DCE4EF,0 2px 5px rgba(0,0,0,.45)}
-.cmp6 td.cmp6-v.r2 b{color:#F3F8FF;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.cmp6 td.cmp6-v.r2 b{color:#FFF3C4;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .cmp6 td.cmp6-v.r3{background:linear-gradient(180deg,rgba(226,232,240,.09) 0%,rgba(226,232,240,.015) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),0 2px 5px rgba(0,0,0,.45)}
 .cmp6 td.cmp6-v.r3 b{color:#F2F3F6;font-weight:700;text-shadow:none}
 /* 上位3位以外のセルは落ち着かせて、1位＞2位＞3位の階段を際立たせる */
