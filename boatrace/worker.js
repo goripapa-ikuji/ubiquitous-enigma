@@ -11,6 +11,13 @@
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
  *   *                                → env.ASSETS.fetch(request)（静的アセット配信）
  *
+ * Cron Trigger（scheduled・毎時 0/15/30/45 分・wrangler.jsonc の triggers.crons）:
+ *   GitHub Actions の schedule は無料枠の混雑で 50〜60分おきに間引かれるため、
+ *   この Worker の無料 Cron Trigger から GitHub API の workflow_dispatch を叩いて
+ *   update_boatrace_results.yml を本当に15分ぴったり発火させる。
+ *   トークンは Secret `GITHUB_DISPATCH_TOKEN`（fine-grained PAT・repo限定・Actions: read&write）。
+ *   稼働時間帯は原本の schedule と同じ 08:30〜21:45 JST（23:30〜12:45 UTC）だけ。
+ *
  * KV（RANKING_KV）が未バインドの間も GET は 200 { ok:true, ready:false } を返し、
  * フロントはローカルプレビュー表示＋「ランキング準備中」案内にフォールバックします。
  *
@@ -772,7 +779,59 @@ function withAssetCache(res, path) {
   return new Response(res.body, { status: res.status, headers });
 }
 
+// ---------------------------------------------------------------- 15分Cron → GitHub Actions workflow_dispatch
+const DISPATCH_REPO_DEFAULT = 'goripapa-ikuji/ubiquitous-enigma';
+const DISPATCH_WORKFLOW = 'update_boatrace_results.yml';
+const DISPATCH_REF = 'main';
+
+/** 原本の schedule（30,45 23 * * * / 0,15,30,45 0-12 * * * UTC）と同じ 08:30〜21:45 JST の時間帯か。 */
+export function inDispatchWindow(d) {
+  const h = d.getUTCHours();
+  const m = d.getUTCMinutes();
+  if (h === 23) return m >= 30;
+  if (h < 12) return true;
+  if (h === 12) return m <= 45;
+  return false;
+}
+
+/** GitHub API へ workflow_dispatch（ref: main）を POST する。トークン未設定なら何もしない（捏造しない）。 */
+export async function dispatchBoatraceUpdate(env, now) {
+  const token = env && env.GITHUB_DISPATCH_TOKEN;
+  if (!token) return { ok: false, skipped: 'no_token' };
+  const at = now || new Date();
+  if (!inDispatchWindow(at)) return { ok: false, skipped: 'outside_window' };
+  const repo = (env && env.GITHUB_DISPATCH_REPO) || DISPATCH_REPO_DEFAULT;
+  const url = 'https://api.github.com/repos/' + repo + '/actions/workflows/' + DISPATCH_WORKFLOW + '/dispatches';
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'authorization': 'Bearer ' + token,
+      'accept': 'application/vnd.github+json',
+      'x-github-api-version': '2022-11-28',
+      'user-agent': 'boatrace-pegasus-cron/1.0',
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({ ref: DISPATCH_REF })
+  });
+  if (res.status !== 204) {
+    let t = '';
+    try { t = await res.text(); } catch (e) { /* ignore */ }
+    console.error('boatrace dispatch failed', res.status, String(t).slice(0, 200));
+    return { ok: false, status: res.status };
+  }
+  console.log('boatrace dispatch ok', DISPATCH_WORKFLOW, DISPATCH_REF, at.toISOString());
+  return { ok: true, status: 204 };
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    const at = new Date((event && event.scheduledTime) || Date.now());
+    try {
+      await dispatchBoatraceUpdate(env || {}, at);
+    } catch (e) {
+      console.error('boatrace dispatch error', e && e.message ? e.message : String(e));
+    }
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;

@@ -19,5 +19,10 @@
       "binding": "RANKING_KV",
       "id": "9992158a6ead451abe96c420d1f90c47"
     }
-  ]
+  ],
+  // 15分ぴったりの Cron Trigger（無料枠）→ worker.js の scheduled が update_boatrace_results.yml を workflow_dispatch
+  // （GitHub の Secrets に GITHUB_DISPATCH_TOKEN を設定済み。Actions: read&write・ubiquitous-enigma 限定の fine-grained PAT）
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
 }
