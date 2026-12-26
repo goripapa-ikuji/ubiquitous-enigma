@@ -840,7 +840,7 @@
       if (!(Number(v.evaluated) > 0)) {
         body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します');
       } else {
-        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、AI期待値 ' + esc(String(v.threshold || 120)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
+        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、AI期待値 ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
       }
       if (live) live.setAttribute('hidden', '');
     } else {
@@ -854,7 +854,7 @@
       if (upd) {
         bits.push('最終チェック ' + upd);
         if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R（オッズ取得 ' + (v.evaluated || 0) + 'R）');
-        bits.push('しきい値 AI期待値 ' + (v.threshold || 120) + '%超');
+        bits.push('しきい値 AI期待値 ' + (v.threshold || 200) + '%超');
       }
       foot.textContent = bits.join(' ・ ');
     }
