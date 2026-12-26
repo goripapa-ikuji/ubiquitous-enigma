@@ -689,7 +689,7 @@
       evrTab.classList.toggle('has-evr-alert', on);
       evrTab.classList.toggle('has-evr-badge', on);
       if (on) evrTab.setAttribute('data-evr-count', String(n)); else evrTab.removeAttribute('data-evr-count');
-      evrTab.setAttribute('aria-label', '緊急・妙味' + (on ? '（発生中 ' + n + '件）' : ''));
+      evrTab.setAttribute('aria-label', '緊急妙味R' + (on ? '（発生中 ' + n + '件）' : ''));
     }
     // 上段「ピックアップ」メインタブ: バッジ・点滅なし（赤バッジ／赤点滅は「緊急・妙味」タブのみ）
     var pickTab = document.querySelector('.mtab[data-maintab="pick"]');
@@ -849,7 +849,7 @@
   //  ページ表示時に1回だけ取得（静的データ・約70KB）。読み込めたら表示中のレースカードだけ描き直す。
   function loadKim() {
     if (KIM_PROMISE) return KIM_PROMISE;
-    KIM_PROMISE = fetch('./data/kimarite_1y.json')
+    KIM_PROMISE = fetch('./data/kimarite_1y.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -872,7 +872,7 @@
   //  ページ表示時に1回だけ取得（決まり手と同じく、読めたら表示中のレースカードだけ描き直す）。
   function loadRec10() {
     if (REC10_PROMISE) return REC10_PROMISE;
-    REC10_PROMISE = fetch('./data/recent10_1y.json')
+    REC10_PROMISE = fetch('./data/recent10_1y.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -3978,6 +3978,7 @@
       var left = act.offsetLeft - (cont.clientWidth - act.offsetWidth) / 2;
       try { cont.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch (e) { cont.scrollLeft = Math.max(0, left); }
     }
+    scheduleRcSticky();
   }
 
   function syncActive(view) {
@@ -3998,7 +3999,7 @@
   // ---------------------------------------------------------------- data
   function loadVenue(jcd) {
     if (cache[jcd]) return Promise.resolve(cache[jcd]);
-    return fetch(DATA_BASE + jcd + '.json').then(function (res) {
+    return fetch(DATA_BASE + jcd + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (d) {
@@ -4097,12 +4098,14 @@
   // 値の配列から順位を返す（dir=-1 は小さい方が上位）。欠損(null/''/NaN)は null。
   // 同率は同順位（競技順位: 例 0.16,0.16,0.15 → 3位,3位,1位）。画面の表示値と同じ丸め（toFixed）で比較し、見えている数字と順位が食い違わないようにする。
   // 平均ST は 0 以下を「データなし」として順位から除外する（allowZero=true の率系列は 0 も有効値）。
-  function rankList(vals, dir, dec, allowZero) {
+  function rankList(vals, dir, dec, allowZero, positiveOnly) {
     var dg = dec == null ? 3 : dec;
     var r = vals.map(function (v) {
       var n = num(v);
       if (n === null) return null;
       if (dir < 0 && n <= 0 && !allowZero) return null;
+      // positiveOnly: 0 以下は順位・色の対象から完全に除外（0.0% が1位の金枠になるのを防ぐ）
+      if (positiveOnly && n <= 0) return null;
       return Number(n.toFixed(dg));
     });
     return r.map(function (v) {
@@ -4184,7 +4187,12 @@
     E.forEach(function (e) { by[e.no] = e; });
     var ranks = cols.map(function (c) {
       if (!c.rank) return null;
-      return rankList(nos.map(function (n) { var e = by[n]; return e ? num(c.get(e)) : null; }), c.rank.dir, c.rank.dec, !!c.rank.allowZero);
+      var rnos = c.rank.nos || nos;
+      var rvals = rnos.map(function (n) { var e = by[n]; return e ? num(c.get(e)) : null; });
+      var rks = rankList(rvals, c.rank.dir, c.rank.dec, !!c.rank.allowZero, !!c.rank.positiveOnly);
+      var map = {};
+      rnos.forEach(function (n, idx) { map[n] = rks[idx]; });
+      return nos.map(function (n) { return map[n] == null ? null : map[n]; });
     });
     var heats = cols.map(function (c) {
       if (!c.heat) return null;
@@ -4210,7 +4218,8 @@
         }
         if (heats[ci] && heats[ci][i] !== null && heats[ci][i] !== undefined) cls += ' h' + Math.max(0, Math.min(5, Math.round(heats[ci][i] * 5)));
         if (ranks[ci]) cls += rankCls(ranks[ci][i]);
-        h += '<td class="' + cls + '"><b>' + esc(c.fmt ? c.fmt(nv) : String(v)) + '</b></td>';
+        var csub = (c.sub && e) ? c.sub(e) : '';
+        h += '<td class="' + cls + '">' + (csub ? '<small class="kim-cl">' + esc(csub) + '</small>' : '') + '<b>' + esc(c.fmt ? c.fmt(nv) : String(v)) + '</b></td>';
       });
       h += '</tr>';
     });
@@ -4357,76 +4366,47 @@
     }
     var per = KIM.period || {};
     var st = KIM.stats || {};
-    var byNo = {};
-    E.forEach(function (e) { byNo[e.no] = e; });
-    function pctHtml(v) { return v == null ? '—' : v.toFixed(1) + '<small>%</small>'; }
-    function c1Cell(label, valHtml, key) {
-      return '<div class="kim-c1-cell' + (key ? ' is-key' : '') + '"><em>' + gl(label, label, false) + '</em><b>' + valHtml + '</b></div>';
+    var by = {};
+    E.forEach(function (e) { by[e.no] = e; });
+    function isIn(e) { return kimCourse(e) === 1; }
+    function pctOf(e, idx) {
+      var a = kimCourseArr(e);
+      if (!a || !a[KIM_I.n]) return null;
+      return a[idx] / a[KIM_I.n] * 100;
     }
-    // ---- 1コース（通常は1号艇）専用サマリ
-    var e1 = null;
-    E.forEach(function (e) { if (!e1 && kimCourse(e) === 1) e1 = e; });
-    if (!e1) e1 = byNo[1] || E[0] || {};
-    var a1 = kimCourseArr(e1);
-    var n1 = a1 ? a1[KIM_I.n] : 0;
-    var c1Head = '<div class="kim-c1-head">' +
-      '<span class="cmp6-b b' + esc(e1.no) + '" aria-hidden="true">' + esc(e1.no || 1) + '</span>' +
-      '<div class="kim-c1-hinfo"><span class="kim-c1-nm">' + esc(e1.nm || '—') + '</span>' +
-      '<span class="kim-c1-sub">' + esc(e1.gr || '') + (e1.gr ? ' ・ ' : '') + '1コース進入 ' + (n1 ? n1 + '走' : 'データなし') + '</span></div>' +
-      '<span class="kim-c1-pill">1C</span></div>';
-    var c1 = n1
-      ? '<div class="kim-c1" aria-label="1コース進入時 逃げ・被決まり手サマリ">' + c1Head +
-        '<div class="kim-c1-grid">' +
-          c1Cell('逃げ率', pctHtml(kimRate(a1, KIM_I.nage)), true) +
-          c1Cell('1C1着率', pctHtml(kimRate(a1, KIM_I.w)), true) +
-          c1Cell('差され率', pctHtml(kimRate(a1, KIM_I.sasare))) +
-          c1Cell('まくられ率', pctHtml(kimRate(a1, KIM_I.makurare))) +
-          c1Cell('まくられ差し率', pctHtml(kimRate(a1, KIM_I.makurisashare))) +
-          c1Cell('1C進入数', n1 + '<small>走</small>') +
-        '</div>' +
-        '<p class="kim-c1-foot">逃げ率・1C1着率は高いほど、被決まり手（差され・まくられ・まくられ差し）は低いほどインで強い</p>' +
-        '</div>'
-      : '<div class="kim-c1 is-empty" aria-label="1コース進入時 逃げ・被決まり手サマリ">' + c1Head +
-        '<p class="kim-c1-empty">過去1年、この選手の1コース進入データはありません。</p></div>';
-    // ---- 2〜6コース（2〜6号艇）のコース別決まり手 比較表（各艇の担当コースのデータのみ）
-    var courses = [];
-    for (var c = 2; c <= 6; c++) {
-      var ce = null;
-      for (var i = 0; i < E.length; i++) { if (kimCourse(E[i]) === c) { ce = E[i]; break; } }
-      if (ce && !courses.some(function (x) { return x.e.no === ce.no; })) courses.push({ c: c, e: ce });
-    }
-    var nos26 = courses.map(function (x) { return x.e.no; });
-    function kcol(idx, label, isCount) {
+    // 2〜6コースを行に入る艇（通常は2〜6号艇）。この艇たちだけが順位ハイライトの比較対象（1C行はイン指標＝対象外）
+    var nos26 = E.filter(function (e) { return !isIn(e); }).map(function (e) { return e.no; });
+    // 1C（イン）行は「逃げ／差され／まくられ／被まく差」、2〜6C行は「1着／差し／まくり／まく差」
+    function makeCol(label, idx26, idxIn, lblIn) {
       return {
         label: label,
-        get: function (e) { var a = kimCourseArr(e); if (!a || !a[KIM_I.n]) return null; return isCount ? a[KIM_I.n] : (a[idx] / a[KIM_I.n] * 100); },
-        fmt: function (v) { return isCount ? String(Math.round(v)) : v.toFixed(1) + '%'; },
-        rank: { dir: 1, dec: isCount ? 0 : 1, allowZero: true }
+        get: function (e) { return pctOf(e, isIn(e) ? idxIn : idx26); },
+        fmt: function (v) { return v.toFixed(1) + '%'; },
+        sub: function (e) { return isIn(e) ? lblIn : ''; },
+        rank: { dir: 1, dec: 1, positiveOnly: true, nos: nos26 }
       };
     }
-    var cols26 = [
-      kcol(KIM_I.n, '出走数', true),
-      kcol(KIM_I.w, '1着率', false),
-      kcol(KIM_I.sashi, '差し率', false),
-      kcol(KIM_I.makuri, 'まくり率', false),
-      kcol(KIM_I.makurisashi, 'まくり差し率', false)
+    var cols = [
+      makeCol('1着・逃げ', KIM_I.w, KIM_I.nage, '逃げ'),
+      makeCol('差し/被', KIM_I.sashi, KIM_I.sasare, '差され'),
+      makeCol('まくり/被', KIM_I.makuri, KIM_I.makurare, 'まくられ'),
+      makeCol('まく差/被', KIM_I.makurisashi, KIM_I.makurisashare, '被まく差')
     ];
-    var sub26 = function (e) {
+    var sub6 = function (e) {
       var a = kimCourseArr(e);
       return kimCourse(e) + 'C・' + (a && a[KIM_I.n] ? a[KIM_I.n] + '走' : 'データなし');
     };
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
-    var tbl = nos26.length
-      ? cmp6Leg('各項目の2〜6号艇（5艇）順位・同率は同順位／4〜5位は無色') +
-        cmp6Table(E, cols26, { label: '2〜6号艇 コース別決まり手比較（そのコース進入時）', nos: nos26, noWide: true, cls: 'kim-cmp', sub: sub26 })
-      : '<p class="mx-note">2〜6コースに入る艇のデータがありません。</p>';
+    var tbl = cmp6Leg('各項目の2〜6号艇（5艇）順位・同率は同順位／0.0%は順位・色なし／4〜5位は無色・1号艇(1C)行はイン指標（比較対象外）') +
+      cmp6Table(E, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     return head +
-      '<div class="cmp6-sec"><span>本日の進入コース別 決まり手（過去1年）</span></div>' +
-      '<div class="cmp6-sec" style="margin-top:2px"><span>1コース進入時（逃げ・被決まり手）</span></div>' + c1 +
-      '<div class="cmp6-sec"><span>2〜6コース進入時（コース別決まり手）</span></div>' + tbl +
-      '<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年実績です。1コース（通常は1号艇）はインの強さ（逃げ率・1C1着率・被決まり手）、2〜6コースは各艇がそのコースに進入したときの出走数・1着率と、差し・まくり・まくり差しの決まり手率を比較しています。</p>' +
-      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコースへの進入出走数」、被率は「そのコース進入時の敗戦 ÷ そのコースへの進入出走数」。被決まり手（' + gl('差され率', '差され率', false) + '・' + gl('まくられ率', 'まくられ率', false) + '・' + gl('まくられ差し率', 'まくられ差し率', false) + '）は低いほどそのコースで強い。抜き・恵まれなどで負けた分は被率に含めません。「—」はそのコースの出走データがない選手です。' + gl('逃げ率', '逃げ率', false) + '・' + gl('差し率', '差し率', false) + '・' + gl('まくり率', 'まくり率', false) + '・' + gl('まくり差し率', 'まくり差し率', false) + 'もタップで解説。</p>' +
+      '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
+      tbl +
+      '<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年実績です。' +
+        '1号艇（1C）行は上から順に「逃げ率・差され率・まくられ率・被まくされ差し率」のイン指標、2〜6号艇の行は「1着率・差し率・まくり率・まくり差し率」。' +
+        '縦一列でそのまま比較できます（1C行は比較対象外、0.0%は順位・色なし）。</p>' +
+      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。差し・まくり・まくり差しはそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>' +
       rec10SectionHtml(E);
   }
 
@@ -4697,23 +4677,23 @@
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
     var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
 
-    var featTabs = [['buy', ic('crown') + ' 無料予想'], ['heat', ic('bars') + ' ヒートマップ'], ['slit', ic('rocket') + ' スリット隊形']];
-    var baseTabs = [['grid', ic('list') + ' 出走表'], ['rates', ic('trend') + ' 勝率・ST'], ['motor', ic('gear') + ' モーター比較'], ['series', ic('cal') + ' 今節成績'], ['kimarite', ic('bars') + ' 枠別データ']];
-    var airTab = ['air', ic('airtkt') + ' バーチャルベット'];
-    var heatTab = ['heat', ic('bars') + ' ヒートマップ'];
-    var slitTab = ['slit', ic('rocket') + ' スリット隊形'];
-    var kimTab = ['kimarite', ic('bars') + ' 枠別データ'];
+    // サブタブ並び順（2026-12-26 大毅さん指定）: 出走表 → ヒートマップ → 枠別データ → モーター比較 → 今節成績 → スリット隊形 → 勝率・ST → 公式オッズ（外部リンク・末尾）
+    // バーチャルベットはレースヘッダー（.rc-airbtn）と固定バー（.rcsb-go）のボタンから air ペインを開く（サブタブ列からは外す）。
+    var baseTabs = [
+      ['grid', ic('list') + ' 出走表'],
+      ['heat', ic('bars') + ' ヒートマップ'],
+      ['kimarite', ic('bars') + ' 枠別データ'],
+      ['motor', ic('gear') + ' モーター比較'],
+      ['series', ic('cal') + ' 今節成績'],
+      ['slit', ic('rocket') + ' スリット隊形'],
+      ['rates', ic('trend') + ' 勝率・ST']
+    ];
     var tabDefs = [];
-    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「バーチャルベット」は常に先頭行の左から2番目に固定
-    // 全場データタブのレースカードは厳選10R／非厳選Rとも 3×3 の同じ9ボタンに完全統一。
-    // 厳選10Rの「無料予想」はカード右上の .rc-feat ボタン（data-tab="buy"）から開く（下のサブタブからは外す）。
-    if (view.name === 'free') {
-      tabDefs = [featTabs[0], airTab, heatTab, slitTab, kimTab];
-    } else {
-      tabDefs = [baseTabs[0], airTab, heatTab, slitTab].concat(baseTabs.slice(1));
-    }
+    // 無料予想タブは「無料予想」ペイン（buy）を先頭に置く。全場データの厳選10Rはカード右上の .rc-feat ボタン（data-tab="buy"）から開く。
+    if (view.name === 'free') tabDefs = [['buy', ic('crown') + ' 無料予想']].concat(baseTabs);
+    else tabDefs = baseTabs.slice();
     var hasFeatBuy = !!(feat && view.name !== 'free');
-    if (!tabDefs.some(function (t) { return t[0] === tab; }) && !(hasFeatBuy && tab === 'buy')) tab = tabDefs[0][0];
+    if (!tabDefs.some(function (t) { return t[0] === tab; }) && !(hasFeatBuy && tab === 'buy') && tab !== 'air') tab = tabDefs[0][0];
 
     var tabBtns = tabDefs.map(function (t) {
       var on = t[0] === tab;
@@ -4739,7 +4719,8 @@
     var panes = (hasFeatBuy ? '<div class="spane" data-pane="buy" role="tabpanel"' + (tab === 'buy' ? '' : ' hidden') + '>' + paneFns.buy() + '</div>' : '') +
       tabDefs.map(function (t) {
         return '<div class="spane" data-pane="' + t[0] + '" role="tabpanel"' + (t[0] === tab ? '' : ' hidden') + '>' + paneFns[t[0]]() + '</div>';
-      }).join('');
+      }).join('') +
+      '<div class="spane" data-pane="air" role="tabpanel"' + (tab === 'air' ? '' : ' hidden') + '>' + paneFns.air() + '</div>';
 
     var starsHtml = '';
     if (feat) {
@@ -4782,13 +4763,15 @@
       '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
       '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +
       '</div>';
+    // 元の大きいヘッダー（.rc-head）内に置く「バーチャルベット」ボタン（スリム固定バーと同じ動作）
+    var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button></div>';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
       stickyBarHtml +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
       '<div class="rc-head-r">' + (feat ? '<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>' : '') +
-      vipGoCard + closeHtml + '</div></div>' +
+      vipGoCard + closeHtml + '</div>' + airBtnHeadHtml + '</div>' +
       extBarHtml +
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +
@@ -4799,6 +4782,7 @@
       '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
+    scheduleRcSticky();
     rtOddsSync();
     if (tab === 'air') rtOddsFetch(d, rno, false);
   }
@@ -4856,7 +4840,7 @@
       if (p.getAttribute('data-pane') === tab) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
     });
     // スリム固定バーの「バーチャルベット」ボタンも連動（air のとき点灯）
-    Array.prototype.slice.call(cardEl.querySelectorAll('.rcsb-go')).forEach(function (b) {
+    Array.prototype.slice.call(cardEl.querySelectorAll('.rcsb-go, .rc-airbtn')).forEach(function (b) {
       b.classList.toggle('is-on', tab === 'air');
       b.setAttribute('aria-pressed', tab === 'air' ? 'true' : 'false');
     });
@@ -5825,8 +5809,8 @@
   var DS_KEY = 'pg_dayswitch_v1';
   function daySwitchState() {
     var st = { v: 1, tab: currentMain || 'all', y: Math.round(window.pageYOffset || document.documentElement.scrollTop || 0) };
-    if (st.tab === 'all') { st.jcd = views.all.jcd || ''; st.rno = views.all.rno || 0; }
-    if (st.tab === 'free') { st.jcd = views.free.jcd || ''; }
+    if (st.tab === 'all') { st.jcd = views.all.jcd || ''; st.rno = views.all.rno || 0; st.sub = views.all.tab || ''; }
+    if (st.tab === 'free') { st.jcd = views.free.jcd || ''; st.sub = views.free.tab || ''; }
     if (st.tab === 'vip') { st.room = VR.cur || ''; }
     if (st.tab === 'pick') { st.sort = RR.sort; st.filter = RR.filter; }
     return st;
@@ -5862,12 +5846,16 @@
       st = JSON.parse(raw);
     } catch (e) { return false; }
     if (!st || st.v !== 1 || String(st.date) !== String(DAY.date)) return false;
+    return applyViewState(st);
+  }
+  // 保存したタブ・選択レース・スクロール位置を復元（開催日切替と1タップ更新で共用）
+  function applyViewState(st) {
     var tab = st.tab || 'all';
     if (tab === 'all') {
       setMain('all'); currentMain = 'all';
       var okVenue = st.jcd && document.querySelector('.vtile.is-held[data-jcd="' + st.jcd + '"]');
       if (okVenue) {
-        if (st.rno >= 1 && st.rno <= 12) selectRace(views.all, st.jcd, st.rno, { scroll: false, hash: false });
+        if (st.rno >= 1 && st.rno <= 12) selectRace(views.all, st.jcd, st.rno, { scroll: false, hash: false, tab: st.sub || undefined });
         else selectVenueNearest(views.all, st.jcd, { scroll: false, hash: false });
       } else {
         selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
@@ -5875,7 +5863,7 @@
     } else if (tab === 'free') {
       setMain('free'); currentMain = 'free'; freeSubSet('free');
       var okf = st.jcd && document.querySelector('#panel-free .rpill[data-jcd="' + st.jcd + '"]');
-      selectRace(views.free, okf ? st.jcd : firstFreeJcd(), 12, { tab: 'buy', scroll: false, hash: false });
+      selectRace(views.free, okf ? st.jcd : firstFreeJcd(), 12, { tab: st.sub || 'buy', scroll: false, hash: false });
     } else if (tab === 'vip') {
       setMain('vip'); currentMain = 'vip';
       vrInit();
@@ -5912,7 +5900,120 @@
     return true;
   }
 
+
+  // ---------------------------------------------------------------- 丸いペガサスバッジ 1タップ最新更新
+  //  固定トップバーの丸いロゴ（.brand）とヒーロー右上の金箔スタンプ（.hero-seal）をタップすると、
+  //  いまのタブ・選択レース・スクロール位置を sessionStorage に保存し、キャッシュを回避して
+  //  （同じパス名のまま ?_r= を付けて）最新の HTML/CSS/JS とデータを取り直す。
+  //  ホーム画面に追加した iPhone の WebClip でも確実に最新化される。
+  var REFRESH_KEY = 'pg_refresh_state_v1';
+  var _refreshBusy = false;
+  function refreshToast(msg, spinning) {
+    var el = document.getElementById('rfr-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'rfr-toast';
+      el.className = 'rfr-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = ic('refresh') + '<span>' + esc(msg) + '</span>';
+    el.classList.toggle('is-spin', !!spinning);
+    el.classList.add('is-on');
+    clearTimeout(refreshToast._t);
+    refreshToast._t = setTimeout(function () { el.classList.remove('is-on'); }, spinning ? 1200 : 2000);
+  }
+  function refreshStateSave() {
+    try {
+      var st = daySwitchState();
+      st.v = 1;
+      st.date = String(DAY.date || '');
+      sessionStorage.setItem(REFRESH_KEY, JSON.stringify(st));
+    } catch (e) { /* ignore */ }
+  }
+  function refreshStateRestore() {
+    var st = null;
+    try {
+      var raw = sessionStorage.getItem(REFRESH_KEY);
+      if (!raw) return false;
+      sessionStorage.removeItem(REFRESH_KEY);
+      st = JSON.parse(raw);
+    } catch (e) { return false; }
+    if (!st || st.v !== 1) return false;
+    if (st.date && DAY && DAY.date && String(st.date) !== String(DAY.date)) return false;
+    return applyViewState(st);
+  }
+  function refreshNow() {
+    if (_refreshBusy) return;
+    _refreshBusy = true;
+    // アイコンがクルッと1回転するフィードバック
+    [document.querySelector('.hero-seal'), document.querySelector('.brand')].forEach(function (el) {
+      if (!el) return;
+      el.classList.remove('is-refresh-spin');
+      void el.offsetWidth;
+      el.classList.add('is-refresh-spin');
+    });
+    refreshToast('最新データに更新します…', true);
+    refreshStateSave();
+    // トーストと1回転を見せてから、同じパス名（index／前日アーカイブ）のままキャッシュ回避 URL で再読込
+    setTimeout(function () {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('_r', String(Date.now()));
+        var next = u.pathname + u.search + u.hash;
+        if (next === location.pathname + location.search + location.hash) { location.reload(); return; }
+        location.replace(next);
+      } catch (e) {
+        location.reload();
+      }
+    }, 560);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('hero-seal')) { e.preventDefault(); refreshNow(); }
+  });
+
+  // ---------------------------------------------------------------- レースカード先頭のスリム固定バー表示制御（重複解消）
+  //  元の大きいヘッダー（.rc-head）が固定ヘッダーの下に見えている間は隠し、
+  //  .rc-head が固定バーの下に隠れたときだけ is-stuck を付けて固定表示する。
+  var _rcStickyRaf = 0;
+  function updateRcSticky() {
+    _rcStickyRaf = 0;
+    var tb = document.querySelector('.topbar');
+    var mb = document.querySelector('.mtab-bar');
+    var cutoff = (tb ? tb.offsetHeight : 0) + (mb ? mb.offsetHeight : 0);
+    Array.prototype.forEach.call(document.querySelectorAll('.rcard'), function (card) {
+      var head = card.querySelector('.rc-head');
+      var sb = card.querySelector('.rc-stickybar');
+      if (!head || !sb) return;
+      var cr = card.getBoundingClientRect();
+      var hr = head.getBoundingClientRect();
+      var visible = cr.width > 0 && cr.height > 0 && !(card.closest && card.closest('[hidden]'));
+      var stuck = visible && hr.height > 0 && hr.bottom <= cutoff + 1 && cr.bottom > cutoff + 46;
+      if (sb.classList.contains('is-stuck') !== stuck) sb.classList.toggle('is-stuck', stuck);
+      if (stuck) {
+        var cs = getComputedStyle(card);
+        var bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+        var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+        var left = Math.round(cr.left + bl + pl), w = Math.round(cr.width - bl - br - pl - pr);
+        if (sb._l !== left) { sb.style.left = left + 'px'; sb._l = left; }
+        if (sb._w !== w) { sb.style.width = w + 'px'; sb._w = w; }
+      }
+    });
+  }
+  function scheduleRcSticky() {
+    if (_rcStickyRaf) return;
+    _rcStickyRaf = requestAnimationFrame(updateRcSticky);
+  }
+  window.addEventListener('scroll', scheduleRcSticky, { passive: true });
+  window.addEventListener('resize', scheduleRcSticky);
+
   document.addEventListener('click', function (e) {
+    // ---- 丸いペガサスバッジ（固定トップバーのロゴ／ヒーロー右上の金箔スタンプ）: 1タップで最新データに更新
+    var rfrHit = e.target.closest ? e.target.closest('.brand, .hero-seal, .rfr-tag-hero') : null;
+    if (rfrHit) { e.preventDefault(); refreshNow(); return; }
     // ---- 開催日切替ピル（前日 確定結果｜本日開催）: スクロール位置・タブを保ったまま切り替え
     var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href]') : null;
     if (dsPill) {
@@ -6084,7 +6185,7 @@
       }
       return;
     }
-    var rcsbGo = e.target.closest ? e.target.closest('.rcsb-go[data-rc-air]') : null;
+    var rcsbGo = e.target.closest ? e.target.closest('.rcsb-go[data-rc-air], .rc-airbtn[data-rc-air]') : null;
     if (rcsbGo) {
       var rcsbCard = rcsbGo.closest('.rcard');
       if (rcsbCard) {
@@ -6398,8 +6499,21 @@
   // 開催日切替（前日⇄本日）で来た場合は、タブとスクロール位置を引き継いで復元。
   // ※ 先に復元を試し、復元できたら既定の「直近締切レース」自動選択は走らせない
   //   （両方走ると非同期ロードの順番で selected race が入れ替わる競合が起きるため）
-  var _dsRestored = daySwitchRestore();
-  if (!_dsRestored) {
+  // 「↻ 更新」の再読込で付けたキャッシュ回避クエリ（_r）を URL から掃除（履歴は増やさない）
+  (function () {
+    try {
+      if (!/[?&]_r=/.test(location.search)) return;
+      var u = new URL(location.href);
+      u.searchParams.delete('_r');
+      var q = u.searchParams.toString();
+      history.replaceState(null, '', u.pathname + (q ? '?' + q : '') + u.hash);
+    } catch (e) { /* ignore */ }
+  })();
+  // 1タップ更新からの再読込なら、更新前のタブ・選択レース・スクロール位置を復元
+  var _rlRestored = refreshStateRestore();
+  if (_rlRestored) setTimeout(function () { refreshToast('最新データに更新しました', false); }, 90);
+  var _dsRestored = _rlRestored ? false : daySwitchRestore();
+  if (!_rlRestored && !_dsRestored) {
     if (!applyHash()) {
       setMain('all');
       currentMain = 'all';
