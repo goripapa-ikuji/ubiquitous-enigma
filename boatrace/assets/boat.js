@@ -170,20 +170,20 @@
     'イン逃げ期待度': '出走表の数字から「1コースの艇が逃げ切れるか」を0〜100%で表した当サイト独自の目安。高いほど堅いレース。',
     '波乱度': '番狂わせの起きやすさ。イン逃げ期待度が低い（40%以下）ほど「波乱」寄りになる。',
     '波乱期待度': '1号艇以外（差し・まくり）で決着する期待度。イン逃げ期待度の反対（100 − イン逃げ期待度）で、高いほど穴レース向き。',
-    '1C1着率': '1コースから1着になる割合。厳選10Rはその選手のコース別成績、それ以外のレースは会場の1コース1着率。',
+    '1C1着率': '1コースから走ったときに1着になる割合。',
     '今節ST': 'この開催（今節）での平均スタートタイム。',
     '平均進入': 'この開催（今節）での進入コースの平均。小さいほどイン寄り（1コース側）。',
     '順位P': '（進入コース − 着順）の今節平均。プラスが大きいほど、コースより良い着順を取っている。',
     '今節順位': 'この開催（今節）の6艇内順位。得点率（着順点の平均）が高い順で、同率は勝数・3連対・今節STで判定。',
     '逃げ': '1コースから先頭のままゴールする決まり手。',
-    '逃げ率': '過去1年の全出走のうち、逃げで1着になった割合。',
-    '差し率': '過去1年の全出走のうち、差しで1着になった割合。',
-    'まくり率': '過去1年の全出走のうち、まくりで1着になった割合。',
+    '逃げ率': 'その進入コースから走ったとき、逃げで1着になった割合（主に1コース）。',
+    '差し率': 'その進入コースから走ったとき、差しで1着になった割合。',
+    'まくり率': 'その進入コースから走ったとき、まくりで1着になった割合。',
     'まくり差し': '外からまくってきた艇が、さらに内側のすき間をぬう決まり手。',
-    'まくり差し率': '過去1年の全出走のうち、まくり差しで1着になった割合。',
-    '差され率': '1コースから走って、差しで抜かれて負けた割合。低いほどインで強い。',
-    'まくられ率': '1コースから走って、まくりで抜かれて負けた割合。低いほどインで強い。',
-    'まくられ差し率': '1コースから走って、まくり差しで抜かれて負けた割合。低いほどインで強い。',
+    'まくり差し率': 'その進入コースから走ったとき、まくり差しで1着になった割合。',
+    '差され率': 'そのコース（主に1コース）から走って、差しで抜かれて負けた割合。低いほどそのコースで強い。',
+    'まくられ率': 'そのコース（主に1コース）から走って、まくりで抜かれて負けた割合。低いほどそのコースで強い。',
+    'まくられ差し率': 'そのコース（主に1コース）から走って、まくり差しで抜かれて負けた割合。低いほどそのコースで強い。',
     'まくり': '外側の艇が内側を勢いよく抜いていく決まり手。',
     '差し': '内側の艇のすき間をぬっていく決まり手。'
   };
@@ -3624,6 +3624,13 @@
       var d = el.querySelector('.rc-dl');
       if (d) d.textContent = dlText(rem);
     });
+    // レースカードのスリム固定バー（.rc-stickybar）の「あと◯分」も更新
+    Array.prototype.forEach.call(document.querySelectorAll('.rc-stickybar[data-close]'), function (el) {
+      var rem = remainMinutes(el.getAttribute('data-date') || '', el.getAttribute('data-close'), now);
+      setDlClass(el, dlClass(rem));
+      var d = el.querySelector('.rcsb-dl');
+      if (d) d.textContent = dlText(rem);
+    });
     pgUpdateClosings();
   }
 
@@ -3854,7 +3861,7 @@
   // cols: [{ label, get(e), fmt(v), heat: false|true|'invert', rank: {dir, dec} }]
   function cmp6Table(E, cols, opts) {
     opts = opts || {};
-    var nos = [1, 2, 3, 4, 5, 6];
+    var nos = opts.nos || [1, 2, 3, 4, 5, 6];
     var by = {};
     E.forEach(function (e) { by[e.no] = e; });
     var ranks = cols.map(function (c) {
@@ -3865,7 +3872,7 @@
       if (!c.heat) return null;
       return heatNorm(nos.map(function (n) { var e = by[n]; return e ? num(c.get(e)) : null; }), c.heat === 'invert');
     });
-    var h = '<div class="cmp6-wrap"><table class="cmp6' + (cols.length > 4 ? ' is-wide' : '') + '" aria-label="' + esc(opts.label || '1〜6号艇 比較表') + '">';
+    var h = '<div class="cmp6-wrap"><table class="cmp6' + (cols.length > 4 && !opts.noWide ? ' is-wide' : '') + (opts.cls ? ' ' + opts.cls : '') + '" aria-label="' + esc(opts.label || '1〜6号艇 比較表') + '">';
     h += '<colgroup><col class="cmp6-cb">' + cols.map(function () { return '<col>'; }).join('') + '</colgroup>';
     h += '<thead><tr><th scope="col" class="cmp6-hb">' + esc(opts.corner || '艇・選手') + '</th>' + cols.map(function (c) {
       return '<th scope="col">' + esc(c.label) + '</th>';
@@ -3892,8 +3899,8 @@
     h += '</tbody></table></div>';
     return h;
   }
-  function cmp6Leg() {
-    return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位／4〜6位は無色）</em></div>';
+  function cmp6Leg(txt) {
+    return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>' + (txt ? esc(txt) : '各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位／4〜6位は無色）') + '</em></div>';
   }
 
   // ---------------------------------------------------------------- 勝率・ST
@@ -3933,61 +3940,104 @@
       '<p class="mx-note" style="margin-top:6px">1〜6号艇の並びのまま、' + gl('モーター2連', 'モーター2連', true) + '・3連対率と' + gl('ボート2連', 'ボート2連', true) + '・3連対率を6行で横比較。上位3艇は <b class="rk-t r1">1位＝金枠＋薄赤グラデ</b>／<b class="rk-t r2">2位＝銀枠＋薄青グラデ</b>／<b class="rk-t r3">3位＝白枠＋薄グレー</b>（各項目内の6艇比較・4〜6位は無色）。モーターNo・ボートNoは艇番の下に表示しています。</p>';
   }
 
-  // ---------------------------------------------------------------- 決まり手・被決まり手（過去1年）
-  //  ./data/kimarite_1y.json の racers[登録番号] = [n, w, nage, sashi, makuri, makurisashi, nuki, other, c1n, c1w, c1d, c1m, c1ms, c1o]
-  function kimArr(e) {
-    if (!KIM || !KIM.racers) return null;
-    var a = KIM.racers[String(e && e.to != null ? e.to : '')];
-    return (a && a.length >= 14) ? a : null;
+  // ---------------------------------------------------------------- 決まり手（コース別・過去1年）
+  //  ./data/kimarite_1y.json の racers[登録番号] = [コース1〜6の配列]（各11値）
+  //    各コース配列 = [n, w, nage, sashi, makuri, makurisashi, nuki, other, sasare, makurare, makurisashare]
+  //  各艇の「その艇が入るコース（e.c || e.no）」のデータだけを使う。
+  var KIM_I = { n: 0, w: 1, nage: 2, sashi: 3, makuri: 4, makurisashi: 5, nuki: 6, other: 7, sasare: 8, makurare: 9, makurisashare: 10 };
+  function kimCourse(e) {
+    var c = parseInt(e && e.c, 10);
+    if (!(c >= 1 && c <= 6)) c = parseInt(e && e.no, 10);
+    return (c >= 1 && c <= 6) ? c : 1;
   }
-  function kimPct(e, numIdx, denIdx) {
-    var a = kimArr(e);
-    if (!a) return null;
-    var d = a[denIdx];
-    if (!d) return null;
-    return a[numIdx] / d * 100;
+  function kimCourseArr(e) {
+    if (!KIM || !KIM.racers) return null;
+    var rc = KIM.racers[String(e && e.to != null ? e.to : '')];
+    if (!rc || rc.length !== 6) return null;
+    var a = rc[kimCourse(e) - 1];
+    return (a && a.length >= 11 && typeof a[0] === 'number') ? a : null;
+  }
+  function kimRate(a, idx) {
+    if (!a || !a[KIM_I.n]) return null;
+    return a[idx] / a[KIM_I.n] * 100;
   }
   function paneKimarite(d, race, E) {
-    var head = '<div class="spane-head"><h4>決まり手・被決まり手（過去1年）</h4><span class="mx-tag">1Y KIMARITE</span></div>';
+    var head = '<div class="spane-head"><h4>コース別 決まり手（過去1年）</h4><span class="mx-tag">1Y KIMARITE</span></div>';
     if (!KIM) {
       if (!KIM_PROMISE) loadKim();
       return head + '<p class="mx-note">過去1年の決まり手データを読み込み中です…（数秒で表示されます）</p>';
     }
     var per = KIM.period || {};
     var st = KIM.stats || {};
-    function pcol(numIdx, denIdx, label, lowerBetter) {
+    var byNo = {};
+    E.forEach(function (e) { byNo[e.no] = e; });
+    function pctHtml(v) { return v == null ? '—' : v.toFixed(1) + '<small>%</small>'; }
+    function c1Cell(label, valHtml, key) {
+      return '<div class="kim-c1-cell' + (key ? ' is-key' : '') + '"><em>' + gl(label, label, false) + '</em><b>' + valHtml + '</b></div>';
+    }
+    // ---- 1コース（通常は1号艇）専用サマリ
+    var e1 = null;
+    E.forEach(function (e) { if (!e1 && kimCourse(e) === 1) e1 = e; });
+    if (!e1) e1 = byNo[1] || E[0] || {};
+    var a1 = kimCourseArr(e1);
+    var n1 = a1 ? a1[KIM_I.n] : 0;
+    var c1Head = '<div class="kim-c1-head">' +
+      '<span class="cmp6-b b' + esc(e1.no) + '" aria-hidden="true">' + esc(e1.no || 1) + '</span>' +
+      '<div class="kim-c1-hinfo"><span class="kim-c1-nm">' + esc(e1.nm || '—') + '</span>' +
+      '<span class="kim-c1-sub">' + esc(e1.gr || '') + (e1.gr ? ' ・ ' : '') + '1コース進入 ' + (n1 ? n1 + '走' : 'データなし') + '</span></div>' +
+      '<span class="kim-c1-pill">1C</span></div>';
+    var c1 = n1
+      ? '<div class="kim-c1" aria-label="1コース進入時 逃げ・被決まり手サマリ">' + c1Head +
+        '<div class="kim-c1-grid">' +
+          c1Cell('逃げ率', pctHtml(kimRate(a1, KIM_I.nage)), true) +
+          c1Cell('1C1着率', pctHtml(kimRate(a1, KIM_I.w)), true) +
+          c1Cell('差され率', pctHtml(kimRate(a1, KIM_I.sasare))) +
+          c1Cell('まくられ率', pctHtml(kimRate(a1, KIM_I.makurare))) +
+          c1Cell('まくられ差し率', pctHtml(kimRate(a1, KIM_I.makurisashare))) +
+          c1Cell('1C進入数', n1 + '<small>走</small>') +
+        '</div>' +
+        '<p class="kim-c1-foot">逃げ率・1C1着率は高いほど、被決まり手（差され・まくられ・まくられ差し）は低いほどインで強い</p>' +
+        '</div>'
+      : '<div class="kim-c1 is-empty" aria-label="1コース進入時 逃げ・被決まり手サマリ">' + c1Head +
+        '<p class="kim-c1-empty">過去1年、この選手の1コース進入データはありません。</p></div>';
+    // ---- 2〜6コース（2〜6号艇）のコース別決まり手 比較表（各艇の担当コースのデータのみ）
+    var courses = [];
+    for (var c = 2; c <= 6; c++) {
+      var ce = null;
+      for (var i = 0; i < E.length; i++) { if (kimCourse(E[i]) === c) { ce = E[i]; break; } }
+      if (ce && !courses.some(function (x) { return x.e.no === ce.no; })) courses.push({ c: c, e: ce });
+    }
+    var nos26 = courses.map(function (x) { return x.e.no; });
+    function kcol(idx, label, isCount) {
       return {
         label: label,
-        get: function (e) { return kimPct(e, numIdx, denIdx); },
-        fmt: function (v) { return v.toFixed(1) + '%'; },
-        heat: lowerBetter ? 'invert' : true,
-        rank: lowerBetter ? { dir: -1, dec: 1, allowZero: true } : { dir: 1, dec: 1 }
+        get: function (e) { var a = kimCourseArr(e); if (!a || !a[KIM_I.n]) return null; return isCount ? a[KIM_I.n] : (a[idx] / a[KIM_I.n] * 100); },
+        fmt: function (v) { return isCount ? String(Math.round(v)) : v.toFixed(1) + '%'; },
+        rank: { dir: 1, dec: isCount ? 0 : 1, allowZero: true }
       };
     }
-    var c1 = [
-      pcol(2, 0, '逃げ率', false),
-      pcol(3, 0, '差し率', false),
-      pcol(4, 0, 'まくり率', false),
-      pcol(5, 0, 'まくり差し率', false)
+    var cols26 = [
+      kcol(KIM_I.n, '出走数', true),
+      kcol(KIM_I.w, '1着率', false),
+      kcol(KIM_I.sashi, '差し率', false),
+      kcol(KIM_I.makuri, 'まくり率', false),
+      kcol(KIM_I.makurisashi, 'まくり差し率', false)
     ];
-    var c2 = [
-      pcol(10, 8, '差され率', true),
-      pcol(11, 8, 'まくられ率', true),
-      pcol(12, 8, 'まくられ差し率', true),
-      pcol(9, 8, '1C1着率', false)
-    ];
-    var subA = function (e) { var a = kimArr(e); return (e.gr || '') + (a ? '・' + a[0] + '走' : '・データなし'); };
-    var subB = function (e) { var a = kimArr(e); return a ? (a[8] ? '1C進入 ' + a[8] + '走' : '1C進入なし') : 'データなし'; };
+    var sub26 = function (e) {
+      var a = kimCourseArr(e);
+      return kimCourse(e) + 'C・' + (a && a[KIM_I.n] ? a[KIM_I.n] + '走' : 'データなし');
+    };
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
+    var tbl = nos26.length
+      ? cmp6Leg('各項目の2〜6号艇（5艇）順位・同率は同順位／4〜5位は無色') +
+        cmp6Table(E, cols26, { label: '2〜6号艇 コース別決まり手比較（そのコース進入時）', nos: nos26, noWide: true, cls: 'kim-cmp', sub: sub26 })
+      : '<p class="mx-note">2〜6コースに入る艇のデータがありません。</p>';
     return head +
-      cmp6Leg() +
-      '<div class="cmp6-sec"><span>1着時の決まり手（分母＝全出走数）</span></div>' +
-      cmp6Table(E, c1, { label: '1〜6号艇 過去1年 決まり手比較', sub: subA }) +
-      '<div class="cmp6-sec"><span>1コース進入時の被決まり手（分母＝1コース出走数）</span></div>' +
-      cmp6Table(E, c2, { label: '1〜6号艇 過去1年 被決まり手比較', sub: subB }) +
-      '<p class="mx-note" style="margin-top:6px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「その決まり手で1着 ÷ 全出走数」、被率は「1コース進入時の敗戦 ÷ 1コース出走数」。名前の下は期別と過去1年の出走数。</p>' +
-      '<p class="mx-note" style="margin-top:4px">被決まり手（' + gl('差され率', '差され率', false) + '・' + gl('まくられ率', 'まくられ率', false) + '・' + gl('まくられ差し率', 'まくられ差し率', false) + '）は低いほど上位。1コース進入で抜き・恵まれなどで負けた分は各被率に含めません。1着の抜き・恵まれは上の4つの決まり手率に含めません。「—」は該当する出走が過去1年にない選手です。' + gl('逃げ率', '逃げ率', false) + '・' + gl('差し率', '差し率', false) + '・' + gl('まくり率', 'まくり率', false) + '・' + gl('まくり差し率', 'まくり差し率', false) + 'もタップで解説。</p>';
+      '<div class="cmp6-sec"><span>1コース進入時（逃げ・被決まり手）</span></div>' + c1 +
+      '<div class="cmp6-sec"><span>2〜6コース進入時（コース別決まり手）</span></div>' + tbl +
+      '<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年実績です。1コース（通常は1号艇）はインの強さ（逃げ率・1C1着率・被決まり手）、2〜6コースは各艇がそのコースに進入したときの出走数・1着率と、差し・まくり・まくり差しの決まり手率を比較しています。</p>' +
+      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコースへの進入出走数」、被率は「そのコース進入時の敗戦 ÷ そのコースへの進入出走数」。被決まり手（' + gl('差され率', '差され率', false) + '・' + gl('まくられ率', 'まくられ率', false) + '・' + gl('まくられ差し率', 'まくられ差し率', false) + '）は低いほどそのコースで強い。抜き・恵まれなどで負けた分は被率に含めません。「—」はそのコースの出走データがない選手です。' + gl('逃げ率', '逃げ率', false) + '・' + gl('差し率', '差し率', false) + '・' + gl('まくり率', 'まくり率', false) + '・' + gl('まくり差し率', 'まくり差し率', false) + 'もタップで解説。</p>';
   }
 
   // ---------------------------------------------------------------- 今節成績
@@ -4333,7 +4383,16 @@
       '<a class="rc-xlink rc-xlive' + (liveReplay ? ' is-replay' : '') + '" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(liveAria) + '" data-boatcast-jo="' + esc(jcd2) + '">' + ic('tv') + '<span>' + liveLabel + '</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をBOAT RACE公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '</div>';
+    // スリム固定バー（全場データ: レース名＋締切＋バーチャルベット）。.rcard 先頭に置き、スクロール中も mtab-bar の直下に sticky 固定
+    var rcRem = remainMinutes(d.date || '', race.t, jstNow());
+    var rcDlCls = dlClass(rcRem);
+    var rcDlTxt = dlText(rcRem);
+    var stickyBarHtml = '<div class="rc-stickybar' + (rcDlCls ? ' ' + rcDlCls : '') + '" data-close="' + esc(race.t || '') + '" data-date="' + esc(d.date || '') + '" role="region" aria-label="' + esc(d.name + ' ' + rno + 'R レース名・締切とバーチャルベット') + '">' +
+      '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
+      '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +
+      '</div>';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
+      stickyBarHtml +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
@@ -4404,6 +4463,11 @@
     });
     Array.prototype.slice.call(cardEl.querySelectorAll('.spane[data-pane]')).forEach(function (p) {
       if (p.getAttribute('data-pane') === tab) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+    });
+    // スリム固定バーの「バーチャルベット」ボタンも連動（air のとき点灯）
+    Array.prototype.slice.call(cardEl.querySelectorAll('.rcsb-go')).forEach(function (b) {
+      b.classList.toggle('is-on', tab === 'air');
+      b.setAttribute('aria-pressed', tab === 'air' ? 'true' : 'false');
     });
     var v = cardEl.getAttribute('data-view');
     if (v && views[v]) views[v].tab = tab;
@@ -5621,6 +5685,22 @@
           var h2 = mb ? mb.offsetHeight : 0;
           var gy = agoSg.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - h1 - h2 - 6;
           try { window.scrollTo({ top: Math.max(0, gy), behavior: 'smooth' }); } catch (err2) { window.scrollTo(0, Math.max(0, gy)); }
+        }
+      }
+      return;
+    }
+    var rcsbGo = e.target.closest ? e.target.closest('.rcsb-go[data-rc-air]') : null;
+    if (rcsbGo) {
+      var rcsbCard = rcsbGo.closest('.rcard');
+      if (rcsbCard) {
+        selectTab(rcsbCard, 'air');
+        var rcsbSg = rcsbCard.querySelector('.sgrid');
+        if (rcsbSg) {
+          var rcH1 = (document.querySelector('.topbar') || { offsetHeight: 46 }).offsetHeight;
+          var rcMb = document.querySelector('.mtab-bar');
+          var rcH2 = rcMb ? rcMb.offsetHeight : 0;
+          var rcY = rcsbSg.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - rcH1 - rcH2 - 6;
+          try { window.scrollTo({ top: Math.max(0, rcY), behavior: 'smooth' }); } catch (errRc) { window.scrollTo(0, Math.max(0, rcY)); }
         }
       }
       return;
