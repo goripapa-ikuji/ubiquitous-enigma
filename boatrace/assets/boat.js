@@ -1321,7 +1321,8 @@
     }
     el.className = 'sim-toast is-bet';
     el.innerHTML = '<span class="bt-ic" aria-hidden="true">' + ic('check') + '</span>' +
-      '<span class="bt-tx"><span class="bt-top">BET ACCEPTED · HAVE A NICE RACE.</span>' +
+      '<span class="bt-tx"><span class="bt-top"><span class="bt-k">BET ACCEPTED ·</span> <span class="bt-hn">HAVE A NICE RACE.</span></span>' +
+      '<span class="bt-dv" aria-hidden="true"></span>' +
       '<span class="bt-main">' + esc(venue || '') + ' ' + rno + 'R · ' + nPts + '点 · ' + fmtInt(total) + ' PGcoin</span></span>';
     el.classList.add('is-on');
     clearTimeout(showToast._t);

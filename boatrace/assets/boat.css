@@ -3401,3 +3401,35 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
   .srz-r,.srz-c,.srz-f{font-size:12px}
   .srz-st{font-size:12.5px}
 }
+
+/* BET ACCEPTED · HAVE A NICE RACE. を画面中央にドカンと出す豪華黒×金カード（静止のメタリック光沢＋斜めハイライト） */
+.sim-toast.is-bet{position:fixed;left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,calc(100vw - 32px));max-width:none;padding:26px 20px 22px;border-radius:22px;border:2px solid transparent;color:#FFF3C4;text-align:center;white-space:normal;pointer-events:none;opacity:0;transition:opacity .18s ease;z-index:10000;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,0) 20%,rgba(255,246,216,.16) 34%,rgba(255,255,255,0) 46%) padding-box,
+    linear-gradient(180deg,rgba(34,29,14,.995) 0%,rgba(9,10,15,.998) 100%) padding-box,
+    linear-gradient(135deg,#FFF6D8 0%,#E6C766 24%,#B88A20 48%,#F9E7AD 72%,#D4AF37 100%) border-box;
+  box-shadow:0 26px 64px rgba(0,0,0,.74),0 0 36px rgba(245,200,90,.32),inset 0 1px 0 rgba(255,255,255,.12)}
+.sim-toast.is-bet.is-on{opacity:1;transform:translate(-50%,-50%)}
+.sim-toast.is-bet .bt-ic{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;color:#1b1404;background:linear-gradient(135deg,#FFF6D8 0%,#F5D77F 36%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 0 18px rgba(245,200,90,.5),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -4px 8px rgba(140,100,15,.3)}
+.sim-toast.is-bet .bt-ic .ic{width:32px;height:32px;stroke-width:2.8}
+.sim-toast.is-bet .bt-tx{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;white-space:normal}
+.sim-toast.is-bet .bt-top{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:20px;font-weight:900;line-height:1.2;letter-spacing:.04em;color:#FFD75E;white-space:normal;text-shadow:0 0 14px rgba(245,200,90,.4)}
+.sim-toast.is-bet .bt-k{display:block;font-family:var(--num);font-size:11.5px;font-weight:700;letter-spacing:.18em;color:#E8C766;text-shadow:none}
+.sim-toast.is-bet .bt-hn{display:block;font-family:var(--num);font-size:20px;font-weight:900;letter-spacing:.05em;line-height:1.2;color:#FFD75E;background:linear-gradient(180deg,#FFF6D8 0%,#FFD75E 46%,#D4AF37 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sim-toast.is-bet .bt-dv{display:block;width:74%;height:1px;background:linear-gradient(90deg,transparent,rgba(245,215,127,.8),transparent)}
+.sim-toast.is-bet .bt-main{display:block;font-family:var(--num);font-size:15.5px;font-weight:700;letter-spacing:.01em;line-height:1.4;color:#FFF6DD;white-space:normal}
+@media (max-width:389.98px){.sim-toast.is-bet{padding:22px 16px 18px;gap:10px}.sim-toast.is-bet .bt-top,.sim-toast.is-bet .bt-hn{font-size:19px}.sim-toast.is-bet .bt-main{font-size:15px}.sim-toast.is-bet .bt-ic{width:54px;height:54px}.sim-toast.is-bet .bt-ic .ic{width:28px;height:28px}}
+
+/* バーチャルベット／VIPルーム投稿の最終確認モーダル: 濃い暗転＋赤メタリック太枠（静止光沢） */
+.cf-mask{background:rgba(0,0,0,.78)}
+.cf-pop{border:2.5px solid transparent;border-radius:18px;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,0) 22%,rgba(255,208,216,.10) 36%,rgba(255,255,255,0) 48%) padding-box,
+    linear-gradient(180deg,rgba(32,17,21,.995) 0%,rgba(11,8,11,.998) 100%) padding-box,
+    linear-gradient(135deg,#ffd6dd 0%,#e11d48 26%,#8f1030 52%,#ff758f 76%,#b3123a 100%) border-box;
+  box-shadow:0 0 28px rgba(225,29,72,.35),0 20px 54px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,160,180,.3)}
+.cf-pop .cf-kicker{color:#FF8FA3}
+.cf-pop .cf-title{color:#FFE3E8}
+.cf-pop .cf-badge{background:linear-gradient(135deg,#ffd6dd 0%,#e11d48 55%,#8f1030 100%);color:#fff;box-shadow:0 0 10px rgba(225,29,72,.5)}
+/* 確定するボタン: 斜めのハイライト入り静止メタリック金（アニメなし） */
+.cf-ok{background:linear-gradient(115deg,#FFF6D8 0%,#F9E7AD 18%,#FFFBEA 30%,#F0D27A 42%,#E6C766 56%,#CDA637 76%,#EFD078 100%);border:1px solid #FFF3C4;box-shadow:0 6px 18px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -6px 10px rgba(140,100,15,.22)}
