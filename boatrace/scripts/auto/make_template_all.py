@@ -3663,19 +3663,15 @@ post_css += r"""/* ---------- 2026-12-26: 丸いペガサスバッジで1タッ�
 
 /* ---------- 2026-12-26: 枠別データ 決まり手 全6艇統一表（1C行の小さな役割ラベル） ---------- */
 .cmp6.kim-cmp td.cmp6-v .kim-cl{display:block;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1.15;color:#D8C08A;margin:0 0 1px;white-space:nowrap}
-.cmp6.kim-cmp td.cmp6-v.r1 .kim-cl{color:#FFE9A8}
+.cmp6.kim-cmp td.cmp6-v.r1 .kim-cl{color:#FFD95A}
+.cmp6.kim-cmp td.cmp6-v.r2 .kim-cl{color:#FFF3C4}
+.cmp6.kim-cmp td.cmp6-v.r3 .kim-cl{color:#F2F3F6}
 .cmp6.kim-cmp td.cmp6-v.is-na .kim-cl{display:none}
 @media (max-width:389.98px){.cmp6.kim-cmp td.cmp6-v .kim-cl{font-size:9.5px}}
 
-/* 2026-12-26 深夜: 枠別データの「進入コース別 決まり手」「平均ST時間・順位」1〜3位セルを、上の3期間勝率表と同じ金・銀・灰の統一カラー＆統一セルUIに */
-.cmp6.kim-cmp td.cmp6-v.r1,.cmp6.kim-st-cmp td.cmp6-v.r1{background:rgba(212,175,55,.26);box-shadow:inset 0 0 0 1px rgba(245,215,127,.65)}
-.cmp6.kim-cmp td.cmp6-v.r1 b,.cmp6.kim-st-cmp td.cmp6-v.r1 b{color:#FFE9A8;font-weight:800;text-shadow:none}
-.cmp6.kim-cmp td.cmp6-v.r2,.cmp6.kim-st-cmp td.cmp6-v.r2{background:rgba(150,180,220,.2);box-shadow:inset 0 0 0 1px rgba(190,210,240,.5)}
-.cmp6.kim-cmp td.cmp6-v.r2 b,.cmp6.kim-st-cmp td.cmp6-v.r2 b{color:#DCE6F5;font-weight:800;text-shadow:none}
-.cmp6.kim-cmp td.cmp6-v.r3,.cmp6.kim-st-cmp td.cmp6-v.r3{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
-.cmp6.kim-cmp td.cmp6-v.r3 b,.cmp6.kim-st-cmp td.cmp6-v.r3 b{color:#F1EBDD;font-weight:700;text-shadow:none}
-.cmp6.kim-cmp td.cmp6-v.r2 .kim-cl{color:#DCE6F5}
-.cmp6.kim-cmp td.cmp6-v.r3 .kim-cl{color:#F1EBDD}
+/* 2026-12-27 朝②: 枠別データ専用だった1〜3位の別配色（旧: 金・銀・灰の上書き）を撤去し、
+   モーター比較・ヒートマップと同じ .cmp6 標準の r1（金枠＋薄赤グラデ・金文字）／r2（銀枠＋薄青グラデ）／
+   r3（白枠＋薄グレー）に統一。対象＝「1着率・2連対率・3連対率」「決まり手」「平均ST」の3表。 */
 
 /* ---------- 2026-12-26 19: 中項目見出し（◆ .cmp6-sec）を14.5〜15px・太字ゴールドに拡大（表とのメリハリ） ---------- */
 .cmp6-sec{font-size:14.5px;font-weight:800;color:#F8E2A0;letter-spacing:.02em;line-height:1.32;gap:6px;margin:12px 0 3px}
@@ -4150,30 +4146,17 @@ post_css += r"""
 @media (max-width:389.98px){ .csw-bar-t{font-size:12px} .csw-tg{font-size:11px;padding:3px 6px} }
 
 /* ---------- ⑤ 進入コース別 1着率・2連対率・3連対率（3ヶ月｜6ヶ月｜1年 1タップ切替・1艇1行6行） ---------- */
-.k3-wrap{border-radius:12px;border:1px solid rgba(245,215,127,.28);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.94));overflow:hidden}
+/* .k3-wrap は .cmp6-wrap と共用（2026-12-27 朝: 角丸11px・立体ボックス統一） */
 .k3-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px 5px 4px;border-bottom:1px solid rgba(245,215,127,.2);background:rgba(255,255,255,.02)}
 .k3-tab{min-height:34px;padding:3px 4px;border-radius:9px;border:1px solid rgba(245,215,127,.32);background:linear-gradient(180deg,rgba(36,32,20,.92),rgba(14,13,10,.94));color:#CFBF92;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .k3-tab.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
 .k3-tab:active{transform:scale(.97)}
-table.k3{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:11.5px}
+/* 2026-12-27 朝: 上の「進入コース別 1着率・2連対率・3連対率」表を下の決まり手／平均ST表（table.cmp6）と同じ
+   角丸ダーク立体ボックス型に統一。表本体は class="cmp6 k3"＋.cmp6-wrap を共用し、平坦格子の旧 .k3 専用セル装飾は撤去。
+   1〜3位ハイライトは .cmp6 標準の r1／r2／r3（モーター比較・ヒートマップと同じ配色）を適用。 */
 table.k3[hidden]{display:none}
-.k3 col.k3-cb{width:37%} .k3 col.k3-cn{width:14%}
-.k3 thead th{padding:5px 2px;font-size:10.5px;font-weight:800;color:#E9D9A8;letter-spacing:.01em;text-align:center;white-space:nowrap;border-bottom:1px solid rgba(245,215,127,.28);background:rgba(255,255,255,.03)}
-.k3 thead th.k3-hb{text-align:left;padding-left:6px}
-.k3 tbody th,.k3 tbody td{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
-.k3 tbody tr:last-child th,.k3 tbody tr:last-child td{border-bottom:0}
-.k3-boat{text-align:left;padding:4px 4px 4px 5px !important;border-right:1px solid rgba(245,215,127,.16);background:rgba(255,255,255,.02)}
-.k3-boat .cmp6-bwrap{gap:4px}
-.k3-boat .cmp6-b{width:24px;height:24px;min-width:24px;line-height:24px;font-size:13px;border-radius:6px}
-.k3-boat .cmp6-nm{font-size:12.5px;font-weight:800;color:#F7F3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.k3-boat .cmp6-sub{font-size:10.5px;color:var(--muted);display:block;white-space:nowrap}
-.k3 td.k3-n{text-align:center;font-family:var(--num);font-weight:700;color:#DCD1AC;white-space:nowrap;font-size:11.5px;border-right:1px solid rgba(255,255,255,.06)}
-.k3 td.k3-v{text-align:center;font-family:var(--num);font-weight:800;color:#F1EBDD;white-space:nowrap;font-size:12.5px}
-.k3 td.k3-v.r1{background:rgba(212,175,55,.26);color:#FFE9A8;box-shadow:inset 0 0 0 1px rgba(245,215,127,.65)}
-.k3 td.k3-v.r2{background:rgba(150,180,220,.2);color:#DCE6F5;box-shadow:inset 0 0 0 1px rgba(190,210,240,.5)}
-.k3 td.k3-v.r3{background:rgba(255,255,255,.09);color:#F1EBDD;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
-.k3 td.k3-v.is-na,.k3 td.k3-na{color:var(--muted);font-weight:600}
-@media (max-width:389.98px){ table.k3{font-size:11px} .k3-tab{font-size:12.5px;min-height:33px} .k3 td.k3-v{font-size:12px} .k3 td.k3-n{font-size:11px} .k3-boat .cmp6-nm{font-size:12px} }
+.k3-wrap{padding:2px}
+@media (max-width:389.98px){ .k3-tab{font-size:12.5px;min-height:33px} }
 
 /* ---------- ⑥ 1枚VIPカード（利用可能枠・今週収支・累計資産）2026-12-26 最高級リニューアル ---------- */
 /* 二重ゴールド枠（外側太めメタリック＋内側ヘアライン）・角装飾・透かし・斜め光沢・金文字・立体ICチップ */
@@ -4677,6 +4660,9 @@ post_css += r"""
 .vc-rank{font-size:17px}
 .vc-cno b{font-size:10.5px}
 .rb-sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.rb-sum-cell{padding:7px 6px;overflow:hidden}
+.rb-sum-cell .rk-k{white-space:normal;letter-spacing:.02em;font-size:9px;line-height:1.25}
+#rk-board-seg[hidden]{display:none}
 .pv-counter{padding:4px 12px 4px 10px}
 .pv-cell{min-width:54px}
 .pv-v{font-size:17px}

@@ -5518,17 +5518,18 @@
       var vals = E.map(function (e) { return kimvRate(jcd, e, mi); });
       return rankList(vals, 1, 1, false, true);
     });
-    var h = '<table class="k3" aria-label="進入コース別 1着率・2連対率・3連対率（' + esc(sname + '・' + plabel) + '）">' +
-      '<colgroup><col class="k3-cb"><col class="k3-cn"><col><col><col></colgroup>' +
-      '<thead><tr><th scope="col" class="k3-hb">艇・選手</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
+    // 2026-12-27 朝: 下の「決まり手」「平均ST」表（table.cmp6）と同じ角丸ダーク立体ボックス型に統一（.cmp6 共通クラス＋.cmp6-wrap）
+    var h = '<div class="cmp6-wrap k3-wrap"><table class="cmp6 k3" aria-label="進入コース別 1着率・2連対率・3連対率（' + esc(sname + '・' + plabel) + '）">' +
+      '<colgroup><col class="cmp6-cb"><col><col><col><col></colgroup>' +
+      '<thead><tr><th scope="col" class="cmp6-hb">艇・選手</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
     E.forEach(function (e, ei) {
       var cell = kimvCell(jcd, e);
       var c = kimCourse(e);
       var n = cell ? cell[KIM_I.n] : 0;
       h += '<tr class="k3-row">' +
-        '<th scope="row" class="k3-boat"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C進入</span></span></span></th>';
+        '<th scope="row"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C進入</span></span></span></th>';
       if (!cell || !n) {
-        h += '<td class="cmp6-v is-na k3-na"><b>—</b></td><td class="cmp6-v is-na k3-na" colspan="3"><b>—</b></td></tr>';
+        h += '<td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td></tr>';
         return;
       }
       h += '<td class="cmp6-v k3-n"><b>' + n + '走</b></td>';
@@ -5539,7 +5540,7 @@
       }
       h += '</tr>';
     });
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
     return h;
   }
 
@@ -5600,6 +5601,8 @@
        '「全国」や別の期間に切り替えると実績を確認できます。</p>');
     // 2026-12-26 深夜: 注釈文は表の外に出さず「データの算出方法」アコーディオンの中へ（3期間勝率表とスッキリ統一）
     var kimLegTxt = '1列目は1C＝逃げ・2C＝逃し（壁の硬さ）・3〜6C＝—（順位・色なし）／差し・まくり・まく差は2〜6C進入の5艇順位（同率同順位・0.0%は順位・色なし・4〜5位は無色）／1C進入の艇は比較対象外';
+    var rateLegTxt = '各項目の6艇順位（同率は同順位／4〜6位・0.0%は無色）';
+    var kimRankLegTxt = '各項目の5艇順位（2〜6C進入の5艇が対象・同率は同順位／0.0%は無色／1C艇は比較対象外）';
     var tbl = cmp6Table(Eo, cols, { label: '1〜6号艇 進入コース別 決まり手比較（' + sname + '・' + plabel + '）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
     var stCols = [
@@ -5613,15 +5616,18 @@
     };
     return head +
       kimvSwitchHtml(jcd, d) +
+      cswControlHtml(E, jcd, race.r) +
       emptyNote +
       '<div class="cmp6-sec cmp6-sec-h"><span>進入コース別 1着率・2連対率・3連対率</span></div>' +
       secSub('') +
+      cmp6Leg(rateLegTxt) +
       kimvRateTableHtml(Eo, jcd, d) +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「' + ic('refresh') + ' 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>' + esc(sname) + '・' + esc(plabel) + '</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。表の上部の <b>共通スイッチ［全国｜当地のみ］×［1ヶ月｜3ヶ月｜6ヶ月｜1年］</b> をワンタップするだけで、この表・決まり手・平均STの3表すべてが連動して切り替わります（通信なしで即切替）。<b>走数</b> はそのコースでの出走数、1〜3位は色付き（各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
+      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「' + ic('refresh') + ' 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>' + esc(sname) + '・' + esc(plabel) + '</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。表の上部の <b>共通スイッチ［全国｜当地のみ］×［1ヶ月｜3ヶ月｜6ヶ月｜1年］</b> をワンタップするだけで、この表・決まり手・平均STの3表すべてが連動して切り替わります（通信なしで即切替）。<b>走数</b> はそのコースでの出走数、<b>1〜3位</b>は 1位＝金枠＋薄赤グラデ（金文字）／2位＝銀枠＋薄青グラデ／3位＝白枠＋薄グレー で色付き（各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
       '<div class="cmp6-sec cmp6-sec-h"><span>進入コース別 決まり手</span></div>' +
       secSub('全6艇') +
+      cmp6Leg(kimRankLegTxt) +
       tbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金／2位＝銀／3位＝灰（3期間勝率表と同じ配色）。' + esc(kimLegTxt) + '</p>' +
+      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金枠＋薄赤グラデ（金文字）／2位＝銀枠＋薄青グラデ／3位＝白枠＋薄グレー（モーター比較・ヒートマップと同じ配色）。' + esc(kimLegTxt) + '</p>' +
         '<p class="mx-note" style="margin-top:4px">各選手が現在の進入コース（基本は枠番どおり。上の「' + ic('refresh') + ' 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>' + esc(sname) + '・' + esc(plabel) + '</b> 実績です。' +
         '1C進入の艇（通常は1号艇）の行は「逃げ率・差され率・まくられ率・被まく差率」のイン指標。2C進入の艇の行は1列目が「逃し率（その艇が2Cに入ったレースで1C艇が逃げで1着になった割合＝壁の硬さ）」＋「差し率・まくり率・まく差率」、3〜6C進入の艇の行は1列目が「—」で「差し率・まくり率・まく差率」。' +
         '差し・まくり・まく差は2〜6C進入の5艇で順位付け（1〜3位色付き、0.0%は順位・色なし、1C進入の艇は比較対象外）。</p>' +
@@ -5630,8 +5636,9 @@
         '率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。逃しは「その艇が2Cに入ったレースで1C艇が逃げで1着になった数 ÷ 2C進入数」。差し・まくり・まく差はそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
       '<div class="cmp6-sec cmp6-sec-h"><span>進入コース別 平均ST時間・平均ST順位</span></div>' +
       secSub('全6艇') +
+      cmp6Leg(stLegTxt) +
       stTbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金／2位＝銀／3位＝灰（3期間勝率表と同じ配色）。' + esc(stLegTxt) + '</p>' +
+      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金枠＋薄赤グラデ（金文字）／2位＝銀枠＋薄青グラデ／3位＝白枠＋薄グレー（モーター比較・ヒートマップと同じ配色）。' + esc(stLegTxt) + '</p>' +
         '<p class="mx-note" style="margin-top:4px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの <b>' + esc(sname) + '・' + esc(plabel) + '</b> の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
       rec10SectionHtml(Eo);
   }
