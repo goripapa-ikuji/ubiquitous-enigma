@@ -1300,7 +1300,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 /* ---------- sticky topbar（ペガサス紋章42px＋ブランド名21〜23px）＋残高ピル ---------- */
 :root{--topbar-h:62px}
-html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
+html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
 .topbar{position:sticky;top:0;z-index:70;height:var(--topbar-h);background:#090B10;border-bottom:1px solid rgba(212,175,55,.45);box-shadow:0 4px 16px rgba(0,0,0,.42)}
 .topbar-in{height:var(--topbar-h);min-height:0;display:flex;align-items:center;gap:6px}
 .topbar .brand{flex:0 1 auto;gap:7px;min-width:0}
@@ -2530,14 +2530,13 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
   .vt-crown{right:6px;bottom:5px;font-size:13px}
 }
 
-/* ---------- 横スクロールのメインタブバー（全場データ｜おすすめ｜VIPルーム｜無料予想 10R｜PGcoin 戦績・順位｜水面データ） ---------- */
-.mtab-in{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:6px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:6px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 12px}
-.mtab-in::-webkit-scrollbar{display:none}
-.mtab{flex:0 0 auto;min-width:max-content;height:42px;padding:0 14px;gap:5px;font-size:14.5px;letter-spacing:0;scroll-snap-align:start}
+/* ---------- 2行表示のメインタブバー（2026-12-26: 横スクロール＋左端sticky → 1画面に全部見える2行グリッドへ。上部stickyはそのまま） ---------- */
+.mtab-in{display:flex;flex-wrap:wrap;white-space:normal;gap:5px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:5px 12px;overflow:visible}
+.mtab{flex:1 1 calc((100% - 10px) / 3);min-width:0;height:34px;padding:0 5px;gap:4px;font-size:14px;letter-spacing:0;line-height:1.1;border-radius:9px;scroll-snap-align:none}
 .mtab-ic{font-size:1em}
-.mtab-ic svg{width:1.08em;height:1.08em}
+.mtab-ic svg{width:1.06em;height:1.06em}
 .mtab span{font-size:.86em;letter-spacing:0}
-@media (min-width:760px){.mtab{height:44px;font-size:15.5px;padding:0 20px}.mtab-in{gap:8px;padding:6px 16px}}
+@media (min-width:760px){.mtab{height:40px;font-size:14.5px;padding:0 12px}.mtab-in{gap:7px;padding:6px 16px}}
 /* レース内サブタブ（無料予想／バーチャルベット／ヒートマップ…）も横スクロールに */
 .sgrid{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
 .sgrid::-webkit-scrollbar{display:none}
@@ -3069,12 +3068,3 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 @media (min-width:390px) and (max-width:429.98px){.rc-result{gap:4px}.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (max-width:389.98px){.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (min-width:640px){.rc-result .rr-kimari{font-size:11px;padding:1px 7px}}
-
-/* 左paddingを0にして「全場データ」をスクロール端(x=0)まではり付ける（発具は先頭タブの margin-left で確保） */
-.mtab-in{padding-left:0}
-.mtab-in > .mtab[data-maintab="all"]{margin-left:12px}
-@media (min-width:760px){.mtab-in > .mtab[data-maintab="all"]{margin-left:16px}}
-.mtab-in > .mtab[data-maintab="all"]{position:sticky;left:0;z-index:6;isolation:isolate}
-.mtab-in > .mtab[data-maintab="all"]:not(.is-active){background:linear-gradient(180deg,#141826 0%,#0b0d14 100%);border-color:rgba(245,215,127,.22);box-shadow:8px 0 10px -6px rgba(0,0,0,.9)}
-.mtab-in > .mtab[data-maintab="all"].is-active{box-shadow:8px 0 10px -6px rgba(0,0,0,.85),0 4px 16px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6)}
-.mtab-in > .mtab[data-maintab="all"]::after{content:"";position:absolute;top:0;bottom:0;right:-9px;width:10px;background:linear-gradient(90deg,rgba(9,11,16,.98) 0%,rgba(9,11,16,.72) 45%,rgba(9,11,16,0) 100%);pointer-events:none;z-index:-1}
