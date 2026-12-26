@@ -126,6 +126,7 @@
     sunrise: '<path d="M2.6 18.4h18.8"/><path d="M6.6 18.4a5.4 5.4 0 0 1 10.8 0"/><path d="M12 5.4V8M4.8 10.6l1.8 1.8M19.2 10.6l-1.8 1.8"/>',
     moon: '<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>',
     refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.6v5h-5"/>',
+    tv: '<rect x="2.6" y="5.2" width="18.8" height="12.4" rx="2.4"/><path d="M8.4 21.4h7.2M12 17.6v3.8"/><path d="M10.2 8.9 15 11.4l-4.8 2.5z" fill="currentColor" stroke="none"/>',
     ticket: '<path d="M3.6 6.4h16.8v2.8a2.4 2.4 0 0 0 0 4.8v3.6H3.6v-3.6a2.4 2.4 0 0 0 0-4.8V6.4z"/><path d="M14.6 6.8v10.4" stroke-dasharray="2 2.2"/>',
     airtkt: '<g transform="rotate(-18 9.5 13.8)"><path d="M2.6 9.4h13.8v2.6a1.7 1.7 0 0 0 0 3.4v2.8H2.6v-2.8a1.7 1.7 0 0 0 0-3.4V9.4z"/><path d="M12.4 9.8v10.2" stroke-dasharray="2 2.2"/></g><path d="M19 1.7l.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8.8-2.3z" fill="currentColor" stroke="none"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
@@ -232,7 +233,8 @@
   }
 
   // ---------------------------------------------------------------- ② 荒れ度バッジ（イン逃げ期待度／波乱度）
-  var LV_CLS = { '堅い': 'katai', 'やや堅い': 'yayakatai', '中穴': 'chuana', '波乱': 'haran' };
+  // 2026-12-26: 診断バッジは 4段階・すべて4文字（70%〜 鉄板期待／55〜69% 本命期待／40〜54% 中穴期待／〜39% 波乱期待）
+  var LV_CLS = { '鉄板期待': 'katai', '本命期待': 'yayakatai', '中穴期待': 'chuana', '波乱期待': 'haran', '堅い': 'katai', 'やや堅い': 'yayakatai', '中穴': 'chuana', '波乱': 'haran' };
   function raceScore(jcd, rno) {
     if (!SCORES) return null;
     var s = SCORES[String(jcd) + '-' + rno];
@@ -243,7 +245,7 @@
     if (!sc) return '';
     var cls = LV_CLS[sc.lv] || 'chuana';
     var why = '（' + sc.w + '）';
-    return '<div class="rbg rb-' + cls + '" role="note" data-level="' + esc(sc.lv) + '" data-score="' + sc.s + '" aria-label="' + esc('波乱度 ' + sc.lv + ' ／ イン逃げ期待度 ' + sc.s + '% ' + why) + '">' +
+    return '<div class="rbg rb-' + cls + '" role="note" data-level="' + esc(sc.lv) + '" data-score="' + sc.s + '" aria-label="' + esc(sc.lv + ' ／ イン逃げ期待度 ' + sc.s + '% ' + why) + '">' +
       '<span class="rbg-lv">' + esc(sc.lv) + '</span>' +
       '<span class="rbg-main">イン逃げ期待度 <b>' + sc.s + '<small>%</small></b></span>' +
       '<span class="rbg-why">' + esc(why) + '</span>' +
@@ -446,10 +448,12 @@
     var order = o.map(function (n) { return boat(n, 'xs'); }).join('<span class="rr-dash">-</span>');
     var hasPay = res.p !== null && res.p !== undefined && res.p !== '';
     var pay = hasPay ? fmtInt(res.p) + '<small>円</small>' : '—';
-    var aria = '確定 ' + o.join('-') + ' ／ 3連単 ' + (hasPay ? fmtInt(res.p) + '円' : '—') + (hit ? ' 的中' : '');
+    var kimari = (typeof res.k === 'string' && res.k) ? res.k : '';
+    var aria = '確定 ' + o.join('-') + ' ／ 3連単 ' + (hasPay ? fmtInt(res.p) + '円' : '—') + (kimari ? ' ／ 決まり手 ' + kimari : '') + (hit ? ' 的中' : '');
     return '<div class="rc-result' + (hit ? ' is-hit' : '') + '" role="status" aria-label="' + esc(aria) + '">' +
       '<span class="rr-kon">確定</span>' +
       '<span class="rr-order">' + order + '</span>' +
+      (kimari ? '<span class="rr-kimari" title="決まり手">' + esc(kimari) + '</span>' : '') +
       '<span class="rr-slash">／</span>' +
       '<span class="rr-g">3連単</span>' +
       '<span class="rr-pay">' + pay + '</span>' +
@@ -481,9 +485,15 @@
         } else if (res && res.o && res.o.length >= 3) {
           var key = res.o.slice(0, 3).join('-');
           var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
-          var hit = res.hit === true || tickets.indexOf(key) >= 0;
-          b.className = 'rp-res ' + (hit ? 'is-hit' : 'is-miss');
-          b.textContent = hit ? '的中' : '不的中';
+          if (!tickets.length && res.hit !== true) {
+            // 予想が無いレースは 不的中 と出さず ニュートラルに「締切済」
+            b.className = 'rp-res is-closednote';
+            b.textContent = '締切済';
+          } else {
+            var hit = res.hit === true || tickets.indexOf(key) >= 0;
+            b.className = 'rp-res ' + (hit ? 'is-hit' : 'is-miss');
+            b.textContent = hit ? '的中' : '不的中';
+          }
           b.setAttribute('aria-hidden', 'false');
           ready = true;
         }
@@ -551,11 +561,11 @@
 
   // ---------------------------------------------------------------- おすすめ: ポセイドン式ランキング（鉄板／波乱 TOP20）
   //  並び替え: 期待度順（既定・data-rank順）｜締切時間順（data-time昇順）
-  //  荒れ度フィルター: すべて｜堅い（堅い+やや堅い）｜中穴｜波乱
+  //  絞り込み: すべて｜鉄板（堅い+やや堅い）｜波乱（中穴ボタンは 2026-12-26 に削除）
   //  確定後: results.json から 的中/不的中 ＋ 3連単配当 を自動表示
   //   （鉄板=1着が1号艇で的中／波乱=1着が2〜6号艇で的中。波乱的中で配当1万円以上は万舟として強調）
   var RR = { sort: 'score', filter: 'all' };
-  var RR_FILTER_LABEL = { all: 'すべて', katai: '堅い', chuana: '中穴', haran: '波乱' };
+  var RR_FILTER_LABEL = { all: 'すべて', katai: '鉄板', haran: '波乱' };
   function rrMatchFilter(it, f) {
     if (f === 'all') return true;
     var c = it.getAttribute('data-cls') || '';
@@ -590,7 +600,8 @@
     });
     var cnt = document.getElementById('rr-count');
     if (cnt) {
-      cnt.textContent = (RR.filter === 'all' ? '' : ('荒れ度「' + RR_FILTER_LABEL[RR.filter] + '」で絞り込み：')) + '該当 ' + total + 'R（鉄板・波乱 各TOP20）';
+      var fl = RR_FILTER_LABEL[RR.filter] || 'すべて';
+      cnt.textContent = (RR.filter === 'all' ? '' : ('「' + fl + '」で絞り込み：')) + '該当 ' + total + 'R（鉄板・波乱 各TOP20）';
     }
     Array.prototype.forEach.call(document.querySelectorAll('.rr-seg-btn[data-rr-sort]'), function (b) {
       var on = b.getAttribute('data-rr-sort') === RR.sort;
@@ -880,7 +891,7 @@
         if (!VALUE) { VALUE_RAW = ''; renderValueRaces(); }
       });
   }
-  // 「この買い目でバーチャルベット」→ 1点の買い目をフォームにセットして仮想舟券（air）タブへ
+  // 「この買い目でバーチャルベット」→ 1点の買い目をフォームにセットしてバーチャルベット（air）タブへ
   function evrBetOnCard(btn) {
     var parts = String(btn.getAttribute('data-evr-bet') || '').split('-');
     var jcd = parts[0] || '';
@@ -905,7 +916,7 @@
           try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
           panel.classList.add('vr-flash');
           setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
-          showToast('買い目をバーチャルベット（仮想舟券）にセットしました');
+          showToast('買い目をバーチャルベットにセットしました');
           return;
         }
         if (tries++ < 40) setTimeout(waitAirbet, 120);
@@ -1086,13 +1097,33 @@
       el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
+    el.className = 'sim-toast';
     el.textContent = msg;
     el.classList.add('is-on');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
   }
+  // バーチャルベット確定後の完了通知: 黒×金のラグジュアリーな2行トースト（折り返し崩れなし）
+  //   上段: BET ACCEPTED · HAVE A NICE RACE. ／ 下段: 徳山 5R · 4点 · 40,000 PGcoin
+  function showBetDoneToast(venue, rno, nPts, total) {
+    var el = document.getElementById('sim-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sim-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.className = 'sim-toast is-bet';
+    el.innerHTML = '<span class="bt-ic" aria-hidden="true">' + ic('check') + '</span>' +
+      '<span class="bt-tx"><span class="bt-top">BET ACCEPTED · HAVE A NICE RACE.</span>' +
+      '<span class="bt-main">' + esc(venue || '') + ' ' + rno + 'R · ' + nPts + '点 · ' + fmtInt(total) + ' PGcoin</span></span>';
+    el.classList.add('is-on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 3000);
+  }
 
-  // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin バーチャルベット（仮想舟券）
+  // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin バーチャルベット
   var PG_KEY = 'pegasus_pgx_wallet_v1';
   var PG_START = 1000000, PG_REVIVE = 100000, PG_MIN_BET = 100;
   // 1点あたりの上限は撤廃（100 PGcoin単位・最小100・上限は保有残高まで無制限＝オールイン可）。
@@ -1105,7 +1136,7 @@
   var PG_SITE = 'https://boat-pegasus.pages.dev/';
   // Xでインプが伸びやすい黄金バランスの4タグ（#PGcoin #マンバリ などの内輪タグは使わない）
   var PG_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
-  var PG_LEAD = '完全無料の仮想舟券バトル参戦中👇';
+  var PG_LEAD = '完全無料のバーチャルベットバトル参戦中👇';
   // 絵文字はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var PG_EMOJI_TARGET = String.fromCodePoint(0x1F3AF);
   var PG_EMOJI_TROPHY = String.fromCodePoint(0x1F3C6);
@@ -1441,8 +1472,8 @@
     var locked = state !== 'open';
     var bal = pg ? pg.balance : PG_START;
     var h = '';
-    h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料バーチャルベット（仮想舟券） マークシート">';
-    h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料バーチャルベット（仮想舟券）</span></div>';
+    h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料バーチャルベット マークシート">';
+    h += '<div class="ab-head"><span class="ab-title">' + ic('ticket') + ' 無料バーチャルベット</span></div>';
     if (locked) {
       var res = resFor(d, rno);
       var cxlMsg = pgLockCancelMsg(d, rno);
@@ -1469,6 +1500,7 @@
           return '<button type="button" class="ab-qbtn' + (on ? ' is-active' : '') + '" data-amt="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + lbl + '</button>';
         }).join('') + '</div>' +
         '<div class="ab-qsum">5点 × 各 <b data-q-amt>' + fmtInt(st.quick) + '</b> ＝ 合計 <b data-q-total>' + fmtInt(qTotal) + '</b> <small>PGcoin</small></div>' +
+        '<div class="rt-odds" data-rt-odds="quick" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
         '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' 厳選5点をバーチャルベットする</button>' +
         '<p class="ab-warn"' + (qTotal > bal && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, qTotal - bal)) + ' PGcoin）</p>' +
         '</div>';
@@ -1516,6 +1548,7 @@
       '<label class="ab-c2"><span>1点あたり</span><input type="number" class="ab-amt-in" inputmode="numeric" min="100" step="100" value="' + st.amt + '" aria-label="1点あたりの掛け金（100 PGcoin〜残高の範囲で上限なし）"' + (locked ? ' disabled' : '') + '></label>' +
       '<span class="ab-c3">合計 <b data-f-total>' + fmtInt(formTotal) + '</b> <small>PGcoin</small></span>' +
       '</div>' +
+      '<div class="rt-odds" data-rt-odds="form" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
       '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' バーチャルベットする</button>' +
       '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 1着・2着・3着の艇番をタップして選んでください</p>' +
       (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
@@ -1590,6 +1623,7 @@
         w.setAttribute('hidden', '');
       }
     }
+    rtOddsSync();
   }
   function pgPickQuick(btn) {
     var panel = btn.closest('.airbet');
@@ -1619,8 +1653,9 @@
         w.setAttribute('hidden', '');
       }
     }
+    rtOddsSync();
   }
-  // 厳選5点（tickets + ana）を1点あたり perAmt PGcoin で即発券（仮想舟券タブ＝バーチャルベットの厳選5点ワンタップと無料チャレンジバーで共用）
+  // 厳選5点（tickets + ana）を1点あたり perAmt PGcoin で即発券（バーチャルベットタブ＝バーチャルベットの厳選5点ワンタップと無料チャレンジバーで共用）
   function pgIssueQuick(d, rno, race, perAmt) {
     var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
     if (!feat) return null;
@@ -1644,33 +1679,53 @@
   }
   // ニックネーム未登録なら発券前に登録モーダルを開く。登録完了後、この関数をそのまま自動続行する。
   function pgPlace(go) {
+    if (!go || go.disabled) return;
+    var panel = go.closest ? go.closest('.airbet') : null;
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var jcd = panel.getAttribute('data-jcd');
+    var rno = parseInt(panel.getAttribute('data-rno'), 10) || 0;
+    var d = cache[jcd];
+    if (!d) return;
+    var race = d.races[rno - 1];
+    if (!race) return;
+    if (pgRaceState(d, rno, race) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+    var key = jcd + '-' + rno;
+    var st = pgFormState(key);
+    var kind = go.getAttribute('data-pg-act');
+    var combos, amt, total, detail;
+    if (kind === 'quick') {
+      var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
+      if (!feat) return;
+      combos = (feat.tickets || []).concat(feat.ana || []).map(String);
+      if (!combos.length) return;
+      amt = st.quick;
+      if (!(amt >= PG_MIN_BET)) { showToast('1点あたりは 100 PGcoin 以上で指定してください'); return; }
+      total = combos.length * amt;
+      if (total > pg.balance) { showToast('残高が足りません'); return; }
+      detail = (d.name || '') + ' ' + rno + 'R ・ 厳選5点 ' + combos.length + '点 × 各 ' + fmtInt(amt) + ' ＝ 合計 ' + fmtInt(total) + ' PGcoin';
+    } else {
+      combos = pgCombos(st);
+      if (!combos.length) { showToast('1着・2着・3着を選んでください'); return; }
+      amt = pgClampAmt(st.amt);
+      total = combos.length * amt;
+      if (total > pg.balance) { showToast('残高が足りません'); return; }
+      detail = (d.name || '') + ' ' + rno + 'R ・ フォーメーション ' + combos.length + '点 × 各 ' + fmtInt(amt) + ' ＝ 合計 ' + fmtInt(total) + ' PGcoin';
+    }
+    // ニックネーム未設定なら先に登録ゲートへ（登録完了後、この pgPlace をもう一度通って確認モーダルへ）
     if (!rankNickIsSet()) {
-      var panel0 = go.closest ? go.closest('.airbet') : null;
-      if (!panel0 || panel0.classList.contains('is-locked')) return;
-      var jcd0 = panel0.getAttribute('data-jcd');
-      var rno0 = parseInt(panel0.getAttribute('data-rno'), 10) || 0;
-      var d0 = cache[jcd0];
-      if (!d0) return;
-      var race0 = d0.races[rno0 - 1];
-      if (!race0) return;
-      if (pgRaceState(d0, rno0, race0) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
-      var st0 = pgFormState(jcd0 + '-' + rno0);
-      var kind0 = go.getAttribute('data-pg-act');
-      var detail0;
-      if (kind0 === 'quick') {
-        var feat0 = (d0.feat && d0.feat.r === rno0) ? d0.feat : null;
-        var n0 = feat0 ? ((feat0.tickets || []).length + (feat0.ana || []).length) : 0;
-        detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ 厳選5点 ' + n0 + '点 × 各 ' + fmtInt(st0.quick) + ' ＝ 合計 ' + fmtInt(n0 * st0.quick) + ' PGcoin';
-      } else {
-        var combos0 = pgCombos(st0);
-        if (!combos0.length) { showToast('1着・2着・3着を選んでください'); return; }
-        var amt0 = pgClampAmt(st0.amt);
-        detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ フォーメーション ' + combos0.length + '点 × 各 ' + fmtInt(amt0) + ' ＝ 合計 ' + fmtInt(combos0.length * amt0) + ' PGcoin';
-      }
-      pgNickGateOpen({ detail: detail0, returnEl: go, proceed: function () { pgPlaceExec(go); } });
+      pgNickGateOpen({ detail: detail, returnEl: go, proceed: function () { pgPlace(go); } });
       return;
     }
-    pgPlaceExec(go);
+    // 即発券せず、黒×金の確認モーダル（買い目・点数・1点額/合計投資・最新オッズ見込）を挟む
+    rtOddsFetch(d, rno, false);
+    cfOpen({
+      kind: 'bet', okLabel: '確定してベット', busyLabel: 'ベット中…',
+      title: 'この内容でバーチャルベットしますか？',
+      bodyHtml: cfBetBodyHtml(d, rno, kind === 'quick' ? 'quick' : 'form', combos, amt, total),
+      oddsSpec: { jcd: jcd, rno: rno, combos: combos, amt: amt, isRef: false },
+      returnEl: go,
+      onOk: function () { pgPlaceExec(go); }
+    });
   }
   function pgPlaceExec(go) {
     var panel = go.closest('.airbet');
@@ -1690,7 +1745,7 @@
       if (!qtk) return;
       pgRefreshCards();
       pgRenderAll();
-      showToast('バーチャルベットを発券しました（' + fmtInt(qtk.stake) + ' PGcoin）');
+      showBetDoneToast(d.name, rno, qtk.bets.length, qtk.stake);
       return;
     }
     var combos = pgCombos(st);
@@ -1714,7 +1769,7 @@
     pgSave();
     pgRefreshCards();
     pgRenderAll();
-    showToast('バーチャルベットを発券しました（' + fmtInt(total) + ' PGcoin）');
+    showBetDoneToast(d.name, rno, bets.length, total);
   }
 
   // ---------------------------------------------------------------- 無料予想でチャレンジ！（無料予想専用の1タップPGcoin発券バー）
@@ -1814,24 +1869,35 @@
   }
   // ニックネーム未登録なら発券前に登録モーダルを開く。登録完了後、この関数をそのまま自動続行する。
   function pgChalPlace(go) {
+    if (!go || go.disabled) return;
     var bar0 = go.closest ? go.closest('.chbar') : null;
     if (!bar0 || bar0.classList.contains('is-locked')) return;
+    var jcd0 = bar0.getAttribute('data-jcd');
+    var rno0 = parseInt(bar0.getAttribute('data-rno'), 10) || 0;
+    var d0 = cache[jcd0];
+    if (!d0) return;
+    var race0 = d0.races[rno0 - 1];
+    if (!race0) return;
+    if (pgRaceState(d0, rno0, race0) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+    var st0 = pgFormState(jcd0 + '-' + rno0);
+    var c0 = pgChalCalc(d0, rno0, st0);
+    if (!c0.ok) { showToast('残高が足りません'); return; }
+    var feat0 = (d0.feat && d0.feat.r === rno0) ? d0.feat : null;
+    var combos0 = feat0 ? (feat0.tickets || []).concat(feat0.ana || []).map(String) : [];
+    var detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ 無料予想でチャレンジ ' + c0.n + '点 × 各 ' + fmtInt(c0.per) + ' ＝ 合計 ' + fmtInt(c0.total) + ' PGcoin';
     if (!rankNickIsSet()) {
-      var jcd0 = bar0.getAttribute('data-jcd');
-      var rno0 = parseInt(bar0.getAttribute('data-rno'), 10) || 0;
-      var d0 = cache[jcd0];
-      if (!d0) return;
-      var race0 = d0.races[rno0 - 1];
-      if (!race0) return;
-      if (pgRaceState(d0, rno0, race0) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
-      var st0 = pgFormState(jcd0 + '-' + rno0);
-      var c0 = pgChalCalc(d0, rno0, st0);
-      if (!c0.ok) { showToast('残高が足りません'); return; }
-      var detail0 = (d0.name || '') + ' ' + rno0 + 'R ・ 無料予想でチャレンジ ' + c0.n + '点 × 各 ' + fmtInt(c0.per) + ' ＝ 合計 ' + fmtInt(c0.total) + ' PGcoin';
-      pgNickGateOpen({ detail: detail0, returnEl: go, proceed: function () { pgChalPlaceExec(go); } });
+      pgNickGateOpen({ detail: detail0, returnEl: go, proceed: function () { pgChalPlace(go); } });
       return;
     }
-    pgChalPlaceExec(go);
+    rtOddsFetch(d0, rno0, false);
+    cfOpen({
+      kind: 'bet', okLabel: '確定してベット', busyLabel: 'ベット中…',
+      title: 'この内容でバーチャルベットしますか？',
+      bodyHtml: cfBetBodyHtml(d0, rno0, 'chal', combos0, c0.per, c0.total),
+      oddsSpec: { jcd: jcd0, rno: rno0, combos: combos0, amt: c0.per, isRef: false },
+      returnEl: go,
+      onOk: function () { pgChalPlaceExec(go); }
+    });
   }
   function pgChalPlaceExec(go) {
     var bar = go.closest ? go.closest('.chbar') : null;
@@ -1852,7 +1918,7 @@
     pgChalDone[key] = tk.id;
     pgRefreshCards();
     pgRenderAll();
-    showToast('発券しました！投票照会で見れます（' + fmtInt(tk.stake) + ' PGcoin）');
+    showBetDoneToast(d.name, rno, tk.bets.length, tk.stake);
   }
   function pgRevive() {
     var today = pgToday();
@@ -1938,6 +2004,296 @@
       if ((state !== 'open') !== el.classList.contains('is-locked')) flip = true;
     });
     if (flip) pgRefreshCards();
+  }
+
+  // ---------------------------------------------------------------- リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
+  // バーチャルベットの air タブ／VIPルーム投稿モーダルを開いたとき、および「最新オッズに更新」ボタンで
+  // Worker の /api/odds を取得する。取得から60秒は再取得を抑止（ボタンは「あと◯秒」で無効化）。
+  // 発売前（presale）・未掲載（unavailable）・締切時オッズ（closed）は、正直にそのまま表示する（捏造しない）。
+  var RT_ODDS_API = './api/odds';
+  var RT_ODDS_TTL = 60000;
+  var RT_ODDS_MAXSHOW = 12;
+  var rtOddsCache = {};   // key: date8|jcd-rno -> { status, updated, odds, at, loading, error, noapi }
+  var rtOddsPending = {};
+  var rtOddsTimer = null;
+
+  function rtOddsKeyOf(d, rno) { return String((d && d.date) || '').replace(/-/g, '') + '|' + String(d && d.jcd) + '-' + rno; }
+  function rtOddsState(d, rno) { return d ? (rtOddsCache[rtOddsKeyOf(d, rno)] || null) : null; }
+  function rtOddsWaitSec(st) {
+    if (!st || st.loading || !st.at) return 0;
+    var ms = RT_ODDS_TTL - (Date.now() - st.at);
+    return ms > 0 ? Math.ceil(ms / 1000) : 0;
+  }
+  function rtOddsFetch(d, rno, force) {
+    if (!d || !rno) return Promise.resolve(null);
+    var key = rtOddsKeyOf(d, rno);
+    var cur = rtOddsCache[key] || null;
+    var now = Date.now();
+    if (!force && cur && cur.at && !cur.error && !cur.loading && cur.status && (now - cur.at) < RT_ODDS_TTL) return Promise.resolve(cur);
+    if (rtOddsPending[key]) return rtOddsPending[key];
+    if (!rankApiOn()) {
+      rtOddsCache[key] = { status: 'unavailable', odds: {}, updated: '', at: now, loading: false, error: false, noapi: true };
+      rtOddsSync();
+      return Promise.resolve(rtOddsCache[key]);
+    }
+    var date8 = String(d.date || '').replace(/-/g, '');
+    if (!/^\d{8}$/.test(date8) || !d.jcd) return Promise.resolve(cur);
+    var url = RT_ODDS_API + '?date=' + date8 + '&jcd=' + encodeURIComponent(d.jcd) + '&rno=' + encodeURIComponent(rno);
+    rtOddsCache[key] = { status: cur ? (cur.status || '') : '', odds: cur ? (cur.odds || {}) : {}, updated: cur ? (cur.updated || '') : '', at: cur ? (cur.at || 0) : 0, loading: true, error: false };
+    rtOddsSync();
+    rtOddsPending[key] = fetch(url, { cache: 'no-store', headers: { accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: null }; });
+      })
+      .then(function (res) {
+        delete rtOddsPending[key];
+        var j = res.j;
+        if (!res.ok || !j || j.ok === false) {
+          rtOddsCache[key] = { status: 'error', odds: {}, updated: '', at: Date.now(), loading: false, error: true };
+        } else {
+          rtOddsCache[key] = {
+            status: (j.status === 'open' || j.status === 'closed' || j.status === 'presale') ? j.status : 'unavailable',
+            odds: (j.odds && typeof j.odds === 'object') ? j.odds : {},
+            updated: j.updated || '', at: Date.now(), loading: false, error: false
+          };
+        }
+        rtOddsSync();
+        rtOddsStartTimer();
+        return rtOddsCache[key];
+      })
+      .catch(function () {
+        delete rtOddsPending[key];
+        rtOddsCache[key] = { status: 'error', odds: {}, updated: '', at: Date.now(), loading: false, error: true };
+        rtOddsSync();
+        return rtOddsCache[key];
+      });
+    return rtOddsPending[key];
+  }
+  function rtOddsStartTimer() {
+    if (rtOddsTimer) return;
+    var any = false;
+    Object.keys(rtOddsCache).forEach(function (k) { if (rtOddsWaitSec(rtOddsCache[k]) > 0) any = true; });
+    if (!any) return;
+    rtOddsTimer = setTimeout(function () {
+      rtOddsTimer = null;
+      rtOddsTick();
+      rtOddsStartTimer();
+    }, 1000);
+  }
+  // クールダウン残り秒の表示更新（ボックス全体は再描画しない）
+  function rtOddsTick() {
+    Array.prototype.forEach.call(document.querySelectorAll('.rt-odds'), function (box) {
+      var d = cache[box.getAttribute('data-jcd')];
+      var rno = parseInt(box.getAttribute('data-rno'), 10) || 0;
+      if (!d || !rno) return;
+      var st = rtOddsState(d, rno);
+      var btn = box.querySelector('.rt-refresh');
+      if (!btn || !st) return;
+      var w = rtOddsWaitSec(st);
+      btn.disabled = !!st.loading || w > 0;
+      btn.classList.toggle('is-cool', w > 0 && !st.loading);
+      var lab = btn.querySelector('.rt-refresh-tx');
+      if (lab) lab.textContent = st.loading ? '取得中…' : (w > 0 ? ('最新オッズに更新（あと' + w + '秒）') : '最新オッズに更新');
+    });
+  }
+  function rtOddsHeadHtml(st) {
+    var wait = rtOddsWaitSec(st);
+    var loading = !!(st && st.loading);
+    var dis = loading || wait > 0;
+    var lab = loading ? '取得中…' : (wait > 0 ? ('最新オッズに更新（あと' + wait + '秒）') : '最新オッズに更新');
+    var upd = (st && st.updated) ? '<span class="rt-upd">' + ic('refresh') + ' ' + esc(st.updated) + ' 更新</span>' : '';
+    return '<div class="rt-head"><span class="rt-title">' + ic('trend') + ' リアルタイム公式オッズ' + upd + '</span>' +
+      '<button type="button" class="rt-refresh' + (dis ? ' is-cool' : '') + '" data-rt-refresh="1" aria-label="最新オッズに更新（60秒経過で再取得可）"' + (dis ? ' disabled' : '') + '>' +
+      ic('refresh') + '<span class="rt-refresh-tx">' + esc(lab) + '</span></button></div>' +
+      '<p class="rt-hint">BOAT RACE公式 3連単オッズ・60秒キャッシュ（60秒経過で再取得可）</p>';
+  }
+  function rtOddsBodyHtml(st, combos, amt, isRef) {
+    if (!st || (st.loading && !st.status)) return '<p class="rt-msg">公式オッズを取得中…</p>';
+    if (st.noapi) return '<p class="rt-msg">最新オッズはサーバー接続時に表示されます</p>';
+    if (st.status === 'error' || st.error) return '<p class="rt-msg is-err">' + ic('warn') + ' オッズを取得できませんでした。少し時間をおいて再度お試しください</p>';
+    var odds = st.odds || {};
+    var n = combos.length;
+    if (st.status === 'presale') return '<p class="rt-msg is-pre">' + ic('hourglass') + ' オッズ発売前（発売開始後に最新オッズを表示します）</p>';
+    if (st.status === 'unavailable') return '<p class="rt-msg">' + ic('hourglass') + ' オッズ未掲載（発売前・中止など）</p>';
+    if (!Object.keys(odds).length) return '<p class="rt-msg">' + (st.status === 'closed' ? '確定済み（締切時オッズは取得できませんでした）' : 'オッズ未掲載') + '</p>';
+    var closed = st.status === 'closed';
+    var lead = closed ? '締切時オッズ' : '最新オッズ';
+    if (!n) return '<p class="rt-msg">買い目を選ぶと' + lead + 'と的中見込を表示します</p>';
+    var hits = [];
+    combos.forEach(function (c) { var o = num(odds[c]); if (o != null) hits.push({ c: c, o: o }); });
+    if (!hits.length) return '<p class="rt-msg">選択中の買い目のオッズはまだ掲載されていません</p>';
+    var missing = n - hits.length;
+    var amtTxt = isRef ? '（1,000 PGcoin 時の目安）' : ('（1点 ' + fmtInt(amt) + ' PGcoin）');
+    if (n === 1) {
+      var h0 = hits[0];
+      var pay = Math.round(amt * h0.o);
+      return '<div class="rt-one"><span class="rt-k">' + lead + '</span> <b class="rt-oddsv">' + fmtOdds(h0.o) + '</b>倍' +
+        '<span class="rt-arrow" aria-hidden="true">→</span><span class="rt-k">的中見込</span> <b class="rt-pay">' + fmtInt(pay) + '</b><small>PGcoin</small>' +
+        '<em class="rt-amt">' + amtTxt + '</em></div>';
+    }
+    var os = hits.map(function (x) { return x.o; });
+    var mn = Math.min.apply(null, os), mx = Math.max.apply(null, os);
+    var pmn = Math.round(amt * mn), pmx = Math.round(amt * mx);
+    var h = '<div class="rt-multi"><span class="rt-k">' + lead + '幅</span> <b class="rt-oddsv">' + (mn === mx ? fmtOdds(mn) : fmtOdds(mn) + '〜' + fmtOdds(mx)) + '</b>倍' +
+      '<span class="rt-sep" aria-hidden="true">・</span><span class="rt-k">的中見込</span> <b class="rt-pay">' + (pmn === pmx ? fmtInt(pmn) : fmtInt(pmn) + '〜' + fmtInt(pmx)) + '</b><small>PGcoin</small>' +
+      '<em class="rt-amt">' + amtTxt + '</em></div>';
+    h += '<div class="rt-list">';
+    hits.slice(0, RT_ODDS_MAXSHOW).forEach(function (x) {
+      var pp = String(x.c).split('-');
+      h += '<span class="rt-li"><span class="rt-cmb">' + pp.map(function (q) { return '<span class="tb b' + q + '">' + q + '</span>'; }).join('<i>-</i>') + '</span>' +
+        '<b class="rt-o">' + fmtOdds(x.o) + '倍</b><em>→ ' + fmtInt(Math.round(amt * x.o)) + '</em></span>';
+    });
+    if (hits.length > RT_ODDS_MAXSHOW) h += '<span class="rt-more">他 ' + (hits.length - RT_ODDS_MAXSHOW) + '点</span>';
+    h += '</div>';
+    if (missing > 0) h += '<p class="rt-msg is-note">' + missing + '点はオッズ未掲載のため表示から除外</p>';
+    return h;
+  }
+  function rtOddsRenderBox(box) {
+    if (!box) return;
+    var jcd = box.getAttribute('data-jcd');
+    var rno = parseInt(box.getAttribute('data-rno'), 10) || 0;
+    var which = box.getAttribute('data-rt-odds') || 'form';
+    var d = cache[jcd];
+    if (!d || !rno) return;
+    var st = rtOddsState(d, rno);
+    var sel;
+    if (which === 'quick') {
+      var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
+      var tks = feat ? (feat.tickets || []).concat(feat.ana || []) : [];
+      sel = { combos: tks.map(String), amt: pgFormState(jcd + '-' + rno).quick, ref: false };
+    } else if (which === 'vr') {
+      var cmp = (typeof VR !== 'undefined' && VR.comp) ? VR.comp : null;
+      sel = { combos: cmp ? vrComboList(cmp) : [], amt: 1000, ref: true };
+    } else {
+      var pst = pgFormState(jcd + '-' + rno);
+      sel = { combos: pgCombos(pst), amt: pgClampAmt(pst.amt), ref: false };
+    }
+    box.innerHTML = rtOddsHeadHtml(st) + '<div class="rt-body">' + rtOddsBodyHtml(st, sel.combos, sel.amt, sel.ref) + '</div>';
+  }
+  function rtOddsSync() {
+    Array.prototype.forEach.call(document.querySelectorAll('.rt-odds'), rtOddsRenderBox);
+    try { if (typeof CF !== 'undefined' && CF && CF.open) cfRefreshOdds(); } catch (e) {}
+  }
+  // バーチャルベットの air タブを開いたときに呼ぶ（airbet パネルのオッズを取得）
+  function rtOddsOpenCard(cardEl) {
+    if (!cardEl) return;
+    var jcd = cardEl.getAttribute('data-jcd');
+    var rno = parseInt(cardEl.getAttribute('data-r'), 10) || 0;
+    var d = cache[jcd];
+    if (d && rno) rtOddsFetch(d, rno, false);
+    rtOddsSync();
+  }
+
+  // ---------------------------------------------------------------- 確認モーダル（黒×金）＋連打防止ロック
+  // 「バーチャルベットする」「厳選5点をバーチャルベットする」「無料チャレンジ」「VIPルーム予想投稿」は
+  // 即実行せず、買い目・点数・1点額/合計投資・最新オッズ見込を確認してから確定する。
+  var CF = { open: false, onOk: null, returnEl: null, busy: false, kind: '', okLabel: '確定してベット', busyLabel: 'ベット中…', oddsSpec: null };
+
+  function cfEl(id) { return document.getElementById(id); }
+  function cfSetBusy(on) {
+    CF.busy = !!on;
+    var ok = cfEl('cf-ok');
+    if (ok) {
+      ok.disabled = !!on;
+      ok.classList.toggle('is-busy', !!on);
+      ok.textContent = on ? (CF.busyLabel || '処理中…') : (CF.okLabel || '確定してベット');
+      ok.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
+    var cancel = cfEl('cf-cancel');
+    if (cancel) cancel.disabled = !!on;
+    var x = cfEl('cf-close');
+    if (x) x.disabled = !!on;
+    var pop = cfEl('confirm-modal');
+    if (pop) pop.classList.toggle('is-busy', !!on);
+  }
+  function cfOpen(opts) {
+    opts = opts || {};
+    var pop = cfEl('confirm-modal');
+    if (!pop) { if (opts.onOk) { try { opts.onOk(function () {}); } catch (e) {} } return; }
+    CF.open = true;
+    CF.onOk = opts.onOk || null;
+    CF.returnEl = opts.returnEl || document.activeElement;
+    CF.okLabel = opts.okLabel || '確定してベット';
+    CF.busyLabel = opts.busyLabel || 'ベット中…';
+    CF.kind = opts.kind || 'bet';
+    CF.oddsSpec = opts.oddsSpec || null;
+    var t = cfEl('cf-title'); if (t) t.textContent = opts.title || 'この内容でベットしますか？';
+    var b = cfEl('cf-body'); if (b) b.innerHTML = opts.bodyHtml || '';
+    var kick = cfEl('cf-kicker'); if (kick) kick.textContent = (CF.kind === 'vr') ? 'VIP ROOM FINAL CONFIRM' : 'BET FINAL CONFIRM';
+    cfSetBusy(false);
+    var mask = cfEl('cf-mask');
+    pop.removeAttribute('hidden');
+    if (mask) mask.removeAttribute('hidden');
+    try { document.documentElement.classList.add('cf-lock'); } catch (e) {}
+    var ok = cfEl('cf-ok');
+    if (ok) { try { ok.focus({ preventScroll: true }); } catch (e) { try { ok.focus(); } catch (e2) {} } }
+  }
+  function cfHide() {
+    var pop = cfEl('confirm-modal');
+    var mask = cfEl('cf-mask');
+    if (pop) pop.setAttribute('hidden', '');
+    if (mask) mask.setAttribute('hidden', '');
+    try { document.documentElement.classList.remove('cf-lock'); } catch (e) {}
+    CF.open = false; CF.onOk = null; CF.oddsSpec = null;
+    cfSetBusy(false);
+    var ret = CF.returnEl; CF.returnEl = null;
+    if (ret && ret.focus) { try { ret.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function cfClose() {
+    var pop = cfEl('confirm-modal');
+    if (!pop || pop.hasAttribute('hidden')) return;
+    if (CF.busy) return;   // 処理中は閉じない（連打防止）
+    cfHide();
+  }
+  function cfConfirm() {
+    if (!CF.open || CF.busy) return;
+    var fn = CF.onOk;
+    CF.onOk = null;
+    cfSetBusy(true);
+    if (CF.kind === 'vr') {
+      // VIPルーム投稿は非同期。投稿中の表示固定＋disabled で連打を防ぐ。
+      if (fn) fn(cfHide); else cfHide();
+      return;
+    }
+    // 発券は同期処理。処理中表示（ベット中…）を一瞬見せてから実行し、完了後に閉じる。
+    setTimeout(function () {
+      try { if (fn) fn(); } catch (e) {}
+      cfHide();
+    }, 60);
+  }
+  function cfCmbsHtml(combos, maxN) {
+    var lim = maxN || 16;
+    var h = '<div class="cf-cmbs">' + combos.slice(0, lim).map(function (c) {
+      var pp = String(c).split('-');
+      return '<span class="cf-cmb">' + pp.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<i>-</i>') + '</span>';
+    }).join('') + (combos.length > lim ? '<span class="cf-more">他 ' + (combos.length - lim) + '点</span>' : '') + '</div>';
+    return h;
+  }
+  function cfOddsHtml(d, rno, combos, amt, isRef) {
+    var st = rtOddsState(d, rno);
+    var inner = rtOddsBodyHtml(st, combos, amt, isRef);
+    var upd = (st && st.updated) ? '<span class="cf-odds-upd">' + ic('refresh') + ' ' + esc(st.updated) + ' 更新</span>' : '';
+    return '<div class="cf-odds" data-cf-odds="1"><div class="cf-odds-h"><span>' + ic('trend') + ' 最新オッズ見込</span>' + upd + '</div><div class="cf-odds-b">' + inner + '</div></div>';
+  }
+  function cfBetBodyHtml(d, rno, mode, combos, amt, total) {
+    var race = d.races[rno - 1] || {};
+    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? '無料予想でチャレンジ' : 'フォーメーション');
+    var h = '<div class="cf-race"><b>' + esc(d.name || '') + ' ' + rno + 'R</b><span>' + esc(race.t || '') + ' 締切 ・ ' + modeLabel + '</span></div>';
+    h += '<div class="cf-sec"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec"><div class="cf-k">投資</div><div class="cf-invest"><span>1点 <b>' + fmtInt(amt) + '</b> PGcoin</span><span class="cf-mul" aria-hidden="true">×</span><span><b>' + combos.length + '</b>点</span><span class="cf-eq" aria-hidden="true">＝</span><span class="cf-total">合計 <b>' + fmtInt(total) + '</b> PGcoin</span></div>' +
+      '<div class="cf-bal">残高 ' + fmtInt(pg ? pg.balance : 0) + ' → <b>' + fmtInt((pg ? pg.balance : 0) - total) + '</b> PGcoin</div></div>';
+    h += cfOddsHtml(d, rno, combos, amt, false);
+    return h;
+  }
+  // 確認モーダル内の最新オッズ見込だけを更新（オッズ取得完了時に rtOddsSync から呼ぶ）
+  function cfRefreshOdds() {
+    if (!CF.open || !CF.oddsSpec) return;
+    var box = document.querySelector('#confirm-modal .cf-odds');
+    if (!box) return;
+    var sp = CF.oddsSpec;
+    var d = cache[sp.jcd];
+    if (!d) return;
+    box.outerHTML = cfOddsHtml(d, sp.rno, sp.combos || [], sp.amt || 0, !!sp.isRef);
   }
 
   // ---------------------------------------------------------------- 週間PGcoinランキング + プラチナVIPカード
@@ -2076,7 +2432,7 @@
   }
   // ---- プラチナ称号の状態（途中経過 LIVE / 週間確定 FINAL）
   var RK_PLAT_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
-  var RK_PLAT_LEAD = '完全無料の仮想舟券バトル参戦中👇';
+  var RK_PLAT_LEAD = '完全無料のバーチャルベットバトル参戦中👇';
   // 王冠絵文字（U+1F451）はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
   function rankLiveTop() {
@@ -2406,7 +2762,7 @@
     ctx.fillText(subStr, 74, rankTop + 52);
     ctx.font = '700 19px ' + PLAT_FONT_SANS;
     ctx.fillStyle = '#55606f';
-    ctx.fillText('完全無料の仮想舟券バトル「競艇ペガサス」週間PGcoinランキング', 74, rankTop + 98);
+    ctx.fillText('完全無料のバーチャルベットバトル「競艇ペガサス」週間PGcoinランキング', 74, rankTop + 98);
 
     // 8) 右インフォパネル（カード名義・獲得・残高）
     var px = 760, py = 232, pw2 = 380, ph = 356;
@@ -2773,7 +3129,8 @@
           '<div class="rb-fin"><span class="rb-fin-tx">投資 ' + fmtInt(rStake) + ' → 返還 ' + fmtInt(rStake) + ' PGcoin</span><span class="rb-tag is-refund">' + esc(rLab) + '・返還</span></div>' +
           '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + esc(rLab) + '（掛け金全額を残高に自動返還）</span>' + rbJumpBtn(t) + '</div></li>';
       }
-      var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
+      var ordArr = (t.result && t.result.o) ? t.result.o.slice(0, 3) : null;
+      var ord = ordArr ? ordArr.join('-') : '—';
       var stake = Number(t.stake) || 0;
       var payout = Number(t.payout) || 0;
       var bonus = Number(t.bonus) || 0;
@@ -2783,13 +3140,38 @@
       var fin = '投資 ' + fmtInt(stake) + ' → 払戻 ' + fmtInt(payout) + ' PGcoin' + (bonus ? ' ＋ 万舟祝儀 +' + fmtInt(bonus) : '');
       var tag = t.hit ? (trigami ? '的中・トリガミ' : '的中！') : 'はずれ';
       var tagCls = t.hit ? (trigami ? 'is-trigami' : 'is-hit') : 'is-miss';
-      var detail = '3連単 ' + esc(ord) + (t.result && t.result.p != null ? ' ・ 公式 ' + fmtInt(t.result.p) + '円' : '');
-      return '<li class="rb-item' + (t.hit ? ' rb-hit' : '') + (trigami ? ' rb-trigami' : '') + '" data-tid="' + esc(t.id) + '" data-hit="' + (t.hit ? '1' : '0') + '" data-net="' + net + '">' +
+      // 確定結果（公式ボートカラー艇番チップ）＋確定オッズ（払戻金÷100＝倍率 / 公式払戻金）を強調ボックスで表示
+      var pNum = (t.result && t.result.p != null && t.result.p !== '') ? Number(t.result.p) : null;
+      var hasP = pNum !== null && isFinite(pNum) && pNum > 0;
+      var pTxt = hasP ? (fmtOdds(pNum / 100) + '倍 / ' + fmtInt(pNum) + '円') : '';
+      var oChips = ordArr ? ordArr.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i class="t-dash">-</i>') : '<span class="rb-res-none">—</span>';
+      var resBox = '<div class="rb-resbox' + (t.hit ? (trigami ? ' is-trigami' : ' is-hitres') : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (hasP ? ' 確定オッズ ' + esc(pTxt) : '') + '">' +
+        '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span></div>' +
+        (hasP
+          ? '<div class="rb-res-r"><span class="rb-res-k">確定オッズ</span><span class="rb-res-ov"><b>' + esc(fmtOdds(pNum / 100)) + '</b><small>倍</small></span><span class="rb-res-sl" aria-hidden="true">/</span><span class="rb-res-ov rb-res-yen"><b>' + fmtInt(pNum) + '</b><small>円</small></span></div>'
+          : '') +
+        '</div>';
+      if (t.hit) {
+        // 的中カード: VIPルームの的中カード（is-hit）と同じ漆黒×金のリッチデザイン。
+        // 上部に 的中！ バッジ＋純収支の金箔リボン、下部は確定結果ボックス（日付は出さない）。
+        return '<li class="rb-item rb-hit rb-hitlux' + (trigami ? ' rb-trigami' : '') + '" data-tid="' + esc(t.id) + '" data-hit="1" data-net="' + net + '">' +
+          '<div class="rb-hitbar">' +
+          '<span class="rb-tag ' + tagCls + '">' + ic(trigami ? 'warn' : 'crown') + ' ' + tag + '</span>' +
+          '<span class="rb-pl ' + (net >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(net) + ' PGcoin</span>' +
+          '</div>' +
+          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span></div>' +
+          '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
+          resBox +
+          '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span></div>' +
+          '<div class="rb-foot rb-foot-hit">' + rbJumpBtn(t) + '</div></li>';
+      }
+      return '<li class="rb-item rb-miss" data-tid="' + esc(t.id) + '" data-hit="0" data-net="' + net + '">' +
         '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
         '<span class="rb-pl ' + (net >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(net) + ' PGcoin</span></div>' +
         '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
-        '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span><span class="rb-tag ' + tagCls + '">' + (t.hit ? ic(trigami ? 'warn' : 'star') + ' ' : '') + tag + '</span></div>' +
-        '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + detail + '</span>' + rbJumpBtn(t) + '</div></li>';
+        resBox +
+        '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span><span class="rb-tag ' + tagCls + '">' + tag + '</span></div>' +
+        '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + '</span>' + rbJumpBtn(t) + '</div></li>';
     }).join('');
   }
 
@@ -3384,101 +3766,136 @@
       '<p class="mx-note" style="margin-top:6px">※「—」は公式データなし。今節成績は「' + ic('cal') + ' 今節成績」タブで確認できます。</p>';
   }
 
+  // ---------------------------------------------------------------- 6艇比較テーブル（1〜6号艇が縦6行で揃う比較表）
+  // 出走表（.bg6）と同じ公式ボートカラーの艇番を左端に置き、各項目を6艇で横比較する。
+  // cols: [{ label, get(e), fmt(v), heat: false|true|'invert', rank: {dir, dec} }]
+  function cmp6Table(E, cols, opts) {
+    opts = opts || {};
+    var nos = [1, 2, 3, 4, 5, 6];
+    var by = {};
+    E.forEach(function (e) { by[e.no] = e; });
+    var ranks = cols.map(function (c) {
+      if (!c.rank) return null;
+      return rankList(nos.map(function (n) { var e = by[n]; return e ? num(c.get(e)) : null; }), c.rank.dir, c.rank.dec);
+    });
+    var heats = cols.map(function (c) {
+      if (!c.heat) return null;
+      return heatNorm(nos.map(function (n) { var e = by[n]; return e ? num(c.get(e)) : null; }), c.heat === 'invert');
+    });
+    var h = '<div class="cmp6-wrap"><table class="cmp6' + (cols.length > 4 ? ' is-wide' : '') + '" aria-label="' + esc(opts.label || '1〜6号艇 比較表') + '">';
+    h += '<colgroup><col class="cmp6-cb">' + cols.map(function () { return '<col>'; }).join('') + '</colgroup>';
+    h += '<thead><tr><th scope="col" class="cmp6-hb">' + esc(opts.corner || '艇・選手') + '</th>' + cols.map(function (c) {
+      return '<th scope="col">' + esc(c.label) + '</th>';
+    }).join('') + '</tr></thead><tbody>';
+    nos.forEach(function (n, i) {
+      var e = by[n] || {};
+      var sub = opts.sub ? opts.sub(e) : '';
+      h += '<tr><th scope="row"><span class="cmp6-bwrap"><span class="cmp6-b b' + n + '" aria-hidden="true">' + n + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span>' + (sub ? '<span class="cmp6-sub">' + esc(sub) + '</span>' : '') + '</span></span></th>';
+      cols.forEach(function (c, ci) {
+        var v = e ? c.get(e) : null;
+        var nv = num(v);
+        var cls = 'cmp6-v';
+        if (nv === null) {
+          cls += ' is-na';
+          h += '<td class="' + cls + '"><b>—</b></td>';
+          return;
+        }
+        if (heats[ci] && heats[ci][i] !== null && heats[ci][i] !== undefined) cls += ' h' + Math.max(0, Math.min(5, Math.round(heats[ci][i] * 5)));
+        if (ranks[ci]) cls += rankCls(ranks[ci][i]);
+        h += '<td class="' + cls + '"><b>' + esc(c.fmt ? c.fmt(nv) : String(v)) + '</b></td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+  function cmp6Leg() {
+    return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位）</em></div>';
+  }
+
   // ---------------------------------------------------------------- 勝率・ST
   function paneRates(d, race, E) {
-    var nat = E.map(function (e) { return num(e.nr); });
-    var loc = E.map(function (e) { return num(e.lr); });
-    var se = E.map(function (e) { return e.se ? num(e.se[0]) : null; });
-    var st = E.map(function (e) { return num(e.st); });
-    var tNat = heatNorm(nat), tLoc = heatNorm(loc), tSe = heatNorm(se), tSt = heatNorm(st, true);
-    var rkNat = rankList(nat, 1, 2), rkLoc = rankList(loc, 1, 2), rkSe = rankList(se, 1, 2), rkSt = rankList(st, -1, 2);
-    var rows = E.map(function (e, i) {
-      var cells = heatCell('全国勝率', fmt(e.nr, 2), tNat[i], rkNat[i]) + heatCell('当地勝率', fmt(e.lr, 2), tLoc[i], rkLoc[i]) + heatCell('期別勝率', e.se ? fmt(e.se[0], 2) : '—', tSe[i], rkSe[i]) + heatCell('平均ST', fmt(e.st, 2), tSt[i], rkSt[i]);
-      var ss = seriesSummary(e), sst = seriesSt(e);
-      var subs = [];
-      if (e.se) subs.push('<span>期別2連 <b>' + fmt(e.se[1], 1, '%') + '</b></span>');
-      if (e.se) subs.push('<span>期別3連 <b>' + fmt(e.se[2], 1, '%') + '</b></span>');
-      subs.push('<span>全国2連 <b>' + fmt(e.n2, 1, '%') + '</b></span>');
-      subs.push('<span>当地2連 <b>' + fmt(e.l2, 1, '%') + '</b></span>');
-      if (e.se && e.se[3] != null) subs.push('<span>期別ST <b>' + fmt(e.se[3], 2) + '</b></span>');
-      if (sst != null) subs.push('<span>今節ST <b>' + sst.toFixed(2) + '</b></span>');
-      if (ss) subs.push('<span>今節 <b>' + ss.n + '走' + ss.w + '勝</b></span>');
-      if (e.k) {
-        subs.push('<span>コース3連 <b>' + fmt(e.k[1], 1, '%') + '</b></span>');
-        subs.push('<span>コースST <b>' + fmt(e.k[3], 2) + '</b></span>');
-      }
-      var meta = esc(e.gr) + ' ・ ' + esc(String(e.br || '').split('/')[0]) + ' ・ ' + esc(e.to);
-      return '<div class="hm-row"><div class="hm-boat">' + boat(e.no, 'sm') +
-        '<div class="hm-who"><span class="hm-name">' + esc(e.nm) + '</span><span class="hm-meta">' + meta + '</span></div></div>' +
-        '<div class="hm-cells">' + cells + '</div><div class="hm-sub">' + subs.join('') + '</div></div>';
-    });
+    var c1 = [
+      { label: '全国勝率', get: function (e) { return e.nr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: '当地勝率', get: function (e) { return e.lr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: '期別勝率', get: function (e) { return e.se ? e.se[0] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: '平均ST', get: function (e) { return e.st; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
+    ];
+    var c2 = [
+      { label: '期別2連', get: function (e) { return e.se ? e.se[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '期別3連', get: function (e) { return e.se ? e.se[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '全国2連', get: function (e) { return e.n2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '当地2連', get: function (e) { return e.l2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
+    ];
     return '<div class="spane-head"><h4>勝率・ST 視覚比較</h4><span class="mx-tag">RATES &amp; ST</span></div>' +
-      '<p class="mx-note">' + gl('全国勝率', '全国勝率', true) + '・' + gl('当地勝率', '当地勝率', true) + '・' + gl('期別勝率', '期別勝率', true) + '・' + gl('平均ST', '平均ST', true) + '（小さいほど鋭い＝上位）を6艇で相対比較。ゴールドが濃いほど上位評価で、枠の色が <b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">青=3位</b>（同率は同順位）。</p>' +
-      '<div class="hm-list">' + rows.join('') + '</div>';
+      '<p class="mx-note">' + gl('全国勝率', '全国勝率', true) + '・' + gl('当地勝率', '当地勝率', true) + '・' + gl('期別勝率', '期別勝率', true) + '・' + gl('平均ST', '平均ST', true) + '（小さいほど鋭い＝上位）を1〜6号艇の6行で横比較。1位はゴールド塗り＋太枠、2位は控えめなシルバー枠、3位は淡いグレー枠（同率は同順位）。</p>' +
+      cmp6Leg() +
+      '<div class="cmp6-sec"><span>勝率・ST</span></div>' +
+      cmp6Table(E, c1, { label: '1〜6号艇 勝率・ST比較', sub: function (e) { return e.gr || ''; } }) +
+      '<div class="cmp6-sec"><span>連対率（2連・3連）</span></div>' +
+      cmp6Table(E, c2, { label: '1〜6号艇 連対率比較' });
   }
 
   // ---------------------------------------------------------------- モーター比較
   function paneMotor(d, race, E) {
-    var m2 = E.map(function (e) { return num(e.m2); });
-    var m3 = E.map(function (e) { return num(e.m3); });
-    var b2 = E.map(function (e) { return num(e.b2); });
-    var b3 = E.map(function (e) { return num(e.b3); });
-    var tM2 = heatNorm(m2), tM3 = heatNorm(m3), tB2 = heatNorm(b2), tB3 = heatNorm(b3);
-    var rkM2 = rankList(m2, 1, 1), rkM3 = rankList(m3, 1, 1), rkB2 = rankList(b2, 1, 1), rkB3 = rankList(b3, 1, 1);
-    var idx = E.map(function (e, i) { return i; }).sort(function (a, b) {
-      var x = m2[a] === null ? -1 : m2[a], y = m2[b] === null ? -1 : m2[b];
-      return y - x;
-    });
-    var rows = idx.map(function (i, k) {
-      var e = E[i];
-      var cells = heatCell('モーター2連', fmt(e.m2, 1, '%'), tM2[i], rkM2[i]) + heatCell('モーター3連', fmt(e.m3, 1, '%'), tM3[i], rkM3[i]) + heatCell('ボート2連', fmt(e.b2, 1, '%'), tB2[i], rkB2[i]) + heatCell('ボート3連', fmt(e.b3, 1, '%'), tB3[i], rkB3[i]);
-      var subs = '<span>モーターNo <b>' + esc(e.m) + '</b></span><span>ボートNo <b>' + esc(e.b) + '</b></span>';
-      if (e.se && e.se[3] != null) subs += '<span>期別ST <b>' + fmt(e.se[3], 2) + '</b></span>';
-      var meta = 'M' + esc(e.m) + '（2連 ' + (k + 1) + '位） ・ B' + esc(e.b);
-      return '<div class="hm-row' + (k === 0 ? ' is-top' : '') + '"><div class="hm-boat">' + boat(e.no, 'sm') +
-        '<div class="hm-who"><span class="hm-name">' + esc(e.nm) + '</span><span class="hm-meta">' + meta + '</span></div></div>' +
-        '<div class="hm-cells">' + cells + '</div><div class="hm-sub">' + subs + '</div></div>';
-    });
+    var c1 = [
+      { label: 'モーター2連', get: function (e) { return e.m2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: 'モーター3連', get: function (e) { return e.m3; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: 'ボート2連', get: function (e) { return e.b2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: 'ボート3連', get: function (e) { return e.b3; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
+    ];
     return '<div class="spane-head"><h4>モーター・ボート比較</h4><span class="mx-tag">MOTOR POWER</span></div>' +
-      '<p class="mx-note">' + gl('モーター2連', 'モーター2連', true) + '率の高い順に並べ替え（1位は金枠）。数値は公式出走表のモーター2連・3連対率、' + gl('ボート2連', 'ボート2連', true) + '・3連対率です。<b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">青=3位</b>（各項目内の6艇比較）。</p>' +
-      '<div class="hm-list">' + rows.join('') + '</div>';
+      '<p class="mx-note">1〜6号艇の並びのまま、' + gl('モーター2連', 'モーター2連', true) + '・3連対率と' + gl('ボート2連', 'ボート2連', true) + '・3連対率を6行で横比較。ゴールドが濃いほど上位評価で、<b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">灰=3位</b>（各項目内の6艇比較）。モーターNo・ボートNoは艇番の下に表示しています。</p>' +
+      cmp6Leg() +
+      cmp6Table(E, c1, { label: '1〜6号艇 モーター・ボート比較', sub: function (e) { return 'M' + (e.m != null ? e.m : '—') + '・B' + (e.b != null ? e.b : '—'); } });
   }
 
   // ---------------------------------------------------------------- 今節成績
   function sgChip(label, val, cls) {
     return '<span class="sg-chip' + (cls ? ' ' + cls : '') + '"><em>' + label + '</em><b>' + esc(val) + '</b></span>';
   }
+  function sgSrChipHtml(s) {
+    var cls = s.f === '1' ? ' is-win' : ((s.f === '2' || s.f === '3') ? ' is-top3' : '');
+    return '<span class="cmp6-srchip' + cls + '"><em>R' + esc(s.r) + '</em><b>' + (s.c ? esc(s.c) + 'C' : '—') + '</b><small>' + (s.st ? 'ST ' + esc(s.st) : 'ST —') + '</small><i>' + esc(s.f) + '着</i></span>';
+  }
   function paneSeries(d, race, E) {
-    var cards = E.map(function (e) {
-      var ss = seriesSummary(e), sst = seriesSt(e);
-      var chips = [];
-      if (e.se) {
-        chips.push(sgChip('期別勝率', fmt(e.se[0], 2), 'is-key'));
-        chips.push(sgChip('期別2連', fmt(e.se[1], 1, '%')));
-        chips.push(sgChip('期別3連', fmt(e.se[2], 1, '%')));
-        if (e.se[3] != null) chips.push(sgChip('期別ST', fmt(e.se[3], 2)));
-      }
-      if (sst != null) chips.push(sgChip('今節ST', sst.toFixed(2), 'is-key'));
-      if (ss) chips.push(sgChip('今節', ss.n + '走' + ss.w + '勝', 'is-key'));
-      if (e.k) {
-        chips.push(sgChip('コース1着', fmt(e.k[0], 1, '%'), 'is-sub'));
-        chips.push(sgChip('コース3連', fmt(e.k[1], 1, '%'), 'is-sub'));
-        if (e.k[2] != null) chips.push(sgChip('進入率', fmt(e.k[2], 1, '%'), 'is-sub'));
-      }
-      var items = '';
-      srList(e).forEach(function (s) {
-        if (!s.f) return;
-        var cls = s.f === '1' ? 'f-win' : (s.f === '2' || s.f === '3' ? 'f-top3' : '');
-        items += '<li><span class="sg-r">R' + esc(s.r) + '</span><span class="sg-c">' + (s.c ? esc(s.c) + 'C' : '—') + '</span><span class="sg-st">ST ' + (s.st ? '<b>' + esc(s.st) + '</b>' : '—') + '</span><b class="sg-f ' + cls + '">' + esc(s.f) + '着</b></li>';
-      });
-      if (!items) items = '<li class="sg-empty">今節成績なし</li>';
-      return '<div class="sg-card"><div class="sg-head">' + boat(e.no, 'sm') + '<span class="sg-name">' + esc(e.nm) + '</span><span class="sg-grade">' + esc(e.gr) + '</span></div>' +
-        '<div class="sg-chips">' + chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' +
-        '<ul class="sg-series">' + items + '</ul></div>';
-    });
+    var cA = [
+      { label: '期別勝率', get: function (e) { return e.se ? e.se[0] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: '期別2連', get: function (e) { return e.se ? e.se[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '期別3連', get: function (e) { return e.se ? e.se[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '期別ST', get: function (e) { return e.se ? e.se[3] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
+    ];
+    var cB = [
+      { label: '今節ST', get: function (e) { return seriesSt(e); }, fmt: function (v) { return v.toFixed(2); }, heat: 'invert', rank: { dir: -1, dec: 2 } },
+      { label: '走数', get: function (e) { var s = seriesSummary(e); return s ? s.n : null; }, fmt: function (v) { return String(v) + '走'; } },
+      { label: '勝数', get: function (e) { var s = seriesSummary(e); return s ? s.w : null; }, fmt: function (v) { return String(v) + '勝'; }, heat: true, rank: { dir: 1, dec: 0 } },
+      { label: '3連対', get: function (e) { var s = seriesSummary(e); return s ? s.t3 : null; }, fmt: function (v) { return String(v) + '回'; }, heat: true, rank: { dir: 1, dec: 0 } }
+    ];
+    var cC = [
+      { label: 'コース1着', get: function (e) { return e.k ? e.k[0] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: 'コース3連', get: function (e) { return e.k ? e.k[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '進入率', get: function (e) { return e.k ? e.k[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: 'コースST', get: function (e) { return e.k ? e.k[3] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
+    ];
+    var hasK = E.some(function (e) { return !!e.k; });
+    var by = {};
+    E.forEach(function (e) { by[e.no] = e; });
+    var srRows = [1, 2, 3, 4, 5, 6].map(function (n) {
+      var e = by[n] || {};
+      var items = srList(e);
+      var chips = items.length ? items.map(sgSrChipHtml).join('') : '<span class="cmp6-sr-none">今節成績なし</span>';
+      return '<div class="cmp6-srrow"><span class="cmp6-srb"><span class="cmp6-b b' + n + '" aria-hidden="true">' + n + '</span><span class="cmp6-srnm">' + esc(e.nm || '—') + '</span></span><span class="cmp6-srlist">' + chips + '</span></div>';
+    }).join('');
     return '<div class="spane-head"><h4>今節成績・詳細スタッツ</h4><span class="mx-tag">1〜6号艇</span></div>' +
-      '<p class="mx-note">この開催でのこれまでの成績（R＝その日のレース番号、コース、ST、着順）。今節の走数・勝数は取得時点のものです。</p>' +
-      '<div class="sg6">' + cards.join('') + '</div>';
+      '<p class="mx-note">この開催でのこれまでの成績（R＝その日のレース番号、コース、ST、着順）。今節の走数・勝数は取得時点のものです。コース別成績は厳選10Rの6艇のみ公式データがあります。</p>' +
+      cmp6Leg() +
+      '<div class="cmp6-sec"><span>期別成績（2025/11/01〜2026/04/30）</span></div>' +
+      cmp6Table(E, cA, { label: '1〜6号艇 期別成績比較' }) +
+      '<div class="cmp6-sec"><span>今節成績</span></div>' +
+      cmp6Table(E, cB, { label: '1〜6号艇 今節成績比較' }) +
+      (hasK ? ('<div class="cmp6-sec"><span>コース別成績（公式・枠番別コース取得率）</span></div>' + cmp6Table(E, cC, { label: '1〜6号艇 コース別成績比較' })) : '') +
+      '<div class="cmp6-sec"><span>今節レース成績（R・コース・ST・着順）</span></div>' +
+      '<div class="cmp6-sr" aria-label="1〜6号艇 今節レース成績">' + srRows + '</div>';
   }
 
   // ---------------------------------------------------------------- 無料予想（厳選10R）
@@ -3565,38 +3982,16 @@
 
   // ---------------------------------------------------------------- ヒートマップ（厳選10R）
   function paneHeat(d, race, E, feat) {
-    var nat = E.map(function (e) { return num(e.nr); });
-    var loc = E.map(function (e) { return num(e.lr); });
-    var mot = E.map(function (e) { return num(e.m2); });
-    var st = E.map(function (e) { return num(e.st); });
-    var tNat = heatNorm(nat), tLoc = heatNorm(loc), tMot = heatNorm(mot), tSt = heatNorm(st, true);
-    var rows = E.map(function (e, i) {
-      var cells = heatCell('全国勝率', fmt(e.nr, 2), tNat[i]) + heatCell('当地勝率', fmt(e.lr, 2), tLoc[i]) + heatCell('モーター2連', fmt(e.m2, 1, '%'), tMot[i]) + heatCell('平均ST', fmt(e.st, 2), tSt[i]);
-      var k = e.k || [null, null, null, null, null];
-      var sea = e.se;
-      var seaTitle = '';
-      if (sea) {
-        seaTitle = '期別成績（2025/11/01〜2026/04/30） 勝率' + fmt(sea[0], 2) + '／2連' + fmt(sea[1], 1, '%') + '／3連' + fmt(sea[2], 1, '%') +
-          '／出走' + (sea[5] == null ? '—' : sea[5]) + '回／優出' + (sea[7] == null ? '—' : sea[7]) + '回／優勝' + (sea[6] == null ? '—' : sea[6]) + '回／平均ST' + fmt(sea[3], 2) + '／能力指数' + (sea[4] == null ? '—' : sea[4]);
-      }
-      var subs = [];
-      if (sea) subs.push('<span title="' + esc(seaTitle) + '">期別 <b>' + fmt(sea[0], 2) + '</b>／2連 <b>' + fmt(sea[1], 1, '%') + '</b></span>');
-      else subs.push('<span>期別 <b>—</b></span>');
-      subs.push('<span>コース3連 <b>' + fmt(k[1], 1, '%') + '</b></span>');
-      subs.push('<span>コースST <b>' + fmt(k[3], 2) + '</b></span>');
-      subs.push('<span>進入率 <b>' + fmt(k[2], 1, '%') + '</b></span>');
-      var sst = seriesSt(e);
-      if (sst != null) subs.push('<span>今節ST <b>' + sst.toFixed(2) + '</b></span>');
-      var ss = seriesSummary(e);
-      if (ss) subs.push('<span>今節 <b>' + ss.n + '走' + ss.w + '勝</b></span>');
-      var meta = esc(e.gr) + ' ・ M' + esc(e.m) + ' ・ ' + gl('進入', '進入', false) + ' ' + e.c + 'コース';
-      return '<div class="hm-row"><div class="hm-boat">' + boat(e.no, 'sm') +
-        '<div class="hm-who"><span class="hm-name">' + esc(e.nm) + '</span><span class="hm-meta">' + meta + '</span></div></div>' +
-        '<div class="hm-cells">' + cells + '</div><div class="hm-sub">' + subs.join('') + '</div></div>';
-    });
+    var c1 = [
+      { label: '全国勝率', get: function (e) { return e.nr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: '当地勝率', get: function (e) { return e.lr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
+      { label: 'モーター2連', get: function (e) { return e.m2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '平均ST', get: function (e) { return e.st; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
+    ];
     return '<div class="spane-head"><h4>1〜6号艇 視覚比較ヒートマップ</h4><span class="mx-tag">RELATIVE HEATMAP</span></div>' +
-      '<p class="mx-note">全国勝率・当地勝率・モーター2連率・平均ST（小さいほど鋭い＝上位）を6艇で相対比較。ゴールドが濃いほど上位評価。下段は期別成績・コース別3連対率／ST／進入率。</p>' +
-      '<div class="hm-list">' + rows.join('') + '</div>';
+      '<p class="mx-note">全国勝率・当地勝率・モーター2連率・平均ST（小さいほど鋭い＝上位）を1〜6号艇の6行で相対比較。1位はゴールド塗り＋太枠、2位は控えめなシルバー枠、3位は淡いグレー枠（同率は同順位）。期別・コース別・今節成績は「勝率・ST」「今節成績」タブで確認できます。</p>' +
+      cmp6Leg() +
+      cmp6Table(E, c1, { label: '1〜6号艇 ヒートマップ比較', sub: function (e) { return (e.gr || '') + (e.c ? ' ・' + e.c + 'C' : ''); } });
   }
 
   // ---------------------------------------------------------------- スリット隊形（厳選10R）
@@ -3670,12 +4065,26 @@
         var res = resFor(d, i);
         var rfd = res ? null : resRefund(d, i);
         var hit = resHit(d, i, res);
-        // 1R〜12Rピルの結果バッジ: 的中＝金文字の「的中」／外れ＝「不的中」／中止・不成立＝「中止」「不成立」
-        // 確定Rは時刻の代わりにバッジを2行目に表示（見やすく縦に揃う）
-        var badge = res
-          ? '<span class="r12-res ' + (hit ? 'is-hit' : 'is-miss') + '" aria-hidden="true">' + (hit ? '的中' : '不的中') + '</span>'
-          : (rfd ? '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>' : '<span class="r12-t">' + esc(r.t) + '</span>');
-        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + (res ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : ''))) + '">' +
+        var pst = pgPanelState(d.jcd, i, d.date || '', r.t);
+        // 1R〜12Rピルの小ラベル（2026-12-26 修正）:
+        //   - 予想があるレース（厳選10R＝isF）のみ 的中／不的中 を表示
+        //   - 予想の無い通常レースは結果確定・締切後でも 不的中 とは絶対に出さず、ニュートラルな「締切済」
+        //   - 中止・不成立はそのまま「中止」「不成立」
+        //   - それ以外（発売中）は締切時刻
+        var badge;
+        if (res) {
+          badge = isF
+            ? '<span class="r12-res ' + (hit ? 'is-hit' : 'is-miss') + '" aria-hidden="true">' + (hit ? '的中' : '不的中') + '</span>'
+            : '<span class="r12-res is-closednote" aria-hidden="true">締切済</span>';
+        } else if (rfd) {
+          badge = '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>';
+        } else if (pst === 'closed') {
+          badge = '<span class="r12-res is-closednote" aria-hidden="true">締切済</span>';
+        } else {
+          badge = '<span class="r12-t">' + esc(r.t) + '</span>';
+        }
+        var resAria = res ? (isF ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (' 結果確定 ' + res.o.slice(0, 3).join('-'))) : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : (pst === 'closed' ? ' 締切済' : ''));
+        return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + resAria) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
           '<span class="r12-no">' + i + 'R</span>' + badge + '</button>';
       }
@@ -3702,11 +4111,11 @@
 
     var featTabs = [['buy', ic('crown') + ' 無料予想'], ['heat', ic('bars') + ' ヒートマップ'], ['slit', ic('rocket') + ' スリット隊形']];
     var baseTabs = [['grid', ic('list') + ' 出走表'], ['rates', ic('trend') + ' 勝率・ST'], ['motor', ic('gear') + ' モーター比較'], ['series', ic('cal') + ' 今節成績']];
-    var airTab = ['air', ic('airtkt') + ' 仮想舟券'];
+    var airTab = ['air', ic('airtkt') + ' バーチャルベット'];
     var heatTab = ['heat', ic('bars') + ' ヒートマップ'];
     var slitTab = ['slit', ic('rocket') + ' スリット隊形'];
     var tabDefs = [];
-    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「仮想舟券」は常に先頭行の左から2番目に固定
+    // どのレース（厳選10R／非厳選R／無料予想タブ）でも「バーチャルベット」は常に先頭行の左から2番目に固定
     // 全場データタブのレースカードは厳選10R／非厳選Rとも 3×3 の同じ9ボタンに完全統一。
     // 厳選10Rの「無料予想」はカード右上の .rc-feat ボタン（data-tab="buy"）から開く（下のサブタブからは外す）。
     if (view.name === 'free') {
@@ -3721,8 +4130,7 @@
       var on = t[0] === tab;
       return '<button type="button" class="sbtn' + (on ? ' is-active' : '') + '" data-tab="' + t[0] + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + t[1] + '</button>';
     }).join('') +
-      '<a class="sbtn sbtn-ext" href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の公式オッズを開く') + '">↗ 公式オッズ</a>' +
-      '<a class="sbtn sbtn-ext" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の直前情報を開く') + '">↗ 直前情報</a>';
+      '<a class="sbtn sbtn-ext" href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の公式オッズを開く') + '">↗ 公式オッズ</a>';
 
     var gotoAll = view.name === 'free'
       ? '<button type="button" class="goto-all" data-goto-venue="' + jcd + '" data-goto-rno="' + rno + '" data-goto-tab="grid">' + ic('flag') + ' この場の全12Rデータを見る →</button>'
@@ -3760,21 +4168,31 @@
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
       ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームへ直行') + '">' + ic('gem') + ' VIPルーム <span aria-hidden="true">→</span></button>'
       : '';
+    // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST）」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
+    // ※BOATCAST は場別の直リンクURL形式が存在しない（live/index.html?jyo= 等はパラメータ無視・同一内容）ため公式トップを使う。
+    var liveUrl = 'https://boatcast.jp/';
+    var extBarHtml = '<div class="rc-extbar" aria-label="公式のライブ・展示直前情報リンク">' +
+      '<a class="rc-xlink rc-xlive" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R のライブ配信をBOATCASTで見る（新しいタブで開く）') + '">' + ic('tv') + '<span>ライブを見る</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
+      '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をBOAT RACE公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
+      '</div>';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
       '<div class="rc-head-r">' + (feat ? '<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>' : '') +
       vipGoCard + closeHtml + '</div></div>' +
+      extBarHtml +
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
-      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「↗ 公式オッズ」「↗ 直前情報」からBOAT RACE公式（' + rno + 'R）で確認できます。</span></div>' +
+      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ中継は「ライブを見る（BOATCAST）」から確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
+    rtOddsSync();
+    if (tab === 'air') rtOddsFetch(d, rno, false);
   }
 
   function selectRace(view, jcd, rno, opts) {
@@ -3831,6 +4249,8 @@
     });
     var v = cardEl.getAttribute('data-view');
     if (v && views[v]) views[v].tab = tab;
+    // バーチャルベット（air）タブを開いたら /api/odds を取得（60秒キャッシュ）
+    if (tab === 'air') rtOddsOpenCard(cardEl);
   }
 
   // ---------------------------------------------------------------- 無料予想: サブタブ（無料予想 10R ｜ おすすめレース）
@@ -4090,6 +4510,12 @@
     var a = (form && form.first) || [], b = (form && form.second) || [], c = (form && form.third) || [];
     a.forEach(function (x) { b.forEach(function (y) { c.forEach(function (z) { if (x !== y && y !== z && x !== z) n++; }); }); });
     return n;
+  }
+  function vrComboList(form) {
+    var out = [];
+    var a = (form && form.first) || [], b = (form && form.second) || [], c = (form && form.third) || [];
+    a.forEach(function (x) { b.forEach(function (y) { c.forEach(function (z) { if (x !== y && y !== z && x !== z) out.push(x + '-' + y + '-' + z); }); }); });
+    return out;
   }
   function vrResFor(jcd, rno) {
     if (!RESULTS || !RESULTS.venues) return null;
@@ -4386,6 +4812,7 @@
       sub.disabled = !n || over || !!VR.comp.busy;
       sub.textContent = VR.comp.busy ? '投稿中…' : 'この予想を投稿する';
     }
+    rtOddsSync();
   }
   function vrOpenComposer() {
     vrInit();
@@ -4410,18 +4837,24 @@
     vrRenderComposerRows(null);
     vrRenderComposerTags();
     vrCompMsg('', '');
+    var ob = document.getElementById('vr-pop-odds');
+    if (ob) { ob.setAttribute('data-jcd', r.jcd); ob.setAttribute('data-rno', r.rno); ob.removeAttribute('hidden'); }
     vrUpdateComposer();
     pop.removeAttribute('hidden');
     var mask = document.getElementById('vr-mask');
     if (mask) mask.removeAttribute('hidden');
     try { document.documentElement.classList.add('vr-lock'); } catch (e) {}
-    loadVenue(r.jcd).then(function (d) { vrRenderComposerRows(d); vrUpdateComposer(); }).catch(function () {});
+    var cachedVenue = cache[r.jcd];
+    if (cachedVenue) rtOddsFetch(cachedVenue, r.rno, false);
+    loadVenue(r.jcd).then(function (d) { vrRenderComposerRows(d); vrUpdateComposer(); rtOddsFetch(d, r.rno, false); }).catch(function () {});
   }
   function vrCloseComposer() {
     var pop = document.getElementById('vr-pop');
     var mask = document.getElementById('vr-mask');
     if (pop) pop.setAttribute('hidden', '');
     if (mask) mask.setAttribute('hidden', '');
+    var ob = document.getElementById('vr-pop-odds');
+    if (ob) ob.setAttribute('hidden', '');
     try { document.documentElement.classList.remove('vr-lock'); } catch (e) {}
     VR.comp = null;
   }
@@ -4454,13 +4887,47 @@
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+  // 「この予想を投稿する」→ まず黒×金の確認モーダル（買い目・点数・定型タグ・最新オッズ見込）を開く。
+  // 確定ボタン（#cf-ok）を押すと vrSubmitPostExec が送信し、送信中の連打は disabled＋「投稿中…」でロック。
   function vrSubmitPost() {
     var c = VR.comp;
-    if (!c || c.busy) return;
+    if (!c || c.busy || CF.open) return;
     var n = vrComboCount(c);
     if (!n) { vrCompMsg('1着・2着・3着の艇番を選んでください', 'err'); return; }
     if (n > VR_MAX_COMBOS) { vrCompMsg('12点以内にしてください', 'err'); return; }
     if (!VR.available) { vrCompMsg('現在はプレビュー表示のため投稿できません', 'err'); return; }
+    var r = vrCurRoom();
+    if (!r) return;
+    var gate = vrRaceState(r);
+    if (!gate.open) { vrCompMsg('このレースは' + gate.label + 'です（投稿は締切前のみ）', 'err'); vrRenderActions(); return; }
+    vrCompMsg('', '');
+    var combos = vrComboList(c);
+    var d = cache[c.jcd];
+    if (d) rtOddsFetch(d, c.rno, false);
+    var h = '<div class="cf-race"><b>' + esc(r.ven) + ' ' + r.rno + 'R</b><span>' + esc(r.time) + ' 締切 ・ VIPルーム予想</span></div>';
+    h += '<div class="cf-sec"><div class="cf-k">買い目<span>有効 ' + combos.length + '点（3連単フォーメーション）</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec"><div class="cf-k">1着 → 2着 → 3着</div><div class="cf-formrows">' +
+      '<span class="cf-formrow"><em>1着</em>' + (c.first.length ? c.first.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
+      '<span class="cf-formrow"><em>2着</em>' + (c.second.length ? c.second.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
+      '<span class="cf-formrow"><em>3着</em>' + (c.third.length ? c.third.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
+      '</div></div>';
+    h += '<div class="cf-sec"><div class="cf-k">定型タグ</div><div class="cf-tags">' +
+      (c.tags.length ? c.tags.map(function (t) { return '<span class="cf-tag">' + esc(t) + '</span>'; }).join('') : '<span class="cf-none">なし</span>') +
+      '</div></div>';
+    if (d) h += cfOddsHtml(d, c.rno, combos, 1000, true);
+    cfOpen({
+      kind: 'vr', okLabel: '確定して投稿', busyLabel: '投稿中…',
+      title: 'この内容で予想を投稿しますか？',
+      bodyHtml: h,
+      oddsSpec: d ? { jcd: c.jcd, rno: c.rno, combos: combos, amt: 1000, isRef: true } : null,
+      returnEl: document.getElementById('vr-submit'),
+      onOk: function (done) { vrSubmitPostExec(done); }
+    });
+  }
+  function vrSubmitPostExec(done) {
+    var c = VR.comp;
+    if (!c || c.busy) { if (done) done(); return; }
+    if (!VR.available) { vrCompMsg('現在はプレビュー表示のため投稿できません', 'err'); if (done) done(); return; }
     c.busy = true;
     vrCompMsg('', '');
     vrUpdateComposer();
@@ -4478,30 +4945,35 @@
         var j = res.j || {};
         if (!res.ok || j.ok === false) {
           if (j.error === 'already_posted') {
+            if (done) done();
             vrCloseComposer();
             showToast(j.message || 'このレースはすでに投稿済みです');
             vrFetch(true);
             return;
           }
           if (j.error === 'nickname_required') {
+            if (done) done();
             vrCloseComposer();
             vrOpenComposer();
             return;
           }
           vrCompMsg(j.message || '投稿に失敗しました。時間をおいてお試しください', 'err');
           vrUpdateComposer();
+          if (done) done();
           return;
         }
         VR.comp = null;
         vrCloseComposer();
         showToast('予想を投稿しました');
         vrFetch(true);
+        if (done) done();
       })
       .catch(function () {
-        if (!VR.comp) return;
+        if (!VR.comp) { if (done) done(); return; }
         VR.comp.busy = false;
         vrCompMsg('通信に失敗しました。もう一度お試しください', 'err');
         vrUpdateComposer();
+        if (done) done();
       });
   }
   function vrReact(btn) {
@@ -4547,7 +5019,7 @@
       backNavShow({ tab: 'vip', room: roomKey, scrollY: savedY, hash: '#viproom-' + roomKey, label: 'VIPルームに戻る' });
     }).catch(function () { showToast('レースデータを読み込めませんでした'); });
   }
-  // 「この買い目でベット」→ 買い目をバーチャルベット（仮想舟券）のフォームに呼び出して該当レースの仮想舟券タブへ
+  // 「この買い目でベット」→ 買い目をバーチャルベットのフォームに呼び出して該当レースのバーチャルベットタブへ
   function vrBetOnPost(btn) {
     if (btn.disabled || (btn.classList && btn.classList.contains('is-locked'))) return;
     var postId = btn.getAttribute('data-vr-bet');
@@ -4578,7 +5050,7 @@
           try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
           panel.classList.add('vr-flash');
           setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
-          showToast('買い目をバーチャルベット（仮想舟券）にセットしました');
+          showToast('買い目をバーチャルベットにセットしました');
           return;
         }
         if (tries++ < 40) setTimeout(waitAirbet, 120);
@@ -4889,6 +5361,23 @@
     if (e.target.id === 'vip-guide-mask') { vipGuideClose(); return; }
     if (e.target.closest && (e.target.closest('#nick-gate-close') || e.target.closest('#nick-gate-cancel'))) { pgNickGateClose(); return; }
     if (e.target.id === 'nick-gate-mask') { pgNickGateClose(); return; }
+    // ---- 確認モーダル（確定してベット／投稿・キャンセル・×・背景）
+    if (e.target.closest && e.target.closest('#cf-ok')) { cfConfirm(); return; }
+    if (e.target.closest && (e.target.closest('#cf-cancel') || e.target.closest('#cf-close'))) { cfClose(); return; }
+    if (e.target.id === 'cf-mask') { cfClose(); return; }
+    // ---- リアルタイム公式オッズ: 最新オッズに更新（60秒経過で再取得可）
+    var rtBtn = e.target.closest ? e.target.closest('.rt-refresh') : null;
+    if (rtBtn) {
+      e.preventDefault();
+      if (rtBtn.disabled) return;
+      var rtBox = rtBtn.closest('.rt-odds');
+      if (rtBox) {
+        var rtD = cache[rtBox.getAttribute('data-jcd')];
+        var rtR = parseInt(rtBox.getAttribute('data-rno'), 10) || 0;
+        if (rtD && rtR) rtOddsFetch(rtD, rtR, true);
+      }
+      return;
+    }
     if (e.target.closest && e.target.closest('#vip-nick-edit')) {
       var vnf = document.getElementById('vip-nick-form');
       var vnb = document.getElementById('vip-nick-edit');
@@ -5040,7 +5529,7 @@
       });
       return;
     }
-    // ---- VIP PEGASUS CARD / PGcoin バーチャルベット（仮想舟券）
+    // ---- VIP PEGASUS CARD / PGcoin バーチャルベット
     var chipBtn = e.target.closest ? e.target.closest('#vip-chip-toggle') : null;
     if (chipBtn) { vipSetCompact(!vipCompactOn()); return; }
     var tbBal = e.target.closest ? e.target.closest('#topbar-bal') : null;
@@ -5104,7 +5593,10 @@
     if (goTk) { rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) { glossClose(); vipGuideClose(); pgNickGateClose(); platShareClose(); vrCloseComposer(); }
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+      if (CF && CF.open) { cfClose(); return; }
+      glossClose(); vipGuideClose(); pgNickGateClose(); platShareClose(); vrCloseComposer();
+    }
     if (e.key === 'Enter' || e.key === ' ' || (e.keyCode === 13 || e.keyCode === 32)) {
       var tgt = e.target;
       if (tgt && tgt.classList && tgt.classList.contains('pk-item') && !(e.target.closest && e.target.closest('button'))) {
@@ -5135,7 +5627,7 @@
     renderSim(simEl);
   });
 
-  // バーチャルベット（仮想舟券）フォーメーションの1点あたり金額（100 PGcoin〜残高の範囲で上限なし。異常桁は残高上限に丸める）
+  // バーチャルベットフォーメーションの1点あたり金額（100 PGcoin〜残高の範囲で上限なし。異常桁は残高上限に丸める）
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t || !t.classList || !t.classList.contains('ab-amt-in')) return;

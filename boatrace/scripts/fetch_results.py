@@ -34,6 +34,7 @@ results.json 形式:
     }
   }
   o = 3連単の着順 [1着, 2着, 3着]（艇番）, p = 3連単払戻金(円),
+  k = 決まり手（逃げ・差し・まくり・まくり差し・抜き・恵まれ 等。raceresult の「決まり手」表から取得できたレースのみ付与）
   hit = 厳選10Rの5点買い目に的中（feat がある場の対象Rのみ付与）
   status = "canceled"（レース中止・開催中止・順延 → 返還）/ "void"（不成立 → 返還）
     （reason に公式表記。確定したRはこれまでどおり o / p のみ）
@@ -152,6 +153,28 @@ def parse_result(page):
             if sorted(combo) != sorted(order):
                 pass
     return {'o': order, 'p': payout}
+
+
+def parse_kimarite(page):
+    """raceresult ページの「決まり手」表（<th>決まり手</th>）から決まり手テキストを取り出す。
+
+    例: 逃げ / 差し / まくり / まくり差し / 抜き / 恵まれ / つけ交 など。
+    表が無い・空（中止ページや未確定ページ）は None。
+    """
+    if not page:
+        return None
+    for tbl in re.finditer(r'<table[^>]*>(.*?)</table>', page, re.S):
+        body = tbl.group(1)
+        if not re.search(r'<th[^>]*>\s*決まり手\s*</th>', body):
+            continue
+        tbody = re.search(r'<tbody[^>]*>(.*?)</tbody>', body, re.S)
+        if not tbody:
+            continue
+        for td in re.findall(r'<td[^>]*>(.*?)</td>', tbody.group(1), re.S):
+            txt = clean_text(td)
+            if txt:
+                return txt
+    return None
 
 
 def parse_venue_cancellations(page):
@@ -365,11 +388,15 @@ def main(argv=None):
             parsed = parse_result(page)
             if parsed and parsed.get('o'):
                 entry = {'o': parsed['o'], 'p': parsed['p']}
+                kimarite = parse_kimarite(page)
+                if kimarite:
+                    entry['k'] = kimarite
                 if feat_r == rno:
                     entry['hit'] = ('-'.join(str(x) for x in parsed['o']) in tickets)
                 vres[key] = entry
                 changed = True
                 log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
+                    (f" [{kimarite}]" if kimarite else '') +
                     (' HIT' if entry.get('hit') else ''))
                 continue
             # 確定していない → レース中止 or 不成立（返還）かを確認

@@ -6,6 +6,7 @@
  * Routes:
  *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、自分の順位、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance } を保存して順位を返す
+ *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → BOAT RACE公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
@@ -737,6 +738,207 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 }
 
 
+// ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
+// GET /api/odds?date=YYYYMMDD&jcd=XX&rno=N
+//   → BOAT RACE公式 odds3t ページを取得して3連単120通りのオッズを返す。
+//   { ok:true, date:"YYYYMMDD", jcd:"18", rno:"3", status:"open"|"closed"|"presale"|"unavailable",
+//     updated:"10:46", odds:{"1-2-3":14.5, ...}, fetchedAt:ISO }
+//   - 発売中（ページに「オッズ更新時間」あり）→ status:"open" / 更新時刻 updated
+//   - 締切後（ページに締切時オッズのみ・更新時間なし）→ status:"closed"（締切時オッズをそのまま返す）
+//   - 発売前（ページにデータなし・開催日が未来）→ status:"presale" / 中止・未開催・過去日 → "unavailable"（odds は {}・捏造しない）
+//   - caches.default に 60秒 TTL でキャッシュ（date/jcd/rno で正規化したキー）。
+const ODDS_TTL_SEC = 60;
+const ODDS_DATE_RE = /^\d{8}$/;
+const ODDS_REQ_HEADERS = {
+  'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36',
+  'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'accept-language': 'ja,en-US;q=0.9,en;q=0.8'
+};
+
+function oddsJstYmd(ms) {
+  const d = new Date(ms + JST_OFFSET_MS);
+  return String(d.getUTCFullYear()) + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
+}
+
+function oddsDecode(s) {
+  return String(s == null ? '' : s)
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;/g, "'")
+    .replace(/&#x27;/gi, "'");
+}
+
+function oddsText(html) {
+  return oddsDecode(String(html || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+function oddsNum(html) {
+  const s = oddsText(html).replace(/[,¥￥]/g, '').trim();
+  if (!s || s === '—' || s === '-' || s === '－' || s === '****') return null;
+  const v = Number(s);
+  if (!isFinite(v) || v <= 0) return null;
+  return Math.round(v * 10) / 10;
+}
+
+/** odds3t ページの「オッズ更新時間 HH:MM」を返す（発売中のみ。無ければ ''）。 */
+export function parseOddsUpdated(page) {
+  const m = /<p[^>]*class="tab4_refreshText"[^>]*>([\s\S]*?)<\/p>/.exec(String(page || ''));
+  if (!m) return '';
+  const t = oddsText(m[1]);
+  const tm = /オッズ更新時間\s*(\d{1,2}:\d{2})/.exec(t);
+  return tm ? tm[1] : '';
+}
+
+/** odds3t ページから 3連単120通りのオッズをパースする（fetch_odds.py の parse_odds と同一ロジック）。 */
+export function parseOdds3tTable(page) {
+  const tables = String(page || '').match(/<table[^>]*>[\s\S]*?<\/table>/g) || [];
+  let tbl = null;
+  for (const t of tables) { if (t.indexOf('oddsPoint') >= 0) { tbl = t; break; } }
+  if (!tbl) return {};
+  const bodyM = /<tbody[^>]*>([\s\S]*?)<\/tbody>/.exec(tbl);
+  if (!bodyM) return {};
+  const rows = bodyM[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || [];
+  if (!rows.length) return {};
+  const carry = {};   // col -> { txt, rem }
+  const result = {};
+  for (const r of rows) {
+    const cells = [];
+    const cellRe = /<td([^>]*)>([\s\S]*?)<\/td>/g;
+    let cm;
+    while ((cm = cellRe.exec(r))) {
+      const txt = oddsText(cm[2]);
+      const rs = /rowspan="(\d+)"/.exec(cm[1]);
+      cells.push({ txt, rs: rs ? parseInt(rs[1], 10) : 1 });
+    }
+    const rowvals = {};
+    let col = 0, idx = 0;
+    while (idx < cells.length) {
+      while (carry[col]) {
+        rowvals[col] = carry[col].txt;
+        carry[col].rem -= 1;
+        if (carry[col].rem <= 0) delete carry[col];
+        col += 1;
+      }
+      const c = cells[idx++];
+      rowvals[col] = c.txt;
+      if (c.rs > 1) carry[col] = { txt: c.txt, rem: c.rs - 1 };
+      col += 1;
+    }
+    while (carry[col]) {
+      rowvals[col] = carry[col].txt;
+      carry[col].rem -= 1;
+      if (carry[col].rem <= 0) delete carry[col];
+      col += 1;
+    }
+    for (let g = 0; g < 6; g++) {
+      const first = String(g + 1);
+      const second = rowvals[3 * g];
+      const third = rowvals[3 * g + 1];
+      const odd = oddsNum(rowvals[3 * g + 2]);
+      if (!second || !third || odd === null) continue;
+      const s2 = parseInt(second, 10), s3 = parseInt(third, 10);
+      if (!(s2 >= 1 && s2 <= 6 && s3 >= 1 && s3 <= 6)) continue;
+      if (first === String(s2) || first === String(s3) || s2 === s3) continue;
+      result[first + '-' + s2 + '-' + s3] = odd;
+    }
+  }
+  return result;
+}
+
+/** odds3t ページ全体 → { status, updated, odds } */
+export function parseOddsPage(page) {
+  const p = String(page || '');
+  const updated = parseOddsUpdated(p);
+  const hasPoint = p.indexOf('oddsPoint') >= 0;
+  const odds = hasPoint ? parseOdds3tTable(p) : {};
+  const n = Object.keys(odds).length;
+  if (updated && n > 0) return { status: 'open', updated, odds };
+  if (n > 0) return { status: 'closed', updated: '', odds };   // 締切時オッズ（更新時間なし）
+  return { status: 'unavailable', updated: '', odds: {} };
+}
+
+function oddsJson(obj, status, ttlSec, cacheState) {
+  const headers = { 'content-type': 'application/json; charset=utf-8' };
+  headers['cache-control'] = ttlSec > 0 ? ('public, max-age=' + ttlSec) : 'no-store';
+  if (cacheState) headers['x-odds-cache'] = cacheState;
+  return new Response(JSON.stringify(obj), { status: status || 200, headers });
+}
+
+function oddsCacheApi() {
+  try {
+    if (typeof caches !== 'undefined' && caches && caches.default) return caches.default;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
+export async function handleOdds(url, env, opts) {
+  opts = opts || {};
+  const now = typeof opts.now === 'number' ? opts.now : Date.now();
+  const date = String(url.searchParams.get('date') || '').trim();
+  const jcdRaw = String(url.searchParams.get('jcd') || '').trim();
+  const rnoRaw = String(url.searchParams.get('rno') || '').trim();
+  if (!ODDS_DATE_RE.test(date)) return jsonResponse({ ok: false, error: 'invalid_date', message: 'date は YYYYMMDD で指定してください' }, 400);
+  const jcdN = /^\d{1,2}$/.test(jcdRaw) ? parseInt(jcdRaw, 10) : 0;
+  if (!(jcdN >= 1 && jcdN <= 24)) return jsonResponse({ ok: false, error: 'invalid_jcd', message: 'jcd は 01〜24 で指定してください' }, 400);
+  const rnoN = /^\d{1,2}$/.test(rnoRaw) ? parseInt(rnoRaw, 10) : 0;
+  if (!(rnoN >= 1 && rnoN <= 12)) return jsonResponse({ ok: false, error: 'invalid_rno', message: 'rno は 1〜12 で指定してください' }, 400);
+  const jcd = pad2(jcdN);
+  const rno = String(rnoN);
+  // キャッシュキーは date/jcd/rno を正規化した同一オリジンURL（t などの余計なクエリで割れないように）
+  const keyUrl = (opts.origin || url.origin) + '/api/odds?date=' + date + '&jcd=' + jcd + '&rno=' + rno;
+  const cache = (opts.cache !== undefined) ? opts.cache : oddsCacheApi();
+  const keyReq = new Request(keyUrl, { method: 'GET' });
+  if (cache && typeof cache.match === 'function') {
+    try {
+      const hit = await cache.match(keyReq);
+      if (hit) {
+        const h = new Headers(hit.headers);
+        h.set('x-odds-cache', 'HIT');
+        return new Response(hit.body, { status: hit.status, headers: h });
+      }
+    } catch (e) { /* ignore cache errors */ }
+  }
+  const upstream = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + date;
+  let page = '';
+  let upStatus = 0;
+  try {
+    const res = await fetch(upstream, { headers: ODDS_REQ_HEADERS });
+    upStatus = res.status;
+    if (res.ok) page = await res.text();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: 'upstream_error', message: '公式オッズに接続できませんでした。時間をおいてお試しください' }, 502);
+  }
+  if (!page) {
+    return jsonResponse({ ok: false, error: 'upstream_error', upstreamStatus: upStatus, message: '公式オッズを取得できませんでした。時間をおいてお試しください' }, 502);
+  }
+  const parsed = parseOddsPage(page);
+  let status = parsed.status;
+  if (status === 'unavailable') {
+    // 「データがありません」等: 開催日が未来（またはページに発売前の記載）なら発売前、当日以前は未掲載（中止・非開催を含む）
+    const todayYmd = oddsJstYmd(now);
+    status = (date > todayYmd || page.indexOf('発売前') >= 0) ? 'presale' : 'unavailable';
+  }
+  const body = {
+    ok: true, date, jcd, rno, status,
+    updated: parsed.updated || '',
+    odds: parsed.odds || {},
+    fetchedAt: new Date(now).toISOString()
+  };
+  if (cache && typeof cache.put === 'function') {
+    try {
+      const storeRes = new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_TTL_SEC }
+      });
+      await cache.put(keyReq, storeRes);
+    } catch (e) { /* ignore cache errors */ }
+  }
+  return oddsJson(body, 200, ODDS_TTL_SEC, 'MISS');
+}
+
 async function injectHtmlMarker(res, request) {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
   if (!ct.includes('text/html')) return res;
@@ -843,6 +1045,13 @@ export default {
         return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
       }
       return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+    }
+    if (path === '/api/odds' || path === '/api/odds/') {
+      if (request.method === 'GET') return handleOdds(url, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
     }
     if (path === '/api/viproom' || path === '/api/viproom/') {
       if (request.method === 'GET') return handleVipGet(url, env || {});

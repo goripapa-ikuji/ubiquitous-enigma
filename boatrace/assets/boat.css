@@ -1027,7 +1027,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vip-hist-x{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid rgba(245,215,127,.5);color:#fff;font-family:var(--num);font-size:14px;background:rgba(255,255,255,.05)}
 @media (prefers-reduced-motion:reduce){.vip-banner,.vip-revive.is-on{animation:none}}
 
-/* ---------- 無料バーチャルベット（仮想舟券：黒×ゴールド・余白ゆとりのシンプルマークシート） ---------- */
+/* ---------- 無料バーチャルベット（バーチャルベット：黒×ゴールド・余白ゆとりのシンプルマークシート） ---------- */
 .airbet{position:relative;margin-top:10px;border-radius:16px;border:1px solid rgba(212,175,55,.34);padding:14px 12px;overflow:hidden;
   background:linear-gradient(180deg,rgba(24,22,14,.92) 0%,rgba(8,9,12,.975) 100%);box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05)}
 .ab-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -1164,7 +1164,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .ab-go{min-height:50px;font-size:15.5px}
 }
 
-/* ---------- VIPカード: バーチャルベット（仮想舟券）シミュレーション案内＋遊び方ガイド ---------- */
+/* ---------- VIPカード: バーチャルベットシミュレーション案内＋遊び方ガイド ---------- */
 .vip-guidebox{margin-top:9px;padding:9px 12px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.22);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(4,4,6,.38));box-shadow:inset 0 1px 0 rgba(255,240,200,.10),0 1px 0 rgba(0,0,0,.35)}
 .vip-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:32px;margin-top:6px;border-radius:9px;border:1px solid rgba(245,215,127,.38);background:rgba(255,255,255,.04);color:var(--gold-pale);font-size:12.5px;font-weight:700;letter-spacing:.03em;cursor:pointer}
 .vip-toggle .vip-toggle-ic{display:inline-flex;transition:transform .18s}
@@ -1324,7 +1324,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + 56px)}
   .topbar-bal small{font-size:11.5px}
 }
 
-/* ---------- ② 荒れ度バッジ（イン逃げ期待度／波乱度 4段階） ---------- */
+/* ---------- ② 荒れ度バッジ（イン逃げ期待度／波乱度 3段階: 鉄板期待・中穴期待・波乱期待） ---------- */
 .rbg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:6px;padding:4px 8px 4px 5px;border-radius:10px;border:1px solid var(--line);background:rgba(10,12,18,.62);line-height:1.25;min-width:0}
 .rbg-lv{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;font-size:12px;letter-spacing:.03em;padding:1px 7px;border-radius:999px;line-height:1.65;white-space:nowrap;color:#1a1405;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 45%,#CDA637 100%)}
 .rbg-main{flex-shrink:0;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);white-space:nowrap;line-height:1.3}
@@ -1452,7 +1452,7 @@ input,select,textarea{font-size:16px !important}
   .sim-bin{width:80px}
 }
 
-/* ---------- 仮想舟券タブ: シャンパンゴールド極細ボーダー＋微かな金箔光沢（アクティブは黒×金立体） ---------- */
+/* ---------- バーチャルベットタブ: シャンパンゴールド極細ボーダー＋微かな金箔光沢（アクティブは黒×金立体） ---------- */
 .sbtn[data-tab="air"]{position:relative;border:1px solid rgba(245,215,127,.78);background:linear-gradient(180deg,rgba(66,54,23,.94) 0%,rgba(30,25,12,.96) 48%,rgba(14,13,10,.97) 100%);color:#FFE9A8;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(212,175,55,.2),0 2px 8px rgba(0,0,0,.35)}
 .sbtn[data-tab="air"]::after{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,238,170,.22),rgba(255,238,170,0));pointer-events:none}
 .sbtn[data-tab="air"] .ic{width:1.18em;height:1.18em;color:#FFD766;filter:drop-shadow(0 0 3px rgba(245,215,127,.55));flex-shrink:0}
@@ -2529,7 +2529,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .mtab-ic svg{width:1.08em;height:1.08em}
 .mtab span{font-size:.86em;letter-spacing:0}
 @media (min-width:760px){.mtab{height:44px;font-size:15.5px;padding:0 20px}.mtab-in{gap:8px;padding:6px 16px}}
-/* レース内サブタブ（無料予想／仮想舟券／ヒートマップ…）も横スクロールに */
+/* レース内サブタブ（無料予想／バーチャルベット／ヒートマップ…）も横スクロールに */
 .sgrid{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
 .sgrid::-webkit-scrollbar{display:none}
 .sgrid .sbtn{flex:0 0 auto;min-width:max-content;padding:0 12px;white-space:nowrap;scroll-snap-align:start}
@@ -2801,3 +2801,272 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .evr-foot:empty{display:none}
 .evr-note{margin:3px 0 0;font-size:11px;color:#9C8C86;line-height:1.6}
 @media (min-width:640px){.evr-title{font-size:19px}.evr-ven{font-size:19px}.evr-btns{grid-template-columns:1fr 1fr}}
+
+/* ---------- レースカード ヘッダー直下の公式外部リンク（ライブを見る／展示・直前情報） ---------- */
+.rc-extbar{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.rc-xlink{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:3px 6px;border-radius:9px;border:1px solid rgba(245,215,127,.42);background:linear-gradient(180deg,rgba(40,34,16,.86),rgba(14,15,22,.95));color:#FFE9A8;font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.3;white-space:nowrap;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+.rc-xlink .ic{width:15px;height:15px;flex-shrink:0;color:#FFD766}
+.rc-xlink .rc-extar{font-family:var(--num);font-size:11px;font-weight:700;color:var(--gold-hi);line-height:1}
+.rc-xlink:active{transform:scale(.985)}
+.rc-xlink.rc-xlive{border-color:rgba(255,138,110,.55);background:linear-gradient(180deg,rgba(62,28,20,.86),rgba(18,13,14,.95));color:#FFE1C8}
+.rc-xlink.rc-xlive .ic{color:#FF8A6B}
+@media (max-width:389.98px){.rc-xlink{font-size:11px;gap:4px;padding:3px 4px}}
+@media (min-width:640px){.rc-extbar{max-width:420px}.rc-xlink{min-height:40px;font-size:13px}}
+
+/* ---------- リアルタイム公式オッズ（/api/odds）: バーチャルベットの air パネル・VIPルーム投稿モーダル・確認モーダル ---------- */
+.rt-odds{margin-top:7px;border-radius:11px;border:1px solid rgba(245,215,127,.34);padding:7px 8px 8px;background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3);min-width:0}
+.rt-odds[hidden]{display:none}
+.rt-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.rt-title{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em;line-height:1.3;min-width:0}
+.rt-title .ic{width:14px;height:14px;flex-shrink:0;color:#FFD766}
+.rt-upd{display:inline-flex;align-items:center;gap:2px;margin-left:4px;font-family:var(--num);font-size:9.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rt-upd .ic{width:10px;height:10px}
+.rt-refresh{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(135deg,rgba(245,215,127,.2),rgba(212,175,55,.06));color:#FFE9A8;font-size:10.5px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer}
+.rt-refresh .ic{width:12px;height:12px;flex-shrink:0}
+.rt-refresh:disabled,.rt-refresh.is-cool{opacity:.55;filter:saturate(.5);cursor:default}
+.rt-hint{margin:2px 0 0;font-size:9px;color:var(--muted);line-height:1.4}
+.rt-body{margin-top:5px;min-width:0}
+.rt-msg{margin:0;font-size:11px;line-height:1.55;color:var(--ink-2);font-weight:600}
+.rt-msg.is-err{color:#FF9AA5}
+.rt-msg.is-pre{color:#FFD9A0}
+.rt-msg.is-note{font-size:9.5px;font-weight:500;color:var(--muted);margin-top:3px}
+.rt-msg .ic{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+.rt-one,.rt-multi{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 4px;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.rt-k{color:var(--muted);font-size:11px}
+.rt-oddsv{font-family:var(--num);font-size:20px;font-weight:800;color:var(--gold-hi);letter-spacing:.01em;line-height:1.1}
+.rt-pay{font-family:var(--num);font-size:18px;font-weight:800;color:#FFE9A8;line-height:1.1}
+.rt-one small,.rt-multi small{font-family:var(--sans);font-size:9.5px;font-weight:700;color:var(--gold-hi);margin-left:1px}
+.rt-arrow{margin:0 1px;color:var(--gold-hi);font-weight:700}
+.rt-sep{margin:0 1px;color:var(--muted)}
+.rt-amt{font-style:normal;font-size:9.5px;color:var(--muted);margin-left:2px}
+.rt-list{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.rt-li{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-family:var(--num);font-size:10.5px;color:var(--ink-2);white-space:nowrap}
+.rt-li .tb{width:17px;height:17px;font-size:10.5px;border-radius:4px}
+.rt-li .rt-cmb{display:inline-flex;align-items:center}
+.rt-li .rt-cmb i{font-style:normal;color:var(--gold-hi);margin:0 1px;font-size:10px}
+.rt-li .rt-o{font-weight:700;color:var(--gold-pale);font-size:11.5px}
+.rt-li em{font-style:normal;color:var(--muted);font-size:9.5px}
+.rt-more{font-size:9.5px;color:var(--muted);align-self:center}
+@media (max-width:389.98px){.rt-title{font-size:11px}.rt-refresh{font-size:10px;padding:3px 6px}.rt-oddsv{font-size:19px}.rt-pay{font-size:17px}}
+
+/* ---------- 6艇比較テーブル（ヒートマップ〜今節成績: 1〜6号艇が縦6行で揃う出走表型の比較表） ---------- */
+.cmp6-sec{display:flex;align-items:center;gap:5px;margin:9px 0 2px;font-size:11.5px;font-weight:700;color:var(--gold-pale);letter-spacing:.03em;line-height:1.3}
+.cmp6-sec::before{content:"";width:5px;height:5px;border-radius:1px;transform:rotate(45deg);background:linear-gradient(135deg,#FFF6D8,#D4AF37);box-shadow:0 0 6px rgba(245,200,90,.6);flex-shrink:0}
+.cmp6-wrap{margin-top:3px;border-radius:11px;border:1px solid rgba(245,215,127,.24);background:linear-gradient(180deg,rgba(18,22,34,.9),rgba(10,12,18,.95));box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.cmp6{width:100%;border-collapse:separate;border-spacing:2px 2px;table-layout:fixed}
+.cmp6 col.cmp6-cb{width:94px}
+.cmp6.is-wide{min-width:470px}
+.cmp6 thead th{padding:4px 1px 2px;font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:-.03em;line-height:1.25;color:#D8C08A;text-align:center;white-space:nowrap;background:transparent}
+.cmp6 thead th.cmp6-hb{text-align:left;padding-left:4px;font-size:9px;color:var(--muted)}
+.cmp6 tbody th{position:sticky;left:0;z-index:2;width:94px;text-align:left;padding:2px 2px 2px 2px;border-radius:8px;background:linear-gradient(90deg,rgba(13,15,23,.99),rgba(18,21,32,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.4)}
+.cmp6-bwrap{display:flex;align-items:center;gap:4px;min-width:0}
+.cmp6-btx{display:flex;flex-direction:column;min-width:0;flex:1}
+.cmp6-b{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-family:var(--num);font-weight:800;font-size:15px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -3px 5px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.45)}
+.cmp6-b.b2{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(245,215,127,.6),inset 0 -3px 5px rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.45)}
+.cmp6-nm{display:block;font-size:11px;font-weight:700;color:#F7F3E6;letter-spacing:.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp6-sub{display:block;font-size:9px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp6 td.cmp6-v{padding:4px 1px 4px;border-radius:6px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.018) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.38);min-width:0}
+.cmp6 td.cmp6-v b{display:block;font-family:var(--num);font-weight:700;font-size:15px;line-height:1.25;letter-spacing:-.02em;color:#FBFAF4;white-space:nowrap}
+.cmp6 td.cmp6-v.is-na{opacity:.5}
+.cmp6 td.cmp6-v.is-na b{color:var(--muted-2)}
+.cmp6 td.h1{background:rgba(212,175,55,.1)}
+.cmp6 td.h2{background:rgba(212,175,55,.17)}
+.cmp6 td.h3{background:rgba(212,175,55,.25)}
+.cmp6 td.h4{background:rgba(212,175,55,.34)}
+.cmp6 td.h5{background:linear-gradient(135deg,rgba(245,215,127,.46),rgba(160,120,28,.32))}
+.cmp6 td.h4 b{color:var(--gold-pale)}
+.cmp6 td.h5 b{color:#FFF4CF}
+/* 1〜3位ハイライト（階段式: 黒背景で3位が2位より目立たない視認性バランス）
+   1位＝ゴールド塗り＋太め枠 ／ 2位＝明るい白銀（淡いアイスシルバー）背景＋細枠 ／ 3位＝背景塗りなし＋淡い白グレー細枠（銅色は使わない） */
+/* 1〜3位ハイライト（階段式・1＞2＞3 の視線順を担保）:
+   1位＝濃いゴールド塗り＋金の太枠(2px)＋太字 ／ 2位＝控えめ半透明シルバー＋細枠 ／ 3位＝極薄グレー枠のみ（塗りなし） */
+.cmp6 td.r1{background:linear-gradient(180deg,rgba(255,232,150,.58) 0%,rgba(222,180,52,.44) 55%,rgba(118,84,8,.32) 100%);box-shadow:inset 0 0 0 2px #FFD75E,inset 0 1px 0 rgba(255,255,255,.4),0 0 12px rgba(245,205,80,.45),0 2px 6px rgba(0,0,0,.55)}
+.cmp6 td.r1 b{color:#FFF8DC;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 8px rgba(245,205,80,.45)}
+.cmp6 td.r2{background:linear-gradient(180deg,rgba(214,226,240,.22) 0%,rgba(150,166,188,.13) 100%);box-shadow:inset 0 0 0 1px rgba(206,218,234,.58)}
+.cmp6 td.r2 b{color:#F2F6FB;font-weight:700;text-shadow:none}
+.cmp6 td.r3{background:transparent;box-shadow:inset 0 0 0 1px rgba(200,204,212,.3)}
+.cmp6 td.r3 b{color:#E3E0D6;font-weight:700;text-shadow:none}
+/* 上位3位以外のセルは少し落ち着かせて、1位＞2位＞3位の階段を際立たせる */
+.cmp6 td.cmp6-v:not(.r1):not(.r2):not(.r3):not(.is-na) b{color:#E6E2D5;font-weight:700}
+/* 比較表の凡例（1位・2位・3位）も同じ階段色に統一 */
+.g6-lg.r3{color:#E6E7EA;background:transparent;border:1px solid rgba(200,204,212,.42);box-shadow:none}
+.rk-t.r3{color:#D9DCE2}
+.cmp6 td.cmp6-v:not(.r1):not(.r2):not(.r3):not(.is-na) b{color:#E6E2D5;font-weight:700}
+/* 比較表の凡例（1位・2位・3位）も同じ階段色に統一 */
+.g6-lg.r3{color:#ECEDF0;background:transparent;border:1px solid rgba(220,224,232,.55);box-shadow:none}
+.rk-t.r3{color:#D9DCE2}
+/* 今節レース成績（6行のまま各行に結果チップを並べる） */
+.cmp6-sr{margin-top:3px;display:flex;flex-direction:column;gap:2px}
+.cmp6-srrow{display:grid;grid-template-columns:94px minmax(0,1fr);gap:4px;align-items:start;padding:3px 2px;border-radius:9px;border:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg,rgba(20,24,36,.8),rgba(10,12,18,.9))}
+.cmp6-srb{display:flex;align-items:center;gap:4px;min-width:0;padding-top:1px}
+.cmp6-srnm{font-size:10.5px;font-weight:700;color:#F7F3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp6-srlist{display:flex;flex-wrap:wrap;gap:2px 3px;min-width:0}
+.cmp6-srchip{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:6px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);font-family:var(--num);font-size:10px;line-height:1.45;color:var(--ink-2);white-space:nowrap}
+.cmp6-srchip em{font-style:normal;font-size:9px;color:var(--muted)}
+.cmp6-srchip small{font-size:9px;color:var(--muted)}
+.cmp6-srchip i{font-style:normal;font-weight:700;color:var(--ink)}
+.cmp6-srchip.is-top3{border-color:rgba(245,215,127,.38)}
+.cmp6-srchip.is-top3 i{color:var(--gold-pale)}
+.cmp6-srchip.is-win{border-color:rgba(245,215,127,.66);background:linear-gradient(135deg,rgba(245,215,127,.24),rgba(212,175,55,.08))}
+.cmp6-srchip.is-win i{color:#FFE08A}
+.cmp6-sr-none{font-size:10px;color:var(--muted)}
+@media (max-width:389.98px){
+  .cmp6 col.cmp6-cb,.cmp6 tbody th{width:88px}
+  .cmp6-b{width:24px;height:24px;font-size:14px}
+  .cmp6-nm{font-size:10.5px}
+  .cmp6 td.cmp6-v b{font-size:14px}
+  .cmp6 thead th{font-size:9px}
+  .cmp6-srrow{grid-template-columns:88px minmax(0,1fr)}
+  .cmp6-srchip{font-size:9.5px;padding:1px 3px}
+}
+@media (min-width:640px){
+  .cmp6 col.cmp6-cb,.cmp6 tbody th{width:112px}
+  .cmp6 thead th{font-size:11px}
+  .cmp6-nm{font-size:13px}
+  .cmp6 td.cmp6-v b{font-size:16.5px}
+  .cmp6-srrow{grid-template-columns:112px minmax(0,1fr)}
+  .cmp6-srnm{font-size:12px}
+  .cmp6-srchip{font-size:11px}
+}
+
+/* ---------- 投票照会: 的中カード刷新（VIPルームの的中カードと同じ漆黒×金）＋確定結果・確定オッズ強調ボックス ---------- */
+.rb-item.rb-hitlux{position:relative;overflow:hidden;border:1.5px solid transparent;background:linear-gradient(180deg,rgba(52,41,14,.95),rgba(16,14,9,.98)) padding-box,linear-gradient(120deg,#FFF6D8 0%,#E6C766 26%,#B88A20 50%,#F9E7AD 74%,#D4AF37 100%) border-box;box-shadow:0 0 0 1px rgba(255,224,138,.35),0 0 22px rgba(245,200,90,.34),0 6px 18px rgba(0,0,0,.35)}
+.rb-item.rb-hitlux::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(255,224,138,.18),transparent 60%)}
+.rb-item.rb-hitlux > *{position:relative;z-index:1}
+.rb-hitbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:-1px -1px 7px;padding:6px 9px;border-radius:10px;font-weight:700;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 38%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 4px 14px rgba(245,200,90,.38)}
+.rb-hitbar .rb-tag.is-hit{display:inline-flex;align-items:center;gap:3px;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#1b1404!important;font-family:var(--serif);font-size:16px;font-weight:800;letter-spacing:.06em;line-height:1.2;white-space:nowrap;overflow:visible}
+.rb-hitbar .rb-tag.is-hit::after{display:none}
+.rb-hitbar .rb-tag.is-hit .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0}
+.rb-hitbar .rb-pl{font-size:15px}
+.rb-hitbar .rb-pl.is-plus{color:#10331e}
+.rb-item.rb-trigami.rb-hitlux{border-color:rgba(255,138,150,.55);background:linear-gradient(180deg,rgba(46,22,26,.95),rgba(14,12,16,.98));box-shadow:0 0 0 1px rgba(255,138,150,.28),0 0 16px rgba(255,120,130,.2),0 6px 18px rgba(0,0,0,.35)}
+.rb-item.rb-trigami.rb-hitlux::after{background:radial-gradient(120% 70% at 50% 0%,rgba(255,138,150,.14),transparent 60%)}
+.rb-item.rb-trigami .rb-hitbar{color:#FFE4E6;background:linear-gradient(135deg,rgba(120,40,48,.9),rgba(52,22,28,.95));box-shadow:none;border:1px solid rgba(255,138,150,.45)}
+.rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami{display:inline-flex;align-items:center;gap:3px;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#FFD9DC!important;font-family:var(--serif);font-size:14.5px;font-weight:800;letter-spacing:.04em;line-height:1.2;white-space:nowrap;overflow:visible}
+.rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami::after{display:none}
+.rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0;color:#FFB3BA}
+.rb-item.rb-trigami .rb-hitbar .rb-pl.is-minus{color:#FF8A96}
+.rb-resbox{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:7px;padding:7px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.45);background:linear-gradient(180deg,rgba(30,26,14,.92),rgba(10,11,16,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.35)}
+.rb-resbox.is-hitres{border-color:rgba(245,215,127,.7);box-shadow:inset 0 1px 0 rgba(255,245,205,.2),0 0 14px rgba(245,200,90,.2)}
+.rb-resbox.is-trigami{border-color:rgba(255,138,150,.5)}
+.rb-resbox.is-missres{border-color:rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(20,23,34,.9),rgba(10,11,16,.95))}
+.rb-res-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rb-res-r{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;min-width:0}
+.rb-res-k{display:inline-flex;align-items:baseline;gap:3px;font-size:10px;font-weight:700;letter-spacing:.05em;color:#D8C08A;line-height:1.2;white-space:nowrap}
+.rb-res-k .rb-res-sub{font-size:9px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin-left:2px}
+.rb-res-ord{display:inline-flex;align-items:center;gap:1px}
+.rb-res-ord .tb{width:27px;height:27px;border-radius:7px;font-family:var(--num);font-size:16.5px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.45)}
+.rb-res-ord .t-dash{font-style:normal;font-family:var(--num);font-weight:700;font-size:13px;color:var(--gold-hi);margin:0 1px}
+.rb-res-none{font-size:14px;color:var(--muted)}
+.rb-res-ov{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--num);line-height:1.15}
+.rb-res-ov b{font-size:19px;font-weight:800;color:#FFE08A;letter-spacing:.01em}
+.rb-res-ov small{font-family:var(--sans);font-size:10px;font-weight:700;color:var(--gold-hi);margin-left:1px}
+.rb-res-ov.rb-res-yen b{color:#FFF3C4}
+.rb-res-sl{font-family:var(--num);font-size:12px;color:var(--muted);margin:0 2px}
+.rb-item.rb-hitlux .rb-fin{margin-top:6px}
+.rb-foot.rb-foot-hit{justify-content:flex-end}
+@media (max-width:389.98px){.rb-res-ord .tb{width:25px;height:25px;font-size:15px}.rb-res-ov b{font-size:17.5px}.rb-hitbar .rb-tag.is-hit{font-size:15px}.rb-resbox{padding:6px 7px}}
+
+/* ---------- 確認モーダル（黒×ゴールド）: バーチャルベット・VIPルーム投稿の最終確認＋連打防止ロック ---------- */
+.cf-mask{position:fixed;inset:0;background:rgba(4,6,10,.86);z-index:9980}
+.cf-pop{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9981;width:min(440px,calc(100vw - 16px));max-height:86vh;overflow-y:auto;border-radius:16px;padding:13px 14px 12px;color:var(--ink);border:1.5px solid transparent;background:linear-gradient(180deg,rgba(30,27,16,.99),rgba(10,11,16,.995)) padding-box,linear-gradient(135deg,#fbeec4,#c49a34 35%,#f3dc9b 70%,#8a6a1e) border-box;box-shadow:0 18px 50px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)}
+@media (min-width:640px){.cf-pop{bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:88vh}}
+.cf-head{display:flex;align-items:center;gap:8px}
+.cf-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;flex-shrink:0;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#CDA637);box-shadow:0 0 12px rgba(212,175,55,.4)}
+.cf-badge .ic{width:17px;height:17px}
+.cf-head-t{min-width:0;flex:1}
+.cf-kicker{display:block;font-family:var(--num);font-size:9px;letter-spacing:.16em;color:var(--gold-hi);line-height:1.3}
+.cf-title{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.35}
+.cf-x{margin-left:auto;flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--gold-pale);background:rgba(255,255,255,.05);cursor:pointer}
+.cf-x .ic{width:14px;height:14px;display:block}
+.cf-x:disabled{opacity:.4}
+.cf-body{margin-top:9px}
+.cf-race{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(245,215,127,.1),rgba(0,0,0,.2));line-height:1.4}
+.cf-race b{font-family:var(--serif);font-size:15.5px;font-weight:700;color:#FFE9A8;letter-spacing:.03em}
+.cf-race span{font-size:11px;color:var(--ink-2)}
+.cf-sec{margin-top:8px;min-width:0}
+.cf-k{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#D8C08A;line-height:1.35}
+.cf-k span{font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.cf-cmbs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cf-cmb{display:inline-flex;align-items:center;gap:1px;padding:2px 4px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.cf-cmb .tb{width:21px;height:21px;border-radius:5px;font-family:var(--num);font-size:13px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.4)}
+.cf-cmb i{font-style:normal;font-family:var(--num);font-size:11px;color:var(--gold-hi);margin:0 1px}
+.cf-more{font-size:10px;color:var(--muted);align-self:center}
+.cf-invest{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;margin-top:4px;font-size:12px;color:var(--ink-2);line-height:1.45}
+.cf-invest b{font-family:var(--num);font-size:16.5px;font-weight:800;color:#FFE9A8}
+.cf-invest .cf-total b{font-size:20px;color:var(--gold-hi)}
+.cf-mul,.cf-eq{color:var(--gold-hi);font-weight:700;font-size:12px}
+.cf-total{font-weight:700;color:var(--ink)}
+.cf-bal{margin-top:2px;font-size:10px;font-family:var(--num);color:var(--muted)}
+.cf-bal b{color:var(--ink-2)}
+.cf-formrows{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.cf-formrow{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.cf-formrow em{font-style:normal;font-size:9.5px;color:var(--muted);margin-right:1px}
+.cf-formrow .tb{width:20px;height:20px;border-radius:5px;font-family:var(--num);font-size:12.5px;font-weight:800;line-height:1}
+.cf-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cf-tag{padding:2px 8px;border-radius:999px;border:1px solid rgba(245,215,127,.45);background:rgba(245,215,127,.08);font-size:10.5px;font-weight:700;color:#FFE9A8;line-height:1.5}
+.cf-none{font-size:10.5px;color:var(--muted)}
+.cf-odds{margin-top:8px;border-radius:11px;border:1px solid rgba(245,215,127,.34);padding:7px 8px 8px;background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));min-width:0}
+.cf-odds-h{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font-size:11px;font-weight:700;color:var(--gold-pale);letter-spacing:.02em;line-height:1.3}
+.cf-odds-h span{display:inline-flex;align-items:center;gap:3px}
+.cf-odds-h .ic{width:13px;height:13px;color:#FFD766}
+.cf-odds-upd{font-family:var(--num);font-size:9.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.cf-odds-b{margin-top:4px}
+.cf-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:6px;margin-top:11px}
+.cf-cancel{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--gold-pale);font-size:13.5px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+.cf-ok{min-height:46px;border-radius:12px;border:1px solid transparent;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 34%,#CDA637 68%,#EFD078 100%);color:#171204;font-size:14.5px;font-weight:800;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 18px rgba(212,175,55,.32),inset 0 1px 0 rgba(255,255,255,.65)}
+.cf-ok:active{transform:scale(.985)}
+.cf-ok:disabled,.cf-cancel:disabled{opacity:.6;filter:saturate(.55);cursor:default;box-shadow:none}
+.cf-ok.is-busy{background:linear-gradient(135deg,#d9c17a,#b19342);color:#2a2109}
+.cf-note{margin-top:7px;font-size:9.5px;line-height:1.5;color:var(--muted)}
+html.cf-lock,html.cf-lock body{overflow:hidden}
+@media (max-width:389.98px){.cf-title{font-size:15.5px}.cf-pop{padding:12px 12px 11px}.cf-ok{font-size:14px}}
+
+/* ---------- バーチャルベット完了トースト（黒×金・2行・折り返し崩れなし）: BET ACCEPTED · HAVE A NICE RACE. ---------- */
+.sim-toast.is-bet{display:flex;align-items:center;gap:8px;padding:9px 14px 9px 8px;border-radius:14px;border:1px solid transparent;background:linear-gradient(180deg,rgba(30,27,14,.98),rgba(8,9,13,.99)) padding-box,linear-gradient(135deg,#FFF6D8 0%,#E6C766 28%,#B88A20 52%,#F9E7AD 78%,#D4AF37 100%) border-box;color:#FFF3C4;box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 20px rgba(245,200,90,.28),inset 0 1px 0 rgba(255,255,255,.08);text-align:left;max-width:calc(100vw - 20px);white-space:nowrap}
+.sim-toast.is-bet .bt-ic{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 38%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 0 12px rgba(245,200,90,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.sim-toast.is-bet .bt-ic .ic{width:16px;height:16px;stroke-width:2.4}
+.sim-toast.is-bet .bt-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sim-toast.is-bet .bt-top{display:block;font-family:var(--num);font-size:9.5px;font-weight:700;letter-spacing:.14em;line-height:1.3;color:#F5D77F;white-space:nowrap}
+.sim-toast.is-bet .bt-main{display:block;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:.01em;line-height:1.35;color:#FFF6DD;white-space:nowrap}
+@media (max-width:389.98px){.sim-toast.is-bet{padding:8px 11px 8px 7px;gap:7px}.sim-toast.is-bet .bt-top{font-size:8.5px;letter-spacing:.1em}.sim-toast.is-bet .bt-main{font-size:12px}}
+
+/* ヒーロー: 右上の丸い金箔エンブレムスタンプ（56px）と左側の文字列が絶対に重ならないよう、右に十分な余白を確保する */
+.hero .hero-eyebrow{padding-right:64px}
+.hero .hero-brand{padding-right:64px}
+@media (max-width:429.98px){
+  .hero .hero-brand{font-size:9px;letter-spacing:.04em;padding-right:62px}
+  .hero .hero-brand .hb-ed{font-size:9px;letter-spacing:.06em;padding:2px 5px 1px}
+  .hero .hero-eyebrow{padding-right:62px}
+}
+@media (min-width:430px){
+  .hero .hero-brand{font-size:10.5px;letter-spacing:.1em;padding-right:68px}
+  .hero .hero-brand .hb-ed{font-size:9.5px;letter-spacing:.08em}
+}
+@media (min-width:640px){
+  .hero .hero-brand{font-size:11px;letter-spacing:.16em;padding-right:70px}
+  .hero .hero-brand .hb-ed{font-size:10px;letter-spacing:.12em}
+  .hero .hero-eyebrow{padding-right:70px}
+}
+@media (min-width:900px){
+  .hero .hero-brand{font-size:11.5px;letter-spacing:.2em;padding-right:74px}
+  .hero .hero-brand .hb-ed{font-size:10px;letter-spacing:.14em}
+  .hero .hero-eyebrow{font-size:10px;padding-right:74px}
+}
+
+/* 1R〜12Rピル: 予想の無い通常レース（結果確定・締切後）はニュートラルな「締切済」 */
+.r12b .r12-res.is-closednote{color:#C9CCD6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);filter:none}
+.r12b.is-active .r12-res.is-closednote{color:#1b1404;background:rgba(27,20,4,.14);border-color:rgba(27,20,4,.36)}
+.rpill .rp-res.is-closednote{color:#C9CCD6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
+.rpill.is-active .rp-res.is-closednote{color:#C9CCD6;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24)}
+
+/* レースカード内の確定結果バー: 枠線を太く（2px）して重厚感・視認性アップ */
+.rc-result{border-width:2px;border-color:rgba(212,175,55,.78);box-shadow:inset 0 1px 0 rgba(245,215,127,.2),0 4px 14px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,55,.16)}
+.rc-result.is-hit{border-width:2px;border-color:#FFE08A;box-shadow:0 0 0 1px rgba(245,215,127,.38),0 0 16px rgba(212,175,55,.34),inset 0 1px 0 rgba(245,215,127,.28)}
+.rc-result.is-canceled{border-width:2px;border-color:rgba(197,107,120,.78)}
+/* 決まり手バッジ（取得できたレースのみ表示。通常は黒金、的中時は金地に濃色文字） */
+.rc-result .rr-kimari{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.01em;line-height:1.5;padding:1px 5px;border-radius:6px;color:#FFE9A8;background:linear-gradient(180deg,rgba(60,48,18,.95),rgba(22,17,7,.98));border:1px solid rgba(245,215,127,.55);box-shadow:inset 0 1px 0 rgba(255,240,184,.22);white-space:nowrap}
+.rc-result.is-hit .rr-kimari{color:#1b1404;background:linear-gradient(135deg,#FFF6D8 0%,#F5D77F 45%,#D4AF37 100%);border-color:#fff3c4;box-shadow:none}
+@media (min-width:390px) and (max-width:429.98px){.rc-result{gap:4px}.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
+@media (max-width:389.98px){.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
+@media (min-width:640px){.rc-result .rr-kimari{font-size:11px;padding:1px 7px}}
