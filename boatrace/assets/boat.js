@@ -4890,7 +4890,7 @@
       '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
       '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +
       '</div>';
-    // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → バーチャルベット → 締切 の順で並べる（大毅さん：一般の行に締切時間寄りに）
+    // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → 締切予定 → バーチャルベット（右端）の順で並べる（2026-12-26 大毅さん指定で左右入替）
     //   無料予想（.rc-feat）・VIPルーム（.rc-vipgo）は折り返し用の .rc-head-extra へ。入りきらないときだけ2行目に右寄せで並ぶ。
     var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + '<span>バーチャルベット</span></button></div>';
     var featBtnHtml = feat ? ('<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>') : '';
@@ -4900,8 +4900,8 @@
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '</div></div>' +
-      airBtnHeadHtml +
       '<div class="rc-head-r">' + closeHtml + '</div>' +
+      airBtnHeadHtml +
       extraHeadHtml +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div>' +
       extBarHtml +
