@@ -6,6 +6,7 @@
  * Routes:
  *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、累計資産TOP100（cumRanking）、自分の順位（me / cumMe）、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance, cumulativeAssets } を保存して順位を返す
+ *   GET  /api/visits                   → 来場者カウンター（今日/累計）。メモリに増分を溜め 50件ごと or 1時間ごとにだけ KV put
  *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → BOAT RACE公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
@@ -77,6 +78,25 @@ function jsonResponse(obj, status = 200) {
       'cache-control': 'no-store'
     }
   });
+}
+
+// ---------------------------------------------------------------- KV 書き込み上限（1日1,000 put）対策
+//  Cloudflare KV 無料枠の put は 1日1,000回まで（毎日 09:00 JST リセット）。上限超過時は
+//  429/503 系の例外になるため、どの書き込みでも例外を投げっぱなしにせず、既存データを壊さずに
+//  明確な JSON（error: 'kv_write_limit'）＋分かりやすい案内を 503 で返す。
+const KV_WRITE_LIMIT_MSG = 'ただいまアクセス集中のため登録・投稿が一時混み合っています。しばらくしてからお試しください';
+function kvWriteLimitResponse() {
+  return jsonResponse({ ok: false, error: 'kv_write_limit', message: KV_WRITE_LIMIT_MSG }, 503);
+}
+async function kvPutStrict(kv, key, value, opts) {
+  try {
+    if (opts) await kv.put(key, value, opts);
+    else await kv.put(key, value);
+    return true;
+  } catch (e) {
+    console.error('kv put failed', key, e && e.message ? e.message : String(e));
+    return false;
+  }
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -608,19 +628,27 @@ export async function handlePost(request, env, now) {
   }
 
   // ニックネームの変更: 新しい nick: を確保し、古い nick: を解放
-  if (finalNorm !== prevNorm) {
+  //   KV put 上限時は中途半端な状態を残さないよう、書けた分を戻して kv_write_limit を返す
+  const nickWas = prevNorm;
+  const nickChange = finalNorm !== prevNorm;
+  if (nickChange) {
     if (finalNorm) {
-      await kv.put(nickKeyOf(finalNorm), clientId);
+      if (!(await kvPutStrict(kv, nickKeyOf(finalNorm), clientId))) return kvWriteLimitResponse();
+    }
+    if (!(await kvPutStrict(kv, 'cnick:' + clientId, finalNorm))) {
+      if (finalNorm) { try { await kv.delete(nickKeyOf(finalNorm)); } catch (e) { /* ignore */ } }
+      return kvWriteLimitResponse();
     }
     if (prevNorm) {
-      const cur = await kv.get(nickKeyOf(prevNorm));
-      if (cur === clientId) await kv.delete(nickKeyOf(prevNorm));
+      try {
+        const cur = await kv.get(nickKeyOf(prevNorm));
+        if (cur === clientId) await kv.delete(nickKeyOf(prevNorm));
+      } catch (e) { /* ignore */ }
     }
-    await kv.put('cnick:' + clientId, finalNorm);
     prevNorm = finalNorm;
   } else if (finalNorm && !prevNormRaw) {
     // 旧バージョンで保存されたエントリ（cnick なし）の保険
-    await kv.put('cnick:' + clientId, finalNorm);
+    if (!(await kvPutStrict(kv, 'cnick:' + clientId, finalNorm))) return kvWriteLimitResponse();
   }
 
   const updatedAt = new Date(now).toISOString();
@@ -629,10 +657,21 @@ export async function handlePost(request, env, now) {
     cumulativeAssets = prevCum ? prevCum.cumulativeAssets : 0;
   }
   const record = { clientId, nickname: finalNick, weeklyNet, balance, cumulativeAssets, updatedAt };
-  await kv.put(eKey, JSON.stringify(record), { expirationTtl: ENTRY_TTL });
-  // 累計資産（通算）ストア: 累計ランキング用（週をまたいで保持）
+  if (!(await kvPutStrict(kv, eKey, JSON.stringify(record), { expirationTtl: ENTRY_TTL }))) {
+    // 記録が書けなかった → 先に書き換えたニックネーム予約を元へ戻す（best-effort）
+    if (nickChange) {
+      try {
+        if (finalNorm) await kv.delete(nickKeyOf(finalNorm));
+        if (nickWas) await kv.put('cnick:' + clientId, nickWas);
+      } catch (e) { /* ignore */ }
+    }
+    return kvWriteLimitResponse();
+  }
+  // 累計資産（通算）ストア: 累計ランキング用（週をまたいで保持）。失敗しても今週分は保存済みなので続行
   const cumRecord = { clientId, nickname: finalNick, cumulativeAssets, updatedAt };
-  await kv.put(cumKeyOf(clientId), JSON.stringify(cumRecord), { expirationTtl: CUM_TTL });
+  if (!(await kvPutStrict(kv, cumKeyOf(clientId), JSON.stringify(cumRecord), { expirationTtl: CUM_TTL }))) {
+    console.error('kv put failed (cum) - entry saved, continuing', clientId);
+  }
   // KV list 上限対策: clientId インデックスへ追記（未作成の時は list 側でブートストラップ）
   await addIdx(kv, weekIdxKey(base.weekKey), clientId);
   await addIdx(kv, CUM_IDX_KEY, clientId);
@@ -761,8 +800,13 @@ export async function handleTransferCreate(request, env, now) {
   const prevCodeRaw = await kv.get('trfcur:' + clientId);
   const createdAt = new Date(now).toISOString();
   const record = { v: 1, clientId, nickname, balance, weeklyNet, wallet, createdAt, updatedAt: createdAt };
-  await kv.put('trf:' + code, JSON.stringify(record), { expirationTtl: TRANSFER_TTL });
-  await kv.put('trfcur:' + clientId, code, { expirationTtl: TRANSFER_TTL });
+  if (!(await kvPutStrict(kv, 'trf:' + code, JSON.stringify(record), { expirationTtl: TRANSFER_TTL }))) {
+    return kvWriteLimitResponse();
+  }
+  if (!(await kvPutStrict(kv, 'trfcur:' + clientId, code, { expirationTtl: TRANSFER_TTL }))) {
+    try { await kv.delete('trf:' + code); } catch (e) { /* ignore */ }
+    return kvWriteLimitResponse();
+  }
   // 再発行: 同じ clientId の古いコードは無効化（最新の1コードのみ有効）
   if (prevCodeRaw && prevCodeRaw !== code) {
     try { await kv.delete('trf:' + prevCodeRaw); } catch (e) { /* ignore */ }
@@ -958,11 +1002,17 @@ function vipPostOrder(a, b) {
   return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 }
 
-function vipPutRoom(kv, rKey, room, now) {
+async function vipPutRoom(kv, rKey, room, now) {
   room.updatedAt = new Date(now).toISOString();
-  const pr = kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+  let ok = true;
+  try {
+    await kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+  } catch (e) {
+    console.error('viproom kv put failed', e && e.message ? e.message : String(e));
+    ok = false;
+  }
   try { clearVipMemo(); } catch (e) { /* ignore */ }
-  return pr;
+  return ok;
 }
 
 /** GET /api/viproom?date=YYYY-MM-DD&clientId=... → その日の VIPルーム投稿を全部屋分返す。 */
@@ -1128,7 +1178,11 @@ async function vipHandlePost(kv, rKey, room, body, clientId, date, jcd, rno, now
     createdAt: new Date(now).toISOString(), reactions: { hot: [], ride: [] }
   };
   room.posts.push(post);
-  await vipPutRoom(kv, rKey, room, now);
+  if (!(await vipPutRoom(kv, rKey, room, now))) {
+    // KV put 上限時は投稿を確定させない（画面上に残さず、既存の投稿はそのまま）
+    room.posts.pop();
+    return kvWriteLimitResponse();
+  }
   return jsonResponse({ ok: true, ready: true, date, jcd, rno, post: vipPublicPost(post, clientId) });
 }
 
@@ -1147,7 +1201,10 @@ async function vipHandleReact(kv, rKey, room, body, clientId, now) {
   const already = list.indexOf(clientId) >= 0;
   if (!already) {
     list.push(clientId);
-    await vipPutRoom(kv, rKey, room, now);
+    if (!(await vipPutRoom(kv, rKey, room, now))) {
+      list.pop();
+      return kvWriteLimitResponse();
+    }
   }
   return jsonResponse({
     ok: true, ready: true, postId, type, already,
@@ -1166,16 +1223,125 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
   if (room.posts[idx].clientId !== clientId) {
     return jsonResponse({ ok: false, error: 'forbidden', message: '自分の投稿のみ取り消せます' }, 403);
   }
+  const post0 = room.posts[idx];
   room.posts.splice(idx, 1);
   if (room.posts.length === 0) {
-    await kv.delete(rKey);
+    try {
+      await kv.delete(rKey);
+    } catch (e) {
+      room.posts.splice(idx, 0, post0);
+      console.error('viproom kv delete failed', e && e.message ? e.message : String(e));
+      return kvWriteLimitResponse();
+    }
     try { clearVipMemo(); } catch (e) { /* ignore */ }
   } else {
-    await vipPutRoom(kv, rKey, room, now);
+    if (!(await vipPutRoom(kv, rKey, room, now))) {
+      room.posts.splice(idx, 0, post0);
+      return kvWriteLimitResponse();
+    }
   }
   return jsonResponse({ ok: true, ready: true, deleted: true, postId });
 }
 
+
+// ================================================================ 来場者カウンター（GET /api/visits）
+//  PV ごとに KV put すると無料枠（1日1,000 put）を圧迫するため、Isolate メモリに増分を溜め、
+//   ・未保存の増分が 50 以上に達したとき
+//   ・未保存分があり、最後の保存から 1時間以上経過してアクセスされたとき
+//  のどちらかだけ、まとめて KV put する（未保存が0の夜間などは一切 put しない）。
+//  画面表示用の数値はメモリ上で 1 ずつ増やして即返す。
+//  KV: visits:total = 累計 / visits:d:YYYY-MM-DD = 今日（JST日付・TTL 3日）
+//  初回（KV 未作成）だけ、これまでの外部カウンター（Abacus）の値を引き継ぐ（best-effort）。
+const VISIT_FLUSH_COUNT = 50;
+const VISIT_FLUSH_MS = 60 * 60 * 1000;
+const VISIT_TODAY_TTL = 3 * 24 * 60 * 60;
+const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
+let __visit = { kv: null, day: '', baseToday: 0, baseTotal: 0, pendToday: 0, pendTotal: 0, lastSaveAt: 0, seeded: false };
+
+export function visitDayKey(now) {
+  return new Date(now + JST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+async function visitFetchAbacus(path) {
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1500) : null;
+    const r = await fetch(VISIT_ABACUS + path, ctrl ? { signal: ctrl.signal } : {});
+    if (timer) clearTimeout(timer);
+    if (!r.ok) return 0;
+    const j = await r.json();
+    const v = Number(j && j.value);
+    return isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  } catch (e) { return 0; }
+}
+
+async function visitFlush(st, now) {
+  const kv = st.kv;
+  if (!kv || (st.pendToday <= 0 && st.pendTotal <= 0)) return false;
+  const day = st.day;
+  const addT = st.pendToday, addA = st.pendTotal;
+  try {
+    const [curD, curA] = await Promise.all([
+      kv.get('visits:d:' + day).catch(() => null),
+      kv.get('visits:total').catch(() => null)
+    ]);
+    const newD = (parseInt(curD, 10) || 0) + addT;
+    const newA = (parseInt(curA, 10) || 0) + addA;
+    await kv.put('visits:d:' + day, String(newD), { expirationTtl: VISIT_TODAY_TTL });
+    await kv.put('visits:total', String(newA));
+    st.pendToday = Math.max(0, st.pendToday - addT);
+    st.pendTotal = Math.max(0, st.pendTotal - addA);
+    st.baseToday = Math.max(st.baseToday, newD - st.pendToday);
+    st.baseTotal = Math.max(st.baseTotal, newA - st.pendTotal);
+    st.lastSaveAt = now;
+    return true;
+  } catch (e) {
+    console.error('visit flush failed', e && e.message ? e.message : String(e));
+    return false;
+  }
+}
+
+export async function handleVisit(url, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  const kv = env && env.RANKING_KV;
+  if (!kv) {
+    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', today: 0, total: 0 }, 503);
+  }
+  const day = visitDayKey(now);
+  let st = __visit;
+  // 日付が変わったら、前日の未保存分を先にまとめて保存してから新しい日に切り替える
+  if (st.kv === kv && st.day && st.day !== day && (st.pendToday > 0 || st.pendTotal > 0)) {
+    await visitFlush(st, now);
+  }
+  if (st.kv !== kv || st.day !== day) {
+    let bd = 0, ba = 0;
+    try {
+      const [d0, a0] = await Promise.all([kv.get('visits:d:' + day), kv.get('visits:total')]);
+      bd = parseInt(d0, 10) || 0; ba = parseInt(a0, 10) || 0;
+    } catch (e) { /* ignore */ }
+    st = __visit = { kv: kv, day: day, baseToday: bd, baseTotal: ba, pendToday: 0, pendTotal: 0, lastSaveAt: now, seeded: false };
+    // 初回（KV にまだ累計が無い）だけ、旧・外部カウンターの数値を引き継ぐ
+    if (ba === 0 && bd === 0) {
+      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
+      if (bt > 0) { st.baseTotal = bt; st.seeded = true; }
+      if (bday > 0) { st.baseToday = bday; st.seeded = true; }
+    }
+  }
+  st.pendToday += 1;
+  st.pendTotal += 1;
+  const pending = Math.max(st.pendToday, st.pendTotal);
+  const dueCount = pending >= VISIT_FLUSH_COUNT;
+  const dueTime = pending > 0 && st.lastSaveAt > 0 && (now - st.lastSaveAt >= VISIT_FLUSH_MS);
+  if (dueCount || dueTime) {
+    await visitFlush(st, now);
+  }
+  return jsonResponse({
+    ok: true, ready: true, date: day,
+    today: st.baseToday + st.pendToday,
+    total: st.baseTotal + st.pendTotal,
+    pending: st.pendToday
+  });
+}
 
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
 // GET /api/odds?date=YYYYMMDD&jcd=XX&rno=N
@@ -1427,11 +1593,23 @@ const DISPATCH_REF = 'main';
 
 /** 原本の schedule（30,40,50 23 * * * / 毎10分 0-11 * * * / 0,10,20,30,40 12 * * * UTC）と同じ 08:30〜21:40 JST の時間帯か。 */
 export function inDispatchWindow(d) {
+  // 日中: 08:30〜21:45 JST（15分おきの結果取得を起動）
+  // 夜間/早朝（2026-12-27〜）: 22:30 夜ビルド＝翌日分の取得・ビルド / 23:00・23:30・00:00・06:30 リトライ保険 /
+  //   07:30 朝更新（中止順延・最終確定）。Worker cron は毎時 0,10,20,30,40,50 分に発火するので、
+  //   各スロットの「:30」または「:00」の1回だけ dispatch する（5分窓）。
+  //   ※ GitHub App に workflows 権限が無く .github/workflows を新規追加できないため、
+  //     既存の update_boatrace_results.yml を夜間スロットでも起動し、fetch_results.py 側のフックで
+  //     daily_update.py（夜ビルド／朝更新）を実行する方式。
   const h = d.getUTCHours();
   const m = d.getUTCMinutes();
-  if (h === 23) return m >= 30;
-  if (h < 12) return true;
-  if (h === 12) return m <= 45;
+  if (h === 23) return m >= 30;                        // 08:30-08:59 JST
+  if (h < 12) return true;                             // 09:00-20:59 JST
+  if (h === 12) return m <= 45;                        // 21:00-21:45 JST
+  if (h === 13) return m >= 30 && m < 40;              // 22:30 JST 夜ビルド（翌日分）
+  if (h === 14) return m < 10 || (m >= 30 && m < 40);  // 23:00 / 23:30 JST リトライ
+  if (h === 15) return m < 10;                         // 00:00 JST リトライ
+  if (h === 21) return m >= 30 && m < 40;              // 06:30 JST リトライ
+  if (h === 22) return m >= 30 && m < 40;              // 07:30 JST 朝更新
   return false;
 }
 
@@ -1508,6 +1686,13 @@ export default {
     }
     if (path === '/api/odds' || path === '/api/odds/') {
       if (request.method === 'GET') return handleOdds(url, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
+    }
+    if (path === '/api/visits' || path === '/api/visits/') {
+      if (request.method === 'GET') return handleVisit(url, env || {});
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
       }

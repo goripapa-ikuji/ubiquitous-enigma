@@ -1,0 +1,69 @@
+name: Boatrace Night Build (22:30 JST + retries)
+
+# 毎晩 22:30 JST に翌日開催分を取得・ビルドして本番反映する。
+# 23:00 / 23:30 / 00:00 / 06:30 JST は「リトライ保険」:
+#   対象日（翌日または当日）のデータがまだ生成されていないときだけ実行し、生成済みなら即終了する
+#   （daily_update.py --mode build が data/{jcd}.json の日付と開催場数を公式 index と照合して skip）。
+# クレジットは一切使わない（GitHub Actions の無料枠内・Python 標準ライブラリのみ）。
+
+on:
+  schedule:
+    - cron: '30 13 * * *'   # 22:30 JST  本番（翌日分）
+    - cron: '0 14 * * *'    # 23:00 JST  リトライ
+    - cron: '30 14 * * *'   # 23:30 JST  リトライ
+    - cron: '0 15 * * *'    # 00:00 JST  リトライ
+    - cron: '30 21 * * *'   # 06:30 JST  リトライ
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '対象日 YYYY-MM-DD（空なら時刻から自動判定）'
+        required: false
+        default: ''
+      force:
+        description: '生成済みでも強制的に作り直す (1)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boatrace-daily
+  cancel-in-progress: false
+
+jobs:
+  night-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+
+      - name: Build next-day site (fetch official pages -> data -> index/archive)
+        env:
+          TZ: Asia/Tokyo
+        run: |
+          ARGS="--mode build"
+          if [ -n "${{ github.event.inputs.date }}" ]; then ARGS="$ARGS --date ${{ github.event.inputs.date }}"; fi
+          if [ "${{ github.event.inputs.force }}" = "1" ]; then ARGS="$ARGS --force"; fi
+          echo "python3 boatrace/scripts/auto/daily_update.py $ARGS"
+          python3 boatrace/scripts/auto/daily_update.py $ARGS
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 予想オッズ・緊急レースなど実行中ワークフローが同時に更新しているデータは触らない
+          git add boatrace/index.html boatrace/2*.html boatrace/data boatrace/assets
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "Boatrace: night build ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && break
+            echo "push retry $i"; sleep 5
+          done

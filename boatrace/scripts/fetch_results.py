@@ -293,6 +293,26 @@ def load_results(path, date):
     return old
 
 
+def daily_auto_slot(now_jst):
+    """毎日自動ビルドの時刻フック（JST）: 22:30 夜ビルド / 23:00・23:30・00:00・06:30 リトライ / 07:30 朝更新。
+    GitHub App に workflows 権限が無く .github/workflows を新規追加できないため、既存の
+    update_boatrace_results.yml（Worker cron が夜間スロットでも workflow_dispatch）に同乗して
+    boatrace/scripts/auto/daily_update.py を呼ぶ。該当スロット外なら None。"""
+    h = now_jst.hour
+    m = now_jst.minute
+    if h == 22 and 30 <= m < 45:
+        return 'build'      # 22:30 JST 翌日分の本番ビルド
+    if h == 23 and (m < 15 or 30 <= m < 45):
+        return 'build'      # 23:00 / 23:30 JST リトライ保険
+    if h == 0 and m < 15:
+        return 'build'      # 00:00 JST リトライ保険
+    if h == 6 and 30 <= m < 45:
+        return 'build'      # 06:30 JST リトライ保険
+    if h == 7 and 30 <= m < 45:
+        return 'refresh'    # 07:30 JST 朝更新（中止順延・最終確定）
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Fetch BOATRACE results into results.json')
     ap.add_argument('--data-dir', default=DEFAULT_DATA_DIR)
@@ -301,10 +321,26 @@ def main(argv=None):
     ap.add_argument('--now', default=None, help='現在JST時刻の上書き（テスト用 ISO8601）')
     ap.add_argument('--sleep', type=float, default=0.8, help='取得間隔（秒）')
     ap.add_argument('--max-fetch', type=int, default=0, help='1回の最大取得件数（0=無制限）')
+    ap.add_argument('--max-backfill', type=int, default=20, help='決まり手(k)が未取得の終了済みレースを遡って取り直す最大件数/回')
     ap.add_argument('--no-odds', action='store_true', help='厳選10Rオッズ(odds.json)の更新をスキップ')
+    ap.add_argument('--skip-daily-hook', action='store_true', help='（内部用）夜間ビルド/朝更新フックを実行しない')
     args = ap.parse_args(argv)
 
     now = safe_now(args.now)
+    # --- 毎日自動ビルドのフック（GitHub Actions 本番のみ・--now テスト実行では動かない）
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and args.now is None and not args.skip_daily_hook:
+        _slot = daily_auto_slot(now)
+        if _slot:
+            try:
+                _auto_dir = os.path.join(SCRIPT_DIR, 'auto')
+                if _auto_dir not in sys.path:
+                    sys.path.insert(0, _auto_dir)
+                import daily_update as _du
+                log('daily_update hook ->', _slot)
+                _rc = _du.run(_slot, hook=True)
+                log('daily_update hook done rc=', _rc)
+            except Exception as _e:  # noqa: BLE001
+                log('daily_update hook error:', repr(_e))
     today = now.strftime('%Y-%m-%d')
     now_mins = now.hour * 60 + now.minute
 
@@ -406,6 +442,39 @@ def main(argv=None):
                 changed = True
                 log(f"  {jcd} {rno}R -> {st['status'].upper()} ({st['reason']})")
             # それ以外はまだ確定していない（データなし）→ 次回の実行で再確認
+
+    # --- 決まり手(k)の補完: 終了済み（o が3艇以上）なのに k が無いレースを遡って取り直す
+    #     以前のバージョンで k を付けずに保存したレースや、取得時に決まり手表を読めなかったレースの穴埋め。
+    #     終了済みの全レースに公式の決まり手（逃げ・差し・まくり等）が入るようにする（1回あたり最大 --max-backfill 件）。
+    if args.now is None:
+        bf_todo = []
+        for jcd in sorted(results['venues']):
+            v = results['venues'].get(jcd) or {}
+            for rk in sorted(v, key=lambda x: int(x) if str(x).isdigit() else 99):
+                e = v.get(rk)
+                if isinstance(e, dict) and len(e.get('o') or []) >= 3 and not e.get('k'):
+                    try:
+                        bf_todo.append((jcd, int(rk), e))
+                    except Exception:  # noqa: BLE001
+                        pass
+        n_bf = 0
+        for jcd, rno, e in bf_todo:
+            if args.max_backfill and n_bf >= args.max_backfill:
+                break
+            url = BASE_URL.format(rno=rno, jcd=jcd, hd=hd)
+            page = fetch_page(url)
+            n_bf += 1
+            if args.sleep:
+                time.sleep(args.sleep)
+            if not page:
+                continue
+            km = parse_kimarite(page)
+            if km:
+                e['k'] = km
+                changed = True
+                log(f"  {jcd} {rno}R backfill kimarite -> [{km}]")
+        if bf_todo:
+            log(f'  kimarite backfill: {min(n_bf, len(bf_todo))}/{len(bf_todo)} tried')
 
     if not results['venues']:
         results['venues'] = {}

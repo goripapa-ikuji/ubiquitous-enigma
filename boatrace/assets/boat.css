@@ -4247,3 +4247,131 @@ table.k3[hidden]{display:none}
 .vr-badge.is-gold{color:#2a1f02;border:1px solid #FFF3C4;background:linear-gradient(135deg,#fff3c4 0%,#e8c45a 40%,#f3d672 70%,#c99a25 100%);box-shadow:0 2px 8px rgba(200,160,40,.35);font-weight:800}
 .vr-badge.is-gold .ic{color:#5a4306}
 .vr-badge-pre{font-style:normal;margin-right:1px}
+
+/* ① 枠別データ 共通連動スイッチ（全国｜当地のみ × 1ヶ月｜3ヶ月｜6ヶ月｜1年） */
+.kvsw{display:flex;flex-direction:column;gap:5px;margin:2px 0 8px;padding:6px;border-radius:12px;border:1px solid rgba(245,215,127,.36);background:linear-gradient(180deg,rgba(22,22,28,.94),rgba(10,12,18,.96));box-shadow:inset 0 1px 0 rgba(255,248,220,.12),0 2px 8px rgba(0,0,0,.25)}
+.kvsw-row{display:grid;gap:4px}
+.kvsw-row-scope{grid-template-columns:1fr 1fr}
+.kvsw-row-per{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kvsw-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:2px 5px;border-radius:9px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(36,32,20,.92),rgba(14,13,10,.94));color:#CFBF92;font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kvsw-b .ic{width:1.15em;height:1.15em;flex-shrink:0}
+.kvsw-b.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.kvsw-b:active{transform:scale(.97)}
+.kvsw-empty{margin:4px 0 6px;padding:6px 8px;border-radius:9px;border:1px dashed rgba(245,215,127,.42);background:rgba(245,215,127,.06);font-size:11.5px;line-height:1.55;color:#E9D9A8}
+.kvsw-empty .ic{width:1.1em;height:1.1em;vertical-align:-.16em}
+@media (max-width:389.98px){ .kvsw-b{font-size:12px;min-height:33px} }
+/* ① 中見出し: 1行＋2行目の小さめサブテキスト */
+.cmp6-sec.cmp6-sec-h{margin:12px 0 1px}
+.cmp6-sec-sub{margin:0 0 4px 13px;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1.4;color:var(--muted)}
+@media (max-width:389.98px){ .cmp6-sec-sub{font-size:10.5px;margin-left:12px} }
+
+/* ② 確定結果バー（.rc-res）2段階拡大＋現在レースの金色ぐるぐる光 */
+@property --rcg-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes rcgSpin{to{--rcg-ang:360deg}}
+.rc-result{min-height:46px;padding:5px 8px;gap:5px;font-size:13.5px;border-radius:12px;position:relative}
+.rc-result .rr-kon{font-size:12.5px;padding:2px 7px;letter-spacing:.05em}
+.rc-result .rr-order .boat.xs{width:28px;height:28px;font-size:17px;border-radius:7px}
+.rc-result .rr-dash{font-size:14px;margin:0 1.5px}
+.rc-result .rr-slash{font-size:14px}
+.rc-result .rr-g{font-size:12.5px}
+.rc-result .rr-pay{font-size:18.5px;line-height:1.15}
+.rc-result .rr-pay small{font-size:12px}
+.rc-result .rr-hit{font-size:12.5px;padding:2px 8px}
+.rc-result .rr-kimari{font-size:11.5px;padding:1px 6px;border-radius:6px}
+.rc-result .rr-cxl-tx{font-size:13.5px}
+.rc-result.is-tight{gap:2px;padding:4px 6px}
+.rc-result.is-tight .rr-kon{font-size:11px;padding:2px 5px}
+.rc-result.is-tight .rr-order .boat.xs{width:24px;height:24px;font-size:14.5px}
+.rc-result.is-tight .rr-dash{font-size:12px;margin:0 1px}
+.rc-result.is-tight .rr-slash{font-size:12px}
+.rc-result.is-tight .rr-g{font-size:10.5px}
+.rc-result.is-tight .rr-pay{font-size:15.5px}
+.rc-result.is-tight .rr-pay small{font-size:10.5px}
+.rc-result.is-tight .rr-hit{font-size:10.5px;padding:1px 5px}
+.rc-result.is-tight .rr-kimari{font-size:10px;padding:1px 4px}
+@media (max-width:389.98px){
+  .rc-result{min-height:44px;padding:5px 6px;gap:4px}
+  .rc-result.is-tight{min-height:44px}
+  .rc-result .rr-kon{font-size:12px;padding:2px 6px}
+  .rc-result .rr-order .boat.xs{width:26px;height:26px;font-size:16px}
+  .rc-result .rr-pay{font-size:17px}
+  .rc-result .rr-g{font-size:11.5px}
+  .rc-result .rr-kimari{font-size:11px;padding:1px 5px}
+  .rc-result .rr-hit{font-size:11.5px;padding:2px 6px}
+}
+@media (min-width:640px){
+  .rc-result{min-height:48px}
+  .rc-result .rr-order .boat.xs{width:30px;height:30px;font-size:18px}
+  .rc-result .rr-pay{font-size:20px}
+  .rc-result .rr-kimari{font-size:12.5px;padding:1px 7px}
+}
+/* 開いているレースの確定結果バーだけ、フチを金色の光がぐるっと回る（軽量CSS: conic-gradient + @property） */
+.rcard .rc-result::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:4;
+  background:conic-gradient(from var(--rcg-ang) at 50% 50%,rgba(245,215,127,0) 0deg,rgba(255,246,216,.98) 26deg,rgba(250,222,140,.98) 52deg,rgba(212,175,55,.34) 92deg,rgba(212,175,55,0) 140deg,rgba(212,175,55,0) 225deg,rgba(255,233,168,.82) 292deg,rgba(255,246,216,0) 340deg,rgba(255,246,216,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:rcgSpin 3.4s linear infinite}
+.rcard .rc-result{box-shadow:inset 0 1px 0 rgba(245,215,127,.16),0 4px 14px rgba(0,0,0,.4),0 0 10px rgba(245,200,90,.18)}
+@media (prefers-reduced-motion:reduce){ .rcard .rc-result::before{animation:none} }
+
+/* ③ レースヘッダー: 「〇〇 1800m」で改行＋1行目右に無料予想/予想を投稿ピル */
+.rc-head > .rc-meetrow{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0;width:100%}
+.rc-head > .rc-meetrow .rc-head-extra{order:0;margin-left:auto;flex:0 0 auto;gap:4px}
+.rc-meet2{margin:0;display:block;overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.rc-meet-l1{flex:0 1 auto;min-width:max-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#c8cdd8}
+.rc-head > .rc-meet-l2{order:3;flex:1 1 100%;width:100%;margin-top:0;color:#c8cdd8}
+.rc-ml2-dot{margin-right:3px;color:var(--gold-hi)}
+.rc-head-extra .rc-feat,.rc-head-extra .rc-vipgo{min-height:29px;padding:0 8px;font-size:11.5px;gap:3px;line-height:1.2}
+.rc-head-extra .rc-feat .ic,.rc-head-extra .rc-vipgo .ic{width:1.05em;height:1.05em}
+@media (max-width:639.98px){ .rc-meet2{font-size:14.5px} .rc-head-extra .rc-feat,.rc-head-extra .rc-vipgo{font-size:10.5px;padding:0 6px;gap:3px;min-height:28px} }
+@media (max-width:389.98px){ .rc-meet2{font-size:13.5px} .rc-head-extra .rc-feat,.rc-head-extra .rc-vipgo{font-size:10.5px;padding:0 5px;min-height:27px} }
+
+/* ⑤ 最初から広い枠: ヘッダー残高・カード利用可能枠・投票合計・来場者カウンター */
+.topbar-bal{padding:0 12px;gap:4px}
+.topbar-bal b{font-size:14px}
+.topbar-rt{max-width:calc(100vw - 172px)}
+.vc-body{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:5px}
+.vc-main .vc-v b{font-size:21px}
+.vc-r{padding:4px 5px}
+.vc-rank{font-size:17px}
+.vc-cno b{font-size:10.5px}
+.rb-sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.pv-counter{padding:4px 12px 4px 10px}
+.pv-cell{min-width:54px}
+.pv-v{font-size:17px}
+@media (max-width:389.98px){
+  .topbar-bal{padding:0 9px}
+  .topbar-bal b{font-size:12.5px}
+  .topbar-rt{max-width:calc(100vw - 150px)}
+  .vc-main .vc-v b{font-size:19px}
+  .vc-rank{font-size:16px}
+  .vc-cno b{font-size:9.5px}
+  .pv-counter{padding:4px 9px 4px 8px}
+  .pv-cell{min-width:48px}
+  .pv-v{font-size:15.5px}
+}
+
+/* ⑤ ランク色分け統一: 1位 DIAMOND＝紺鋼×白金文字／2〜5位 PLATINUM＝白銀×黒文字／6〜10位 GOLD＝金×黒文字 */
+.topbar-nick.is-diamond{border:1px solid #e6f4ff;background:linear-gradient(180deg,#4a5d8f 0%,#22305a 22%,#101a3a 48%,#283a68 74%,#3c4d7c 100%);color:#eaf4ff;box-shadow:inset 0 1px 0 rgba(230,245,255,.55),inset 0 -1px 0 rgba(4,10,30,.7),0 0 0 1px rgba(80,110,170,.75),0 2px 10px rgba(70,110,180,.4);text-shadow:0 1px 0 rgba(4,10,30,.85)}
+.topbar-nick.is-diamond .tbn-p{color:#cfe6ff;text-shadow:0 1px 0 rgba(4,10,30,.85)}
+.topbar-nick.is-diamond b{color:#ffffff}
+.rk-vip-tag.rk-vip-diam{color:#f2f9ff;border-color:#dceeff;background:linear-gradient(135deg,#3f5183 0%,#1a274e 40%,#2c3d6c 70%,#111c3d 100%);box-shadow:0 2px 8px rgba(60,100,170,.4),inset 0 1px 0 rgba(220,240,255,.4)}
+.rk-vip-tag.rk-vip-diam .ic{color:#eaf4ff}
+.rk-row.rk-diam{border-color:rgba(170,205,255,.65);background:linear-gradient(90deg,rgba(28,42,84,.42),rgba(10,14,30,.2))}
+.vr-badge.is-diam{color:#f2f9ff;border:1px solid #dceeff;background:linear-gradient(135deg,#3f5183 0%,#1a274e 40%,#2c3d6c 70%,#111c3d 100%);box-shadow:0 2px 8px rgba(60,100,170,.4),inset 0 1px 0 rgba(220,240,255,.4);font-weight:800}
+.vr-badge.is-diam .ic{color:#eaf4ff}
+
+/* ⑤ 無料予想でバーチャルベットチャレンジ枠: 太め金枠2px＋光沢／キラッと軽量シマー */
+.chbar{border:2px solid #F5D77F;box-shadow:0 0 0 1px rgba(90,62,8,.8),0 6px 20px rgba(212,175,55,.22),inset 0 1px 0 rgba(255,248,220,.22)}
+.chbar::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-40%;width:34%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,240,180,.22) 40%,rgba(255,255,255,.5) 50%,rgba(255,240,180,.22) 60%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:chbarShimmer 4.2s ease-in-out infinite}
+@keyframes chbarShimmer{0%,72%{transform:translateX(0) skewX(-18deg);opacity:0}76%{opacity:.9}100%{transform:translateX(460%) skewX(-18deg);opacity:0}}
+.chbar .ch-title{font-size:13px;letter-spacing:.01em;color:#FFF1BE;gap:4px}
+@media (max-width:389.98px){ .chbar .ch-title{font-size:12px;letter-spacing:0} }
+.chbar .ch-go{border:1.5px solid #FFF3C4;position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){ .chbar::after{animation:none;opacity:0} }
+
+/* ⑤ ピックアップ/VIPルームの大型ゴールドボタン（💎 予想を投稿する（VIPルーム））: 豪華な縁取り＋斜めシマー */
+.pk-vipbtn{position:relative;overflow:hidden;border:2px solid #FFF3C4;box-shadow:0 0 0 1px rgba(120,86,12,.85),0 6px 20px rgba(212,175,55,.36),0 0 16px rgba(255,226,130,.28),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(120,80,10,.4)}
+.pk-vipbtn::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:30%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.4) 42%,rgba(255,255,255,.82) 50%,rgba(255,255,255,.4) 58%,rgba(255,255,255,0) 100%);transform:skewX(-20deg);animation:vipBtnShimmer 3.4s ease-in-out infinite}
+@keyframes vipBtnShimmer{0%,64%{transform:translateX(0) skewX(-20deg);opacity:0}70%{opacity:1}100%{transform:translateX(520%) skewX(-20deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){ .pk-vipbtn::after{animation:none;opacity:0} }
