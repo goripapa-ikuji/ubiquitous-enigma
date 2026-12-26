@@ -4132,12 +4132,19 @@
     rankRenderBets();
   }
 
-  // 収支・順位: 「週間ランキング｜累計資産ランキング」切替バーはランキング表示時だけ出す（収支成績・ベット履歴では非表示）
+  // 収支・順位: 「週間ランキング｜累計資産ランキング」切替バー(#rk-board-seg)はランキング表示時だけ出す（収支成績・ベット履歴では非表示）
+  //   #rk-week-seg（今週｜先週）はランキング表示 かつ 週間ボードのときだけ（累計資産では非表示）
   function rkWeekSegSync() {
+    var boardSeg = document.getElementById('rk-board-seg');
+    if (boardSeg) {
+      var hideB = !!(RANK.sub && RANK.sub !== 'rank');
+      if (hideB) boardSeg.setAttribute('hidden', ''); else boardSeg.removeAttribute('hidden');
+    }
     var wkSeg = document.getElementById('rk-week-seg');
-    if (!wkSeg) return;
-    var hide = (RANK.board === 'cum') || (RANK.sub && RANK.sub !== 'rank');
-    if (hide) wkSeg.setAttribute('hidden', ''); else wkSeg.removeAttribute('hidden');
+    if (wkSeg) {
+      var hide = (RANK.board === 'cum') || (RANK.sub && RANK.sub !== 'rank');
+      if (hide) wkSeg.setAttribute('hidden', ''); else wkSeg.removeAttribute('hidden');
+    }
   }
 
   // サブピル切替（週間ランキング＝初期表示／収支成績／ベット履歴）

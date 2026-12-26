@@ -4336,6 +4336,9 @@ table.k3[hidden]{display:none}
 .vc-rank{font-size:17px}
 .vc-cno b{font-size:10.5px}
 .rb-sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.rb-sum-cell{padding:7px 6px;overflow:hidden}
+.rb-sum-cell .rk-k{white-space:normal;letter-spacing:.02em;font-size:9px;line-height:1.25}
+#rk-board-seg[hidden]{display:none}
 .pv-counter{padding:4px 12px 4px 10px}
 .pv-cell{min-width:54px}
 .pv-v{font-size:17px}
