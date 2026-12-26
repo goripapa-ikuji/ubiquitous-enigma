@@ -3326,18 +3326,18 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .rc-airbtn.is-on{color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 45%,#D4AF37 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.6)}
 .rc-airbtn.is-on .ic{color:#1b1404}
 /* 1行目のヘッダーを詰めて、レース名・級別・締切予定が潰れず バーチャルベットまで収まるサイズ調整（390/360対応） */
-/* 2026-12-26 18: レース名・サブタイトルを二回り大きく（場名27px/R19px/場コード25px・12px/サブタイトル14.5px #c8cdd8）。
+/* 2026-12-26 18: レース名・サブタイトルを二回り大きく（場名27px/R24px/場コード25px・12px/サブタイトル14.5px #c8cdd8・360は24/22/22/13.5）。
    390/360 の全13場×12R で 1行目（場コード〜場名〜R〜級別・締切予定・バーチャルベット）が折り返さないよう、ヘッダー内の余白・ボタン・締切ボックスのみ圧縮 */
 @media (max-width:639.98px){
-  .rc-head{gap:7px 2px;padding:7px 1px 7px}
+  .rc-head{gap:7px 1px;padding:7px 1px 7px}
   .rc-head-r{gap:4px}
-  .rc-head-l{gap:3px;padding-left:1px}
+  .rc-head-l{gap:2px;padding-left:1px}
   .rc-jcd{display:inline-flex;align-items:center;justify-content:center;min-width:25px;box-sizing:border-box;font-size:12px;padding:1px 3px;margin-top:2px;line-height:1.45;letter-spacing:.02em}
   .rc-ven{gap:2px;line-height:1.15}
   .rc-ven b{font-size:27px;letter-spacing:.01em}
-  .rc-ven span{font-size:19px;font-weight:600;letter-spacing:0}
+  .rc-ven span{font-size:24px;font-weight:600;letter-spacing:0}
   .rc-ven .grd{font-size:9.5px;padding:0 2px;line-height:1.5;letter-spacing:0}
-  .rc-close{padding:2px 3px}
+  .rc-close{padding:2px 2px}
   .rc-close small{font-size:8.5px;letter-spacing:.04em}
   .rc-close b{font-size:17px}
   .rc-close .rc-dl{font-size:10.5px}
@@ -3346,16 +3346,16 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
   .rc-airbtn .ic{width:13px;height:13px}
 }
 @media (max-width:389.98px){
-  .rc-head{gap:7px 2px;padding:7px 1px 7px}
-  .rc-head-l{gap:3px;padding-left:1px}
-  .rc-jcd{min-width:22px;font-size:11px;padding:1px 2.5px;letter-spacing:.02em}
-  .rc-airbtn{font-size:11.5px;padding:4px 6px;min-height:31px}
+  .rc-head{gap:7px 1px;padding:7px 1px 7px}
+  .rc-head-l{gap:2px;padding-left:1px}
+  .rc-jcd{min-width:21px;font-size:11px;padding:1px 2.5px;letter-spacing:.02em}
+  .rc-airbtn{font-size:11.5px;padding:4px 5px;min-height:31px}
   .rc-airbtn .ic{width:12px;height:12px}
-  .rc-ven{gap:2px}
+  .rc-ven{gap:1px}
   .rc-ven b{font-size:24px;letter-spacing:0}
-  .rc-ven span{font-size:17px}
+  .rc-ven span{font-size:22px}
   .rc-ven .grd{font-size:9px;padding:0 1px}
-  .rc-close{padding:2px 2px}
+  .rc-close{padding:2px 1px}
   .rc-close small{font-size:8.5px}
   .rc-close b{font-size:16px}
   .rc-close .rc-dl{font-size:10.5px}
@@ -3370,6 +3370,37 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .cmp6.kim-cmp td.cmp6-v.r1 .kim-cl{color:#FFE08A}
 .cmp6.kim-cmp td.cmp6-v.is-na .kim-cl{display:none}
 @media (max-width:389.98px){.cmp6.kim-cmp td.cmp6-v .kim-cl{font-size:9.5px}}
+
+/* ---------- 2026-12-26 19: 中項目見出し（◆ .cmp6-sec）を14.5〜15px・太字ゴールドに拡大（表とのメリハリ） ---------- */
+.cmp6-sec{font-size:14.5px;font-weight:800;color:#F8E2A0;letter-spacing:.02em;line-height:1.32;gap:6px;margin:12px 0 3px}
+.cmp6-sec::before{width:6px;height:6px}
+.cmp6-sec > em{font-weight:600}
+@media (min-width:640px){.spane-head h4{font-size:15px}}
+@media (max-width:639.98px){
+  .cmp6-sec{font-size:15px;letter-spacing:.01em;gap:5px;margin:11px 0 3px}
+  .cmp6-sec .srz-tot{font-size:12.5px}
+  .cmp6-sec .rc10-tag{font-size:12px}
+}
+
+/* ---------- 2026-12-26 19: 説明文（.mx-note）の折りたたみアコーディオン（黒×金バー・初期閉じ） ---------- */
+details.mx-acc{margin:8px 0 4px;border:1px solid rgba(212,175,55,.32);border-radius:11px;background:linear-gradient(180deg,rgba(26,23,13,.94),rgba(11,11,15,.95));box-shadow:inset 0 1px 0 rgba(255,240,184,.07),0 2px 8px rgba(0,0,0,.25)}
+details.mx-acc > summary.mx-acc-sum{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:8px 11px;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.03em;line-height:1.3;color:#F5D77F;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+details.mx-acc > summary.mx-acc-sum::-webkit-details-marker{display:none}
+details.mx-acc > summary.mx-acc-sum::marker{content:""}
+details.mx-acc .mx-acc-tri{display:inline-block;font-size:11px;line-height:1;color:#FFD766;transition:transform .15s}
+details.mx-acc[open] > summary.mx-acc-sum .mx-acc-tri{transform:rotate(180deg)}
+details.mx-acc[open] > summary.mx-acc-sum{border-bottom:1px solid rgba(212,175,55,.2);background:linear-gradient(180deg,rgba(245,215,127,.10),rgba(245,215,127,0));border-radius:10px 10px 0 0}
+details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outline-offset:-3px}
+.mx-acc-body{padding:2px 11px 9px}
+.mx-acc-body > .mx-note:first-child{margin-top:6px}
+.mx-acc-body > .mx-note:last-child{margin-bottom:0}
+@media (max-width:639.98px){
+  details.mx-acc > summary.mx-acc-sum{font-size:13.5px;padding:9px 11px;min-height:40px;box-sizing:border-box}
+}
+@media (max-width:389.98px){
+  details.mx-acc > summary.mx-acc-sum{font-size:13.5px;padding:9px 10px}
+  .mx-acc-body{padding:2px 10px 9px}
+}
 .mtab:not(.is-active):not([data-maintab="evr"].has-evr-alert){border:1.5px solid rgba(203,213,225,.34);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(203,213,225,.12)}
 .mtab:not(.is-active):not([data-maintab="evr"].has-evr-alert):hover{border-color:rgba(203,213,225,.52)}
 .mtab.mtab-pgcoin{position:relative;gap:3px}
