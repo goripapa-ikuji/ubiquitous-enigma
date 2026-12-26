@@ -862,6 +862,7 @@
           var d = cache[v.jcd];
           if (d) renderCard(v, d, v.rno || 12, v.tab);
         });
+        refreshTileTimes();
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
   }
@@ -884,6 +885,7 @@
           var d = cache[v.jcd];
           if (d && v.rno) renderCard(v, d, v.rno, v.tab);
         });
+        refreshTileTimes();
       })
       .catch(function () { KIM_PROMISE = null; /* 次の機会に再試行 */ });
     return KIM_PROMISE;
@@ -907,6 +909,7 @@
           var d = cache[v.jcd];
           if (d && v.rno) renderCard(v, d, v.rno, v.tab);
         });
+        refreshTileTimes();
       })
       .catch(function () { REC10_PROMISE = null; /* 次の機会に再試行 */ });
     return REC10_PROMISE;
@@ -1350,6 +1353,19 @@
   // 絵文字はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var PG_EMOJI_TARGET = String.fromCodePoint(0x1F3AF);
   var PG_EMOJI_TROPHY = String.fromCodePoint(0x1F3C6);
+  var PG_EMOJI_COIN = String.fromCodePoint(0x1FA99);   // ペガコインのコイン絵文字（U+1FA99）
+  // 会場名・レース名のハッシュタグ（例：#蒲郡 #蒲郡5R）を基本4タグの前に並べる（2026-12-26）
+  function pgRaceTags(venue, rno) {
+    var v = String(venue || '').replace(/[\s\u3000]+/g, '');
+    var out = [];
+    if (v) out.push('#' + v);
+    if (v && rno) out.push('#' + v + rno + 'R');
+    return out.join(' ');
+  }
+  function pgTagsWithRace(venue, rno) {
+    var rt = pgRaceTags(venue, rno);
+    return rt ? rt + ' ' + PG_TAGS : PG_TAGS;
+  }
   var VIP_COMPACT_KEY = 'pegasus_vip_compact_v1';
   var pg = null;
   var pgForm = {};
@@ -1427,9 +1443,13 @@
   }
   function pgShareUrl() {
     var st = pgStats();
+    // 2026-12-26: 戦績全体でもコイン絵文字付きの見栄えへ。通算収支がマイナスのときは「収支」を出さず累計払戻を表記
+    var plLine = st.pl > 0
+      ? '通算収支：' + pgSigned(st.pl) + ' ' + PG_EMOJI_COIN + 'PGcoin'
+      : '累計払戻：' + fmtInt(st.payout) + ' ' + PG_EMOJI_COIN + 'PGcoin';
     var txt = '【競艇ペガサス ' + PG_EMOJI_TROPHY + ' バーチャルベット戦績】\n' +
-      'PGcoin残高：' + fmtInt(pg.balance) + ' PGcoin\n' +
-      '通算収支：' + pgSigned(st.pl) + ' PGcoin\n' +
+      'PGcoin残高：' + fmtInt(pg.balance) + ' ' + PG_EMOJI_COIN + 'PGcoin\n' +
+      plLine + '\n' +
       '回収率：' + (st.roi == null ? '—' : st.roi.toFixed(1) + '%') + '\n' +
       '万舟的中：' + st.manbari + '回\n\n' +
       PG_LEAD + '\n' + PG_SITE + '\n' + PG_TAGS;
@@ -1442,14 +1462,16 @@
     var bonus = Number(t.bonus) || 0;
     var pay = payout + bonus;
     var net = pay - stake;
-    var trigami = net < 0;
     var head = t.manbari ? '【競艇ペガサス ' + PG_EMOJI_TARGET + ' バーチャルベット万舟的中！】' : '【競艇ペガサス ' + PG_EMOJI_TARGET + ' バーチャルベット的中】';
     var raceLine = (t.venue || '') + ' ' + t.rno + 'R 3連単 ' + ord +
       (t.result && t.result.p != null ? '（払戻 ' + fmtInt(t.result.p) + '円）' : '') + 'を的中！';
-    var payLine = '純収支：' + pgSigned(net) + ' PGcoin（払戻 ' + fmtInt(pay) + ' PGcoin' +
-      (bonus ? '・万舟祝儀 +' + fmtInt(bonus) + '込み' : '') + (trigami ? '・トリガミ' : '') + '）';
+    // 2026-12-26: トリガミ・マイナス（net <= 0）のときは「純収支」「トリガミ」を出さず、払戻額だけをポジティブに表記
+    var payLine = net > 0
+      ? '純収支：+' + fmtInt(net) + ' ' + PG_EMOJI_COIN + 'PGcoin（払戻 ' + fmtInt(pay) + ' ' + PG_EMOJI_COIN + 'PGcoin' +
+          (bonus ? '・万舟祝儀 +' + fmtInt(bonus) + '込み' : '') + '）'
+      : '払戻：+' + fmtInt(pay) + ' ' + PG_EMOJI_COIN + 'PGcoin 獲得！';
     var txt = head + '\n' + raceLine + '\n' + payLine + '\n\n' +
-      PG_LEAD + '\n' + PG_SITE + '\n' + PG_TAGS;
+      PG_LEAD + '\n' + PG_SITE + '\n' + pgTagsWithRace(t.venue, t.rno);
     return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
   }
   function pgRenderVip() {
@@ -1588,6 +1610,7 @@
       var d = cache[v.jcd];
       if (d) renderCard(v, d, v.rno || 12, v.tab);
     });
+    refreshTileTimes();   // 再描画直後に .rc-close の「あと◯分」を即復元（30秒空白を防ぐ）
   }
   function pgPanelState(jcd, rno, date, close) {
     if (RESULTS && RESULTS.venues) {
@@ -2713,7 +2736,7 @@
       : '先週の週間ランキング 第' + st.rank + '位（FINAL）確定！';
     var gainLbl = live ? '今週 ' : '先週 ';
     return head + '\n' + line + '\n' +
-      'カード名義：' + nick + '｜' + gainLbl + signed + ' PGcoin\n\n' +
+      'カード名義：' + nick + '｜' + gainLbl + signed + ' ' + PG_EMOJI_COIN + 'PGcoin\n\n' +
       RK_PLAT_LEAD + '\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
   }
   function rankPlatShareUrl(st) {
