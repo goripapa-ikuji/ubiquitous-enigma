@@ -3629,7 +3629,7 @@
       var rem = remainMinutes(el.getAttribute('data-date') || '', el.getAttribute('data-close'), now);
       setDlClass(el, dlClass(rem));
       var d = el.querySelector('.rcsb-dl');
-      if (d) d.textContent = dlText(rem);
+      if (d) { var t = dlText(rem); d.textContent = (t === 'まもなく締切' ? 'まもなく' : t); }
     });
     pgUpdateClosings();
   }
@@ -4387,6 +4387,7 @@
     var rcRem = remainMinutes(d.date || '', race.t, jstNow());
     var rcDlCls = dlClass(rcRem);
     var rcDlTxt = dlText(rcRem);
+    if (rcDlTxt === 'まもなく締切') rcDlTxt = 'まもなく';   // スリムバーは幅が狭いので短縮（本文ヘッダーは「まもなく締切」のまま）
     var stickyBarHtml = '<div class="rc-stickybar' + (rcDlCls ? ' ' + rcDlCls : '') + '" data-close="' + esc(race.t || '') + '" data-date="' + esc(d.date || '') + '" role="region" aria-label="' + esc(d.name + ' ' + rno + 'R レース名・締切とバーチャルベット') + '">' +
       '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
       '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +

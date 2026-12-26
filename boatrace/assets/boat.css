@@ -2023,7 +2023,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .ds-pill.is-active .ds-tag.ds-result{background:linear-gradient(135deg,#E8ECF2,#9AA3B1);color:#141820;border-color:#fff}
 /* ---------- レースカード先頭のスリム固定バー（レース名＋締切＋バーチャルベット）: mtab-bar 直下に sticky ---------- */
 .rc-stickybar{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin:0 0 7px;padding:4px 5px 4px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(26,22,12,.985),rgba(10,12,18,.992));box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.18)}
-.rc-stickybar .rcsb-l{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden}
+.rc-stickybar .rcsb-l{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcsb-jcd{flex-shrink:0;font-family:var(--num);font-size:13px;font-weight:700;color:var(--gold-hi);border:1px solid rgba(245,215,127,.5);border-radius:5px;padding:1px 4px;line-height:1.25;align-self:center}
 .rcsb-ven{font-family:var(--serif);font-size:15.5px;font-weight:700;color:#FFF6D8;letter-spacing:.02em;line-height:1.25;flex-shrink:0}
 .rcsb-r{font-family:var(--num);font-size:15.5px;font-weight:800;color:#FFE08A;line-height:1.2;flex-shrink:0}
