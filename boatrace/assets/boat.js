@@ -5360,15 +5360,16 @@
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
     // 進入コース順（1C→6C）に並び替えた6艇で下の4表（新設のコース別勝率・決まり手・平均ST・直近10走）を描画
     var Eo = E.slice().sort(function (a, b) { var ca = kimCourse(a), cb = kimCourse(b); if (ca !== cb) return ca - cb; return (a.no || 0) - (b.no || 0); });
-    var tbl = cmp6Leg('1列目は1C＝逃げ・2C＝逃し（壁の硬さ）・3〜6C＝—（順位・色なし）／差し・まくり・まく差は2〜6C進入の5艇順位（同率同順位・0.0%は順位・色なし・4〜5位は無色）／1C進入の艇は比較対象外') +
-      cmp6Table(Eo, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+    // 2026-12-26 深夜: 注釈文は表の外に出さず「データの算出方法」アコーディオンの中へ（3期間勝率表とスッキリ統一）
+    var kimLegTxt = '1列目は1C＝逃げ・2C＝逃し（壁の硬さ）・3〜6C＝—（順位・色なし）／差し・まくり・まく差は2〜6C進入の5艇順位（同率同順位・0.0%は順位・色なし・4〜5位は無色）／1C進入の艇は比較対象外';
+    var tbl = cmp6Table(Eo, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
     var stCols = [
       { label: '平均ST', get: kimStAvg, fmt: function (v) { return kimStTxt(v); }, rank: { dir: -1, dec: 2 } },
       { label: '平均ST順位', get: kimStRankAvg, fmt: function (v) { return v.toFixed(1) + '位'; }, rank: { dir: -1, dec: 1 } }
     ];
-    var stTbl = cmp6Leg('各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）') +
-      cmp6Table(Eo, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+    var stLegTxt = '各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）';
+    var stTbl = cmp6Table(Eo, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     var c3Tbl = course3TableHtml(Eo, d.jcd + '-' + race.r);
     return head +
       cswControlHtml(E, d.jcd, race.r) +
@@ -5377,13 +5378,15 @@
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>3ヶ月・6ヶ月・1年</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。表の上部の <b>[3ヶ月｜6ヶ月｜1年]</b> をワンタップで切り替えられます（1艇1行×6行・通信なしで即切替）。<b>走数</b> はそのコースでの出走数、1〜3位は色付き（各期間・各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
+      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金／2位＝銀／3位＝灰（3期間勝率表と同じ配色）。' + esc(kimLegTxt) + '</p>' +
+        '<p class="mx-note" style="margin-top:4px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
         '1C進入の艇（通常は1号艇）の行は「逃げ率・差され率・まくられ率・被まく差率」のイン指標。2C進入の艇の行は1列目が「逃し率（その艇が2Cに入ったレースで1C艇が逃げで1着になった割合＝壁の硬さ）」＋「差し率・まくり率・まく差率」、3〜6C進入の艇の行は1列目が「—」で「差し率・まくり率・まく差率」。' +
         '差し・まくり・まく差は2〜6C進入の5艇で順位付け（1〜3位色付き、0.0%は順位・色なし、1C進入の艇は比較対象外）。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。逃しは「その艇が2Cに入ったレースで1C艇が逃げで1着になった数 ÷ 2C進入数」。差し・まくり・まく差はそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 平均ST時間・平均ST順位（過去1年・全6艇）</span></div>' +
       stTbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
+      mxAcc('<p class="mx-note" style="margin-top:6px"><b>順位の色</b>：1位＝金／2位＝銀／3位＝灰（3期間勝率表と同じ配色）。' + esc(stLegTxt) + '</p>' +
+        '<p class="mx-note" style="margin-top:4px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
       rec10SectionHtml(Eo);
   }
 
