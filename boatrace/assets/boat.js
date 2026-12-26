@@ -726,13 +726,30 @@
     if (mins >= 60) return 'あと' + Math.floor(mins / 60) + '時間' + (mins % 60) + '分';
     return 'あと' + mins + '分';
   }
+  // 緊急・妙味カードの並び順：締切時刻が近い順（昇順）→ 同じ時刻なら場コード→R番号
+  function evrTimeAsc(a, b) {
+    var ma = raceMinutes(a.time), mb = raceMinutes(b.time);
+    var va = ma == null ? 9999 : ma, vb = mb == null ? 9999 : mb;
+    if (va !== vb) return va - vb;
+    var ja = String(a.jcd || ''), jb = String(b.jcd || '');
+    if (ja !== jb) return ja < jb ? -1 : 1;
+    return (parseInt(a.rno, 10) || 0) - (parseInt(b.rno, 10) || 0);
+  }
+  var EVR_RERENDER_T = 0;
   function updateEvrCountdowns() {
     var els = document.querySelectorAll('.evr-cd[data-close]');
     if (!els.length) return;
+    var closedNow = false;
     Array.prototype.forEach.call(els, function (el) {
       var t = evrCountdownText(el.getAttribute('data-date') || '', el.getAttribute('data-close') || '');
       if (el.textContent !== t) el.textContent = t;
+      if (t === 'まもなく') closedNow = true;
     });
+    // 発生中カードの締切時刻を過ぎたら（カウントダウンが「まもなく」になったら）、
+    // 下の「本日の履歴・確定結果」へ移すため再描画する（1回だけ・0.8秒後）。
+    if (closedNow && !EVR_RERENDER_T) {
+      EVR_RERENDER_T = setTimeout(function () { EVR_RERENDER_T = 0; if (typeof renderValueRaces === 'function') renderValueRaces(); }, 800);
+    }
   }
   function applyRankResults() {
     var items = Array.prototype.slice.call(document.querySelectorAll('.rr-item[data-jcd]'));
@@ -1029,11 +1046,10 @@
       if (live) live.setAttribute('hidden', '');
     } else {
       var openList = races.filter(evrIsOpen);
+      // 大毅さん：妙味レース（発生中）は締切時間が近い順に上から並べる。締切が過ぎたら下の履歴へ移る。
+      openList.sort(evrTimeAsc);
       var histList = races.filter(function (r) { return !evrIsOpen(r); });
-      histList.sort(function (a, b) {
-        var ma = raceMinutes(a.time), mb = raceMinutes(b.time);
-        return (ma == null ? 9999 : ma) - (mb == null ? 9999 : mb);
-      });
+      histList.sort(evrTimeAsc);
       var h = '';
       if (openList.length) {
         h += '<div class="evr-grp evr-grp-open"><div class="evr-grp-h"><span class="evr-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list">' + openList.map(evrCardHtml).join('') + '</ol></div>';
@@ -4058,12 +4074,31 @@
     if (!diffs.length) return null;
     return diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length;
   }
-  // 今節順位（6艇内 1〜6位）: 得点率が高い順 → 勝数 → 3連対 → 今節ST(小さい順) → 艇番。今節の出走が無い艇は null。
-  function seriesRankMap(E) {
-    var rows = E.map(function (e) {
-      var s = seriesSummary(e);
-      return { no: e.no, score: s ? s.score : null, w: s ? s.w : 0, t3: s ? s.t3 : 0, st: seriesSt(e) };
-    }).filter(function (r) { return r.score !== null; });
+  // 今節順位（開催場全体）: その開催場（V・12R出走の全選手＝登録番号ごと）の中で、
+  //   今節の得点率（1着10・2着8・3着6・4着4・5着2・6着1・事故0の平均）が何番目かを返す。
+  //   同率は 勝数 → 3連対 → 今節ST（小さい順）→ 登録番号 で判定（1〜N位の一意順位）。
+  //   sr（今節成績）は各レースの出走表に載っている選手ごとの文字列（全レース同じ）。
+  function venueSeriesBoard(d) {
+    if (!d) return null;
+    if (d._srBoard) return d._srBoard;
+    var byReg = {};
+    (d.races || []).forEach(function (race) {
+      (race.e || []).forEach(function (e) {
+        var reg = String(e.to || '');
+        if (!reg) return;
+        var b = byReg[reg];
+        if (!b) b = byReg[reg] = { reg: reg, nm: e.nm || '', sr: e.sr || '' };
+        else if (!b.sr && e.sr) b.sr = e.sr;
+      });
+    });
+    var rows = [];
+    Object.keys(byReg).forEach(function (reg) {
+      var b = byReg[reg];
+      var pseudo = { sr: b.sr };
+      var sum = seriesSummary(pseudo);
+      if (!sum) return;
+      rows.push({ reg: reg, nm: b.nm, score: sum.score, w: sum.w, t3: sum.t3, st: seriesSt(pseudo) });
+    });
     rows.sort(function (a, b) {
       var sa = Math.round(a.score * 100) / 100, sb = Math.round(b.score * 100) / 100;
       if (sa !== sb) return sb - sa;
@@ -4071,11 +4106,12 @@
       if (a.t3 !== b.t3) return b.t3 - a.t3;
       var ta = a.st === null ? 99 : a.st, tb = b.st === null ? 99 : b.st;
       if (ta !== tb) return ta - tb;
-      return a.no - b.no;
+      return a.reg < b.reg ? -1 : (a.reg > b.reg ? 1 : 0);
     });
-    var out = {};
-    rows.forEach(function (r, i) { out[r.no] = i + 1; });
-    return out;
+    var rank = {};
+    rows.forEach(function (r, i) { rank[r.reg] = i + 1; });
+    d._srBoard = { rank: rank, total: rows.length, rows: rows };
+    return d._srBoard;
   }
   function seriesSt(e) {
     var vals = srList(e).map(function (s) { return parseFloat(s.st); }).filter(function (v) { return !isNaN(v); });
@@ -4230,29 +4266,6 @@
     return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>' + (txt ? esc(txt) : '各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位／4〜6位は無色）') + '</em></div>';
   }
 
-  // ---------------------------------------------------------------- 勝率・ST
-  function paneRates(d, race, E) {
-    var c1 = [
-      { label: '全国勝率', get: function (e) { return e.nr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
-      { label: '当地勝率', get: function (e) { return e.lr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
-      { label: '期別勝率', get: function (e) { return e.se ? e.se[0] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
-      { label: '平均ST', get: function (e) { return e.st; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
-    ];
-    var c2 = [
-      { label: '期別2連', get: function (e) { return e.se ? e.se[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '期別3連', get: function (e) { return e.se ? e.se[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '全国2連', get: function (e) { return e.n2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '当地2連', get: function (e) { return e.l2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
-    ];
-    return '<div class="spane-head"><h4>勝率・ST 視覚比較</h4><span class="mx-tag">RATES &amp; ST</span></div>' +
-      cmp6Leg() +
-      '<div class="cmp6-sec"><span>勝率・ST</span></div>' +
-      cmp6Table(E, c1, { label: '1〜6号艇 勝率・ST比較', sub: function (e) { return e.gr || ''; } }) +
-      '<div class="cmp6-sec"><span>連対率（2連・3連）</span></div>' +
-      cmp6Table(E, c2, { label: '1〜6号艇 連対率比較' }) +
-      '<p class="mx-note" style="margin-top:6px">' + gl('全国勝率', '全国勝率', true) + '・' + gl('当地勝率', '当地勝率', true) + '・' + gl('期別勝率', '期別勝率', true) + '・' + gl('平均ST', '平均ST', true) + '（小さいほど鋭い＝上位）を1〜6号艇の6行で横比較。1位は金枠＋薄赤グラデ、2位は銀枠＋薄青グラデ、3位は白枠＋薄グレー、4〜6位は無色（同率は同順位）。</p>';
-  }
-
   // ---------------------------------------------------------------- モーター比較
   function paneMotor(d, race, E) {
     var c1 = [
@@ -4268,10 +4281,10 @@
   }
 
   // ---------------------------------------------------------------- 決まり手（コース別・過去1年）
-  //  ./data/kimarite_1y.json の racers[登録番号] = [コース1〜6の配列]（各11値）
-  //    各コース配列 = [n, w, nage, sashi, makuri, makurisashi, nuki, other, sasare, makurare, makurisashare]
-  //  各艇の「その艇が入るコース（e.c || e.no）」のデータだけを使う。
-  var KIM_I = { n: 0, w: 1, nage: 2, sashi: 3, makuri: 4, makurisashi: 5, nuki: 6, other: 7, sasare: 8, makurare: 9, makurisashare: 10 };
+  //  ./data/kimarite_1y.json の racers[登録番号] = [コース1〜6の配列]（各15値）
+  //    0〜10 = 決まり手集計、11〜14 = コース別ST集計（st_sum=ST合計(1/100秒)・st_cnt・strank_sum=レース内ST順位合計・strank_cnt）
+  var KIM_I = { n: 0, w: 1, nage: 2, sashi: 3, makuri: 4, makurisashi: 5, nuki: 6, other: 7, sasare: 8, makurare: 9, makurisashare: 10,
+    st: 11, stn: 12, strk: 13, strkn: 14 };
   function kimCourse(e) {
     var c = parseInt(e && e.c, 10);
     if (!(c >= 1 && c <= 6)) c = parseInt(e && e.no, 10);
@@ -4287,6 +4300,24 @@
   function kimRate(a, idx) {
     if (!a || !a[KIM_I.n]) return null;
     return a[idx] / a[KIM_I.n] * 100;
+  }
+  // コース別 平均ST（秒）・平均ST順位（1〜6位の平均）。そのコース進入時、STが数値の走だけを集計（F・欠場などは除外）。
+  function kimStAvg(e) {
+    var a = kimCourseArr(e);
+    if (!a || !a[KIM_I.stn]) return null;
+    return a[KIM_I.st] / a[KIM_I.stn] / 100;
+  }
+  function kimStRankAvg(e) {
+    var a = kimCourseArr(e);
+    if (!a || !a[KIM_I.strkn]) return null;
+    return a[KIM_I.strk] / a[KIM_I.strkn];
+  }
+  // STは「.14」表記（1/100秒へ四捨五入して先頭の0を省略）
+  function kimStTxt(v) {
+    if (v == null) return '—';
+    var r = Math.round(Number(v) * 100);
+    if (!isFinite(r)) return '—';
+    return '.' + (r < 10 ? '0' + r : String(r));
   }
   // ---- 直近10走（進入コース別フォーム）----
   function rec10Runs(e) {
@@ -4400,6 +4431,13 @@
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
     var tbl = cmp6Leg('各項目の2〜6号艇（5艇）順位・同率は同順位／0.0%は順位・色なし／4〜5位は無色・1号艇(1C)行はイン指標（比較対象外）') +
       cmp6Table(E, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+    // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
+    var stCols = [
+      { label: '平均ST', get: kimStAvg, fmt: function (v) { return kimStTxt(v); }, rank: { dir: -1, dec: 2 } },
+      { label: '平均ST順位', get: kimStRankAvg, fmt: function (v) { return v.toFixed(1) + '位'; }, rank: { dir: -1, dec: 1 } }
+    ];
+    var stTbl = cmp6Leg('各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）') +
+      cmp6Table(E, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     return head +
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
@@ -4407,27 +4445,50 @@
         '1号艇（1C）行は上から順に「逃げ率・差され率・まくられ率・被まくされ差し率」のイン指標、2〜6号艇の行は「1着率・差し率・まくり率・まくり差し率」。' +
         '縦一列でそのまま比較できます（1C行は比較対象外、0.0%は順位・色なし）。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。差し・まくり・まくり差しはそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>' +
+      '<div class="cmp6-sec"><span>進入コース別 平均ST時間・平均ST順位（過去1年・全6艇）</span></div>' +
+      stTbl +
+      '<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>' +
       rec10SectionHtml(E);
   }
 
   // ---------------------------------------------------------------- 今節成績
-  function sgChip(label, val, cls) {
-    return '<span class="sg-chip' + (cls ? ' ' + cls : '') + '"><em>' + label + '</em><b>' + esc(val) + '</b></span>';
+  // 今節の1走を公式出走表と同じ4段セル（R → 進入コース → ST → 着順）で表す
+  //   1着＝金文字＋金枠／2・3着＝淡金／転・沈・エ・F・L 等の事故・欠損＝赤
+  function srzRunHtml(s) {
+    var f = String(s.f || '');
+    var cls = f === '1' ? ' is-1' : ((f === '2' || f === '3') ? ' is-top' : (/^[1-6]$/.test(f) ? '' : ' is-pen'));
+    var fTxt = /^[1-6]$/.test(f) ? f + '着' : (f || '—');
+    var stTxt = s.st ? String(s.st) : '—';
+    return '<div class="srz-run' + cls + '">' +
+      '<i class="srz-r">R' + esc(s.r) + '</i>' +
+      '<span class="srz-c">' + (s.c ? esc(s.c) + 'C' : '—') + '</span>' +
+      '<span class="srz-st">' + esc(stTxt) + '</span>' +
+      '<span class="srz-f">' + esc(fTxt) + '</span></div>';
   }
-  function sgSrChipHtml(s) {
-    var cls = s.f === '1' ? ' is-win' : ((s.f === '2' || s.f === '3') ? ' is-top3' : '');
-    return '<span class="cmp6-srchip' + cls + '"><em>R' + esc(s.r) + '</em><b>' + (s.c ? esc(s.c) + 'C' : '—') + '</b><small>' + (s.st ? 'ST ' + esc(s.st) : 'ST —') + '</small><i>' + esc(s.f) + '着</i></span>';
+  function srzCardHtml(n, e, board) {
+    var items = srList(e);
+    var sum = seriesSummary(e);
+    var rk = board ? board.rank[String(e.to || '')] : null;
+    return '<section class="srz-card" aria-label="' + esc(n + '号艇 ' + (e.nm || '') + ' 今節レース成績') + '">' +
+      '<div class="srz-head">' +
+        '<span class="cmp6-b b' + n + '" aria-hidden="true">' + n + '</span>' +
+        '<b class="srz-nm">' + esc(e.nm || '—') + '</b>' +
+        (sum ? '<span class="srz-sc"><em>得点率</em><b>' + sum.score.toFixed(2) + '</b></span>' +
+               '<span class="srz-rk"><em>順位</em><b>' + (rk ? rk + '位' : '—') + '</b></span>' : '') +
+      '</div>' +
+      (items.length
+        ? '<div class="srz-grid' + (items.length > 6 ? ' is-two' : '') + '">' + items.map(srzRunHtml).join('') + '</div>'
+        : '<p class="srz-none">今節成績なし</p>') +
+      '</section>';
   }
   function paneSeries(d, race, E) {
-    var cA = [
-      { label: '期別勝率', get: function (e) { return e.se ? e.se[0] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
-      { label: '期別2連', get: function (e) { return e.se ? e.se[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '期別3連', get: function (e) { return e.se ? e.se[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '期別ST', get: function (e) { return e.se ? e.se[3] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
-    ];
-    var rankMap = seriesRankMap(E);
+    // 今節成績タブは「今節のデータだけ」（期別成績・コース別成績は ヒートマップ／枠別データへ集約）。
+    var board = venueSeriesBoard(d);
+    var total = board ? board.total : 0;
+    var totTxt = total > 0 ? ('今節順位＝開催場全体 ' + total + '名中') : '今節成績なし（初日など）';
+    var totWord = total > 0 ? ('全' + total + '名') : '全選手';
     var cB1 = [
-      { label: '今節順位', get: function (e) { var r = rankMap[e.no]; return r == null ? null : r; }, fmt: function (v) { return Math.round(v) + '位'; }, rank: { dir: -1, dec: 0 } },
+      { label: '今節順位', get: function (e) { var r = board ? board.rank[String(e.to || '')] : null; return r == null ? null : r; }, fmt: function (v) { return Math.round(v) + '位'; }, rank: { dir: -1, dec: 0 } },
       { label: '平均進入', get: function (e) { return seriesEntry(e); }, fmt: function (v) { return v.toFixed(2); }, heat: 'invert', rank: { dir: -1, dec: 2 } },
       { label: '順位P', get: function (e) { return seriesPRank(e); }, fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(2); }, heat: true, rank: { dir: 1, dec: 2 } },
       { label: '今節ST', get: function (e) { return seriesSt(e); }, fmt: function (v) { return v.toFixed(2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
@@ -4437,33 +4498,19 @@
       { label: '勝数', get: function (e) { var s = seriesSummary(e); return s ? s.w : null; }, fmt: function (v) { return String(v) + '勝'; }, heat: true, rank: { dir: 1, dec: 0 } },
       { label: '3連対', get: function (e) { var s = seriesSummary(e); return s ? s.t3 : null; }, fmt: function (v) { return String(v) + '回'; }, heat: true, rank: { dir: 1, dec: 0 } }
     ];
-    var cC = [
-      { label: 'コース1着', get: function (e) { return e.k ? e.k[0] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: 'コース3連', get: function (e) { return e.k ? e.k[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: '進入率', get: function (e) { return e.k ? e.k[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
-      { label: 'コースST', get: function (e) { return e.k ? e.k[3] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
-    ];
-    var hasK = E.some(function (e) { return !!e.k; });
     var by = {};
     E.forEach(function (e) { by[e.no] = e; });
-    var srRows = [1, 2, 3, 4, 5, 6].map(function (n) {
-      var e = by[n] || {};
-      var items = srList(e);
-      var chips = items.length ? items.map(sgSrChipHtml).join('') : '<span class="cmp6-sr-none">今節成績なし</span>';
-      return '<div class="cmp6-srrow"><span class="cmp6-srb"><span class="cmp6-b b' + n + '" aria-hidden="true">' + n + '</span><span class="cmp6-srnm">' + esc(e.nm || '—') + '</span></span><span class="cmp6-srlist">' + chips + '</span></div>';
-    }).join('');
-    return '<div class="spane-head"><h4>今節成績・詳細スタッツ</h4><span class="mx-tag">1〜6号艇</span></div>' +
+    var cards = [1, 2, 3, 4, 5, 6].map(function (n) { return srzCardHtml(n, by[n] || {}, board); }).join('');
+    return '<div class="spane-head"><h4>今節成績</h4><span class="mx-tag">THIS MEET</span></div>' +
       cmp6Leg() +
-      '<div class="cmp6-sec"><span>期別成績（2025/11/01〜2026/04/30）</span></div>' +
-      cmp6Table(E, cA, { label: '1〜6号艇 期別成績比較' }) +
-      '<div class="cmp6-sec"><span>今節成績（順位・進入・ST）</span></div>' +
-      cmp6Table(E, cB1, { label: '1〜6号艇 今節成績比較（順位・平均進入・順位P・今節ST）' }) +
+      '<div class="cmp6-sec"><span>今節成績（順位・進入・ST）<em class="srz-tot">' + totTxt + '</em></span></div>' +
+      cmp6Table(E, cB1, { label: '1〜6号艇 今節成績比較（今節順位・平均進入・順位P・今節ST）' }) +
       '<div class="cmp6-sec"><span>今節成績（走数・勝数・3連対）</span></div>' +
       cmp6Table(E, cB2, { label: '1〜6号艇 今節成績比較（走数・勝数・3連対）' }) +
-      '<p class="mx-note" style="margin-top:6px">この開催でのこれまでの成績（R＝その日のレース番号、コース、ST、着順）。' + gl('今節順位', '今節順位', true) + 'は今節の得点率（1着10・2着8・3着6・4着4・5着2・6着1・事故0の平均）が高い順の6艇内順位（同率は勝数→3連対→今節ST）。' + gl('平均進入', '平均進入', true) + 'は進入コースの平均、' + gl('順位P', '順位P', true) + 'は「進入コース − 着順」の平均で、プラスが大きいほどコースより良い着順を取っています。今節の出走が無い艇は「—」。コース別成績は厳選10Rの6艇のみ公式データがあります。</p>' +
-      (hasK ? ('<div class="cmp6-sec"><span>コース別成績（公式・枠番別コース取得率）</span></div>' + cmp6Table(E, cC, { label: '1〜6号艇 コース別成績比較' })) : '') +
-      '<div class="cmp6-sec"><span>今節レース成績（R・コース・ST・着順）</span></div>' +
-      '<div class="cmp6-sr" aria-label="1〜6号艇 今節レース成績">' + srRows + '</div>';
+      '<p class="mx-note" style="margin-top:6px">この開催でのこれまでの成績（今節のデータのみ）。' + gl('今節順位', '今節順位', true) + 'は、この開催場に出場する' + totWord + 'の中での得点率（1着10・2着8・3着6・4着4・5着2・6着1・事故0の平均）が高い順の順位です（同率は勝数→3連対→今節ST・6艇内の順位ではありません）。' + gl('平均進入', '平均進入', true) + 'は進入コースの平均、' + gl('順位P', '順位P', true) + 'は「進入コース − 着順」の平均で、プラスが大きいほどコースより良い着順を取っています。今節の出走が無い艇は「—」。期別成績は「ヒートマップ」、コース別の決まり手・STは「枠別データ」タブで確認できます。</p>' +
+      '<div class="cmp6-sec"><span>今節レース成績（R・進入コース・ST・着順）</span></div>' +
+      '<div class="srz-list" aria-label="1〜6号艇 今節レース成績">' + cards + '</div>' +
+      '<p class="mx-note" style="margin-top:6px">各艇の今節の各走を、公式出走表と同じ並びの4段（上から <b>レースNo（R）</b> → <b>進入コース</b> → <b>ST</b> → <b>着順</b>）で1マスにまとめています。1着は金文字＋金枠、2・3着は淡金、転・沈・エ・F・L などの事故は赤で表示します。右上は今節の<b>得点率</b>と開催場全体での<b>順位</b>です。</p>';
   }
 
   // ---------------------------------------------------------------- 無料予想（厳選10R）
@@ -4549,17 +4596,28 @@
   }
 
   // ---------------------------------------------------------------- ヒートマップ（厳選10R）
+  //  ※ 旧「勝率・ST」タブを統合（2026-12-26 大毅さん：タブの役割整理）。
+  //     全国/当地/期別勝率・平均ST ＋ 期別2連・3連・全国2連・当地2連 を視覚比較。
+  //     モーター・ボートは「モーター比較」、コース別の決まり手・STは「枠別データ」、今節は「今節成績」へ集約。
   function paneHeat(d, race, E, feat) {
     var c1 = [
       { label: '全国勝率', get: function (e) { return e.nr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
       { label: '当地勝率', get: function (e) { return e.lr; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
-      { label: 'モーター2連', get: function (e) { return e.m2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '期別勝率', get: function (e) { return e.se ? e.se[0] : null; }, fmt: function (v) { return fmt(v, 2); }, heat: true, rank: { dir: 1, dec: 2 } },
       { label: '平均ST', get: function (e) { return e.st; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
     ];
-    return '<div class="spane-head"><h4>1〜6号艇 視覚比較ヒートマップ</h4><span class="mx-tag">RELATIVE HEATMAP</span></div>' +
+    var c2 = [
+      { label: '期別2連', get: function (e) { return e.se ? e.se[1] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '期別3連', get: function (e) { return e.se ? e.se[2] : null; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '全国2連', get: function (e) { return e.n2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } },
+      { label: '当地2連', get: function (e) { return e.l2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
+    ];
+    return '<div class="spane-head"><h4>1〜6号艇 勝率・STヒートマップ</h4><span class="mx-tag">RATES &amp; ST HEATMAP</span></div>' +
       cmp6Leg() +
-      cmp6Table(E, c1, { label: '1〜6号艇 ヒートマップ比較', sub: function (e) { return (e.gr || '') + (e.c ? ' ・' + e.c + 'C' : ''); } }) +
-      '<p class="mx-note" style="margin-top:6px">全国勝率・当地勝率・モーター2連率・平均ST（小さいほど鋭い＝上位）を1〜6号艇の6行で相対比較。1位は金枠＋薄赤グラデ、2位は銀枠＋薄青グラデ、3位は白枠＋薄グレー、4〜6位は無色（同率は同順位）。期別・コース別・今節成績は「勝率・ST」「今節成績」タブで確認できます。</p>';
+      cmp6Table(E, c1, { label: '1〜6号艇 勝率・STヒートマップ比較', sub: function (e) { return (e.gr || '') + (e.c ? ' ・' + e.c + 'C' : ''); } }) +
+      '<div class="cmp6-sec"><span>連対率（2連・3連）</span></div>' +
+      cmp6Table(E, c2, { label: '1〜6号艇 連対率ヒートマップ比較' }) +
+      '<p class="mx-note" style="margin-top:6px">全国勝率・当地勝率・期別勝率・平均ST（小さいほど鋭い＝上位）と、期別2連・期別3連・全国2連・当地2連を1〜6号艇の6行で相対比較。1位は金枠＋薄赤グラデ、2位は銀枠＋薄青グラデ、3位は白枠＋薄グレー、4〜6位は無色（同率は同順位）。期別成績は2025/11/01〜2026/04/30。モーター・ボートは「モーター比較」、コース別の決まり手・STは「枠別データ」、今節成績は「今節成績」タブで確認できます。</p>';
   }
 
   // ---------------------------------------------------------------- スリット隊形（厳選10R）
@@ -4677,7 +4735,8 @@
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
     var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
 
-    // サブタブ並び順（2026-12-26 大毅さん指定）: 出走表 → ヒートマップ → 枠別データ → モーター比較 → 今節成績 → スリット隊形 → 勝率・ST → 公式オッズ（外部リンク・末尾）
+    // サブタブ並び順（2026-12-26 大毅さん指定・役割整理）: 出走表 → ヒートマップ → 枠別データ → モーター比較 → 今節成績 → スリット隊形 → 公式オッズ（外部リンク・末尾）
+    // 旧「勝率・ST」タブは中身を「ヒートマップ」へ統合して廃止（重複解消）。
     // バーチャルベットはレースヘッダー（.rc-airbtn）と固定バー（.rcsb-go）のボタンから air ペインを開く（サブタブ列からは外す）。
     var baseTabs = [
       ['grid', ic('list') + ' 出走表'],
@@ -4685,8 +4744,7 @@
       ['kimarite', ic('bars') + ' 枠別データ'],
       ['motor', ic('gear') + ' モーター比較'],
       ['series', ic('cal') + ' 今節成績'],
-      ['slit', ic('rocket') + ' スリット隊形'],
-      ['rates', ic('trend') + ' 勝率・ST']
+      ['slit', ic('rocket') + ' スリット隊形']
     ];
     var tabDefs = [];
     // 無料予想タブは「無料予想」ペイン（buy）を先頭に置く。全場データの厳選10Rはカード右上の .rc-feat ボタン（data-tab="buy"）から開く。
@@ -4711,7 +4769,6 @@
       slit: function () { return paneSlit(d, race, E); },
       air: function () { return airbetPanelHtml(d, rno, race, feat); },
       grid: function () { return paneGrid(d, race, E); },
-      rates: function () { return paneRates(d, race, E); },
       motor: function () { return paneMotor(d, race, E); },
       series: function () { return paneSeries(d, race, E); },
       kimarite: function () { return paneKimarite(d, race, E); }
@@ -4763,15 +4820,19 @@
       '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
       '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +
       '</div>';
-    // 元の大きいヘッダー（.rc-head）内に置く「バーチャルベット」ボタン（スリム固定バーと同じ動作）
-    var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button></div>';
+    // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → バーチャルベット → 締切 の順で並べる（大毅さん：一般の行に締切時間寄りに）
+    //   無料予想（.rc-feat）・VIPルーム（.rc-vipgo）は折り返し用の .rc-head-extra へ。入りきらないときだけ2行目に右寄せで並ぶ。
+    var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + '<span>バーチャルベット</span></button></div>';
+    var featBtnHtml = feat ? ('<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>') : '';
+    var extraHeadHtml = (featBtnHtml || vipGoCard) ? ('<div class="rc-head-extra">' + featBtnHtml + vipGoCard + '</div>') : '';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
       stickyBarHtml +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
       '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
-      '<div class="rc-head-r">' + (feat ? '<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>' : '') +
-      vipGoCard + closeHtml + '</div>' + airBtnHeadHtml + '</div>' +
+      airBtnHeadHtml +
+      '<div class="rc-head-r">' + closeHtml + '</div>' +
+      extraHeadHtml + '</div>' +
       extBarHtml +
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +

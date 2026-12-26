@@ -925,9 +925,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .stats-title .ic{width:1.1em;height:1.1em;margin-right:3px;color:var(--gold-hi)}
 .stats-start .ic{width:1.1em;height:1.1em;margin-right:2px;color:var(--gold-hi);vertical-align:-.16em}
 .wg-goto .ic{width:1.05em;height:1.05em;margin-right:2px}
-.brand-mark.brand-logo-wrap{width:42px;height:42px;padding:0;border:1.5px solid rgba(245,215,127,.9);background:#0a0a0c;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.35)}
+.brand-mark.brand-logo-wrap{width:48px;height:48px;padding:0;border:1.5px solid rgba(245,215,127,.9);background:#0a0a0c;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.35)}
 .brand-logo{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
-@media (min-width:640px){.brand-mark.brand-logo-wrap{width:44px;height:44px}}
+@media (min-width:640px){.brand-mark.brand-logo-wrap{width:52px;height:52px}}
 @media (max-width:359.98px){.mtab-ic svg{width:1.05em;height:1.05em}}
 
 /* ---------- VIP PEGASUS CARD (漆黒×ブラッシュドゴールドのブラックカード) ---------- */
@@ -1305,7 +1305,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
 .topbar{position:sticky;top:0;z-index:70;height:var(--topbar-h);background:#090B10;border-bottom:1px solid rgba(212,175,55,.45);box-shadow:0 4px 16px rgba(0,0,0,.42)}
 .topbar-in{height:var(--topbar-h);min-height:0;display:flex;align-items:center;gap:6px}
 .topbar .brand{flex:0 1 auto;gap:7px;min-width:0}
-.topbar .brand-mark.brand-logo-wrap{width:42px;height:42px;flex-shrink:0}
+.topbar .brand-mark.brand-logo-wrap{width:48px;height:48px;flex-shrink:0}
 .topbar .brand-name{font-family:var(--serif);font-size:21px;font-weight:800;letter-spacing:.03em;line-height:1.1;white-space:nowrap;background:linear-gradient(180deg,#FFFFFF 0%,#FFF7DC 32%,#F3D67E 64%,#D4AF37 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .topbar-date{display:none;margin-left:auto;font-size:11.5px;letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis}
 .topbar-bal{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 9px;border-radius:999px;border:1px solid rgba(245,215,127,.68);background:linear-gradient(180deg,rgba(54,45,20,.94),rgba(22,19,10,.94));color:var(--gold-pale);font-family:var(--num);font-size:12.5px;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.42)}
@@ -1327,7 +1327,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
   :root{--topbar-h:64px}
   .topbar-date{display:inline-block}
   .topbar .brand-name{font-size:23px;letter-spacing:.05em}
-  .topbar .brand-mark.brand-logo-wrap{width:44px;height:44px}
+  .topbar .brand-mark.brand-logo-wrap{width:52px;height:52px}
   .topbar-bal{height:38px;padding:0 14px;gap:5px}
   .topbar-bal b{font-size:15.5px}
   .topbar-bal .tb-k{font-size:12px}
@@ -3296,7 +3296,7 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .hero-seal{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-origin:50% 50%}
 .rfr-tag{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.05em;line-height:1.2;color:#FFE7A0;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;user-select:none;-webkit-user-select:none}
 .rfr-tag .rfr-arr{display:inline-block;font-family:var(--num);font-size:11px;font-weight:700;line-height:1;color:#FFD766;text-shadow:none}
-.rfr-tag-top{position:absolute;left:24px;bottom:-6px;padding:1px 5px 1px 4px;border-radius:999px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(34,28,12,.96),rgba(10,11,16,.96));box-shadow:0 1px 4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,184,.16);pointer-events:none;z-index:2}
+.rfr-tag-top{display:none}
 .rfr-tag-hero{position:absolute;right:10px;top:38px;padding:1px 6px 1px 5px;border-radius:999px;border:1px solid rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(34,28,12,.94),rgba(10,11,16,.94));box-shadow:0 1px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.14);cursor:pointer;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (min-width:640px){
   .rfr-tag-hero{right:60px;top:14px}
@@ -3312,15 +3312,41 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rfr-toast.is-spin .ic,.hero-seal.is-refresh-spin,.brand.is-refresh-spin .brand-mark{animation:none}}
 
 /* ---------- 2026-12-26: レースカード重複解消（.rc-head にバーチャルベットボタン／スリム固定バーは .rc-head が隠れたときだけ） ---------- */
-.rc-head{flex-wrap:wrap;row-gap:6px}
-.rc-head > .rc-head-l{flex:1 1 0;min-width:0}
-.rc-head-acts{flex:1 1 100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
-.rc-airbtn{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:5px 12px;border-radius:10px;border:1px solid #FFD75E;background:linear-gradient(135deg,rgba(245,215,127,.26),rgba(212,175,55,.08));color:#FFE9A8;font-family:var(--sans);font-size:13.5px;font-weight:800;letter-spacing:.01em;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,184,.2)}
-.rc-airbtn .ic{width:15px;height:15px;flex-shrink:0;color:#FFD766}
+/* ---------- 2026-12-26 改: バーチャルベットは1行目（レース名と締切の間・締切寄り）に収める。入らない時だけ無料予想/VIPルームを2行目へ ---------- */
+.rc-head{flex-wrap:wrap;align-items:flex-start;column-gap:5px;row-gap:5px;justify-content:flex-start}
+.rc-head > .rc-head-l{flex:1 1 0;min-width:auto}   /* min-content（場名＋R＋級別）より狭くしない → 収まらなければ次アイテムが折り返す */
+.rc-head-acts{flex:0 0 auto;display:flex;align-items:center;min-width:0}
+.rc-head-r{flex:0 0 auto;display:flex;align-items:center;gap:5px}
+.rc-head-extra{flex:0 0 auto;display:flex;align-items:center;gap:5px;margin-left:auto}
+.rc-airbtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:32px;padding:4px 8px;border-radius:9px;border:1px solid #FFD75E;background:linear-gradient(135deg,rgba(245,215,127,.26),rgba(212,175,55,.08));color:#FFE9A8;font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:.01em;line-height:1.15;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,184,.2)}
+.rc-airbtn .ic{width:14px;height:14px;flex-shrink:0;color:#FFD766}
 .rc-airbtn:active{transform:scale(.98)}
 .rc-airbtn.is-on{color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 45%,#D4AF37 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.6)}
 .rc-airbtn.is-on .ic{color:#1b1404}
-@media (max-width:389.98px){.rc-airbtn{font-size:13px;padding:5px 10px}}
+/* 1行目のヘッダーを詰めて、レース名・級別・締切予定が潰れず バーチャルベットまで収まるサイズ調整（390/360対応） */
+@media (max-width:639.98px){
+  .rc-head{gap:4px}
+  .rc-head-r{gap:4px}
+  .rc-jcd{font-size:9.5px;padding:1px 3px;margin-top:2px}
+  .rc-head-l{gap:5px}
+  .rc-ven{gap:4px}
+  .rc-ven b{font-size:19px}
+  .rc-ven span{font-size:14px}
+  .rc-ven .grd{font-size:9px;padding:0 3px;line-height:1.5}
+  .rc-close small{font-size:8.5px}
+  .rc-close b{font-size:18px}
+}
+@media (max-width:389.98px){
+  .rc-head{gap:4px}
+  .rc-airbtn{font-size:12px;padding:4px 7px;min-height:31px}
+  .rc-airbtn .ic{width:13px;height:13px}
+  .rc-ven b{font-size:18px}
+  .rc-ven span{font-size:13.5px}
+  .rc-ven .grd{font-size:8.5px;padding:0 3px}
+  .rc-jcd{font-size:9px;padding:1px 2px}
+  .rc-head-l{gap:4px}
+  .rc-close b{font-size:17px}
+}
 .rc-stickybar:not(.is-stuck){display:none}
 .rc-stickybar.is-stuck{display:flex;position:fixed;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;margin:0}
 
@@ -3330,3 +3356,48 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .cmp6.kim-cmp td.cmp6-v.r1 .kim-cl{color:#FFE08A}
 .cmp6.kim-cmp td.cmp6-v.is-na .kim-cl{display:none}
 @media (max-width:389.98px){.cmp6.kim-cmp td.cmp6-v .kim-cl{font-size:9.5px}}
+.mtab:not(.is-active):not([data-maintab="evr"].has-evr-alert){border:1.5px solid rgba(203,213,225,.34);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(203,213,225,.12)}
+.mtab:not(.is-active):not([data-maintab="evr"].has-evr-alert):hover{border-color:rgba(203,213,225,.52)}
+.mtab.mtab-pgcoin{position:relative;gap:3px}
+.mtab.mtab-pgcoin::before{content:"";position:absolute;top:2px;right:3px;width:6px;height:6px;border-top:1.5px solid rgba(245,215,127,.72);border-right:1.5px solid rgba(245,215,127,.72);border-top-right-radius:2px;pointer-events:none}
+.mtab.is-active.mtab-pgcoin::before{border-color:rgba(74,55,8,.55)}
+.mtab .mtab-2l-top{font-family:var(--num);font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#E8C766;text-shadow:0 0 6px rgba(245,200,90,.35)}
+.mtab .mtab-2l-bot{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:0}
+.mtab.is-active .mtab-2l-top{color:#4a3708;text-shadow:none}
+.mtab.is-active .mtab-2l-bot{color:#171204}
+.mtab[data-maintab="evr"].has-evr-alert .mtab-2l-top{color:#FFD95A}
+@media (max-width:389.98px){.mtab .mtab-2l-top{font-size:9.5px}.mtab .mtab-2l-bot{font-size:12px}}
+@media (min-width:760px){.mtab .mtab-2l-top{font-size:10.5px}.mtab .mtab-2l-bot{font-size:14px}}
+
+/* ---------- 2026-12-26: 今節レース成績（公式出走表風・黒×金グリッド） ---------- */
+.srz-tot{margin-left:6px;font-family:var(--sans);font-size:12px;font-weight:600;font-style:normal;letter-spacing:0;color:var(--muted)}
+.srz-list{display:flex;flex-direction:column;gap:5px;margin-top:3px}
+.srz-card{border-radius:11px;border:1px solid rgba(245,215,127,.28);background:linear-gradient(180deg,rgba(20,22,32,.92),rgba(10,11,16,.96));box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05);padding:5px 6px 6px}
+.srz-head{display:flex;align-items:center;gap:5px;min-width:0;margin-bottom:4px}
+.srz-nm{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:#F7F3E6;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srz-sc,.srz-rk{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid rgba(245,215,127,.34);background:rgba(245,215,127,.08);white-space:nowrap}
+.srz-sc em,.srz-rk em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
+.srz-sc b{font-family:var(--num);font-size:14px;font-weight:800;color:#FFD75E}
+.srz-rk b{font-family:var(--num);font-size:13px;font-weight:800;color:#FFF3C8}
+.srz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:3px}
+.srz-grid.is-two{grid-template-columns:repeat(4,minmax(0,1fr))}
+.srz-run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 1px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.16));min-width:0;line-height:1.25}
+.srz-run > *{display:block;text-align:center}
+.srz-r{font-style:normal;font-family:var(--num);font-size:12.5px;font-weight:800;color:#D8C08A;letter-spacing:0;white-space:nowrap}
+.srz-c{font-family:var(--num);font-size:12.5px;font-weight:700;color:#F2F0E8;white-space:nowrap}
+.srz-st{font-family:var(--num);font-size:13px;font-weight:700;color:#FFF3C4;white-space:nowrap}
+.srz-f{font-family:var(--sans);font-size:12.5px;font-weight:800;color:#F2F0E8;white-space:nowrap}
+.srz-run.is-1{border-color:#FFD75E;background:linear-gradient(180deg,rgba(245,215,127,.26) 0%,rgba(212,175,55,.09) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.srz-run.is-1 .srz-r{color:#FFE08A}
+.srz-run.is-1 .srz-f{color:#FFD95A;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.srz-run.is-top{border-color:rgba(245,215,127,.48);background:linear-gradient(180deg,rgba(245,215,127,.12),rgba(0,0,0,.12))}
+.srz-run.is-top .srz-f{color:#FFE9A8}
+.srz-run.is-pen{border-color:rgba(255,120,130,.55);background:linear-gradient(180deg,rgba(255,90,110,.16),rgba(0,0,0,.12))}
+.srz-run.is-pen .srz-f,.srz-run.is-pen .srz-st{color:#FF8A96}
+.srz-none{margin:0;padding:4px 2px;font-size:12px;color:var(--muted)}
+@media (max-width:389.98px){
+  .srz-card{padding:5px 5px 5px}
+  .srz-grid{gap:2px}
+  .srz-r,.srz-c,.srz-f{font-size:12px}
+  .srz-st{font-size:12.5px}
+}
