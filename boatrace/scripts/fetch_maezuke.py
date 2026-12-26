@@ -56,7 +56,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_BOATRACE = os.path.dirname(SCRIPT_DIR)          # .../boatrace
 DEFAULT_DATA_DIR = os.path.join(REPO_BOATRACE, 'data')
 DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'maezuke_races.json')
-REPO_ROOT = os.path.dirname(os.path.dirname(REPO_BOATRACE))
+REPO_ROOT = os.path.dirname(REPO_BOATRACE)
 
 BASE_URL = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno={rno}&jcd={jcd}&hd={hd}'
 HDR = {
