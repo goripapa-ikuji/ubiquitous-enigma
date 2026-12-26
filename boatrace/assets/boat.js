@@ -1798,12 +1798,12 @@
     // 1枚VIPカード: 今週収支・累計資産・固有カード番号・MEMBER SINCE
     var wnEl = document.getElementById('pg-week-net');
     if (wnEl) {
-      var wn = pgWeeklyNet(); wnEl.textContent = pgSigned(wn); wnEl.className = wn > 0 ? 'is-plus' : (wn < 0 ? 'is-minus' : '');
+      var wn = pgWeeklyNet(); wnEl.textContent = pgSigned(wn); wnEl.className = wn > 0 ? 'is-plus' : (wn < 0 ? 'is-minus' : 'is-zero');
       var c1 = wnEl.closest ? wnEl.closest('.vc-cell') : null; if (c1) fitShrink(wnEl, c1, 14, 9.5);
     }
     var cumEl = document.getElementById('pg-cum');
     if (cumEl) {
-      var cv = pgCumulative(); cumEl.textContent = pgSigned(cv); cumEl.className = cv > 0 ? 'is-plus' : (cv < 0 ? 'is-minus' : '');
+      var cv = pgCumulative(); cumEl.textContent = pgSigned(cv); cumEl.className = cv > 0 ? 'is-plus' : (cv < 0 ? 'is-minus' : 'is-zero');
       var c2 = cumEl.closest ? cumEl.closest('.vc-cell') : null; if (c2) fitShrink(cumEl, c2, 14, 9.5);
     }
     var cnoEl = document.getElementById('vc-cno');
@@ -1813,7 +1813,7 @@
     var tEl = document.getElementById('pg-today');
     if (tEl) {
       tEl.innerHTML = pgSigned(st.todayPl) + '<small>PGcoin</small>';
-      tEl.className = st.todayPl > 0 ? 'is-plus' : (st.todayPl < 0 ? 'is-minus' : '');
+      tEl.className = st.todayPl > 0 ? 'is-plus' : (st.todayPl < 0 ? 'is-minus' : 'is-zero');
     }
     var hEl = document.getElementById('pg-hitrate');
     if (hEl) {
@@ -3999,13 +3999,19 @@
 
   function rankRenderReset() {
     var rs = document.getElementById('rank-reset');
-    if (!rs) return;
+    var rsum = document.getElementById('rank-reset-sum');
+    if (!rs && !rsum) return;
     var left = rankResetAtMs(RANK.weekKey || rankCurWeekKey()) - Date.now();
-    if (left <= 0) { rs.textContent = 'まもなくリセットされます'; return; }
+    if (left <= 0) {
+      if (rs) rs.textContent = 'まもなくリセットされます';
+      if (rsum) rsum.innerHTML = '<span class="rr-rs-pre">リセットまで </span>あと まもなく';
+      return;
+    }
     var dys = Math.floor(left / 86400000);
     var hrs = Math.floor((left % 86400000) / 3600000);
     var mns = Math.floor((left % 3600000) / 60000);
-    rs.textContent = '次回リセットまで あと ' + dys + '日 ' + hrs + '時間 ' + mns + '分';
+    if (rs) rs.textContent = '次回リセットまで あと ' + dys + '日 ' + hrs + '時間 ' + mns + '分';
+    if (rsum) rsum.innerHTML = '<span class="rr-rs-pre">リセットまで </span>あと' + (dys > 0 ? (dys + '日' + hrs + '時間') : (hrs + '時間' + mns + '分'));
   }
 
   function rankMeState() {
@@ -4045,7 +4051,7 @@
         : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
       var nm = esc(rankNickLabel(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
       var net = Number(isCum ? e.cumulativeAssets : e.weeklyNet) || 0;
-      var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
+      var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : ' is-zero');
       // 並び: 順位メダル → [VIPバッジ] → ニックネーム →（自分の行だけ右側に）あなた → 獲得/累計PGcoin
       // 4段階ランク（1位=ダイヤ「DIAMOND」／2〜5位=宝石「PLATINUM」／6〜10位=王冠「GOLD」）
       var tag = r === 1 ? '<span class="rk-vip-tag rk-vip-diam">' + ic('diamond') + 'DIAMOND</span>'
@@ -4084,7 +4090,7 @@
     if (netEl) {
       var nv = isCum ? pgCumulative() : (isPrev ? (RANK.prevMe ? RANK.prevMe.weeklyNet : 0) : pgWeeklyNet());
       netEl.innerHTML = pgSigned(nv) + '<small>PGcoin</small>';
-      netEl.className = 'rk-me-net' + (nv > 0 ? ' is-plus' : (nv < 0 ? ' is-minus' : ''));
+      netEl.className = 'rk-me-net' + (nv > 0 ? ' is-plus' : (nv < 0 ? ' is-minus' : ' is-zero'));
     }
     var mkEl = document.getElementById('rank-me-nick');
     if (mkEl) { mkEl.textContent = rankNickLabel(nick); mkEl.classList.toggle('is-unset', !rankNickIsSet(nick)); }
@@ -4244,7 +4250,7 @@
         return '<li class="rb-item rb-hit rb-hitlux' + (trigami ? ' rb-trigami' : '') + '" data-tid="' + esc(t.id) + '" data-hit="1" data-net="' + net + '">' +
           '<div class="rb-hitbar">' +
           '<span class="rb-tag ' + tagCls + '">' + ic(trigami ? 'warn' : 'crown') + ' ' + tag + '</span>' +
-          '<span class="rb-pl ' + (net >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(net) + ' PGcoin</span>' +
+          '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin</span>' +
           '</div>' +
           '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span></div>' +
           '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
@@ -4254,7 +4260,7 @@
       }
       return '<li class="rb-item rb-miss" data-tid="' + esc(t.id) + '" data-hit="0" data-net="' + net + '">' +
         '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
-        '<span class="rb-pl ' + (net >= 0 ? 'is-plus' : 'is-minus') + '">' + pgSigned(net) + ' PGcoin</span></div>' +
+        '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin</span></div>' +
         '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
         resBox +
         '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span><span class="rb-tag ' + tagCls + '">' + tag + '</span></div>' +
@@ -6218,7 +6224,7 @@
   function statDayRowHtml(r) {
     var roi = r.stake > 0 ? (r.payout / r.stake * 100) : null;
     var net = r.payout - r.stake;
-    var ncls = net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : '');
+    var ncls = net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero');
     return '<li class="sday">' +
       '<div class="sday-l1"><b class="sday-date">' + esc(statDayLabel(r.date)) + '</b><span class="sday-res">' + r.hits + '/' + r.races + 'R 的中</span>' +
       '<span class="sday-roi">' + (roi == null ? '—' : roi.toFixed(1)) + '<small>%</small></span></div>' +
@@ -6261,7 +6267,10 @@
     setTxt('st-total-hitrate', hitC == null ? '—' : hitC.toFixed(1) + '<small>%</small>');
     setTxt('st-total-stake', statInt(c.stake) + '<small>円</small>');
     setTxt('st-total-payout', statInt(c.payout) + '<small>円</small>');
-    setTxt('st-total-net', statSigned(c.payout - c.stake) + '円');
+    var netTotC = c.payout - c.stake;
+    setTxt('st-total-net', statSigned(netTotC) + '円');
+    var netTotEl = document.getElementById('st-total-net');
+    if (netTotEl) netTotEl.className = netTotC > 0 ? 'is-plus' : (netTotC < 0 ? 'is-minus' : 'is-zero');
     var sinceEl = document.getElementById('st-total-since');
     if (sinceEl) sinceEl.textContent = c.since ? statDayShort(c.since) + '〜' : '集計前';
     var cnt = document.getElementById('sdays-cnt');

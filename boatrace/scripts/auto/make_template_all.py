@@ -288,7 +288,9 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
       <button type="button" class="rk-board-btn" data-rk-board="cum" aria-pressed="false">累計資産ランキング</button>
     </div>
     <div class="rk-view" id="rank-view-board">
-    <section class="rk-rule" aria-label="週間ランキングのルール">
+    <details class="mx-acc rk-rule-acc" id="rk-rule-acc">
+      <summary class="mx-acc-sum rk-rule-sum"><span class="mx-acc-tri" aria-hidden="true">▼</span><span class="mx-acc-txt">ランキングのルール・VIP特典</span><span class="rk-rule-sum-reset" id="rank-reset-sum"><span class="rr-rs-pre">リセットまで </span>あと —</span></summary>
+      <div class="mx-acc-body rk-rule-body" aria-label="週間ランキングのルール">
       <ul class="rk-rule-list">
         <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>毎週月曜 0:00（JST）全員1,000,000 PGcoin へ公平リセット！</b><em>今週の獲得PGcoin（今週の純増／稼ぎ）で1位を争う公平バトル。新規も先週負けた人も毎週対等にスタート</em></span></li>
         <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_LIST@@</span><span class="rk-rule-tx"><b>勝ちも負けもすべて「累計資産」へ刻み、大富豪を目指せ！</b><em>毎週の純収支はプラスもマイナスもそのまま累計資産へ繰り越し。狙うは頂点の大富豪——もし大きくマイナスになっても、そこからは逆転の「借金返済RPG」が開幕！1タップで「週間／累計資産ランキング」を切替可能。</em></span></li>
@@ -296,7 +298,8 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
         <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>「途中経過 LIVE」と「週間確定 FINAL」を分けて表示</b><em>今週の順位は途中経過（LIVE RANK）。日曜24:00〆の最終TOP10は翌週も確定称号（FINAL RANK）としてカードに残ります</em></span></li>
       </ul>
       <p class="rk-reset" id="rank-reset"></p>
-    </section>
+      </div>
+    </details>
 
     <section class="rk-me" aria-label="自分の現在順位とニックネーム設定">
       <div class="rk-me-top">
@@ -992,8 +995,9 @@ vip_css = '''
 .vip-stat dt{font-size:8.5px;letter-spacing:.08em;color:var(--muted);line-height:1.4;white-space:nowrap}
 .vip-stat dd{margin:1px 0 0;font-family:var(--num);font-weight:700;font-size:16.5px;line-height:1.2;color:var(--gold-pale);white-space:nowrap;letter-spacing:.01em}
 .vip-stat dd small{font-family:var(--sans);font-size:8.5px;font-weight:600;color:var(--gold-hi);margin-left:2px}
-.vip-stat dd.is-plus{color:#9FE3C0}
-.vip-stat dd.is-minus{color:#FF8A96}
+.vip-stat dd.is-plus{color:#4ADE80}
+.vip-stat dd.is-minus{color:#FF6B7A}
+.vip-stat dd.is-zero{color:#EDEAE2}
 @media (min-width:640px){.vip-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.vip-stat dd{font-size:19px}}
 .vip-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .vip-x{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 150px;min-height:40px;padding:5px 10px;border-radius:10px;border:1px solid rgba(245,215,127,.62);color:#fff;
@@ -1573,8 +1577,9 @@ rank_css = '''
 .rb-stake{flex-shrink:0;font-family:var(--num);font-size:13px;font-weight:700;color:var(--gold-pale);white-space:nowrap}
 .rb-stake small{font-family:var(--sans);font-size:8.5px;color:var(--gold-hi);margin-left:2px}
 .rb-pl{flex-shrink:0;font-family:var(--num);font-size:14px;font-weight:800;white-space:nowrap}
-.rb-pl.is-plus{color:#9FE3C0}
-.rb-pl.is-minus{color:#FF8A96}
+.rb-pl.is-plus{color:#4ADE80}
+.rb-pl.is-minus{color:#FF6B7A}
+.rb-pl.is-zero{color:#EDEAE2}
 .rb-bets{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .rb-bet{display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-family:var(--num);font-size:10.5px;color:var(--ink-2);white-space:nowrap}
 .rb-bet .tb{width:18px;height:18px;font-size:11px;border-radius:5px}
@@ -1609,8 +1614,9 @@ rank_css = '''
 .rk-me-pos small{font-family:var(--sans);font-size:9px;font-weight:600;color:var(--muted);margin-left:2px}
 .rk-me-net{display:block;font-family:var(--num);font-weight:700;font-size:18px;line-height:1.25;color:var(--gold-pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-me-net small{font-family:var(--sans);font-size:8.5px;color:var(--gold-hi);margin-left:2px}
-.rk-me-net.is-plus{color:#9FE3C0}
-.rk-me-net.is-minus{color:#FF8A96}
+.rk-me-net.is-plus{color:#4ADE80}
+.rk-me-net.is-minus{color:#FF6B7A}
+.rk-me-net.is-zero{color:#EDEAE2}
 .rk-me-nick{display:block;font-size:13px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-me-state{margin-top:6px;font-size:10.5px;font-weight:600;color:var(--gold-pale);line-height:1.5}
 .rk-nick-form{margin-top:8px}
@@ -1650,8 +1656,9 @@ rank_css = '''
 .rk-vip-tag .ic{width:.95em;height:.95em;color:#f0d584}
 .rk-net{flex-shrink:0;font-family:var(--num);font-weight:700;font-size:13.5px;letter-spacing:.01em;color:var(--gold-pale);white-space:nowrap;text-align:right}
 .rk-net small{font-family:var(--sans);font-size:8px;font-weight:600;color:var(--gold-hi);margin-left:2px}
-.rk-net.is-plus{color:#9FE3C0}
-.rk-net.is-minus{color:#FF8A96}
+.rk-net.is-plus{color:#4ADE80}
+.rk-net.is-minus{color:#FF6B7A}
+.rk-net.is-zero{color:#EDEAE2}
 .rk-empty{padding:12px 10px;text-align:center;font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
 .rk-note{margin-top:8px;font-size:9.5px;line-height:1.6;color:var(--muted)}
 '''
@@ -1840,6 +1847,9 @@ free_css = '''
 .sc-grid dd small{font-family:var(--sans);font-size:10px;color:var(--muted);margin-left:1px;font-weight:600}
 .sc-note{margin-top:5px;font-size:10px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
 .sc-note b{font-family:var(--num);color:var(--gold-pale)}
+.sc-note b.is-plus{color:#4ADE80}
+.sc-note b.is-minus{color:#FF6B7A}
+.sc-note b.is-zero{color:#EDEAE2}
 .sc-note .ic{width:1.05em;height:1.05em;color:var(--gold-hi);vertical-align:-.14em;margin-right:2px}
 .sdays{margin-top:7px;border-top:1px dashed var(--hair);padding-top:6px}
 .sdays-sum{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:var(--gold-pale);letter-spacing:.03em;line-height:1.5;-webkit-tap-highlight-color:transparent}
@@ -1858,8 +1868,9 @@ free_css = '''
 .sday-roi small{font-family:var(--sans);font-size:10px;color:var(--gold-hi);margin-left:1px}
 .sday-l2{display:flex;flex-wrap:wrap;gap:1px 8px;margin-top:2px;font-size:10px;color:var(--muted);line-height:1.45}
 .sday-net{font-weight:700;color:var(--ink-2)}
-.sday-net.is-plus{color:#9FE3C0}
-.sday-net.is-minus{color:#FF8A96}
+.sday-net.is-plus{color:#4ADE80}
+.sday-net.is-minus{color:#FF6B7A}
+.sday-net.is-zero{color:var(--ink-2)}
 .sday-empty{font-size:11px;color:var(--muted);padding:4px 2px}
 @media (max-width:359.98px){
   .stats-duo{grid-template-columns:1fr}
@@ -2612,14 +2623,17 @@ VIP_HTML = '''
     <i class="vc-cnr vc-cnr-tl" aria-hidden="true"></i><i class="vc-cnr vc-cnr-tr" aria-hidden="true"></i><i class="vc-cnr vc-cnr-bl" aria-hidden="true"></i><i class="vc-cnr vc-cnr-br" aria-hidden="true"></i>
     @@VCJWL@@
     <div class="vc-head">
-      <img class="vip-emblem vc-emblem" src="./assets/pegasus_icon_128.png" alt="競艇ペガサス 紋章" width="38" height="38">
+<span class="vc-gemstar vc-gemstar-vip" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" focusable="false"><defs><linearGradient id="vcGemVipA" x1="20" y1="2" x2="20" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#DCE6F2"/><stop offset="1" stop-color="#8A9AB0"/></linearGradient></defs><path d="M20 3l4.2 11.8L36 19l-11.8 4.2L20 35l-4.2-11.8L4 19l11.8-4.2z" fill="url(#vcGemVipA)" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 3v32M4 19h32" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1"/><path d="M31.5 4.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#FFFFFF"/></svg></span>
+      <span class="vc-gemstar vc-gemstar-gold" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" focusable="false"><defs><linearGradient id="vcGemGoldA" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFBE0"/><stop offset=".35" stop-color="#FFD95E"/><stop offset=".7" stop-color="#E0A417"/><stop offset="1" stop-color="#99650A"/></linearGradient><linearGradient id="vcGemGoldB" x1="14" y1="8" x2="26" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9A0" stop-opacity=".5"/></linearGradient></defs><path d="M12 9h16l9 9-17 16L3 18z" fill="url(#vcGemGoldA)" stroke="#FFF6C8" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9l4 9H3M28 9l-4 9h13M16 18l4 16 4-16M16 18h8" stroke="#FFFBE6" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round"/><path d="M12 9h16l9 9H3z" fill="url(#vcGemGoldB)" fill-opacity=".5"/><path d="M32.5 4l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#FFFDF0"/></svg></span>
+      <span class="vc-gemstar vc-gemstar-platinum" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" focusable="false"><defs><linearGradient id="vcGemPlatA" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#E6EEF8"/><stop offset=".72" stop-color="#A8B9D0"/><stop offset="1" stop-color="#66778F"/></linearGradient><linearGradient id="vcGemPlatB" x1="14" y1="8" x2="26" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D8EA" stop-opacity=".5"/></linearGradient></defs><path d="M12 9h16l9 9-17 16L3 18z" fill="url(#vcGemPlatA)" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9l4 9H3M28 9l-4 9h13M16 18l4 16 4-16M16 18h8" stroke="#FFFFFF" stroke-opacity=".88" stroke-width="1" stroke-linejoin="round"/><path d="M12 9h16l9 9H3z" fill="url(#vcGemPlatB)" fill-opacity=".55"/><path d="M32.5 4l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#FFFFFF"/></svg></span>
+      <span class="vc-gemstar vc-gemstar-diamond" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" focusable="false"><defs><linearGradient id="vcGemDiaA" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F4FDFF"/><stop offset=".34" stop-color="#96E6FF"/><stop offset=".7" stop-color="#3BB8F0"/><stop offset="1" stop-color="#1D7BBE"/></linearGradient><linearGradient id="vcGemDiaB" x1="14" y1="8" x2="26" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A6EBFF" stop-opacity=".55"/></linearGradient></defs><path d="M11 8h18l8 10-17 17L3 18z" fill="url(#vcGemDiaA)" stroke="#EAFBFF" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 8l5 10H3M29 8l-5 10h13M16 18l4 17 4-17M16 18h8" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1" stroke-linejoin="round"/><path d="M11 8h18l8 10H3z" fill="url(#vcGemDiaB)" fill-opacity=".55"/><path d="M33 3l1.1 3.3 3.3 1.1-3.3 1.1L33 11.8l-1.1-3.3-3.3-1.1 3.3-1.1z" fill="#FFFFFF"/><path d="M7 27l.7 2.1 2.1.7-2.1.7L7 32.6l-.7-2.1-2.1-.7 2.1-.7z" fill="#D6F5FF" opacity=".95"/></svg></span>
       <div class="vc-titles">
         <p class="vc-cert">OFFICIAL CERTIFIED · 競艇ペガサス認定</p>
         <p class="vip-kicker vc-kicker" id="vip-kicker">VIP PEGASUS CARD</p>
       </div>
-      <button type="button" class="vc-chipbox vc-chipbtn" id="vc-chip-rank" aria-label="ランキング確認：収支・順位の週間ランキングを見る" aria-controls="panel-rank">
+      <button type="button" class="vc-chipbox vc-chipbtn" id="vc-chip-rank" aria-label="順位確認：収支・順位の週間ランキングを見る" aria-controls="panel-rank">
+        <span class="vc-chip-lbl" aria-hidden="true"><i class="vc-chip-tf">@@TROPHY@@</i>順位確認</span>
         <span class="vc-chip" aria-hidden="true">@@VCCHIP@@</span>
-        <span class="vc-chip-lbl" aria-hidden="true"><i class="vc-chip-tf">@@TROPHY@@</i>ランキング確認</span>
         <span class="vc-tier" id="vc-tier-label">VIP</span>
       </button>
     </div>
@@ -3270,7 +3284,7 @@ post_css += r"""
 .rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami{display:inline-flex;align-items:center;gap:3px;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#FFD9DC!important;font-family:var(--serif);font-size:14.5px;font-weight:800;letter-spacing:.04em;line-height:1.2;white-space:nowrap;overflow:visible}
 .rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami::after{display:none}
 .rb-item.rb-trigami .rb-hitbar .rb-tag.is-trigami .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0;color:#FFB3BA}
-.rb-item.rb-trigami .rb-hitbar .rb-pl.is-minus{color:#FF8A96}
+.rb-item.rb-trigami .rb-hitbar .rb-pl.is-minus{color:#FF6B7A}
 .rb-resbox{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:7px;padding:7px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.45);background:linear-gradient(180deg,rgba(30,26,14,.92),rgba(10,11,16,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.35)}
 .rb-resbox.is-hitres{border-color:rgba(245,215,127,.7);box-shadow:inset 0 1px 0 rgba(255,245,205,.2),0 0 14px rgba(245,200,90,.2)}
 .rb-resbox.is-trigami{border-color:rgba(255,138,150,.5)}
@@ -4213,17 +4227,17 @@ table.k3[hidden]{display:none}
 .vc-cert{margin:0;font-family:var(--num);font-size:7.5px;font-weight:800;letter-spacing:.06em;color:var(--vc-gold-txt);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
 .vc-kicker{margin:1px 0 0;padding:0;font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.01em;line-height:1.2;color:var(--vc-ink);white-space:nowrap;overflow:visible;text-overflow:clip;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 /* 2026-12-27 朝③: VIPカード右上の金色ICチップを「🏆 ランキング確認」ボタン化（タップで収支・順位の週間ランキングへ） */
-.vc-chipbox{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:0;margin-left:auto;padding:3px 5px 2px;border-radius:12px;border:1px solid rgba(245,215,127,.62);background:linear-gradient(180deg,rgba(74,60,24,.9) 0%,rgba(36,29,12,.92) 46%,rgba(18,15,8,.95) 100%);box-shadow:inset 0 1px 0 rgba(255,240,184,.32),inset 0 -1px 0 rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.45),0 0 10px rgba(245,205,80,.16);cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vc-chipbox{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 10px 0 auto;padding:2px 6px 2px;border-radius:12px;border:1px solid rgba(245,215,127,.62);background:linear-gradient(180deg,rgba(74,60,24,.9) 0%,rgba(36,29,12,.92) 46%,rgba(18,15,8,.95) 100%);box-shadow:inset 0 1px 0 rgba(255,240,184,.32),inset 0 -1px 0 rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.45),0 0 10px rgba(245,205,80,.16);cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .vc-chipbox:hover{border-color:rgba(255,233,160,.85);box-shadow:inset 0 1px 0 rgba(255,240,184,.4),inset 0 -1px 0 rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.5),0 0 14px rgba(245,205,80,.3)}
 .vc-chipbox:active{transform:scale(.95)}
 .vc-chipbox:focus-visible{outline:none;box-shadow:0 0 0 2px #0b0b0c,0 0 0 4px #f5d77f}
-.vc-chip-lbl{display:inline-flex;align-items:center;justify-content:center;gap:2px;margin-top:1px;font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.01em;line-height:1.2;color:#FFE9A8;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.55)}
+.vc-chip-lbl{display:inline-flex;align-items:center;justify-content:center;gap:2px;margin:0 0 1px;font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.03em;line-height:1.15;color:#FFE9A8;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .vc-chip-tf{display:inline-flex;width:11px;height:11px;flex-shrink:0;color:#FFD766}
 .vc-chip-tf .ic{width:100%;height:100%;display:block}
 .vc-chip{display:block;width:32px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,220,130,.3))}
 .vc-chip svg{display:block;width:100%;height:100%}
 .vc-tier{font-family:var(--num);font-size:7.5px;font-weight:800;letter-spacing:.08em;color:var(--vc-gold-txt);line-height:1.2;white-space:nowrap}
-@media (max-width:389.98px){.vc-chip-lbl{font-size:9px}.vc-chip-tf{width:10px;height:10px}}
+@media (max-width:389.98px){.vc-chipbox{margin-right:6px}.vc-chip-lbl{font-size:9.5px}.vc-chip-tf{width:10px;height:10px}}
 .vc-body{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.3fr);gap:7px;align-items:stretch;margin-top:5px}
 .vc-l{display:flex;flex-direction:column;gap:1.5px;min-width:0}
 .vc-l>*{min-width:0;max-width:100%}
@@ -4255,8 +4269,8 @@ table.k3[hidden]{display:none}
   background:var(--vc-num-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:var(--vc-num-fx)}
 .vc-main .vc-v small{font-size:10px}
 .vc-cell:not(.vc-main) .vc-v b{font-family:var(--num);font-size:13.5px;font-weight:800;color:#FFE9A8}
-.vc-v b.is-plus{color:#9FE3C0}
-.vc-v b.is-minus{color:#FF9AA5}
+.vc-v b.is-plus{color:#4ADE80}
+.vc-v b.is-minus{color:#FF6B7A}
 .vc-main + .vc-cell{border-top:1px dashed rgba(245,215,127,.25);margin-top:1px;padding-top:2px}
 .vc-acts{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin-top:7px}
 .vip-act{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:0 5px;border-radius:999px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(48,40,18,.9),rgba(20,17,9,.92));color:#FFE9A8;font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
@@ -4294,8 +4308,8 @@ table.k3[hidden]{display:none}
 .vipcard.is-diamond .vc-since b{color:#D9E8FF}
 .vipcard.is-diamond .vc-r{background:linear-gradient(180deg,rgba(120,170,255,.18),rgba(10,18,48,.4));border-color:rgba(170,205,255,.5);box-shadow:inset 0 1px 0 rgba(220,240,255,.3)}
 .vipcard.is-diamond .vc-cell:not(.vc-main) .vc-v b{color:#EAF3FF}
-.vipcard.is-diamond .vc-v b.is-plus{color:#8CF0C0}
-.vipcard.is-diamond .vc-v b.is-minus{color:#FF9FA8}
+.vipcard.is-diamond .vc-v b.is-plus{color:#4ADE80}
+.vipcard.is-diamond .vc-v b.is-minus{color:#FF6B7A}
 .vipcard.is-diamond .vc-main + .vc-cell{border-top-color:rgba(160,200,255,.3)}
 .vipcard.is-diamond .vc-gem{display:block;right:-22px;top:30px;width:148px;height:148px;opacity:.14}
 .vipcard.is-diamond .vc-crown{color:#c9e8ff}
@@ -4711,6 +4725,72 @@ post_css += r"""
 .pk-vipbtn::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:30%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.4) 42%,rgba(255,255,255,.82) 50%,rgba(255,255,255,.4) 58%,rgba(255,255,255,0) 100%);transform:skewX(-20deg);animation:vipBtnShimmer 3.4s ease-in-out infinite}
 @keyframes vipBtnShimmer{0%,64%{transform:translateX(0) skewX(-20deg);opacity:0}70%{opacity:1}100%{transform:translateX(520%) skewX(-20deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){ .pk-vipbtn::after{animation:none;opacity:0} }
+
+/* ⑥ 2026-12-27 朝④: VIPカード 5秒に1回キラッと光るレアリティ別シマー（カード表面を斜めに横切る・pointer-events:none で操作を邪魔しない）
+   VIP＝上品な細い1本光 / GOLD＝シャンパンゴールド / PLATINUM＝白銀×アイスブルーの二段 / DIAMOND＝虹色プリズムの二重フラッシュ＋瞬き */
+.vc-shine::after{content:"";position:absolute;top:-14%;bottom:-14%;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,248,232,.07) 34%,rgba(255,255,255,.22) 50%,rgba(255,248,232,.07) 66%,rgba(255,255,255,0) 100%);transform:translateX(-130%) skewX(-18deg);animation:vcShimmerSweep 5s linear infinite}
+@keyframes vcShimmerSweep{0%{transform:translateX(-130%) skewX(-18deg)}20%{transform:translateX(360%) skewX(-18deg)}100%{transform:translateX(360%) skewX(-18deg)}}
+.vipcard.is-gold .vc-shine::after{width:52%;background:linear-gradient(100deg,rgba(255,222,120,0) 0%,rgba(255,222,120,.16) 30%,rgba(255,236,170,.48) 50%,rgba(255,222,120,.16) 70%,rgba(255,222,120,0) 100%)}
+.vipcard.is-platinum .vc-shine::after{width:64%;background:linear-gradient(100deg,rgba(220,240,255,0) 0%,rgba(224,242,255,.22) 20%,rgba(255,255,255,.64) 32%,rgba(160,210,250,.22) 40%,rgba(255,255,255,0) 46%,rgba(220,240,255,0) 52%,rgba(255,255,255,.48) 66%,rgba(180,225,255,.24) 76%,rgba(220,240,255,0) 100%);filter:drop-shadow(0 0 6px rgba(200,232,255,.5))}
+.vipcard.is-diamond .vc-shine::after{width:76%;background:linear-gradient(100deg,rgba(190,240,255,0) 0%,rgba(150,235,255,.28) 16%,rgba(255,255,255,.76) 28%,rgba(255,170,235,.36) 36%,rgba(255,230,150,.32) 42%,rgba(255,255,255,0) 48%,rgba(190,240,255,0) 54%,rgba(255,255,255,.54) 68%,rgba(150,235,255,.32) 76%,rgba(255,180,240,.28) 84%,rgba(255,230,150,0) 100%);filter:drop-shadow(0 0 8px rgba(190,235,255,.55))}
+.vipcard.is-diamond .vc-shine::before{content:"";position:absolute;left:16%;top:10%;width:48%;height:60%;pointer-events:none;background:radial-gradient(ellipse at 42% 42%,rgba(255,255,255,.85) 0%,rgba(190,240,255,.38) 22%,rgba(255,180,240,.20) 44%,rgba(255,232,160,.14) 62%,rgba(255,255,255,0) 76%);opacity:0;transform:scale(.55) rotate(-8deg);animation:vcShimmerTwinkle 5s ease-out infinite}
+@keyframes vcShimmerTwinkle{0%,5%{opacity:0;transform:scale(.55) rotate(-8deg)}11%{opacity:.95;transform:scale(1.02) rotate(-8deg)}17%{opacity:.5;transform:scale(1.08) rotate(-8deg)}23%{opacity:0;transform:scale(1.12) rotate(-8deg)}100%{opacity:0;transform:scale(1.12) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.vc-shine::after,.vc-shine::before{animation:none!important;opacity:0}}
+
+/* ⑦ 2026-12-27 朝⑤: 収支・累計資産のプラス＝緑／マイナス＝赤／ゼロ＝白・銀ニュートラルに統一（#vip-card の .vc-cell 基底ルールより優先するIDセレクタ） */
+#vip-card .vc-v b.is-plus{color:#4ADE80}
+#vip-card .vc-v b.is-minus{color:#FF6B7A}
+#vip-card .vc-v b.is-zero{color:#EDEAE2}
+#vip-card.is-diamond .vc-v b.is-plus{color:#4ADE80}
+#vip-card.is-diamond .vc-v b.is-minus{color:#FF6B7A}
+#vip-card.is-diamond .vc-v b.is-zero{color:#EAF3FF}
+#vip-card.is-platinum .vc-v b.is-plus{color:#0b6b3a}
+#vip-card.is-platinum .vc-v b.is-minus{color:#b3261e}
+#vip-card.is-platinum .vc-v b.is-zero{color:#14161a}
+#vip-card.is-gold .vc-v b.is-plus{color:#0b5a2e}
+#vip-card.is-gold .vc-v b.is-minus{color:#a5231b}
+#vip-card.is-gold .vc-v b.is-zero{color:#2a1f02}
+
+/* ⑧ 2026-12-27 朝⑥: ランキングの「4つのルール・VIP特典」ボックスを details.mx-acc の折りたたみに（初期は1行スリム＋右端にリセット残り時間） */
+.rk-rule-acc{margin:0 0 10px;border-radius:14px}
+details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11px}
+.rk-rule-acc .mx-acc-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.rk-rule-sum-reset{flex-shrink:0;font-family:var(--num);font-size:10.5px;font-weight:700;color:var(--gold-hi);letter-spacing:.01em;white-space:nowrap}
+.rk-rule-acc[open] > summary.mx-acc-sum{border-bottom:1px dashed rgba(245,215,127,.25);border-radius:13px 13px 0 0}
+.rk-rule-acc .rk-rule-body{padding:8px 11px 10px}
+@media (max-width:389.98px){
+  details.rk-rule-acc > summary.mx-acc-sum{font-size:12px;padding:8px 9px;gap:4px}
+  .rk-rule-sum-reset{font-size:9.5px}
+  .rk-rule-sum-reset .rr-rs-pre{display:none}
+  .rk-rule-acc .rk-rule-body{padding:8px 9px 9px}
+}
+@media (max-width:359.98px){
+  details.rk-rule-acc > summary.mx-acc-sum{font-size:11px}
+  .rk-rule-sum-reset{font-size:9px}
+}
+
+/* ⑨ 2026-12-27 朝⑦: VIPカード左上の旧丸ペガサスエンブレムを撤去 → ランク別キラキラ宝石SVG＋タイトル文字を拡大 */
+.vc-gemstar{display:none;flex-shrink:0;align-items:center;justify-content:center;width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,255,255,.3))}
+.vc-gemstar svg{width:100%;height:100%;display:block}
+.vipcard:not(.is-diamond):not(.is-platinum):not(.is-gold) .vc-gemstar-vip{display:inline-flex}
+.vipcard.is-gold .vc-gemstar-gold{display:inline-flex}
+.vipcard.is-platinum .vc-gemstar-platinum{display:inline-flex}
+.vipcard.is-diamond .vc-gemstar-diamond{display:inline-flex}
+.vipcard.is-diamond .vc-gemstar-diamond{filter:drop-shadow(0 1px 2px rgba(4,12,40,.6)) drop-shadow(0 0 8px rgba(150,225,255,.65))}
+.vipcard.is-platinum .vc-gemstar-platinum{filter:drop-shadow(0 1px 2px rgba(40,50,72,.5)) drop-shadow(0 0 7px rgba(230,240,255,.6))}
+.vipcard.is-gold .vc-gemstar-gold{filter:drop-shadow(0 1px 2px rgba(60,36,0,.55)) drop-shadow(0 0 7px rgba(255,214,110,.55))}
+.vc-head{gap:4px;padding:1px 1px 0 1px}
+.vipcard.vipfx-jewel .vc-head{padding:1px 1px 2px 1px}
+.vc-chipbox{margin:0 8px 0 auto;padding:2px 4px}
+.vc-cert{font-size:9px;letter-spacing:.07em;line-height:1.25}
+.vc-kicker{font-size:15px;line-height:1.15}
+@media (max-width:389.98px){
+  .vc-head{gap:3px}
+  .vc-gemstar{width:22px;height:22px}
+  .vc-chipbox{margin-right:7px}
+  .vc-cert{font-size:8.5px}
+  .vc-kicker{font-size:14px}
+}
 """
 
 _style_end = t.rfind('</style>')
