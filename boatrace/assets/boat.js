@@ -277,6 +277,27 @@
       '</div>';
   }
 
+  // ---------------------------------------------------------------- 展開予想コメントの折り返し表記補正（2026-12-26）
+  //  「1＝6の折り返しを本線に」「1＝3を軸に」のような表記を、実際の本線3点（feat.tickets）と照合する。
+  //  a-b-○とb-a-○の両方が本線にあるときだけ「折り返し」、片方向のみ（本命頭だけ等）なら「a-bを軸に」へ。
+  function fixFeatComment(txt, feat) {
+    if (!txt || !feat) return txt;
+    var tickets = (feat.tickets || []).map(function (x) { return String(x); });
+    var p = feat.picks || {};
+    var hon = (p.honmei != null) ? String(p.honmei) : '';
+    return String(txt).replace(/(\d)＝(\d)(の折り返し)?を(本線に|軸に)/g, function (m, a, b, fold) {
+      var ab = tickets.some(function (t) { var q = t.split('-'); return q[0] === a && q[1] === b; });
+      var ba = tickets.some(function (t) { var q = t.split('-'); return q[0] === b && q[1] === a; });
+      if (fold && ab && ba) return m;   // 本当に両方向の買い目がある＝折り返しで正しい
+      var ord = a + '-' + b;
+      if (hon) {
+        if (a === hon) ord = a + '-' + b;
+        else if (b === hon) ord = b + '-' + a;
+      }
+      return ord + 'を軸に';
+    });
+  }
+
   // ---------------------------------------------------------------- ③ なぜこの5点？（3行解説）
   function why5Html(d, race, E, feat) {
     if (!feat || !feat.picks) return '';
@@ -349,7 +370,26 @@
     if (osa) L2 += '、注' + osa.no + '号' + osa.nm;
     L2 += '。';
     if (bestPair && pairCount[bestPair]) {
-      L2 += '本線' + tickets.length + '点のうち' + pairCount[bestPair] + '点が' + bestPair.split('-').join('＝') + 'の折り返し。';
+      // 2026-12-26: 実際の本線3点に「対抗頭（例 6-1-○）」と「本命頭（例 1-6-○）」の両方が入っているときだけ「折り返し」。
+      //   本命頭だけ（例 1-6-○ のみ）のときは「1-6を軸に」と書き、買い目と100%一致させる。
+      var bp = bestPair.split('-');
+      var dirAB = 0, dirBA = 0;
+      tickets.forEach(function (tk) {
+        var q = String(tk).split('-');
+        if (q.length < 2) return;
+        if (q[0] === bp[0] && q[1] === bp[1]) dirAB++;
+        if (q[0] === bp[1] && q[1] === bp[0]) dirBA++;
+      });
+      var hasFold = dirAB > 0 && dirBA > 0;
+      if (hasFold) {
+        var honS = String(hon.no);
+        var pA = (honS === bp[0] || honS === bp[1]) ? honS : bp[0];
+        var pB = (pA === bp[0]) ? bp[1] : bp[0];
+        L2 += '本線' + tickets.length + '点のうち' + pairCount[bestPair] + '点が' + pA + '＝' + pB + 'の折り返し。';
+      } else {
+        var ord = dirAB >= dirBA ? (bp[0] + '-' + bp[1]) : (bp[1] + '-' + bp[0]);
+        L2 += '本線' + tickets.length + '点は' + ord + 'を軸に。';
+      }
     }
     // 3行目: 穴2点の狙い
     var ana = feat.ana || [];
@@ -1734,7 +1774,7 @@
         }).join('') + '</div>' +
         '<div class="ab-qamts" role="group" aria-label="1点あたりの掛け金プリセット">' + amts.map(function (v) {
           var on = st.quick === v;
-          var lbl = fmtInt(v) + (v === 10000 ? '<em>マンバリ</em>' : (v === 100000 ? '<em>10万</em>' : ''));
+          var lbl = fmtInt(v) + (v === 100000 ? '<em>10万</em>' : '');
           return '<button type="button" class="ab-qbtn' + (on ? ' is-active' : '') + '" data-amt="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + lbl + '</button>';
         }).join('') + '</div>' +
         '<div class="ab-qsum">5点 × 各 <b data-q-amt>' + fmtInt(st.quick) + '</b> ＝ 合計 <b data-q-total>' + fmtInt(qTotal) + '</b> <small>PGcoin</small></div>' +
@@ -2012,7 +2052,7 @@
 
   // ---------------------------------------------------------------- 無料予想でチャレンジ！（無料予想専用の1タップPGcoin発券バー）
   // 買い目5点（厳選5点）の下・オッズシミュレーターの直後に置く。
-  // 金額チップ: 1,000 / 10,000（マンバリ） / 100,000 / 全ツッパ（現在残高÷5点を100単位で切り捨てた最大額）。
+  // 金額チップ: 1,000 / 10,000 / 100,000 / 全ツッパ（現在残高÷5点を100単位で切り捨てた最大額）。
   function pgChalCalc(d, rno, st) {
     var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
     var n = feat ? ((feat.tickets || []).length + (feat.ana || []).length) : 5;
@@ -2051,7 +2091,7 @@
           : '締切済み（投票受付終了）');
       h += '<p class="ch-lock' + (cxlMsg2 ? ' is-canceled' : '') + '" role="status">' + ic(cxlMsg2 ? 'warn' : 'lock') + ' ' + esc(msg) + '</p>';
     }
-    var chips = [['1000', '1,000', ''], ['10000', '10,000', 'マンバリ'], ['100000', '100,000', ''], ['all', '全ツッパ', '']];
+    var chips = [['1000', '1,000', ''], ['10000', '10,000', ''], ['100000', '100,000', ''], ['all', '全ツッパ', '']];
     h += '<div class="ch-amts" role="group" aria-label="1点あたりのPGcoin">' + chips.map(function (ch) {
       var on = (ch[0] === 'all') ? c.sel === 'all' : String(c.sel) === ch[0];
       return '<button type="button" class="ch-btn' + (on ? ' is-active' : '') + '" data-chal-amt="' + ch[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + ch[1] + (ch[2] ? '<em>' + ch[2] + '</em>' : '') + '</button>';
@@ -2606,7 +2646,7 @@
     var b = document.getElementById('topbar-nick-name');
     if (b) b.textContent = set ? nm : '名前未設定';
     el.classList.toggle('is-unset', !set);
-    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（タップで戦績・順位へ）') : 'カード名義 未設定（タップで戦績・順位・名前登録へ）');
+    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（タップで収支・順位へ）') : 'カード名義 未設定（タップで収支・順位・名前登録へ）');
   }
   function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
   function rankWeekKey(dateStr) {
@@ -4325,10 +4365,11 @@
   }
 
   // ---------------------------------------------------------------- 決まり手（コース別・過去1年）
-  //  ./data/kimarite_1y.json の racers[登録番号] = [コース1〜6の配列]（各15値）
+  //  ./data/kimarite_1y.json の racers[登録番号] = [コース1〜6の配列]（各16値）
   //    0〜10 = 決まり手集計、11〜14 = コース別ST集計（st_sum=ST合計(1/100秒)・st_cnt・strank_sum=レース内ST順位合計・strank_cnt）
+  //    15 = 逃し（2C進入時に1C艇が逃げで1着になった数。2C配列で使用）
   var KIM_I = { n: 0, w: 1, nage: 2, sashi: 3, makuri: 4, makurisashi: 5, nuki: 6, other: 7, sasare: 8, makurare: 9, makurisashare: 10,
-    st: 11, stn: 12, strk: 13, strkn: 14 };
+    st: 11, stn: 12, strk: 13, strkn: 14, nigashi: 15 };
   // 進入コース切替（前付けシミュレート）: 各艇の出走選手オブジェクト e に e._kc（手動で選んだ進入コース1〜6）を
   //  持たせて上書きする。e はレースごとに独立しているので他レースには影響せず、通信も不要で即座に再描画できる。
   function kimBaseCourse(e) {
@@ -4575,21 +4616,32 @@
     }
     // 2〜6コースを行に入る艇（通常は2〜6号艇）。この艇たちだけが順位ハイライトの比較対象（1C行はイン指標＝対象外）
     var nos26 = E.filter(function (e) { return !isIn(e); }).map(function (e) { return e.no; });
-    // 1C（イン）行は「逃げ／差され／まくられ／被まく差」、2〜6C行は「1着／差し／まくり／まく差」
-    function makeCol(label, idx26, idxIn, lblIn) {
+    // 1C（イン）行は「逃げ／差され／まくられ／被まく差」、2〜6C行は「差し／まくり／まく差」
+    //   1列目（逃げ・逃がし）: 1C行＝逃げ率、2C行＝逃し率（その艇が2Cに入ったレースで1C艇が逃げで1着になった割合＝壁の硬さ）、3〜6C行＝—（順位・色なし）
+    function makeCol(label, idx26, idxIn, lblIn, lbl26) {
       return {
         label: label,
         get: function (e) { return pctOf(e, isIn(e) ? idxIn : idx26); },
         fmt: function (v) { return v.toFixed(1) + '%'; },
-        sub: function (e) { return isIn(e) ? lblIn : ''; },
+        sub: function (e) { return isIn(e) ? lblIn : lbl26; },
         rank: { dir: 1, dec: 1, positiveOnly: true, nos: nos26 }
       };
     }
     var cols = [
-      makeCol('1着・逃げ', KIM_I.w, KIM_I.nage, '逃げ'),
-      makeCol('差し/被', KIM_I.sashi, KIM_I.sasare, '差され'),
-      makeCol('まくり/被', KIM_I.makuri, KIM_I.makurare, 'まくられ'),
-      makeCol('まく差/被', KIM_I.makurisashi, KIM_I.makurisashare, '被まく差')
+      {
+        label: '逃げ/逃し',
+        get: function (e) {
+          var c = kimCourse(e);
+          if (c === 1) return pctOf(e, KIM_I.nage);
+          if (c === 2) return pctOf(e, KIM_I.nigashi);
+          return null;
+        },
+        fmt: function (v) { return v.toFixed(1) + '%'; },
+        sub: function (e) { var c = kimCourse(e); return c === 1 ? '逃げ' : (c === 2 ? '逃し' : ''); }
+      },
+      makeCol('差し/被', KIM_I.sashi, KIM_I.sasare, '差され', '差し'),
+      makeCol('まくり/被', KIM_I.makuri, KIM_I.makurare, 'まくられ', 'まくり'),
+      makeCol('まく差/被', KIM_I.makurisashi, KIM_I.makurisashare, '被まく差', 'まく差')
     ];
     var sub6 = function (e) {
       var a = kimCourseArr(e);
@@ -4597,7 +4649,7 @@
     };
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
-    var tbl = cmp6Leg('各項目の2〜6C進入の艇（5艇）順位・同率は同順位／0.0%は順位・色なし／4〜5位は無色・1C進入の艇はイン指標（比較対象外）') +
+    var tbl = cmp6Leg('1列目は1C＝逃げ・2C＝逃し（壁の硬さ）・3〜6C＝—（順位・色なし）／差し・まくり・まく差は2〜6C進入の5艇順位（同率同順位・0.0%は順位・色なし・4〜5位は無色）／1C進入の艇は比較対象外') +
       cmp6Table(E, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
     var stCols = [
@@ -4611,9 +4663,9 @@
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
-        '1C進入の艇（通常は1号艇）の行は上から順に「逃げ率・差され率・まくられ率・被まくされ差し率」のイン指標、2〜6C進入の艇の行は「1着率・差し率・まくり率・まくり差し率」。' +
-        '縦一列でそのまま比較できます（1C進入の艇は比較対象外、0.0%は順位・色なし）。</p>' +
-      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。差し・まくり・まくり差しはそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
+        '1C進入の艇（通常は1号艇）の行は「逃げ率・差され率・まくられ率・被まく差率」のイン指標。2C進入の艇の行は1列目が「逃し率（その艇が2Cに入ったレースで1C艇が逃げで1着になった割合＝壁の硬さ）」＋「差し率・まくり率・まく差率」、3〜6C進入の艇の行は1列目が「—」で「差し率・まくり率・まく差率」。' +
+        '差し・まくり・まく差は2〜6C進入の5艇で順位付け（1〜3位色付き、0.0%は順位・色なし、1C進入の艇は比較対象外）。</p>' +
+      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。逃しは「その艇が2Cに入ったレースで1C艇が逃げで1着になった数 ÷ 2C進入数」。差し・まくり・まく差はそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 平均ST時間・平均ST順位（過去1年・全6艇）</span></div>' +
       stTbl +
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
@@ -4754,7 +4806,7 @@
     }).join('');
 
     return '<div class="rc-marks">' + marks + '</div>' +
-      '<p class="rc-comment"><span class="rc-comment-label">展開予想</span>' + esc(feat.comment) + '</p>' +
+      '<p class="rc-comment"><span class="rc-comment-label">展開予想</span>' + esc(fixFeatComment(feat.comment, feat)) + '</p>' +
       why5Html(d, race, E, feat) +
       '<div class="routes">' +
       '<div class="route route-hon"><div class="route-head"><span class="route-title">' + ic('crown') + ' 王道本線</span><span class="route-pts">' + feat.tickets.length + '点</span></div>' +
@@ -5082,6 +5134,7 @@
     if (v && views[v]) views[v].tab = tab;
     // バーチャルベット（air）タブを開いたら /api/odds を取得（60秒キャッシュ）
     if (tab === 'air') rtOddsOpenCard(cardEl);
+    scheduleRcSticky();
   }
 
   // ---------------------------------------------------------------- 無料予想: サブタブ（無料予想 10R ｜ おすすめレース）
@@ -5986,6 +6039,7 @@
       else if (name === 'vip') writeHash(VR.cur ? '#viproom-' + VR.cur : '#tab-vip');
       else writeHash('#tab-' + name);
     }
+    scheduleRcSticky();
   }
 
   // ---------------------------------------------------------------- events
@@ -6213,6 +6267,7 @@
   // ---------------------------------------------------------------- レースカード先頭のスリム固定バー表示制御（重複解消）
   //  元の大きいヘッダー（.rc-head）が固定ヘッダーの下に見えている間は隠し、
   //  .rc-head が固定バーの下に隠れたときだけ is-stuck を付けて固定表示する。
+  //  2026-12-26: 全場データのサブタブ（.sgrid）もスリム固定バーの直下に sticky 追従（位置はCSS、is-stuck は見た目用）。
   var _rcStickyRaf = 0;
   function updateRcSticky() {
     _rcStickyRaf = 0;
@@ -6223,10 +6278,15 @@
       var head = card.querySelector('.rc-head');
       var sb = card.querySelector('.rc-stickybar');
       if (!head || !sb) return;
+      var sg = card.querySelector('.sgrid');
+      var sgOn = !!sg && card.getAttribute('data-view') === 'all';
       var cr = card.getBoundingClientRect();
       var hr = head.getBoundingClientRect();
       var visible = cr.width > 0 && cr.height > 0 && !(card.closest && card.closest('[hidden]'));
-      var stuck = visible && hr.height > 0 && hr.bottom <= cutoff + 1 && cr.bottom > cutoff + 46;
+      var sbH = sb.offsetHeight || 42;
+      if (sbH && sb._h !== sbH) { document.documentElement.style.setProperty('--rcsb-h', sbH + 'px'); sb._h = sbH; }
+      var sgReserve = sgOn ? 58 : 0;   // 固定バー42＋余白4＋サブタブ約46〜54（固定時高さでぶれないよう固定値）
+      var stuck = visible && hr.height > 0 && hr.bottom <= cutoff + 1 && cr.bottom > cutoff + sbH + sgReserve + 6;
       if (sb.classList.contains('is-stuck') !== stuck) sb.classList.toggle('is-stuck', stuck);
       if (stuck) {
         var cs = getComputedStyle(card);
@@ -6235,6 +6295,17 @@
         var left = Math.round(cr.left + bl + pl), w = Math.round(cr.width - bl - br - pl - pr);
         if (sb._l !== left) { sb.style.left = left + 'px'; sb._l = left; }
         if (sb._w !== w) { sb.style.width = w + 'px'; sb._w = w; }
+      }
+      if (sg) {
+        // .sgrid は CSS position:sticky（top = topbar + mtabbar + 固定バー高 + 4px）。ここでは見た目(is-stuck)だけ切替。
+        var sgStuck = false;
+        if (sgOn && visible) {
+          var sr = sg.getBoundingClientRect();
+          var sgTop = cutoff + sbH + 2;
+          var sgH = sg.offsetHeight || 46;
+          sgStuck = sr.top <= sgTop + 1 && cr.bottom > cutoff + sbH + sgH + 4 + 6;
+        }
+        if (sg.classList.contains('is-stuck') !== sgStuck) sg.classList.toggle('is-stuck', sgStuck);
       }
     });
   }

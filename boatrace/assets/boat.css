@@ -931,7 +931,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @media (max-width:359.98px){.mtab-ic svg{width:1.05em;height:1.05em}}
 
 /* ---------- VIP PEGASUS CARD (漆黒×ブラッシュドゴールドのブラックカード) ---------- */
-/* コンパクト時のヘッダー右「戦績・順位」ショートカット（展開時は本体の大ボタンを使う） */
+/* コンパクト時のヘッダー右「収支・順位」ショートカット（展開時は本体の大ボタンを使う） */
 .vip-mini-rank{display:none;align-items:center;justify-content:center;gap:2px;min-height:28px;padding:0 7px;border-radius:999px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(64,52,22,.85),rgba(24,20,10,.85));color:#FFE9A8;font-size:12px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
 .vip-mini-rank .ic{width:1.05em;height:1.05em;color:var(--gold-hi);display:block}
 .vip-mini-rank:active{transform:scale(.96)}
@@ -1196,7 +1196,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .vipcard.is-compact .vip-mini{display:flex;align-items:baseline;gap:3px;margin:0;padding:0;line-height:1.1;white-space:nowrap;font-family:var(--num);color:#FFF4CD}
 .vipcard.is-compact .vip-mini b{font-weight:700;font-size:18px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(212,175,55,.35)}
 .vipcard.is-compact .vip-mini small{font-family:var(--num);font-size:11.5px;letter-spacing:.05em;color:var(--gold-hi)}
-/* コンパクト時: ヘッダー右に「遊び方｜戦績・順位｜チップ」の3点を1行で収める微調整 */
+/* コンパクト時: ヘッダー右に「遊び方｜収支・順位｜チップ」の3点を1行で収める微調整 */
 .vipcard.is-compact .vip-head{gap:4px}
 .vipcard.is-compact .vip-brand{gap:6px}
 .vipcard.is-compact .vip-emblem{width:44px;height:44px}
@@ -1300,7 +1300,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 }
 
 /* ---------- sticky topbar（ペガサス紋章42px＋ブランド名21〜23px）＋残高ピル ---------- */
-:root{--topbar-h:62px}
+:root{--topbar-h:68px}
 html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
 .topbar{position:sticky;top:0;z-index:70;height:var(--topbar-h);background:#090B10;border-bottom:1px solid rgba(212,175,55,.45);box-shadow:0 4px 16px rgba(0,0,0,.42)}
 .topbar-in{height:var(--topbar-h);min-height:0;display:flex;align-items:center;gap:6px}
@@ -1324,7 +1324,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
   .topbar-bal small{font-size:11.5px}
 }
 @media (min-width:760px){
-  :root{--topbar-h:64px}
+  :root{--topbar-h:70px}
   .topbar-date{display:inline-block}
   .topbar .brand-name{font-size:23px;letter-spacing:.05em}
   .topbar .brand-mark.brand-logo-wrap{width:52px;height:52px}
@@ -1524,7 +1524,7 @@ input,select,textarea{font-size:16px !important}
 .vipcard.is-platinum .vip-go-bets{color:#1f1802;border-color:rgba(255,255,255,.85);background:linear-gradient(135deg,#ffffff 0%,#e8ecf2 30%,#e8d59c 70%,#f7e7b0 100%);box-shadow:0 4px 16px rgba(226,232,240,.28),inset 0 1px 0 rgba(255,255,255,.7)}
 .vipcard.is-platinum .vip-go-bets .vip-go-arrow{color:#1f1802}
 
-/* ---------- 戦績・順位: サブピル（マイ戦績／投票照会／週間ランキング） ---------- */
+/* ---------- 収支・順位: サブピル（マイ戦績／投票照会／週間ランキング） ---------- */
 .rk-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94))}
 .rk-subtab{height:36px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;min-width:0;padding:0 3px;cursor:pointer}
 .rk-subtab .ic{width:1.05em;height:1.05em;flex-shrink:0}
@@ -2121,7 +2121,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .vr-hit-bonus{display:inline-flex;align-items:center;gap:2px;padding:0 7px;border-radius:999px;background:rgba(27,20,4,.88);color:#FFE08A;font-size:13px;font-weight:800;white-space:nowrap}
 .vr-post-go.is-locked,.vr-post-go.is-locked:disabled{background:linear-gradient(180deg,#3a3d47,#1a1c22);color:#C9CCD6;border:1px solid rgba(255,255,255,.22);box-shadow:none;opacity:.92}
 .vr-bet.is-locked{opacity:.55;filter:grayscale(.5);pointer-events:none}
-/* ---- VIPカード縮小時: ？遊び方 と 戦績・順位 を上下2段に（左のタイトル・コイン数と被らない） ---- */
+/* ---- VIPカード縮小時: ？遊び方 と 収支・順位 を上下2段に（左のタイトル・コイン数と被らない） ---- */
 .vipcard.is-compact .vip-head{align-items:center}
 .vipcard.is-compact .vip-head-r{display:grid;grid-template-columns:auto auto;grid-template-areas:"guide chip" "rank chip";gap:3px 4px;align-items:center;flex-shrink:0}
 .vipcard.is-compact .vip-mini-guide{grid-area:guide;min-height:26px;padding:0 8px;font-size:13px}
@@ -2751,7 +2751,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .vr-count b{text-shadow:0 0 10px rgba(245,200,90,.35)}
 .vr-sec-h::before{content:"";width:5px;height:5px;border-radius:1px;transform:rotate(45deg);background:linear-gradient(135deg,#FFF6D8,#D4AF37);box-shadow:0 0 6px rgba(245,200,90,.6);flex-shrink:0;align-self:center}
 
-/* ---------- メインタブ「PGcoin 戦績・順位」: 1行で横に伸ばさず、タブ内で上下2段（上段=小さめゴールドのPGcoin／下段=戦績・順位） ---------- */
+/* ---------- メインタブ「PGcoin 収支・順位」: 1行で横に伸ばさず、タブ内で上下2段（上段=小さめゴールドのPGcoin／下段=収支・順位） ---------- */
 .mtab.mtab-pgrank{gap:5px}
 .mtab .mtab-2l{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1;font-family:inherit;letter-spacing:0;white-space:nowrap;opacity:1}
 .mtab .mtab-2l-top{font-family:var(--num);font-size:9.5px;font-weight:700;line-height:1;letter-spacing:.05em;color:#E8C766;opacity:1;text-shadow:0 0 6px rgba(245,200,90,.35)}
@@ -3124,7 +3124,7 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 @media (max-width:389.98px){.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (min-width:640px){.rc-result .rr-kimari{font-size:11px;padding:1px 7px}}
 
-/* メインタブ 7タブ・2行（上段: 全場データ｜ピックアップ｜緊急・妙味 / 下段: VIPルーム｜無料予想｜戦績・順位｜水面データ） */
+/* メインタブ 7タブ・2行（上段: 全場データ｜ピックアップ｜緊急・妙味 / 下段: VIPルーム｜無料予想｜収支・順位｜水面データ） */
 .mtab-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:5px 12px;overflow:visible;white-space:normal}
 .mtab{flex:none;width:auto;min-width:0;height:36px;padding:0 2px;gap:2px;font-size:12px;letter-spacing:0;line-height:1.1;position:relative;white-space:nowrap}
 .mtab[data-maintab="all"],.mtab[data-maintab="pick"],.mtab[data-maintab="evr"]{grid-column:span 4}
@@ -3150,7 +3150,7 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
   .mtab{height:40px;font-size:14px;padding:0 10px;gap:5px}
 }
 /* メインタブバー直下: 1タップ直行バナー（黒×赤・ふわっと赤点滅。有効な妙味レース≥1のときだけ表示） */
-.evr-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 24px);max-width:var(--wrap);margin:0 auto 6px;min-height:42px;padding:5px 9px;border-radius:11px;border:1.5px solid #FF5A6A;background:linear-gradient(135deg,rgba(66,10,16,.98) 0%,rgba(28,7,10,.99) 46%,rgba(10,6,8,.99) 100%);color:#FFE3E6;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 1px rgba(255,120,130,.25),0 0 14px rgba(230,40,60,.45),inset 0 1px 0 rgba(255,200,205,.18);animation:evrBannerPulse 1.8s ease-in-out infinite}
+.evr-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 24px);max-width:var(--wrap);margin:8px auto 6px;min-height:42px;padding:5px 9px;border-radius:11px;border:1.5px solid #FF5A6A;background:linear-gradient(135deg,rgba(66,10,16,.98) 0%,rgba(28,7,10,.99) 46%,rgba(10,6,8,.99) 100%);color:#FFE3E6;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 1px rgba(255,120,130,.25),0 0 14px rgba(230,40,60,.45),inset 0 1px 0 rgba(255,200,205,.18);animation:evrBannerPulse 1.8s ease-in-out infinite}
 .evr-banner[hidden]{display:none}
 .evr-banner-main{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
 .evr-banner-siren{display:inline-flex;align-items:center;color:#FFD766;filter:drop-shadow(0 0 4px rgba(255,80,90,.9))}
@@ -3172,10 +3172,10 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .pksub-btn.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
 #panel-pick[data-pksub="katai"] .pk-col-haran,#panel-pick[data-pksub="haran"] .pk-col-katai{display:none}
 #panel-pick[data-pksub="katai"] .rr-block-haran,#panel-pick[data-pksub="haran"] .rr-block-katai{display:none}
-/* トップヘッダー右上: 残高ピルの下に登録ユーザー名（VIP・○○／未設定は名前未設定） */
-.topbar-rt{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;margin-left:auto;flex:0 0 auto;min-width:0}
+/* トップヘッダー右上: 残高ピルの下に登録ユーザー名（VIP会員・○○／未設定は名前未設定） */
+.topbar-rt{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;margin-left:auto;flex:0 0 auto;min-width:0;padding:2px 0}
 .topbar-rt .topbar-bal{margin-left:0}
-.topbar-nick{display:inline-flex;align-items:center;gap:0;max-width:168px;padding:0 2px;border:0;background:none;color:#FFE7B0;font-family:var(--sans);font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.topbar-nick{display:inline-flex;align-items:center;gap:0;max-width:188px;padding:2px 2px;border:0;background:none;color:#FFE7B0;font-family:var(--sans);font-size:15.5px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .topbar-nick .tbn-p{color:#FFD766;font-weight:800;flex-shrink:0}
 .topbar-nick b{font-weight:800;color:#FFF3C8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .topbar-nick.is-unset{color:var(--muted)}
@@ -3289,7 +3289,9 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .mtab[data-maintab="evr"].has-evr-alert.is-active .mtab-ic{color:#FFD95A}
 /* ランキング内の絞り込み（すべて／鉄板／波乱）でも、該当しない方のセクション箱ごと隠す（空枠を残さない） */
 #panel-pick[data-rrfilter="katai"] .rr-block-haran,#panel-pick[data-rrfilter="haran"] .rr-block-katai{display:none}
-.topbar-nick{display:inline-flex;align-items:center;gap:0;max-width:180px;padding:0 2px;border:0;background:none;color:#FFE7B0;font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.topbar-nick{display:inline-flex;align-items:center;gap:0;max-width:188px;padding:2px 2px;border:0;background:none;color:#FFE7B0;font-family:var(--sans);font-size:15.5px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* 狭い画面（≤389px）で「VIP会員・〇〇」がブランド名と被らないようブランド側を少しだけ小さく */
+@media (max-width:389.98px){.topbar .brand-name{font-size:19px}.topbar .brand-mark.brand-logo-wrap{width:46px;height:46px}}
 @media (prefers-reduced-motion:reduce){.evr-banner,.mtab[data-maintab="evr"].has-evr-alert,.mtab[data-maintab="evr"].has-evr-alert.is-active{animation:none}}/* ---------- 2026-12-26: 丸いペガサスバッジで1タップ最新更新（トップバーロゴ＋ヒーロー金箔スタンプ） ---------- */
 .topbar .brand{position:relative;appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .topbar .brand:active .brand-mark{transform:scale(.95)}
@@ -3364,6 +3366,9 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 }
 .rc-stickybar:not(.is-stuck){display:none}
 .rc-stickybar.is-stuck{display:flex;position:fixed;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;margin:0}
+/* ---------- 2026-12-26: 全場データのサブタブ（.sgrid）をスリム固定バーの直下に sticky 追従 ---------- */
+.rcard[data-view="all"] .sgrid{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + var(--rcsb-h, 42px) + 2px);z-index:49;background:#0b0d14;border-radius:10px}
+.rcard[data-view="all"] .sgrid.is-stuck{box-shadow:0 0 0 1px rgba(245,215,127,.55),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.14);background:linear-gradient(180deg,rgba(22,20,13,.992),rgba(10,12,18,.994))}
 
 
 /* ---------- 2026-12-26: 枠別データ 決まり手 全6艇統一表（1C行の小さな役割ラベル） ---------- */
