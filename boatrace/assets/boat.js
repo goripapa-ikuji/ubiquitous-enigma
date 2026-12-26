@@ -4426,7 +4426,8 @@
     var per = REC10.period || {};
     var stt = REC10.stats || {};
     var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
-    var h = '<div class="r10m" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 行・直近1〜10走 横並び（上段1〜5走・下段6〜10走）">';
+    var h = '<div class="r10m-guide" role="note" aria-label="直近10走は左上が最新（新しい順）。左から右へ進み、上段が1〜5走目、下段が6〜10走目"><span class="r10m-g-arr" aria-hidden="true">←</span><b class="r10m-g-new">新しい順</b><span class="r10m-g-txt">（上段 1〜5走目 ／ 下段 6〜10走目）</span></div>' +
+      '<div class="r10m" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 行・直近1〜10走 横並び（上段1〜5走・下段6〜10走）">';
     rows.forEach(function (e) {
       var c = kimCourse(e);
       var runs = rec10Runs(e), stSum = 0, stN = 0;

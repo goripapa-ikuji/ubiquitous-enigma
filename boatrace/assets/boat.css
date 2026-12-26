@@ -3589,3 +3589,48 @@ details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outl
   .rc-air-k{font-size:10.5px}
   .rc-airbtn{padding:3px 10px}
 }
+
+/* 艇カラーバー（今節レース成績 srz-bar／直近10走 r10m-bar）: 少し太め7px＋明るい縁取り */
+.srz-bar,.r10m-bar{height:7px}
+.srz-run{padding-top:10px}
+.r10m-cell{padding-top:10px}
+/* 2号艇バー: 黒（#0A0C10〜#111318）を維持し、明るいシルバー#E2E8F0の縁取り1.5px＋ほのかな光で存在感を出す */
+.srz-bar.b2,.r10m-bar.b2{background:linear-gradient(180deg,#15171d 0%,#0a0c10 100%)!important;box-shadow:inset 0 0 0 1.5px #E2E8F0,0 0 5px rgba(226,232,240,.4)!important}
+/* 1・3・4・5・6号艇バー: ほんのり明るく＋1pxの明るい縁取りで統一感 */
+.srz-bar.b1,.r10m-bar.b1{background:linear-gradient(180deg,#FFFFFF 0%,#F4F1E6 100%)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.95)!important}
+.srz-bar.b3,.r10m-bar.b3{background:linear-gradient(180deg,#FF655C 0%,#DB3028 100%)!important;box-shadow:inset 0 0 0 1px rgba(255,205,198,.92)!important}
+.srz-bar.b4,.r10m-bar.b4{background:linear-gradient(180deg,#659BF6 0%,#2B66C8 100%)!important;box-shadow:inset 0 0 0 1px rgba(196,222,255,.92)!important}
+.srz-bar.b5,.r10m-bar.b5{background:linear-gradient(180deg,#FFDF6A 0%,#E3B01C 100%)!important;box-shadow:inset 0 0 0 1px rgba(255,247,196,.95)!important}
+.srz-bar.b6,.r10m-bar.b6{background:linear-gradient(180deg,#50CB8C 0%,#26945E 100%)!important;box-shadow:inset 0 0 0 1px rgba(190,246,220,.9)!important}
+/* セル枠線: ほんのり明るく・少し太め（border1pxを明るく＋inset 1pxの線を追加＝見た目2px）。1着の金枠(.is-1)は詳細度が高いのでそのまま優先 */
+.srz-run{border-color:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.r10m-cell{border-color:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.r10m-boat{border-color:rgba(245,215,127,.42)}
+/* 2号艇の艇番バッジ（出走表・ヒートマップ・決まり手・平均ST・直近10走・モーター・今節成績・ピックアップ・確定結果 等）: 黒背景を維持＋明るいシルバーの外枠1.5px */
+.boat.b2,.tb.b2,.cmp6-b.b2,.g6c.b2,.ab-no.b2{background:linear-gradient(180deg,#171a21 0%,#0a0c10 100%);color:#F7F4EA;box-shadow:inset 0 0 0 1.5px #D7DEE9,inset 0 1px 0 rgba(255,255,255,.30),0 0 0 0.5px rgba(226,232,240,.55),0 2px 6px rgba(0,0,0,.5)}
+.g6c.b2{box-shadow:inset 0 0 0 1.5px #D7DEE9,inset 0 1px 0 rgba(255,255,255,.30),inset 0 -3px 5px rgba(0,0,0,.35),0 0 0 0.5px rgba(226,232,240,.55),0 3px 7px rgba(0,0,0,.5)}
+.cmp6-b.b2{box-shadow:inset 0 0 0 1.5px #D7DEE9,inset 0 1px 0 rgba(255,255,255,.30),inset 0 -3px 5px rgba(0,0,0,.3),0 0 0 0.5px rgba(226,232,240,.55),0 2px 5px rgba(0,0,0,.45)}
+.tkt .tb.b2,.rr-res .rr-ord .tb.b2{box-shadow:inset 0 0 0 1.5px #D7DEE9,inset 0 1px 0 rgba(255,255,255,.30),0 0 0 0.5px rgba(226,232,240,.55),0 2px 6px rgba(0,0,0,.45)}
+.slit-badge.sb2,.slit-boat.sb2{border-color:#D7DEE9;box-shadow:inset 0 0 0 0.5px rgba(215,222,233,.9),0 0 0 0.5px rgba(226,232,240,.4),0 2px 6px rgba(0,0,0,.45)}
+/* 1・3・4・5・6号艇の艇番バッジ: 縁取りをほんのり明るく・少し太めに（2号艇の銀枠が最優先） */
+.boat:not(.b2){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32),0 2px 6px rgba(0,0,0,.45)}
+.cmp6-b:not(.b2){box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 -3px 5px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.45)}
+.g6c:not(.b2){box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 1.5px rgba(255,255,255,.28),0 1px 4px rgba(0,0,0,.35)}
+/* 直近10走フォームの時系列ガイド（左上＝最新・左→右・上段→下段が一発でわかる1行） */
+.r10m-guide{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0 5px;padding:4px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.4);background:linear-gradient(90deg,rgba(245,215,127,.16),rgba(245,215,127,.04));font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;letter-spacing:.01em;color:#F5EEDC;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.r10m-g-arr{flex-shrink:0;font-family:var(--num);font-weight:800;font-size:13px;color:#FFD75E;line-height:1}
+.r10m-g-new{flex-shrink:0;font-family:var(--sans);font-weight:800;color:#FFE08A;letter-spacing:.02em}
+.r10m-g-txt{font-weight:700;color:#E9E2CF}
+@media (max-width:389.98px){.r10m-guide{font-size:11px;gap:4px;padding:4px 6px}.r10m-g-arr{font-size:12.5px}}
+/* 全タブのカラーバー補助（旧rc10カード用）も同じ色に揃える */
+.rc10-bar{height:5px}
+.rc10-bar.b1{background:linear-gradient(180deg,#FFFFFF 0%,#F4F1E6 100%)}
+.rc10-bar.b2{background:linear-gradient(180deg,#15171d 0%,#0a0c10 100%);box-shadow:inset 0 0 0 1.5px #E2E8F0!important}
+.rc10-bar.b3{background:linear-gradient(180deg,#FF655C 0%,#DB3028 100%)}
+.rc10-bar.b4{background:linear-gradient(180deg,#659BF6 0%,#2B66C8 100%)}
+.rc10-bar.b5{background:linear-gradient(180deg,#FFDF6A 0%,#E3B01C 100%)}
+.rc10-bar.b6{background:linear-gradient(180deg,#50CB8C 0%,#26945E 100%)}
+
+.rc-air-k{font-size:11.5px;letter-spacing:.03em}
+@media (max-width:389.98px){.rc-air-k{font-size:11px}}
+@media (min-width:760px){.rc-air-k{font-size:12px}}
