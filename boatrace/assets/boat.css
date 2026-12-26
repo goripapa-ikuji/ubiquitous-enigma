@@ -2024,23 +2024,24 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 /* ---------- レースカード先頭のスリム固定バー（レース名＋締切＋バーチャルベット）: mtab-bar 直下に sticky ---------- */
 .rc-stickybar{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin:0 0 7px;padding:4px 5px 4px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(26,22,12,.985),rgba(10,12,18,.992));box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.18)}
 .rc-stickybar .rcsb-l{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rcsb-jcd{flex-shrink:0;font-family:var(--num);font-size:13px;font-weight:700;color:var(--gold-hi);border:1px solid rgba(245,215,127,.5);border-radius:5px;padding:1px 4px;line-height:1.25;align-self:center}
-.rcsb-ven{font-family:var(--serif);font-size:15.5px;font-weight:700;color:#FFF6D8;letter-spacing:.02em;line-height:1.25;flex-shrink:0}
-.rcsb-r{font-family:var(--num);font-size:15.5px;font-weight:800;color:#FFE08A;line-height:1.2;flex-shrink:0}
-.rcsb-time{font-family:var(--num);font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.2;flex-shrink:0}
+.rcsb-jcd{flex-shrink:0;font-family:var(--num);font-size:13px;font-weight:700;color:var(--gold-hi);border:1px solid rgba(245,215,127,.5);border-radius:4px;padding:0 3px;line-height:1.3;align-self:center}
+.rcsb-ven{font-family:var(--serif);font-size:14.5px;font-weight:700;color:#FFF6D8;letter-spacing:.01em;line-height:1.25;flex-shrink:0}
+.rcsb-r{font-family:var(--num);font-size:14.5px;font-weight:800;color:#FFE08A;line-height:1.2;flex-shrink:0}
+.rcsb-time{font-family:var(--num);font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;flex-shrink:0}
 .rcsb-dl{font-size:13px;font-weight:800;color:#FFC46B;line-height:1.2;flex-shrink:0}
 .rc-stickybar.dl-warn .rcsb-dl{color:#FFD27A}
 .rc-stickybar.dl-urgent .rcsb-dl{color:#FF8E7E}
-.rcsb-go{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:4px 9px;border-radius:9px;border:1px solid #FFD75E;background:linear-gradient(135deg,rgba(245,215,127,.24),rgba(212,175,55,.08));color:#FFE9A8;font-size:14px;font-weight:800;letter-spacing:.01em;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-.rcsb-go .ic{width:14px;height:14px;flex-shrink:0;color:#FFD766}
+.rcsb-go{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:4px 7px;border-radius:9px;border:1px solid #FFD75E;background:linear-gradient(135deg,rgba(245,215,127,.24),rgba(212,175,55,.08));color:#FFE9A8;font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.rcsb-go .ic{width:13px;height:13px;flex-shrink:0;color:#FFD766}
 .rcsb-go.is-on{color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 45%,#D4AF37 100%);border-color:#FFF3C4}
 .rcsb-go.is-on .ic{color:#1b1404}
 @media (max-width:389.98px){
-  .rc-stickybar{padding:4px 4px 4px 7px;gap:4px}
+  .rc-stickybar{padding:4px 4px 4px 6px;gap:4px}
+  .rc-stickybar .rcsb-l{gap:3px}
   .rcsb-ven,.rcsb-r{font-size:14.5px}
-  .rcsb-time{font-size:14px}
+  .rcsb-time{font-size:13px}
   .rcsb-dl{font-size:13px}
-  .rcsb-go{font-size:13px;padding:4px 7px}
+  .rcsb-go{font-size:13px;padding:4px 6px}
 }
 .daybadge{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 10px;border-radius:12px;border:1px solid rgba(245,215,127,.42);background:linear-gradient(180deg,rgba(44,36,14,.9),rgba(13,13,18,.96));color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .daybadge .db-ic{display:inline-flex;color:#FFD766}
