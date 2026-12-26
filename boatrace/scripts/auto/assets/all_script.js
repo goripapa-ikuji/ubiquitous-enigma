@@ -1649,7 +1649,7 @@
     if (typeof base.seq !== 'number') base.seq = 0;
     if (typeof base.bonusDate !== 'string') base.bonusDate = '';
     if (!base.vrBonus || typeof base.vrBonus !== 'object') base.vrBonus = {};
-    // 累計資産・週次リセット（2026-12-26）: 毎週月曜0:00 JSTに利用可能枠を100万へ戻し、前週までの確定純収支を累計資産へ
+    // 累計資産・週次リセット（2026-12-26）: 毎週月曜0:00 JSTに利用可能額を100万へ戻し、前週までの確定純収支を累計資産へ
     if (typeof base.cumulative !== 'number' || !isFinite(base.cumulative)) base.cumulative = 0;
     if (!Array.isArray(base.weekHistory)) base.weekHistory = [];
     if (typeof base.since !== 'string') base.since = '';
@@ -1661,7 +1661,7 @@
   function pgSave() {
     try { localStorage.setItem(PG_KEY, JSON.stringify(pg)); } catch (e) {}
   }
-  // 週替わり（月曜0:00 JST）: 前週までの確定純収支（残高 − 100万）を累計資産へ繰り越し、利用可能枠は100万へ公平リセット
+  // 週替わり（月曜0:00 JST）: 前週までの確定純収支（残高 − 100万）を累計資産へ繰り越し、利用可能額は100万へ公平リセット
   function pgRolloverWeek(w) {
     if (!w) return false;
     var wk = '';
@@ -3784,7 +3784,7 @@
     ctx.fillStyle = pst.since; ctx.font = '700 16px ' + PLAT_FONT_NUM;
     ctx.fillText('MEMBER SINCE ' + since, tx0, ply + 222);
 
-    // 7) 右パネル: 利用可能枠（主役・ゴールド文字） / 今週収支 / 累計資産（PGcoin 右寄せ）
+    // 7) 右パネル: 利用可能額（主役・ゴールド文字） / 今週収支 / 累計資産（PGcoin 右寄せ）
     var px = 654, py = 198, pw2 = 480, ph = 402;
     platRoundRect(ctx, px, py, pw2, ph, 18);
     ctx.fillStyle = colPanel; ctx.fill();
@@ -3818,7 +3818,7 @@
       ctx.restore();
       ctx.textAlign = 'left';
     };
-    row(py + 78, '利用可能枠', avail, true);
+    row(py + 78, '利用可能額', avail, true);
     ctx.strokeStyle = colLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, py + 106); ctx.lineTo(ir, py + 106); ctx.stroke();
     row(py + 172, '今週収支', gain, false);
     ctx.beginPath(); ctx.moveTo(ix, py + 200); ctx.lineTo(ir, py + 200); ctx.stroke();
@@ -3830,7 +3830,7 @@
       platFitFont(ctx, txt, pw2 - 48, function (sz) { return '700 ' + sz + 'px ' + PLAT_FONT_SANS; }, 13, 9);
       ctx.fillText(txt, ix, y);
     };
-    info('毎週月曜0:00 利用可能枠1,000,000 PGcoinへ公平リセット', py + 326);
+    info('毎週月曜0:00 利用可能額1,000,000 PGcoinへ公平リセット', py + 326);
     info('確定収支は累計資産へ（1位 DIAMOND・2〜5位 PLATINUM・6〜10位 GOLD VIP）', py + 352);
     info('WEEK ' + (RANK.weekKey || rankCurWeekKey()), py + 378);
 
@@ -4716,7 +4716,7 @@
     rankRenderReset();
     var wk = rankCurWeekKey();
     if (RANK.inited && wk && wk !== RANK.weekKey) {
-      // 週替わり（月曜 0:00 JST）: 利用可能枠を100万へリセットし、前週の確定純収支を累計資産へ繰り越す
+      // 週替わり（月曜 0:00 JST）: 利用可能額を100万へリセットし、前週の確定純収支を累計資産へ繰り越す
       RANK.weekKey = wk;
       RANK.prevWeekKey = rankAddDays(wk, -7);
       RANK.weekEnd = rankAddDays(wk, 7);

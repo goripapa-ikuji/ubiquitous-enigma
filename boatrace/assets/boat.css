@@ -3828,7 +3828,7 @@ table.k3[hidden]{display:none}
 .k3-wrap{padding:2px}
 @media (max-width:389.98px){ .k3-tab{font-size:12.5px;min-height:33px} }
 
-/* ---------- ⑥ 1枚VIPカード（利用可能枠・今週収支・累計資産）2026-12-26 最高級リニューアル ---------- */
+/* ---------- ⑥ 1枚VIPカード（利用可能額・今週収支・累計資産）2026-12-26 最高級リニューアル ---------- */
 /* 二重ゴールド枠（外側太めメタリック＋内側ヘアライン）・角装飾・透かし・斜め光沢・金文字・立体ICチップ */
 .vipcard{
   --vc-frame:linear-gradient(135deg,#fffbe6 0%,#e9c968 10%,#a1721a 24%,#f8e4a2 38%,#c79e34 52%,#fff3c4 66%,#a67c1c 80%,#f0d070 92%,#8a6414 100%);
@@ -4113,7 +4113,7 @@ table.k3[hidden]{display:none}
   filter:drop-shadow(0 1px 0 rgba(4,12,40,.6)) drop-shadow(0 0 6px rgba(180,220,255,.5))}
 .vipcard.is-platinum.vipfx-jewel{--vc-num-grad:linear-gradient(180deg,#8C5E08 0%,#6E4700 16%,#A67514 34%,#4A2D00 52%,#8C5E08 70%,#5E3C00 86%,#A67514 100%);
   --vc-num-fx:drop-shadow(0 1px 0 rgba(255,252,235,.95)) drop-shadow(0 1px 1.5px rgba(58,36,0,.9)) drop-shadow(0 2px 2px rgba(58,36,0,.55))}
-/* PLATINUM（2〜5位）白銀背景: 金文字を濃い深金＋くっきり影で視認性UP（LIVE RANK #◯・利用可能枠の数字） */
+/* PLATINUM（2〜5位）白銀背景: 金文字を濃い深金＋くっきり影で視認性UP（LIVE RANK #◯・利用可能額の数字） */
 .vipcard.is-platinum.vipfx-jewel .vc-rank{text-shadow:none}
 .vipcard.is-platinum.vipfx-jewel .vc-main .vc-v small{color:#4A2D00;font-weight:800}
 .vipcard.is-platinum.vipfx-jewel .vc-wm{opacity:.28;background-image:linear-gradient(155deg,#c9922a 0%,#a06c14 22%,#6f4a0a 45%,#4e3406 62%,#9c6a12 80%,#7a5210 100%);
@@ -4325,7 +4325,7 @@ table.k3[hidden]{display:none}
 @media (max-width:639.98px){ .rc-meet2{font-size:14.5px} .rc-head-extra .rc-feat,.rc-head-extra .rc-vipgo{font-size:10.5px;padding:0 6px;gap:3px;min-height:28px} }
 @media (max-width:389.98px){ .rc-meet2{font-size:13.5px} .rc-head-extra .rc-feat,.rc-head-extra .rc-vipgo{font-size:10.5px;padding:0 5px;min-height:27px} }
 
-/* ⑤ 最初から広い枠: ヘッダー残高・カード利用可能枠・投票合計・来場者カウンター */
+/* ⑤ 最初から広い枠: ヘッダー残高・カード利用可能額・投票合計・来場者カウンター */
 .topbar-bal{padding:0 12px;gap:4px}
 .topbar-bal b{font-size:14px}
 .topbar-rt{max-width:calc(100vw - 172px)}
@@ -4443,3 +4443,103 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
   .vc-cert{font-size:8.5px}
   .vc-kicker{font-size:14px}
 }
+
+/* ⑩ 2026-12-27 朝⑧改: PLATINUM右ボックス（.vc-r）を暗めメタリックシルバー/ガンメタに＋利用可能額は明るい純金・ラベル白・収支は±緑/赤/白 */
+#vip-card.is-platinum .vc-r,
+#vip-card.is-platinum.vipfx-jewel .vc-r{
+  color:#F4F7FC;
+  border-color:rgba(214,226,242,.92);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 .6px,rgba(0,0,0,.18) .6px 1.7px),
+    linear-gradient(155deg,rgba(66,76,94,.96) 0%,rgba(36,44,58,.97) 28%,rgba(22,28,38,.97) 52%,rgba(48,58,74,.96) 74%,rgba(24,30,40,.97) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.7),0 2px 7px rgba(14,20,32,.55),0 0 14px rgba(190,214,244,.14);
+}
+#vip-card.is-platinum .vc-r .vc-k{color:#F2F6FC;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+#vip-card.is-platinum .vc-r .vc-v small{color:#DCE4F0;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+#vip-card.is-platinum .vc-r .vc-main .vc-v b,
+#vip-card.is-platinum.vipfx-jewel .vc-r .vc-main .vc-v b{
+  background:linear-gradient(180deg,#fffbe0 0%,#ffe9a0 20%,#f5d77f 42%,#d4a93c 60%,#fff0b8 80%,#c99b2c 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:#FFE9A0;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:0;paint-order:normal;
+  filter:drop-shadow(0 1px 0 rgba(8,10,16,.96)) drop-shadow(0 0 7px rgba(245,215,127,.5));
+}
+#vip-card.is-platinum .vc-r .vc-main .vc-v small,
+#vip-card.is-platinum.vipfx-jewel .vc-r .vc-main .vc-v small{color:#FFE9A8;font-weight:800}
+#vip-card.is-platinum .vc-r .vc-cell:not(.vc-main) .vc-v b{color:#F4F7FC}
+#vip-card.is-platinum .vc-r .vc-cell:not(.vc-main) .vc-v b.is-plus{color:#4ADE80}
+#vip-card.is-platinum .vc-r .vc-cell:not(.vc-main) .vc-v b.is-minus{color:#FF6B7A}
+#vip-card.is-platinum .vc-r .vc-cell:not(.vc-main) .vc-v b.is-zero{color:#EDEAE2}
+#vip-card.is-platinum .vc-r .vc-main + .vc-cell{border-top-color:rgba(214,226,242,.42)}
+
+/* ⑪ 2026-12-27 朝⑨: LIVE RANK を全4ランク共通の高級プレートに（VIP=黒×金枠／GOLD=深金ブロンズ×金枠／PLATINUM=暗メタリックシルバー／DIAMOND=濃紺サファイア×白銀枠）。プレートを全幅にして省略なし */
+.vipcard .vc-l{display:contents}
+.vipcard .vc-body{grid-template-areas:"rank rank" "plate box";grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:auto 1fr;column-gap:5px;row-gap:5px}
+.vipcard .vc-rankrow{
+  grid-area:rank;position:relative;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;width:100%;box-sizing:border-box;
+  padding:5px 11px 5px 9px;border-radius:10px;border:1px solid rgba(245,215,127,.9);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 .6px,rgba(0,0,0,.16) .6px 1.8px),
+    linear-gradient(180deg,#3b3323 0%,#191509 46%,#0a0906 100%);
+  box-shadow:inset 0 1px 0 rgba(255,244,200,.45),inset 0 -1px 0 rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.6),0 0 12px rgba(245,205,80,.16);
+}
+.vipcard .vc-plate{grid-area:plate}
+.vipcard .vc-r{grid-area:box}
+.vipcard .vc-rankrow .vc-crown{display:inline-block;width:17px;height:17px;color:#FFE39A;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.vipcard .vc-rankrow .vc-rank{
+  flex:0 1 auto;min-width:0;max-width:100%;
+  font-size:18px;letter-spacing:.03em;line-height:1.15;
+  background:linear-gradient(180deg,#fffbe2 0%,#ffe9a0 30%,#f5d77f 54%,#d4a93c 74%,#fff0b8 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:#FFE9A0;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(10,6,0,.9));
+}
+/* GOLD: 深金ブロンズ×金枠 */
+.vipcard.is-gold .vc-rankrow{
+  border-color:rgba(255,232,150,.95);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 .6px,rgba(0,0,0,.18) .6px 1.8px),
+    linear-gradient(180deg,#7a5518 0%,#4b2e07 46%,#281601 100%);
+  box-shadow:inset 0 1px 0 rgba(255,238,170,.55),inset 0 -1px 0 rgba(0,0,0,.78),0 2px 6px rgba(60,36,0,.5),0 0 12px rgba(255,214,110,.24);
+}
+.vipcard.is-gold .vc-rankrow .vc-crown{color:#FFE39A}
+.vipcard.is-gold .vc-rankrow .vc-rank{
+  background:linear-gradient(180deg,#fffbe6 0%,#fff0b8 30%,#ffd766 56%,#f2b93a 78%,#ffe9a0 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(26,14,0,.92));
+}
+/* PLATINUM: 暗めブラッシュドシルバー／ガンメタ */
+.vipcard.is-platinum .vc-rankrow{
+  border-color:rgba(226,235,248,.95);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.11) 0 .6px,rgba(0,0,0,.22) .6px 1.7px),
+    linear-gradient(158deg,#7d899a 0%,#4a5462 22%,#2c3340 48%,#5a6474 64%,#232932 84%,#454e5d 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.72),0 2px 6px rgba(20,28,42,.55),0 0 12px rgba(200,220,245,.22);
+}
+.vipcard.is-platinum .vc-rankrow .vc-crown{color:#EDF3FC;filter:drop-shadow(0 1px 1px rgba(0,0,0,.75)) drop-shadow(0 0 4px rgba(200,225,255,.5))}
+.vipcard.is-platinum .vc-rankrow .vc-rank{
+  background:linear-gradient(180deg,#ffffff 0%,#f4f8fd 34%,#cfd9e8 68%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(8,12,20,.92));
+}
+/* DIAMOND: 濃紺サファイア×白銀ダイヤ枠 */
+.vipcard.is-diamond .vc-rankrow{
+  border-color:rgba(210,234,255,.96);
+  background:
+    radial-gradient(130% 170% at 12% 0%,rgba(130,190,255,.30),rgba(20,34,90,0) 62%),
+    repeating-linear-gradient(0deg,rgba(190,225,255,.08) 0 .6px,rgba(0,0,0,.2) .6px 1.8px),
+    linear-gradient(155deg,#20357a 0%,#0d1a45 46%,#070e28 100%);
+  box-shadow:inset 0 1px 0 rgba(225,243,255,.55),inset 0 -1px 0 rgba(0,0,0,.78),0 2px 6px rgba(4,10,30,.65),0 0 14px rgba(120,180,255,.4);
+}
+.vipcard.is-diamond .vc-rankrow .vc-crown{color:#CBE7FF;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(140,205,255,.7))}
+.vipcard.is-diamond .vc-rankrow .vc-rank{
+  background:linear-gradient(180deg,#ffffff 0%,#e8f6ff 30%,#a9dcff 64%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(4,10,30,.92));
+}
+@media (max-width:389.98px){
+  .vipcard .vc-rankrow{padding:4px 9px 4px 8px;gap:5px;border-radius:9px}
+  .vipcard .vc-rankrow .vc-rank{font-size:16.5px}
+  .vipcard .vc-rankrow .vc-crown{width:15px;height:15px}
+}
+
