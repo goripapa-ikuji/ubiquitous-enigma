@@ -49,8 +49,16 @@ const MAX_ENTRIES = 1000;        // KV list の上限
 const ENTRY_TTL = 60 * 24 * 60 * 60; // 60日
 const FINAL_TTL = 180 * 24 * 60 * 60; // 180日（週間確定スナップショット）
 const FINAL_TOP_N = 10;
-const PLATINUM_TOP_N = 5;     // 週間1〜5位: PLATINUM VIP
+const DIAMOND_TOP_N = 1;      // 週間1位: DIAMOND VIP
+const PLATINUM_TOP_N = 5;     // 週間2〜5位: PLATINUM VIP
 const GOLD_TOP_N = 10;        // 週間6〜10位: GOLD VIP
+function tierOfRank(rank) {
+  const r = Number(rank) || 0;
+  if (r === 1) return 'diamond';
+  if (r <= PLATINUM_TOP_N) return 'platinum';
+  if (r <= GOLD_TOP_N) return 'gold';
+  return 'vip';
+}
 const CUM_TTL = 3650 * 24 * 60 * 60; // 累計資産（通算）の保存期間（長期）
 const MAX_CUM = 1e12;         // 累計資産の異常値上限
 const NICK_MAX = 12;
@@ -181,25 +189,72 @@ function publicCum(e) {
   };
 }
 
-async function loadCum(kv) {
+// ---------------------------------------------------------------- KV list を使わないためのインデックス＋スナップショットキャッシュ
+//  Cloudflare KV（無料プラン）は list が 1日1,000回まで。ランキング GET のたびに list を3回叩くと上限に達して
+//  /api/ranking が 500（error 1101）になり、フロントがサンプル表示に落ちてしまう。そこで:
+//   ・週間エントリ／累計資産の clientId 一覧を KV の idx:w:<weekKey> / idx:cum に持ち、GET は get だけで読む（list 0回）
+//   ・インデックスが無い時だけ list で1回だけ作る（ブートストラップ。上限未達時のみ成功）
+//   ・ランキング結果自体も caches.default＋Isolate内メモリに短時間（45秒）キャッシュして KV 読み取りを減らす
+const RANK_SNAP_TTL = 45; // 秒
+const VIP_SNAP_TTL = 20;  // 秒
+let __rankMemo = { kv: null, key: '', at: 0, data: null };
+let __vipMemo = { kv: null, date: '', at: 0, data: null };
+function weekIdxKey(weekKey) { return 'idx:w:' + weekKey; }
+const CUM_IDX_KEY = 'idx:cum';
+function kvCacheApi() {
+  try { if (typeof caches !== 'undefined' && caches && caches.default) return caches.default; } catch (e) { /* ignore */ }
+  return null;
+}
+async function readIdx(kv, key) {
+  try {
+    const raw = await kv.get(key);
+    if (!raw) return null;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return null;
+    return arr.filter((x) => typeof x === 'string' && CLIENT_ID_RE.test(x));
+  } catch (e) { return null; }
+}
+async function writeIdx(kv, key, arr) {
+  if (!kv || typeof kv.put !== 'function') return;
+  try { await kv.put(key, JSON.stringify(Array.from(new Set(arr)).slice(0, MAX_ENTRIES))); } catch (e) { /* best-effort */ }
+}
+async function addIdx(kv, key, clientId) {
+  if (!clientId || !CLIENT_ID_RE.test(clientId)) return;
+  const cur = await readIdx(kv, key);
+  if (!cur) return; // インデックス未作成（ブートストラップ前）は触らない（list で全件から作られる）
+  if (cur.indexOf(clientId) >= 0) return;
+  await writeIdx(kv, key, cur.concat([clientId]));
+}
+async function listIds(kv, prefix, strip) {
   const out = [];
-  if (!kv) return out;
-  let cursor;
-  let pages = 0;
+  let cursor; let pages = 0;
   do {
-    const res = await kv.list({ prefix: 'cum:', limit: 1000, cursor });
-    const keys = (res && res.keys) || [];
-    const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
-    keys.forEach((k, i) => {
-      const cid = k.name.slice(4);
-      if (!CLIENT_ID_RE.test(cid)) return;
-      const e = parseCum(vals[i], cid);
-      if (!e || e.clientId !== cid) return;
-      out.push(e);
-    });
+    const res = await kv.list({ prefix, limit: 1000, cursor });
+    ((res && res.keys) || []).forEach((k) => { const id = k.name.slice(strip); if (CLIENT_ID_RE.test(id)) out.push(id); });
     cursor = res && res.list_complete === false ? res.cursor : undefined;
     pages++;
   } while (cursor && out.length < MAX_ENTRIES && pages < 4);
+  return out;
+}
+
+async function loadCum(kv) {
+  const out = [];
+  if (!kv) return out;
+  let ids = await readIdx(kv, CUM_IDX_KEY);
+  if (!ids) {
+    let found;
+    try { found = await listIds(kv, 'cum:', 4); } catch (e) { found = null; }
+    if (!found) throw new Error('kv_list_unavailable');
+    ids = found;
+    await writeIdx(kv, CUM_IDX_KEY, ids);
+  }
+  if (!ids.length) return out;
+  const vals = await Promise.all(ids.slice(0, MAX_ENTRIES).map((cid) => kv.get(cumKeyOf(cid))));
+  ids.forEach((cid, i) => {
+    const e = parseCum(vals[i], cid);
+    if (!e || e.clientId !== cid) return;
+    out.push(e);
+  });
   return out;
 }
 
@@ -220,25 +275,101 @@ function cumMeOf(list, clientId) {
 async function loadWeek(kv, weekKey) {
   const out = [];
   if (!kv) return out;
-  let cursor;
-  let pages = 0;
-  // kv.list は最大1000件/ページ。ページングしつつ最大 MAX_ENTRIES 件まで取得。
-  do {
-    const res = await kv.list({ prefix: 'entry:' + weekKey + ':', limit: 1000, cursor });
-    const keys = (res && res.keys) || [];
-    const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
-    keys.forEach((k, i) => {
-      const e = parseEntry(vals[i]);
-      if (!e) return;
-      // キー末尾の clientId と中身が一致するものだけ採用
-      const tail = k.name.slice(('entry:' + weekKey + ':').length);
-      if (tail !== e.clientId) return;
-      out.push(e);
-    });
-    cursor = res && res.list_complete === false ? res.cursor : undefined;
-    pages++;
-  } while (cursor && out.length < MAX_ENTRIES && pages < 4);
+  const prefix = 'entry:' + weekKey + ':';
+  let ids = await readIdx(kv, weekIdxKey(weekKey));
+  if (!ids) {
+    let found;
+    try { found = await listIds(kv, prefix, prefix.length); } catch (e) { found = null; }
+    if (!found) throw new Error('kv_list_unavailable');
+    ids = found;
+    await writeIdx(kv, weekIdxKey(weekKey), ids);
+  }
+  if (!ids.length) return out;
+  const vals = await Promise.all(ids.slice(0, MAX_ENTRIES).map((cid) => kv.get(entryKeyOf(weekKey, cid))));
+  ids.forEach((cid, i) => {
+    const e = parseEntry(vals[i]);
+    if (!e) return;
+    // キーの clientId と中身が一致するものだけ採用
+    if (cid !== e.clientId) return;
+    out.push(e);
+  });
   return out;
+}
+
+// ランキングのスナップショット（caches.default＋Isolateメモリ 45秒）。失敗時は null（or 直近のメモリ内データ）。
+async function loadRankSnapshot(env, origin, now) {
+  const kv = env && env.RANKING_KV;
+  const base = baseInfo(now);
+  const key = 'w:' + base.weekKey + ':p:' + base.prevWeekKey;
+  const cacheKey = (origin || 'https://boat-pegasus.pages.dev') + '/__cache/rank-snapshot?week=' + base.weekKey + '&prev=' + base.prevWeekKey;
+  const cache = kvCacheApi();
+  if (cache && typeof cache.match === 'function') {
+    try {
+      const hit = await cache.match(new Request(cacheKey, { method: 'GET' }));
+      if (hit) { const j = await hit.json(); if (j && j.ok) return j; }
+    } catch (e) { /* ignore cache errors */ }
+  }
+  if (__rankMemo && __rankMemo.kv === kv && __rankMemo.key === key && __rankMemo.data && (now - __rankMemo.at) < RANK_SNAP_TTL * 1000) return __rankMemo.data;
+  try {
+    const [curRaw, prevRaw, cumRaw] = await Promise.all([loadWeek(kv, base.weekKey), loadWeek(kv, base.prevWeekKey), loadCum(kv)]);
+    const cur = rankEntries(curRaw);
+    const prev = rankEntries(prevRaw);
+    const cumList = rankCum(cumRaw);
+    const prevSnap = await ensurePrevFinal(kv, base.prevWeekKey, prev, now);
+    const data = { ok: true, cur, prev, cum: cumList, prevSnap, updatedAt: new Date(now).toISOString() };
+    __rankMemo = { kv, key, at: now, data };
+    if (cache && typeof cache.put === 'function') {
+      try {
+        const store = new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + RANK_SNAP_TTL } });
+        await cache.put(new Request(cacheKey, { method: 'GET' }), store);
+      } catch (e) { /* ignore cache errors */ }
+    }
+    return data;
+  } catch (e) {
+    if (__rankMemo && __rankMemo.kv === kv && __rankMemo.key === key && __rankMemo.data) return Object.assign({}, __rankMemo.data, { stale: true });
+    return null;
+  }
+}
+function clearRankSnapshot(origin, base) {
+  __rankMemo = { kv: null, key: '', at: 0, data: null };
+  const cache = kvCacheApi();
+  if (cache && typeof cache.delete === 'function' && base) {
+    try {
+      const cacheKey = (origin || 'https://boat-pegasus.pages.dev') + '/__cache/rank-snapshot?week=' + base.weekKey + '&prev=' + base.prevWeekKey;
+      Promise.resolve(cache.delete(new Request(cacheKey, { method: 'GET' }))).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+}
+function clearVipMemo() {
+  __vipMemo = { kv: null, date: '', at: 0, data: null };
+}
+// VIPルームの生ルーム一覧（Isolateメモリ 20秒キャッシュ）。失敗時は null（or 直近のメモリ内データ）。
+async function loadVipRooms(kv, date, now) {
+  const key = date;
+  if (__vipMemo && __vipMemo.kv === kv && __vipMemo.date === key && __vipMemo.data && (now - __vipMemo.at) < VIP_SNAP_TTL * 1000) return __vipMemo.data;
+  try {
+    const prefix = 'viproom:' + date + ':';
+    const rooms = {};
+    let cursor; let pages = 0;
+    do {
+      const res = await kv.list({ prefix, limit: 1000, cursor });
+      const keys = (res && res.keys) || [];
+      const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
+      keys.forEach((k, i) => {
+        const tail = k.name.slice(prefix.length);
+        const m = /^(\d{2})-(\d{1,2})$/.exec(tail);
+        if (!m) return;
+        rooms[tail] = vipParseRoom(vals[i], date, m[1], Number(m[2]));
+      });
+      cursor = res && res.list_complete === false ? res.cursor : undefined;
+      pages++;
+    } while (cursor && pages < 4);
+    __vipMemo = { kv, date: key, at: now, data: rooms };
+    return rooms;
+  } catch (e) {
+    if (__vipMemo && __vipMemo.kv === kv && __vipMemo.date === key && __vipMemo.data) return __vipMemo.data;
+    return null;
+  }
 }
 
 /** weeklyNet 降順（同点は先に記録した順）で順位を振る。 */
@@ -262,7 +393,7 @@ function publicEntry(e) {
     displayNickname: e.nickname || DEFAULT_NICK,
     weeklyNet: e.weeklyNet,
     cumulativeAssets: e.cumulativeAssets || 0,
-    tier: e.rank <= PLATINUM_TOP_N ? 'platinum' : (e.rank <= GOLD_TOP_N ? 'gold' : 'vip'),
+    tier: tierOfRank(e.rank),
     updatedAt: e.updatedAt || ''
   };
 }
@@ -279,7 +410,7 @@ function meOf(list, clientId) {
     total: list.length,
     inTop100: e.rank <= 100,
     top10: e.rank <= 10,
-    tier: e.rank <= PLATINUM_TOP_N ? 'platinum' : (e.rank <= GOLD_TOP_N ? 'gold' : 'vip')
+    tier: tierOfRank(e.rank)
   };
 }
 
@@ -351,12 +482,21 @@ export async function handleGet(url, env, now) {
   }
   const rawCid = url.searchParams.get('clientId') || '';
   const clientId = CLIENT_ID_RE.test(rawCid) ? rawCid : '';
-  const [curRaw, prevRaw, cumRaw] = await Promise.all([loadWeek(kv, base.weekKey), loadWeek(kv, base.prevWeekKey), loadCum(kv)]);
-  const cur = rankEntries(curRaw);
-  const prev = rankEntries(prevRaw);
-  const cumList = rankCum(cumRaw);
+  // KV list 上限対策: スナップショットキャッシュ経由で取得（失敗時は null → 503 JSON、500 にはしない）
+  const snap = await loadRankSnapshot(env, url.origin, now);
+  if (!snap) {
+    return jsonResponse(Object.assign({
+      ok: false, ready: false, error: 'kv_unavailable',
+      message: 'ランキングを一時的に取得できませんでした。少し時間をおいて再読み込みしてください。',
+      total: 0, ranking: [], prevRanking: [], prevTop10: [], prevFinal: null, me: null, prevMe: null, prevMeFinal: null,
+      cumTotal: 0, cumRanking: [], cumMe: null, updatedAt: new Date(now).toISOString()
+    }, base), 503);
+  }
+  const cur = snap.cur || [];
+  const prev = snap.prev || [];
+  const cumList = snap.cum || [];
   // 週替わり後の最初の GET で先週 TOP10 を確定スナップショットとして保存（翌週の FINAL RANK 用）
-  const prevSnap = await ensurePrevFinal(kv, base.prevWeekKey, prev, now);
+  const prevSnap = snap.prevSnap || null;
   const prevTop10 = prevSnap ? prevSnap.top10 : [];
   const prevMeFinal = snapshotRankOf(prevSnap, clientId);
   let prevMe = meOf(prev, clientId);
@@ -379,7 +519,7 @@ export async function handleGet(url, env, now) {
     me: meOf(cur, clientId),
     prevMe,
     prevMeFinal,
-    updatedAt: new Date(now).toISOString()
+    updatedAt: snap.updatedAt || new Date(now).toISOString()
   }, base));
 }
 
@@ -493,9 +633,14 @@ export async function handlePost(request, env, now) {
   // 累計資産（通算）ストア: 累計ランキング用（週をまたいで保持）
   const cumRecord = { clientId, nickname: finalNick, cumulativeAssets, updatedAt };
   await kv.put(cumKeyOf(clientId), JSON.stringify(cumRecord), { expirationTtl: CUM_TTL });
+  // KV list 上限対策: clientId インデックスへ追記（未作成の時は list 側でブートストラップ）
+  await addIdx(kv, weekIdxKey(base.weekKey), clientId);
+  await addIdx(kv, CUM_IDX_KEY, clientId);
+  try { clearRankSnapshot((function () { try { return new URL(request.url).origin; } catch (e) { return ''; } })(), base); } catch (e) { /* ignore */ }
 
   // 順位計算: KV の結果に今回の書き込みを必ず重ねる（結果整合の取りこぼし対策）
-  const list = await loadWeek(kv, base.weekKey);
+  let list = [];
+  try { list = await loadWeek(kv, base.weekKey); } catch (e) { list = []; }
   const merged = list.filter((e) => e.clientId !== clientId);
   merged.push(record);
   const ranked = rankEntries(merged);
@@ -513,7 +658,7 @@ export async function handlePost(request, env, now) {
     top10: !!(me && me.top10),
     weeklyNet: record.weeklyNet,
     cumulativeAssets: record.cumulativeAssets,
-    tier: me ? (me.rank <= PLATINUM_TOP_N ? 'platinum' : (me.rank <= GOLD_TOP_N ? 'gold' : 'vip')) : 'vip',
+    tier: me ? tierOfRank(me.rank) : 'vip',
     nickname: record.nickname,
     displayNickname: record.nickname || DEFAULT_NICK,
     updatedAt
@@ -759,8 +904,8 @@ async function vipBadgeFor(kv, clientId, now) {
     const me = list.find((e) => e.clientId === clientId);
     if (me && me.rank) {
       const rank = me.rank;
-      const tier = rank <= PLATINUM_TOP_N ? 'platinum' : (rank <= GOLD_TOP_N ? 'gold' : 'vip');
-      const nm = tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP');
+      const tier = tierOfRank(rank);
+      const nm = tier === 'diamond' ? 'DIAMOND VIP' : (tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP'));
       return { rank, tier, label: (tier === 'vip' ? 'VIP' : ('週間' + rank + '位 ' + nm)) };
     }
   } catch (e) { /* fall through */ }
@@ -778,7 +923,7 @@ function vipPublicPost(p, clientId) {
     nickname: p.nickname || '',
     badge: {
       rank: (Number.isFinite(Number(b.rank)) && Number(b.rank) > 0) ? Number(b.rank) : null,
-      tier: (b.tier === 'platinum' || b.tier === 'gold') ? b.tier : 'vip',
+      tier: (b.tier === 'diamond' || b.tier === 'platinum' || b.tier === 'gold') ? b.tier : 'vip',
       label: typeof b.label === 'string' && b.label ? b.label : 'VIP'
     },
     form: {
@@ -802,20 +947,22 @@ function vipPublicPost(p, clientId) {
 // VIPルーム投稿の表示順: 👑 PLATINUM VIP（1〜5位・順位昇順）→ 🥇 GOLD VIP（6〜10位・順位昇順）→ 一般（新着順）
 function vipTierRank(p) {
   const b = (p && p.badge && typeof p.badge === 'object') ? p.badge : {};
-  const tier = b.tier === 'platinum' ? 0 : (b.tier === 'gold' ? 1 : 2);
+  const tier = b.tier === 'diamond' ? 0 : (b.tier === 'platinum' ? 1 : (b.tier === 'gold' ? 2 : 3));
   const rank = Number.isFinite(Number(b.rank)) && Number(b.rank) > 0 ? Number(b.rank) : 999;
   return { tier, rank };
 }
 function vipPostOrder(a, b) {
   const ta = vipTierRank(a), tb = vipTierRank(b);
   if (ta.tier !== tb.tier) return ta.tier - tb.tier;
-  if (ta.tier < 2 && ta.rank !== tb.rank) return ta.rank - tb.rank;
+  if (ta.tier < 3 && ta.rank !== tb.rank) return ta.rank - tb.rank;
   return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 }
 
 function vipPutRoom(kv, rKey, room, now) {
   room.updatedAt = new Date(now).toISOString();
-  return kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+  const pr = kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+  try { clearVipMemo(); } catch (e) { /* ignore */ }
+  return pr;
 }
 
 /** GET /api/viproom?date=YYYY-MM-DD&clientId=... → その日の VIPルーム投稿を全部屋分返す。 */
@@ -831,31 +978,24 @@ export async function handleVipGet(url, env, now) {
   if (!kv) {
     return jsonResponse({ ok: true, ready: false, date, rooms: {}, total: 0, updatedAt: new Date(now).toISOString() });
   }
-  const prefix = 'viproom:' + date + ':';
+  const allRooms = await loadVipRooms(kv, date, now);
+  if (!allRooms) {
+    return jsonResponse({ ok: false, ready: false, error: 'kv_unavailable', message: 'VIPルームを一時的に取得できませんでした。少し時間をおいて再読み込みしてください。', date, rooms: {}, total: 0, updatedAt: new Date(now).toISOString() }, 503);
+  }
   const rooms = {};
   let total = 0;
-  let cursor;
-  let pages = 0;
-  do {
-    const res = await kv.list({ prefix, limit: 1000, cursor });
-    const keys = (res && res.keys) || [];
-    const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
-    keys.forEach((k, i) => {
-      const tail = k.name.slice(prefix.length);
-      const m = /^(\d{2})-(\d{1,2})$/.exec(tail);
-      if (!m) return;
-      const room = vipParseRoom(vals[i], date, m[1], Number(m[2]));
-      const posts = room.posts
-        .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
-        .slice()
-        .sort(vipPostOrder)
-        .map((p) => vipPublicPost(p, clientId));
-      total += posts.length;
-      rooms[tail] = { date, jcd: m[1], rno: Number(m[2]), posts };
-    });
-    cursor = res && res.list_complete === false ? res.cursor : undefined;
-    pages++;
-  } while (cursor && pages < 4);
+  Object.keys(allRooms).forEach((tail) => {
+    const m = /^(\d{2})-(\d{1,2})$/.exec(tail);
+    if (!m) return;
+    const room = allRooms[tail];
+    const posts = room.posts
+      .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
+      .slice()
+      .sort(vipPostOrder)
+      .map((p) => vipPublicPost(p, clientId));
+    total += posts.length;
+    rooms[tail] = { date, jcd: m[1], rno: Number(m[2]), posts };
+  });
   return jsonResponse({ ok: true, ready: true, date, rooms, total, updatedAt: new Date(now).toISOString() });
 }
 
@@ -1029,6 +1169,7 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
   room.posts.splice(idx, 1);
   if (room.posts.length === 0) {
     await kv.delete(rKey);
+    try { clearVipMemo(); } catch (e) { /* ignore */ }
   } else {
     await vipPutRoom(kv, rKey, room, now);
   }

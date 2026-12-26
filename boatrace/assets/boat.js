@@ -148,7 +148,10 @@
     send: '<path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/>',
     // 緊急・妙味レース: パトランプ（siren）／オッズ発売待ち（hourglass）
     siren: '<path d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z"/><path d="M12 3.4v2.8M4.2 7.6l1.9 1.9M19.8 7.6l-1.9 1.9"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/>',
-    hourglass: '<path d="M6.2 3.8h11.6M6.2 20.2h11.6"/><path d="M7.8 3.8v3.6l4.2 4.4 4.2-4.4V3.8M7.8 20.2v-3.6l4.2-4.4 4.2 4.4v3.6"/>'
+    hourglass: '<path d="M6.2 3.8h11.6M6.2 20.2h11.6"/><path d="M7.8 3.8v3.6l4.2 4.4 4.2-4.4V3.8M7.8 20.2v-3.6l4.2-4.4 4.2 4.4v3.6"/>',
+    // トップバー会員バッジ: ダイヤ（1位 DIAMOND）／宝石＋点（2〜5位 PLATINUM）
+    diamond: '<path d="M7.2 4.6h9.6L21 9.6 12 20.6 3 9.6l4.2-5z"/><path d="M3 9.6h18M9.4 4.6 8 9.6l4 11 4-11-1.4-5"/><path d="M19.2 2.2v3.2M17.6 3.8h3.2" stroke-width="1.5"/>',
+    gemdot: '<path d="M7.8 4.8h8.4L20 9.4 12 20.2 4 9.4l3.8-4.6z"/><path d="M4 9.4h16"/><path d="M12 11.6l1.9 2.4-1.9 2.9-1.9-2.9 1.9-2.4z" fill="currentColor" stroke="none"/>'
   };
   function ic(name, cls) {
     var p = IC_PATHS[name] || '';
@@ -2899,7 +2902,7 @@
     cum: [], cumMe: null, cumTotal: 0, board: 'week',
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
     view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
-    notice: 'ランキング準備中', updatedAt: '', noticeMsg: ''
+    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false
   };
   var rankSyncTimer = null;
 
@@ -2929,10 +2932,12 @@
     try { if (n) localStorage.setItem(RK_NICK_KEY, n); else localStorage.removeItem(RK_NICK_KEY); } catch (e) {}
     topbarNickUpdate();
   }
-  // 週間ランキングの順位からVIPランク（1〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP）を返す
+  // 週間ランキングの順位からVIPランク（1位 DIAMOND／2〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP）を返す
   function rankTierOfRank(rank) {
     var r = parseInt(rank, 10) || 0;
-    if (r >= 1 && r <= 5) return 'platinum';
+    // 4段階: 1位=DIAMOND VIP／2〜5位=PLATINUM VIP／6〜10位=GOLD VIP／11位〜=VIP
+    if (r === 1) return 'diamond';
+    if (r >= 2 && r <= 5) return 'platinum';
     if (r >= 6 && r <= 10) return 'gold';
     return 'vip';
   }
@@ -2940,7 +2945,7 @@
     if (RANK && RANK.me && RANK.me.rank) return rankTierOfRank(RANK.me.rank);
     return 'vip';
   }
-  // トップヘッダー右上: 会員バッジ（週間ランク3段階: PLATINUM VIP・〇〇／GOLD VIP・〇〇／VIP会員・〇〇）
+  // トップヘッダー右上: 会員バッジ（メタリックプレート風ピル＋ランク固有マーク＋会員名。1位=ダイヤ／2〜5位=宝石／6〜10位=王冠／通常=VIP・名前）
   function topbarNickUpdate() {
     var el = document.getElementById('topbar-nick');
     if (!el) return;
@@ -2948,14 +2953,21 @@
     var nm = set ? rankNick() : '';
     var tier = rankTierNow();
     var p = el.querySelector('.tbn-p');
-    if (p) p.textContent = tier === 'platinum' ? 'PLATINUM VIP・' : (tier === 'gold' ? 'GOLD VIP・' : 'VIP会員・');
+    if (p) {
+      // 長いランク文言は省き、ランク固有のマーク＋会員名（1位=ダイヤ／2〜5位=宝石／6〜10位=王冠／通常=VIP・）
+      if (tier === 'diamond') p.innerHTML = ic('diamond');
+      else if (tier === 'platinum') p.innerHTML = ic('gemdot');
+      else if (tier === 'gold') p.innerHTML = ic('crown');
+      else p.textContent = 'VIP・';
+    }
+    el.classList.toggle('is-diamond', tier === 'diamond');
     el.classList.toggle('is-platinum', tier === 'platinum');
     el.classList.toggle('is-gold', tier === 'gold');
     el.classList.toggle('is-vip', tier === 'vip');
     var b = document.getElementById('topbar-nick-name');
     if (b) b.textContent = set ? nm : '名前未設定';
     el.classList.toggle('is-unset', !set);
-    var lbl = tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP会員');
+    var lbl = tier === 'diamond' ? 'DIAMOND VIP' : (tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP会員'));
     el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（' + lbl + '・タップで収支・順位へ）') : ('カード名義 未設定（' + lbl + '・タップで収支・順位・名前登録へ）'));
   }
   function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
@@ -3081,7 +3093,7 @@
     if (pm && pm.rank && pm.rank <= 10) return { rank: pm.rank, weeklyNet: Number(pm.weeklyNet) || 0, tier: rankTierOfRank(pm.rank) };
     return null;
   }
-  // VIPカードのランク状態（3段階: platinum=週間1〜5位 / gold=6〜10位 / vip=11位〜・未参加）
+  // VIPカードのランク状態（4段階: diamond=週間1位 / platinum=2〜5位 / gold=6〜10位 / vip=11位〜・未参加）
   //   mode: 'live'（今週の途中経過）／'final'（先週の週間確定）／'vip'
   function rankTierState() {
     var live = rankLiveTop();
@@ -3104,11 +3116,11 @@
     var live = st.mode === 'live';
     var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
     var signed = pgSigned(Number(st.weeklyNet) || 0);
-    var tierName = st.tier === 'platinum' ? ('PLATINUM VIP ' + RK_PLAT_CROWN) : (st.tier === 'gold' ? ('GOLD VIP ' + RK_MEDAL_GOLD) : 'VIP');
+    var tierName = st.tier === 'diamond' ? ('DIAMOND VIP ' + String.fromCodePoint(0x1F48E)) : (st.tier === 'platinum' ? ('PLATINUM VIP ' + RK_PLAT_CROWN) : (st.tier === 'gold' ? ('GOLD VIP ' + RK_MEDAL_GOLD) : 'VIP'));
     var head = st.mode === 'vip' ? '【競艇ペガサス VIP PEGASUS CARD】' : ('【競艇ペガサス ' + tierName + '】');
     var line = st.rank
       ? (live ? '今週の週間ランキング 第' + st.rank + '位（LIVE）獲得！' : '先週の週間ランキング 第' + st.rank + '位（FINAL）確定！')
-      : '週間1〜5位 PLATINUM VIP・6〜10位 GOLD VIP を目指して参戦中！';
+      : '週間1位 DIAMOND VIP・2〜5位 PLATINUM VIP・6〜10位 GOLD VIP を目指して参戦中！';
     var gainLbl = live ? '今週 ' : '先週 ';
     return head + '\n' + line + '\n' +
       'カード名義：' + nick + '｜' + gainLbl + signed + ' ' + PG_EMOJI_COIN + 'PGcoin\n' +
@@ -3121,20 +3133,28 @@
   function rankApplyPlatinum() {
     var card = document.getElementById('vip-card');
     var st = rankTierState();
-    var plat = st.tier === 'platinum', gold = st.tier === 'gold';
+    var dia = st.tier === 'diamond', plat = st.tier === 'platinum', gold = st.tier === 'gold';
     if (card) {
+      card.classList.toggle('is-diamond', dia);
       card.classList.toggle('is-platinum', plat);
       card.classList.toggle('is-gold', gold);
-      card.classList.toggle('is-vip', !plat && !gold);
+      card.classList.toggle('is-vip', !dia && !plat && !gold);
+      // JEWEL 本番有効化: 1位(DIAMOND)・2〜5位(PLATINUM) は宝飾キラキラ枠＋金属ネームプレート(.vipfx-jewel)を自動付与
+      var jewel = dia || plat;
+      card.classList.toggle('vipfx-jewel', jewel);
+      if (jewel) { card.classList.remove('vipfx-a', 'vipfx-b', 'vipfx-c'); }
+      else if (!card.classList.contains('vipfx-a') && !card.classList.contains('vipfx-b') && !card.classList.contains('vipfx-c')) { card.classList.add('vipfx-a'); }
       if (card.setAttribute) card.setAttribute('data-vip-tier', st.tier);
       if (st.rank) card.setAttribute('data-plat-mode', st.mode); else card.removeAttribute('data-plat-mode');
     }
     var kick = document.getElementById('vip-kicker');
-    if (kick) kick.textContent = plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
+    if (kick) kick.textContent = dia ? 'DIAMOND VIP PEGASUS CARD' : (plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD'));
+    var tierLbl = document.getElementById('vc-tier-label');
+    if (tierLbl) tierLbl.textContent = dia ? 'DIAMOND' : (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'));
     var lr = document.getElementById('vip-live-rank');
     if (lr) {
       lr.textContent = st.rank ? ((st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
-      lr.className = 'vc-rank' + (plat ? ' is-plat' : (gold ? ' is-gold' : ''));
+      lr.className = 'vc-rank' + (dia ? ' is-diam' : (plat ? ' is-plat' : (gold ? ' is-gold' : '')));
     }
     var nickSet = rankNickIsSet();
     var nickNow = rankNick();
@@ -3152,14 +3172,14 @@
       eb.setAttribute('aria-label', nickSet ? 'カード名義（ニックネーム）を変更' : 'カード名義（ニックネーム）を登録（未登録）');
     }
     var shb = document.getElementById('vip-card-share');
-    if (shb) shb.setAttribute('aria-label', (plat ? 'プラチナVIPカード' : (gold ? 'ゴールドVIPカード' : 'VIPカード')) + 'を画像付きで𝕏にシェア');
+    if (shb) shb.setAttribute('aria-label', (dia ? 'ダイヤモンドVIPカード' : (plat ? 'プラチナVIPカード' : (gold ? 'ゴールドVIPカード' : 'VIPカード'))) + 'を画像付きで𝕏にシェア');
     var mn = document.getElementById('my-nick');
     if (mn) { mn.textContent = nickSet ? nickNow : RK_UNSET_LABEL; mn.classList.toggle('is-unset', !nickSet); }
     var mps = document.getElementById('my-plat-share');
     if (mps) {
-      if (plat || gold) mps.removeAttribute('hidden'); else mps.setAttribute('hidden', '');
+      if (dia || plat || gold) mps.removeAttribute('hidden'); else mps.setAttribute('hidden', '');
       var mpsTx = mps.querySelector ? mps.lastChild : null;
-      if (mpsTx && mpsTx.nodeType === 3) mpsTx.textContent = plat ? 'プラチナカードを画像でシェア' : 'ゴールドカードを画像でシェア';
+      if (mpsTx && mpsTx.nodeType === 3) mpsTx.textContent = dia ? 'ダイヤモンドカードを画像でシェア' : (plat ? 'プラチナカードを画像でシェア' : 'ゴールドカードを画像でシェア');
     }
     topbarNickUpdate();
   }
@@ -3206,33 +3226,92 @@
     ctx.font = fontFn(size);
     return size;
   }
+  var PLAT_THEME = 'a'; // VIPカード画像テーマ（'a' ライン彫り透かし／'b' 大エンブレム＋シャンパン光沢＋ベゼル／'c' ギョーシェ＋王冠）
+  var PLAT_WM_SRC = './assets/pegasus_wm.png';
+  var platWmCache = { img: null, failed: false };
+  function platLoadWm() {
+    if (platWmCache.img) return Promise.resolve(platWmCache.img);
+    if (platWmCache.failed) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () { platWmCache.img = im; resolve(im); };
+      im.onerror = function () { platWmCache.failed = true; resolve(null); };
+      im.src = PLAT_WM_SRC;
+    });
+  }
+  var platTintCache = {};
+  function platTintWm(wm, color) {
+    var key = color + '|' + wm.width + 'x' + wm.height;
+    if (platTintCache[key]) return platTintCache[key];
+    var oc = document.createElement('canvas');
+    oc.width = wm.width; oc.height = wm.height;
+    var o = oc.getContext('2d');
+    o.drawImage(wm, 0, 0);
+    o.globalCompositeOperation = 'source-in';
+    o.fillStyle = color;
+    o.fillRect(0, 0, oc.width, oc.height);
+    platTintCache[key] = oc;
+    return oc;
+  }
+  function platGoldGradient(ctx, yTop, yBot, tier) {
+    var g = ctx.createLinearGradient(0, yTop, 0, yBot);
+    if (tier === 'platinum') {
+      g.addColorStop(0, '#8C5E08'); g.addColorStop(.16, '#6E4700'); g.addColorStop(.38, '#A67514'); g.addColorStop(.56, '#4A2D00'); g.addColorStop(.74, '#8C5E08'); g.addColorStop(1, '#5E3C00');
+    } else if (tier === 'gold') {
+      g.addColorStop(0, '#fffbe0'); g.addColorStop(.15, '#c98a0c'); g.addColorStop(.38, '#5a3200'); g.addColorStop(.54, '#a06600'); g.addColorStop(.72, '#432600'); g.addColorStop(1, '#d99a16');
+    } else if (tier === 'diamond') {
+      g.addColorStop(0, '#fffbe0'); g.addColorStop(.2, '#ffe9a0'); g.addColorStop(.44, '#f5d77f'); g.addColorStop(.62, '#d4a93c'); g.addColorStop(.82, '#fff0b8'); g.addColorStop(1, '#c99b2c');
+    } else {
+      g.addColorStop(0, '#fff9dc'); g.addColorStop(.2, '#ffe9a0'); g.addColorStop(.42, '#f5d77f'); g.addColorStop(.6, '#d4a93c'); g.addColorStop(.8, '#f9e7ad'); g.addColorStop(1, '#c99b2c');
+    }
+    return g;
+  }
+  function platGoldTextShadow(ctx, tier) {
+    if (tier === 'platinum') { ctx.shadowColor = 'rgba(58,36,0,.9)'; ctx.shadowBlur = 2; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 2; }
+    else if (tier === 'gold') { ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 2; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 2; }
+    else if (tier === 'diamond') { ctx.shadowColor = 'rgba(6,12,36,.85)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 3; }
+    else { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 2; }
+  }
   function platDrawChip(ctx, x, y, w, h) {
     ctx.save();
-    platRoundRect(ctx, x, y, w, h, 12);
+    // 立体ベゼル（落ち影＋光沢ハイライト）
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+    platRoundRect(ctx, x, y, w, h, 14);
     var g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, '#fff4c4'); g.addColorStop(.35, '#e6c766'); g.addColorStop(.65, '#b38728'); g.addColorStop(1, '#f7e6b0');
+    g.addColorStop(0, '#fff8d8'); g.addColorStop(.2, '#f2d275'); g.addColorStop(.46, '#b9882a'); g.addColorStop(.7, '#ebc45e'); g.addColorStop(1, '#8c6415');
     ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(110,80,16,.65)'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = 'rgba(110,80,16,.7)'; ctx.lineWidth = 2;
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    // 面取り
+    platRoundRect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, 12.5); ctx.strokeStyle = 'rgba(255,252,235,.85)'; ctx.lineWidth = 2; ctx.stroke();
+    platRoundRect(ctx, x + 2.5, y + 2.5, w - 5, h - 5, 12); ctx.strokeStyle = 'rgba(92,62,10,.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // 接触パターン
+    ctx.strokeStyle = 'rgba(92,62,10,.62)'; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(x + w * .34, y + h * .08); ctx.lineTo(x + w * .34, y + h * .92);
-    ctx.moveTo(x + w * .64, y + h * .08); ctx.lineTo(x + w * .64, y + h * .92);
-    ctx.moveTo(x + w * .08, y + h * .36); ctx.lineTo(x + w * .92, y + h * .36);
-    ctx.moveTo(x + w * .08, y + h * .64); ctx.lineTo(x + w * .92, y + h * .64);
+    ctx.moveTo(x + w * .34, y + h * .1); ctx.lineTo(x + w * .34, y + h * .9);
+    ctx.moveTo(x + w * .64, y + h * .1); ctx.lineTo(x + w * .64, y + h * .9);
+    ctx.moveTo(x + w * .09, y + h * .36); ctx.lineTo(x + w * .91, y + h * .36);
+    ctx.moveTo(x + w * .09, y + h * .64); ctx.lineTo(x + w * .91, y + h * .64);
     ctx.stroke();
-    platRoundRect(ctx, x + w * .38, y + h * .28, w * .24, h * .44, 5);
-    ctx.fillStyle = 'rgba(255,248,220,.65)'; ctx.fill(); ctx.stroke();
+    platRoundRect(ctx, x + w * .38, y + h * .27, w * .24, h * .46, 6);
+    ctx.fillStyle = 'rgba(255,248,220,.62)'; ctx.fill(); ctx.stroke();
+    // 斜めの照り
+    ctx.save();
+    platRoundRect(ctx, x, y, w, h, 14); ctx.clip();
+    var hi = ctx.createLinearGradient(x, y, x + w * .7, y + h);
+    hi.addColorStop(0, 'rgba(255,255,255,.55)'); hi.addColorStop(.42, 'rgba(255,255,255,.08)'); hi.addColorStop(.6, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hi; ctx.fillRect(x, y, w, h);
+    ctx.restore();
     ctx.restore();
   }
-  function platDrawEmblem(ctx, cx, cy, r, img) {
+  function platDrawEmblem(ctx, cx, cy, r, img, tier) {
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
     var ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
     ring.addColorStop(0, '#fff6cf'); ring.addColorStop(.35, '#e2bd55'); ring.addColorStop(.65, '#8a6a18'); ring.addColorStop(1, '#f7e7b0');
     ctx.fillStyle = ring; ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.save();
     ctx.clip();
     if (img) {
@@ -3263,35 +3342,122 @@
     var gloss = ctx.createLinearGradient(cx - r, cy - r, cx + r * .3, cy + r * .3);
     gloss.addColorStop(0, 'rgba(255,255,255,.42)'); gloss.addColorStop(.45, 'rgba(255,255,255,0)');
     ctx.fillStyle = gloss; ctx.fill();
+    // 内側リング
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = tier === 'platinum' || tier === 'gold' ? 'rgba(132,96,22,.75)' : 'rgba(255,246,207,.72)';
+    ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
   }
-  function platDrawCard(st, img) {
+  function platDrawCrown(ctx, x, y, s, tier) {
+    // x,y = 王冠の左下（ベースライン）。幅 s の王冠＋台座を描く
+    ctx.save();
+    var g = platGoldGradient(ctx, y - s * .9, y + s * .1, tier);
+    ctx.fillStyle = g;
+    var w = s, h = s * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.08);
+    ctx.lineTo(x - 1, y - s * 0.08 - h * 0.78);
+    ctx.lineTo(x + w * 0.26, y - s * 0.08 - h * 0.36);
+    ctx.lineTo(x + w * 0.5, y - s * 0.08 - h);
+    ctx.lineTo(x + w * 0.74, y - s * 0.08 - h * 0.36);
+    ctx.lineTo(x + w + 1, y - s * 0.08 - h * 0.78);
+    ctx.lineTo(x + w, y - s * 0.08);
+    ctx.closePath(); ctx.fill();
+    platRoundRect(ctx, x, y, w, Math.max(3, s * 0.11), 2); ctx.fill();
+    // 宝石
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y - s * 0.08 - h * 0.12, s * 0.07, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function platDrawGuilloche(ctx, W, H, col) {
+    ctx.save();
+    platRoundRect(ctx, 18, 18, W - 36, H - 36, 28); ctx.clip();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = col;
+    var cs = [[0, H], [W, 0], [W, H], [0, 0]];
+    for (var k = 0; k < 4; k++) {
+      for (var r = 16; r < 250; r += 13) {
+        ctx.globalAlpha = 0.5 * (1 - r / 265);
+        ctx.beginPath(); ctx.arc(cs[k][0], cs[k][1], r, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function platDrawFrame(ctx, W, H, tier, theme) {
+    var thick = theme === 'b' ? 10 : 7;
+    // 外側：重厚メタリックゴールド
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#fffbe6'); g.addColorStop(.1, '#e9c968'); g.addColorStop(.24, '#a1721a'); g.addColorStop(.38, '#f8e4a2');
+    g.addColorStop(.52, '#c79e34'); g.addColorStop(.66, '#fff3c4'); g.addColorStop(.8, '#a67c1c'); g.addColorStop(.92, '#f0d070'); g.addColorStop(1, '#8a6414');
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    platRoundRect(ctx, 14, 14, W - 28, H - 28, 32); ctx.strokeStyle = g; ctx.lineWidth = thick; ctx.stroke();
+    ctx.restore();
+    // 外側の上辺ハイライト／下辺の陰
+    platRoundRect(ctx, 14, 14, W - 28, H - 28, 32);
+    var hi = ctx.createLinearGradient(0, 0, 0, H);
+    hi.addColorStop(0, 'rgba(255,253,235,.55)'); hi.addColorStop(.45, 'rgba(255,255,255,0)'); hi.addColorStop(1, 'rgba(60,38,0,.35)');
+    ctx.strokeStyle = hi; ctx.lineWidth = thick * 0.42; ctx.stroke();
+    // 内側：極細ゴールドヘアライン（2重目）
+    var hc = tier === 'diamond' ? 'rgba(226,240,255,.68)' : (tier === 'platinum' ? 'rgba(132,96,22,.66)' : (tier === 'gold' ? 'rgba(112,76,8,.66)' : 'rgba(250,228,160,.64)'));
+    var h0 = theme === 'b' ? 28 : 25;
+    platRoundRect(ctx, h0, h0, W - h0 * 2, H - h0 * 2, theme === 'b' ? 20 : 22);
+    ctx.strokeStyle = hc; ctx.lineWidth = theme === 'b' ? 2.4 : 1.5; ctx.stroke();
+    platRoundRect(ctx, h0 + 3, h0 + 3, W - (h0 + 3) * 2, H - (h0 + 3) * 2, 19);
+    ctx.strokeStyle = 'rgba(40,26,0,.34)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function platDrawCorners(ctx, W, H, tier, theme) {
+    var c1 = tier === 'diamond' ? '#EAF5FF' : ((tier === 'platinum' || tier === 'gold') ? '#9a6c10' : '#FFF6D2');
+    var c2 = tier === 'diamond' ? '#F2D27A' : ((tier === 'platinum' || tier === 'gold') ? '#7a5404' : '#E2BD55');
+    var m = 30, L = 34;
+    function corner(ox, oy, sx, sy) {
+      ctx.save();
+      ctx.translate(ox, oy); ctx.scale(sx, sy);
+      ctx.strokeStyle = c2; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, L); ctx.lineTo(0, 0); ctx.lineTo(L, 0); ctx.stroke();
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(5, L - 6); ctx.lineTo(5, 5); ctx.lineTo(L - 6, 5); ctx.stroke();
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.moveTo(4.5, -0.5); ctx.lineTo(8.5, 3.5); ctx.lineTo(4.5, 7.5); ctx.lineTo(0.5, 3.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    corner(m, m, 1, 1);
+    corner(W - m, m, -1, 1);
+    corner(m, H - m, 1, -1);
+    corner(W - m, H - m, -1, -1);
+  }
+  function platDrawCard(st, img, wm) {
     var W = 1200, H = 675;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var ctx = c.getContext('2d');
     var tier = st.tier || 'vip';
     var live = st.mode === 'live';
-    var plat = tier === 'platinum', gold = tier === 'gold';
+    var dia = tier === 'diamond', plat = tier === 'platinum', gold = tier === 'gold';
+    var theme = (window.__platTheme) || PLAT_THEME || 'a';
     var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
     var gain = pgSigned(pgWeeklyNet());
     var cum = pgSigned(pgCumulative());
     var avail = fmtInt(pg ? pg.balance : 0);
     var rankStr = st.rank ? ((live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
-    var subStr = st.rank ? (live ? '（今週の途中経過）' : '（先週・週間確定）') : '（週間1〜5位 PLATINUM・6〜10位 GOLD）';
-    var titleStr = plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
+    var subStr = st.rank ? (live ? '（今週の途中経過）' : '（先週・週間確定）') : '（週間1位 DIAMOND・2〜5位 PLATINUM・6〜10位 GOLD VIP）';
+    var titleStr = dia ? 'DIAMOND VIP PEGASUS CARD' : (plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD'));
+    var tierLbl = dia ? 'DIAMOND' : (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'));
     var cno = pgCardNo();
     var since = String(pgSince() || '').replace(/-/g, '.');
 
-    // 配色（3段階）
-    var colInk, colSub, colGold, colLine, colPanel, colPanelStroke;
-    if (plat) { colInk = '#14161a'; colSub = '#55606f'; colGold = '#6a5210'; colLine = 'rgba(120,100,40,.35)'; colPanel = 'rgba(255,255,255,.62)'; colPanelStroke = 'rgba(150,120,40,.65)'; }
-    else if (gold) { colInk = '#2a1f02'; colSub = '#6a5210'; colGold = '#5a4306'; colLine = 'rgba(90,67,6,.35)'; colPanel = 'rgba(255,250,225,.68)'; colPanelStroke = 'rgba(120,90,10,.7)'; }
-    else { colInk = '#F7E6AE'; colSub = '#C9B98A'; colGold = '#F5D77F'; colLine = 'rgba(245,215,127,.35)'; colPanel = 'rgba(20,18,12,.72)'; colPanelStroke = 'rgba(245,215,127,.65)'; }
+    // 配色（4段階）
+    var colInk, colSub, colGold, colLine, colPanel, colPanelStroke, wmCol, wmAlpha, guilCol;
+    if (dia) { colInk = '#F2F8FF'; colSub = '#A9C4E8'; colGold = '#F0D070'; colLine = 'rgba(160,200,255,.35)'; colPanel = 'rgba(12,24,62,.62)'; colPanelStroke = 'rgba(170,205,255,.62)'; wmCol = '#a8d6ff'; wmAlpha = .22; guilCol = 'rgba(190,222,255,.9)'; }
+    else if (plat) { colInk = '#14161a'; colSub = '#55606f'; colGold = '#6a5210'; colLine = 'rgba(120,100,40,.35)'; colPanel = 'rgba(255,255,255,.66)'; colPanelStroke = 'rgba(150,120,40,.7)'; wmCol = '#8a6414'; wmAlpha = .18; guilCol = 'rgba(140,102,20,.75)'; }
+    else if (gold) { colInk = '#2a1f02'; colSub = '#6a5210'; colGold = '#5a4306'; colLine = 'rgba(90,67,6,.35)'; colPanel = 'rgba(255,250,225,.68)'; colPanelStroke = 'rgba(120,90,10,.7)'; wmCol = '#7a5204'; wmAlpha = .2; guilCol = 'rgba(112,76,8,.7)'; }
+    else { colInk = '#F7E6AE'; colSub = '#C9B98A'; colGold = '#F5D77F'; colLine = 'rgba(245,215,127,.35)'; colPanel = 'rgba(20,18,12,.72)'; colPanelStroke = 'rgba(245,215,127,.65)'; wmCol = '#f5d77f'; wmAlpha = .17; guilCol = 'rgba(245,215,127,.8)'; }
 
     // 1) ベース
     var bg = ctx.createLinearGradient(0, 0, W, H);
-    if (plat) {
+    if (dia) {
+      bg.addColorStop(0, '#060b20'); bg.addColorStop(.18, '#0c1740'); bg.addColorStop(.34, '#152a68'); bg.addColorStop(.52, '#070d26');
+      bg.addColorStop(.7, '#0f1c4e'); bg.addColorStop(1, '#050916');
+    } else if (plat) {
       bg.addColorStop(0, '#fdfefe'); bg.addColorStop(.14, '#d6dce6'); bg.addColorStop(.3, '#f7f9fc'); bg.addColorStop(.46, '#b9c2d0');
       bg.addColorStop(.6, '#eef1f6'); bg.addColorStop(.74, '#ffffff'); bg.addColorStop(.88, '#c3cbd8'); bg.addColorStop(1, '#9ea8b8');
     } else if (gold) {
@@ -3301,62 +3467,118 @@
       bg.addColorStop(0, '#17181d'); bg.addColorStop(.3, '#0b0c10'); bg.addColorStop(.52, '#1b1a15'); bg.addColorStop(.74, '#0a0b10'); bg.addColorStop(1, '#141310');
     }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 1.5) DIAMOND: 氷のダイヤカット多面体
+    if (dia) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      var facets = [
+        [[0, 0], [430, 0], [255, 255], [0, 190], 'rgba(110,175,255,.22)'],
+        [[430, 0], [860, 0], [650, 120], [255, 255], 'rgba(200,230,255,.16)'],
+        [[860, 0], [1200, 0], [1200, 240], [650, 120], 'rgba(110,175,255,.20)'],
+        [[0, 190], [255, 255], [180, 470], [0, 675], 'rgba(80,146,250,.16)'],
+        [[255, 255], [650, 120], [710, 400], [180, 470], 'rgba(160,210,255,.12)'],
+        [[650, 120], [1200, 240], [1200, 470], [710, 400], 'rgba(100,165,255,.14)'],
+        [[180, 470], [710, 400], [650, 675], [0, 675], 'rgba(200,232,255,.10)'],
+        [[710, 400], [1200, 470], [1200, 675], [650, 675], 'rgba(110,175,255,.18)']
+      ];
+      for (var fi = 0; fi < facets.length; fi++) {
+        var f = facets[fi];
+        var fg = ctx.createLinearGradient(f[0][0], f[0][1], f[3][0], f[3][1]);
+        fg.addColorStop(0, f[4]); fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.moveTo(f[0][0], f[0][1]); ctx.lineTo(f[1][0], f[1][1]); ctx.lineTo(f[2][0], f[2][1]); ctx.lineTo(f[3][0], f[3][1]); ctx.closePath(); ctx.fill();
+      }
+      // 角のきらめき
+      var glints = [[930, 96, 90, 'rgba(220,242,255,.34)'], [252, 520, 120, 'rgba(170,215,255,.22)']];
+      for (var gi = 0; gi < glints.length; gi++) {
+        var gg = ctx.createRadialGradient(glints[gi][0], glints[gi][1], 0, glints[gi][0], glints[gi][1], glints[gi][2]);
+        gg.addColorStop(0, glints[gi][3]); gg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gg; ctx.fillRect(glints[gi][0] - glints[gi][2], glints[gi][1] - glints[gi][2], glints[gi][2] * 2, glints[gi][2] * 2);
+      }
+      ctx.restore();
+    }
     // 2) 斜めのヘアライン
     ctx.save();
-    ctx.globalCompositeOperation = plat ? 'screen' : 'screen';
+    ctx.globalCompositeOperation = 'screen';
     for (var i = 0; i < 6; i++) {
       var x = -240 + i * 230;
       var g = ctx.createLinearGradient(x, 0, x + 160, H);
       g.addColorStop(0, 'rgba(255,255,255,0)');
-      g.addColorStop(.45, 'rgba(255,255,255,' + (plat ? (0.16 + (i % 3) * 0.09) : (0.05 + (i % 3) * 0.035)) + ')');
+      var a_h = dia ? (0.08 + (i % 3) * 0.04) : (plat ? (0.16 + (i % 3) * 0.09) : (gold ? (0.10 + (i % 3) * 0.05) : (0.05 + (i % 3) * 0.035)));
+      g.addColorStop(.45, 'rgba(255,255,255,' + a_h + ')');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 130, 0); ctx.lineTo(x + 330, H); ctx.lineTo(x + 200, H); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
-    // 3) 光沢
+    // 3) 光沢（斜めメタリックシーン）
     var a1 = ctx.createRadialGradient(170, 120, 0, 170, 120, 460);
-    a1.addColorStop(0, plat ? 'rgba(150,190,255,.42)' : (gold ? 'rgba(255,240,180,.42)' : 'rgba(212,175,55,.20)'));
+    a1.addColorStop(0, dia ? 'rgba(150,205,255,.34)' : (plat ? 'rgba(150,190,255,.42)' : (gold ? 'rgba(255,240,180,.42)' : 'rgba(212,175,55,.20)')));
     a1.addColorStop(.55, 'rgba(150,190,255,.08)'); a1.addColorStop(1, 'rgba(150,190,255,0)');
     ctx.fillStyle = a1; ctx.fillRect(0, 0, W, H);
     var a2 = ctx.createRadialGradient(1060, 610, 0, 1060, 610, 520);
-    a2.addColorStop(0, plat ? 'rgba(255,205,150,.38)' : (gold ? 'rgba(255,245,200,.35)' : 'rgba(212,175,55,.18)'));
+    a2.addColorStop(0, dia ? 'rgba(160,215,255,.30)' : (plat ? 'rgba(255,205,150,.38)' : (gold ? 'rgba(255,245,200,.35)' : 'rgba(212,175,55,.18)')));
     a2.addColorStop(.5, 'rgba(255,215,170,.08)'); a2.addColorStop(1, 'rgba(255,215,170,0)');
     ctx.fillStyle = a2; ctx.fillRect(0, 0, W, H);
-    // 4) 額縁
-    ctx.save();
-    var fr = ctx.createLinearGradient(0, 0, W, H);
-    if (plat) { fr.addColorStop(0, '#fff8dd'); fr.addColorStop(.2, '#d0a83e'); fr.addColorStop(.4, '#ffffff'); fr.addColorStop(.6, '#b8c2d2'); fr.addColorStop(.8, '#e2bd55'); fr.addColorStop(1, '#8a6a18'); }
-    else if (gold) { fr.addColorStop(0, '#fffbe6'); fr.addColorStop(.2, '#f0c94a'); fr.addColorStop(.4, '#fff6cc'); fr.addColorStop(.6, '#b88a1e'); fr.addColorStop(.8, '#ffe08a'); fr.addColorStop(1, '#7a5a0e'); }
-    else { fr.addColorStop(0, '#fff6d2'); fr.addColorStop(.25, '#b8902e'); fr.addColorStop(.5, '#3a3018'); fr.addColorStop(.75, '#e6c766'); fr.addColorStop(1, '#7a5c12'); }
-    platRoundRect(ctx, 14, 14, W - 28, H - 28, 30); ctx.strokeStyle = fr; ctx.lineWidth = 6; ctx.stroke();
-    platRoundRect(ctx, 26, 26, W - 52, H - 52, 22); ctx.strokeStyle = plat || gold ? 'rgba(120,96,32,.45)' : 'rgba(245,215,127,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.restore();
+    // 案B: シャンパンゴールドの斜め光沢を強めに
+    if (theme === 'b') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      var sh = ctx.createLinearGradient(0, 0, W, H);
+      sh.addColorStop(0, 'rgba(255,236,170,0)'); sh.addColorStop(.16, 'rgba(255,238,180,.24)'); sh.addColorStop(.3, 'rgba(255,222,130,.05)');
+      sh.addColorStop(.44, 'rgba(255,246,210,.22)'); sh.addColorStop(.6, 'rgba(255,255,255,0)'); sh.addColorStop(.76, 'rgba(255,236,170,.14)'); sh.addColorStop(.9, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    // 3.5) 案C: ギョーシェ彫り（四隅のロゼット）
+    if (theme === 'c') platDrawGuilloche(ctx, W, H, guilCol);
+    // 3.6) ペガサス透かし（ライン彫り）
+    if (wm) {
+      var wmCfg = theme === 'b' ? { x: 985, y: 190, r: 240 } : (theme === 'c' ? { x: 600, y: 330, r: 185 } : { x: 995, y: 520, r: 215 });
+      var wmAlpha2 = theme === 'b' ? wmAlpha + .06 : (theme === 'c' ? wmAlpha - .06 : wmAlpha);
+      try {
+        var tinted = platTintWm(wm, wmCol);
+        ctx.save(); ctx.globalAlpha = wmAlpha2;
+        ctx.drawImage(tinted, wmCfg.x - wmCfg.r, wmCfg.y - wmCfg.r, wmCfg.r * 2, wmCfg.r * 2);
+        ctx.restore();
+      } catch (e) {}
+    }
+    // 4) 二重ゴールド額縁＋角装飾
+    platDrawFrame(ctx, W, H, tier, theme);
+    platDrawCorners(ctx, W, H, tier, theme);
 
     // 5) ヘッダー
-    platDrawEmblem(ctx, 122, 110, 50, img);
+    platDrawEmblem(ctx, 122, 110, 50, img, tier);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = colGold; ctx.font = '800 20px ' + PLAT_FONT_SANS;
     ctx.fillText('OFFICIAL CERTIFIED · 競艇ペガサス認定', 198, 90);
-    ctx.fillStyle = colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
+    ctx.fillStyle = dia ? '#F4F9FF' : colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
     ctx.fillText(titleStr, 198, 140);
     var lg = ctx.createLinearGradient(198, 0, 820, 0);
-    lg.addColorStop(0, plat || gold ? 'rgba(184,140,36,.85)' : 'rgba(245,215,127,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
+    lg.addColorStop(0, (plat || gold || dia) ? 'rgba(184,140,36,.9)' : 'rgba(245,215,127,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
     ctx.fillStyle = lg; ctx.fillRect(198, 154, 620, 3);
-    platDrawChip(ctx, 1016, 70, 104, 70);
+    platDrawChip(ctx, 1016, 66, 104, 74);
     ctx.fillStyle = colGold; ctx.font = '700 14px ' + PLAT_FONT_NUM; ctx.textAlign = 'center';
-    ctx.fillText(plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'), 1068, 166);
+    ctx.fillText(tierLbl, 1068, 166);
     ctx.textAlign = 'left';
     var dv = ctx.createLinearGradient(60, 0, 1140, 0);
-    dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, plat || gold ? 'rgba(168,130,40,.75)' : 'rgba(245,215,127,.55)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
+    dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, (plat || gold || dia) ? 'rgba(168,130,40,.75)' : 'rgba(245,215,127,.55)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
     ctx.fillStyle = dv; ctx.fillRect(60, 190, 1080, 2);
 
     // 6) 左: ランク・名義・カード番号・MEMBER SINCE
     var rankTop = 300;
     var rankFont = function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_NUM; };
-    var rs = platFitFont(ctx, rankStr, 520, rankFont, 72, 40);
-    ctx.fillStyle = colInk;
-    ctx.fillText(rankStr, 72, rankTop);
+    var rankX = 72;
+    if (theme === 'c') {
+      platDrawCrown(ctx, rankX + 2, rankTop - 12, 44, tier);
+      rankX += 60;
+    }
+    var rs = platFitFont(ctx, rankStr, theme === 'c' ? 462 : 520, rankFont, 72, 40);
+    ctx.save();
+    platGoldTextShadow(ctx, tier);
+    ctx.fillStyle = platGoldGradient(ctx, rankTop - rs * .78, rankTop + 4, tier);
+    ctx.fillText(rankStr, rankX, rankTop);
+    ctx.restore();
     ctx.font = '800 24px ' + PLAT_FONT_SANS;
     ctx.fillStyle = colSub;
     ctx.fillText(subStr, 74, rankTop + 42);
@@ -3375,13 +3597,16 @@
     ctx.fillStyle = colSub; ctx.font = '700 15px ' + PLAT_FONT_NUM;
     ctx.fillText('MEMBER SINCE ' + since, 74, rankTop + 270);
 
-    // 7) 右パネル: 利用可能枠（主役） / 今週収支 / 累計資産（PGcoin 右寄せ）
+    // 7) 右パネル: 利用可能枠（主役・ゴールド文字） / 今週収支 / 累計資産（PGcoin 右寄せ）
     var px = 660, py = 206, pw2 = 480, ph = 400;
     platRoundRect(ctx, px, py, pw2, ph, 20);
     ctx.fillStyle = colPanel; ctx.fill();
     ctx.strokeStyle = colPanelStroke; ctx.lineWidth = 2; ctx.stroke();
+    platRoundRect(ctx, px + 4, py + 4, pw2 - 8, ph - 8, 16);
+    ctx.strokeStyle = (plat || gold) ? 'rgba(255,255,255,.55)' : 'rgba(255,248,220,.18)'; ctx.lineWidth = 1; ctx.stroke();
     var ix = px + 24, ir = px + pw2 - 24;
     function row(y, label, value, big) {
+      ctx.save();
       ctx.textAlign = 'left';
       ctx.fillStyle = colSub; ctx.font = '700 ' + (big ? 22 : 18) + 'px ' + PLAT_FONT_SANS;
       ctx.fillText(label, ix, y);
@@ -3393,9 +3618,17 @@
       ctx.font = '700 ' + (big ? 22 : 17) + 'px ' + PLAT_FONT_SANS;
       ctx.fillStyle = colGold;
       ctx.fillText('PGcoin', ir, y);
-      ctx.fillStyle = colInk;
-      platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, big ? 24 : 18);
-      ctx.fillText(val, ir - unitW, y);
+      if (big) {
+        platGoldTextShadow(ctx, tier);
+        ctx.fillStyle = platGoldGradient(ctx, y - sz * .78, y + 4, tier);
+        platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, big ? 24 : 18);
+        ctx.fillText(val, ir - unitW, y);
+      } else {
+        ctx.fillStyle = colInk;
+        platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, 18);
+        ctx.fillText(val, ir - unitW, y);
+      }
+      ctx.restore();
       ctx.textAlign = 'left';
     }
     row(py + 76, '利用可能枠', avail, true);
@@ -3406,14 +3639,14 @@
     ctx.beginPath(); ctx.moveTo(ix, py + 282); ctx.lineTo(ir, py + 282); ctx.stroke();
     ctx.fillStyle = colSub; ctx.font = '700 13px ' + PLAT_FONT_SANS;
     ctx.fillText('毎週月曜0:00 利用可能枠1,000,000 PGcoinへ公平リセット', ix, py + 320);
-    ctx.fillText('確定収支は累計資産へ（1〜5位 PLATINUM・6〜10位 GOLD VIP）', ix, py + 344);
+    ctx.fillText('確定収支は累計資産へ（1位 DIAMOND・2〜5位 PLATINUM・6〜10位 GOLD VIP）', ix, py + 344);
     ctx.fillText('WEEK ' + (RANK.weekKey || rankCurWeekKey()), ix, py + 370);
 
     // 8) フッター
     ctx.fillStyle = colInk; ctx.font = '700 22px ' + PLAT_FONT_SANS; ctx.textAlign = 'left';
-    ctx.fillText(RK_SITE, 72, 640);
+    ctx.fillText(RK_SITE, 84, 633);
     ctx.fillStyle = colSub; ctx.font = '700 15px ' + PLAT_FONT_NUM; ctx.textAlign = 'right';
-    ctx.fillText(cno + ' ・ OFFICIAL ' + (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP')) + ' MEMBER', 1128, 640);
+    ctx.fillText(cno + ' ・ OFFICIAL ' + tierLbl + ' MEMBER', 1116, 633);
     ctx.textAlign = 'left';
     return c;
   }
@@ -3440,10 +3673,10 @@
     if (!st) return Promise.resolve(null);
     var token = ++platCard.token;
     var text = rankPlatShareText(st);
-    return Promise.all([platLoadEmblem(), (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()]).then(function (arr) {
-      var img = arr[0];
+    return Promise.all([platLoadEmblem(), platLoadWm(), (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()]).then(function (arr) {
+      var img = arr[0], wmImg = arr[1];
       if (token !== platCard.token) return null;
-      var canvas = platDrawCard(st, img);
+      var canvas = platDrawCard(st, img, wmImg);
       var dataUrl = '';
       try { dataUrl = canvas.toDataURL('image/png'); } catch (e) { dataUrl = ''; }
       return platCanvasToBlob(canvas).then(function (blob) {
@@ -3468,9 +3701,9 @@
     var st = rankPlatState();
     if (!st) return;
     var ttl = document.getElementById('plat-share-title');
-    if (ttl) ttl.textContent = st.tier === 'platinum' ? 'プラチナカードを𝕏でシェア' : (st.tier === 'gold' ? 'ゴールドカードを𝕏でシェア' : 'VIPカードを𝕏でシェア');
+    if (ttl) ttl.textContent = st.tier === 'diamond' ? 'ダイヤモンドカードを𝕏でシェア' : (st.tier === 'platinum' ? 'プラチナカードを𝕏でシェア' : (st.tier === 'gold' ? 'ゴールドカードを𝕏でシェア' : 'VIPカードを𝕏でシェア'));
     var kk = document.querySelector('#plat-share .pl-kicker');
-    if (kk) kk.textContent = st.tier === 'platinum' ? 'PLATINUM VIP PEGASUS CARD' : (st.tier === 'gold' ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
+    if (kk) kk.textContent = st.tier === 'diamond' ? 'DIAMOND VIP PEGASUS CARD' : (st.tier === 'platinum' ? 'PLATINUM VIP PEGASUS CARD' : (st.tier === 'gold' ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD'));
     var img = document.getElementById('plat-prev-img');
     var load = document.getElementById('plat-prev-load');
     var tx = document.getElementById('plat-prev-text');
@@ -3591,11 +3824,13 @@
     if (RANK.view === 'prev') {
       var pm = RANK.prevMe;
       if (!pm) return '先週はランキング参加なし';
+      if (pm.rank === 1) return '先週DIAMOND VIP（週間確定 FINAL #1）！ ダイヤモンドカード保持中';
       if (pm.rank <= 5) return '先週PLATINUM VIP入賞（週間確定 FINAL #' + pm.rank + '）！ プラチナカード保持中';
       return pm.rank <= 10 ? '先週GOLD VIP入賞（週間確定 FINAL #' + pm.rank + '）！ ゴールドカード保持中' : '先週は ' + pm.rank + ' 位でした';
     }
     var me = RANK.me;
     if (!me) return 'バーチャルベットをするとランキングに参加できます';
+    if (me.rank === 1) return 'DIAMOND VIP（LIVE #1）！ ダイヤモンドカード解放中';
     if (me.rank <= 5) return 'PLATINUM VIP（LIVE #' + me.rank + '）！ プラチナカード解放中';
     if (me.rank <= 10) return 'GOLD VIP（LIVE #' + me.rank + '）！ ゴールドカード解放中';
     if (me.rank <= 100) return 'GOLD VIPまであと ' + (me.rank - 10) + ' 位';
@@ -3609,7 +3844,7 @@
     if (!arr || !arr.length) return '';
     return arr.slice(0, 100).map(function (e) {
       var r = e.rank;
-      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : '')) + (e.clientId === cid ? ' is-me' : '');
+      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r === 1 ? ' rk-diam' : (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : ''))) + (e.clientId === cid ? ' is-me' : '');
       var badge = r <= 3
         ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
         : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
@@ -3617,8 +3852,10 @@
       var net = Number(isCum ? e.cumulativeAssets : e.weeklyNet) || 0;
       var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
       // 並び: 順位メダル → [VIPバッジ] → ニックネーム →（自分の行だけ右側に）あなた → 獲得/累計PGcoin
-      var tag = r <= 5 ? '<span class="rk-vip-tag rk-vip-plat">' + ic('crown') + 'PLATINUM VIP</span>'
-        : (r <= 10 ? '<span class="rk-vip-tag rk-vip-gold">' + RK_MEDAL_GOLD + ' GOLD VIP</span>' : '');
+      // 4段階ランク（1位=ダイヤ「DIAMOND」／2〜5位=宝石「PLATINUM」／6〜10位=王冠「GOLD」）
+      var tag = r === 1 ? '<span class="rk-vip-tag rk-vip-diam">' + ic('diamond') + 'DIAMOND</span>'
+        : (r <= 5 ? '<span class="rk-vip-tag rk-vip-plat">' + ic('gemdot') + 'PLATINUM</span>'
+        : (r <= 10 ? '<span class="rk-vip-tag rk-vip-gold">' + ic('crown') + 'GOLD</span>' : ''));
       return '<li class="' + cls + '" data-rank="' + r + '">' + badge + tag +
         '<span class="rk-name"><b>' + nm + '</b></span>' +
         (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
@@ -3662,7 +3899,7 @@
     if (notice) {
       if (RANK.source === 'preview') {
         notice.removeAttribute('hidden');
-        notice.textContent = 'ランキング準備中 — ' + (RANK.noticeMsg || '現在はプレビュー表示（サンプル＋あなたの成績）です。');
+        notice.textContent = RANK.noticeMsg || 'ランキング準備中 — 現在はプレビュー表示（サンプル＋あなたの成績）です。';
       } else {
         notice.setAttribute('hidden', '');
         notice.textContent = '';
@@ -3845,7 +4082,7 @@
       var oldNick = RANK.savedNick || '';
       rankSaveNick(chk.value);
       if (RANK.source === 'preview' || !RANK.available || !RANK.ready) {
-        if (RANK.source === 'preview') rankBuildPreview();
+        if (RANK.source === 'preview') { if (RANK.err) rankSelfOnly(); else rankBuildPreview(); }
         RANK.savedNick = chk.value;
         rankRenderAll();
         resolve({ ok: true, value: chk.value });
@@ -3982,13 +4219,15 @@
         if (j.weekEnd) RANK.weekEnd = j.weekEnd;
         if (!RANK.ready) {
           RANK.source = 'preview';
-          RANK.noticeMsg = 'RANKING_KV が接続されると、みんなの週間ランキングが自動で反映されます。';
+          RANK.noticeMsg = 'ランキング準備中 — RANKING_KV が接続されると、みんなの週間ランキングが自動で反映されます。';
           rankBuildPreview();
           rankRenderAll();
           return;
         }
         var prevSource = RANK.source;
         RANK.source = 'api';
+        RANK.err = false;
+        RANK.noticeMsg = '';
         RANK.current = Array.isArray(j.ranking) ? j.ranking : [];
         RANK.prev = Array.isArray(j.prevRanking) ? j.prevRanking : [];
         RANK.prevTop10 = Array.isArray(j.prevTop10) ? j.prevTop10 : null;
@@ -4011,10 +4250,27 @@
       })
       .catch(function () { RANK.loading = false; rankFallback(); });
   }
+  // API 取得失敗時の表示: 架空のサンプル参加者は出さず、自分の成績だけ（または直前に取れた実データ）を出す
+  function rankSelfOnly() {
+    var cid = rankCid();
+    var net = pgWeeklyNet();
+    var nick = rankNick();
+    var row = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), weeklyNet: net, me: true, updatedAt: '', rank: 1 };
+    RANK.current = [row];
+    RANK.total = 1;
+    RANK.me = row;
+    var cumRow = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), cumulativeAssets: pgCumulative(), me: true, updatedAt: '', rank: 1, inTop100: true };
+    RANK.cum = [cumRow];
+    RANK.cumTotal = 1;
+    RANK.cumMe = cumRow;
+    RANK.prev = []; RANK.prevMe = null; RANK.prevTop10 = null; RANK.prevMeFinal = null; RANK.prevFinal = null;
+  }
   function rankFallback() {
+    var hadReal = !!(RANK.source === 'api' && RANK.current && RANK.current.length);
     RANK.source = 'preview';
-    RANK.noticeMsg = '現在はプレビュー表示（サンプル＋あなたの成績）です。';
-    rankBuildPreview();
+    RANK.err = true;
+    RANK.noticeMsg = 'ランキングを一時的に取得できませんでした。少し時間をおいて再読み込みしてください。';
+    if (!hadReal) rankSelfOnly();
     rankRenderAll();
   }
 
@@ -4222,7 +4478,7 @@
   function rankWalletChanged() {
     if (!RANK.inited) return;
     if (!RANK.available || RANK.source === 'preview') {
-      rankBuildPreview();
+      if (RANK.err) rankSelfOnly(); else rankBuildPreview();
       rankRenderAll();
       return;
     }
@@ -4968,6 +5224,9 @@
   }
 
   // ---- 進入コース別 1着率・2連対率・3連対率（3ヶ月 / 6ヶ月 / 1年）----
+  // 1艇1行（6行）＋上部の [3ヶ月｜6ヶ月｜1年] 1タップ切替。選択中の期間は KIM3_SEL['jcd-rno'] に保持。
+  var KIM3_SEL = {};
+  var KIM3_DEFAULT = 2; // 既定は「1年」（決まり手・平均STと同じ過去1年）
   function kim3Arr(e) {
     if (!KIM3 || !KIM3.racers) return null;
     var rc = KIM3.racers[String(e && e.to != null ? e.to : '')];
@@ -4979,40 +5238,72 @@
     if (!cell || !cell[0]) return null;
     return cell[idx] / cell[0] * 100;
   }
-  // E は進入コース順に並んだ6艇。各期間×各率で6艇の1〜3位を色付け（0.0%以下は順位・色なし）。
-  function course3TableHtml(E) {
+  function kim3SelOf(key) {
+    var v = (key != null) ? KIM3_SEL[key] : null;
+    return (v === 0 || v === 1 || v === 2) ? v : KIM3_DEFAULT;
+  }
+  // 1タップ切替（通信ゼロ・表示の入替のみ）。選択は data-k3-sel と KIM3_SEL に保存し、コース切替の再描画後も維持。
+  function k3Tap(btn) {
+    var wrap = btn && btn.closest ? btn.closest('.k3-wrap') : null;
+    if (!wrap) return;
+    var pi = parseInt(btn.getAttribute('data-k3p'), 10);
+    if (!(pi >= 0 && pi <= 2)) return;
+    var key = wrap.getAttribute('data-k3-key');
+    if (key) KIM3_SEL[key] = pi;
+    wrap.setAttribute('data-k3-sel', String(pi));
+    Array.prototype.forEach.call(wrap.querySelectorAll('.k3-tab'), function (b) {
+      var on = parseInt(b.getAttribute('data-k3p'), 10) === pi;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('table.k3'), function (t) {
+      var on = parseInt(t.getAttribute('data-k3p'), 10) === pi;
+      if (on) t.removeAttribute('hidden'); else t.setAttribute('hidden', '');
+    });
+  }
+  // E は進入コース順に並んだ6艇。列は 艇・選手｜走数｜1着率｜2連対率｜3連対率 の5列（1艇1行＝6行）。
+  // 3期間分の表を描画しておき選択中の1つだけ表示（順位色は各期間・各率ごとに6艇で順位付け・同率同順位・0.0%は順位なし）。
+  function course3TableHtml(E, key) {
     if (!KIM3) { if (!KIM3_PROMISE) loadKim3(); return '<p class="mx-note">3ヶ月・6ヶ月・1年の成績を読み込み中です…（数秒で表示されます）</p>'; }
     var per = KIM3.periods || [];
     var plabels = per.length === 3 ? per.map(function (x) { return x.label; }) : ['3ヶ月', '6ヶ月', '1年'];
-    var ranks = [0, 1, 2].map(function (pi) {
-      return [1, 2, 3].map(function (mi) {
+    var sel = kim3SelOf(key);
+    var h = '<div class="k3-wrap" data-k3-key="' + esc(key == null ? '' : key) + '" data-k3-sel="' + sel + '">' +
+      '<div class="k3-tabs" role="tablist" aria-label="集計期間の切替（3ヶ月・6ヶ月・1年）">';
+    for (var ti = 0; ti < 3; ti++) {
+      h += '<button type="button" class="k3-tab' + (ti === sel ? ' is-active' : '') + '" role="tab" aria-selected="' + (ti === sel ? 'true' : 'false') + '" data-k3p="' + ti + '">' + esc(plabels[ti]) + '</button>';
+    }
+    h += '</div>';
+    for (var pi = 0; pi < 3; pi++) {
+      var rkP = [1, 2, 3].map(function (mi) {
         var vals = E.map(function (e) { var a = kim3Arr(e); return a ? num(kim3Rate(a[pi], mi)) : null; });
         return rankList(vals, 1, 1, false, true);
       });
-    });
-    var h = '<div class="k3-wrap"><table class="k3" aria-label="進入コース別 1着率・2連対率・3連対率（3ヶ月・6ヶ月・1年）">' +
-      '<colgroup><col class="k3-cb"><col class="k3-cp"><col class="k3-cn"><col><col><col></colgroup>' +
-      '<thead><tr><th scope="col" class="k3-hb">艇・選手</th><th scope="col">期間</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
-    E.forEach(function (e, ei) {
-      var a = kim3Arr(e);
-      var c = kimCourse(e);
-      h += '<tr class="k3-row">' +
-        '<th scope="row" rowspan="3" class="k3-boat"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C・' + (a && a[2] && a[2][0] ? a[2][0] + '走' : 'データなし') + '</span></span></span></th>';
-      for (var pi = 0; pi < 3; pi++) {
-        if (pi > 0) h += '<tr class="k3-pr">';
+      h += '<table class="k3" data-k3p="' + pi + '"' + (pi === sel ? '' : ' hidden') + ' aria-label="進入コース別 1着率・2連対率・3連対率（' + esc(plabels[pi]) + '）">' +
+        '<colgroup><col class="k3-cb"><col class="k3-cn"><col><col><col></colgroup>' +
+        '<thead><tr><th scope="col" class="k3-hb">艇・選手</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
+      E.forEach(function (e, ei) {
+        var a = kim3Arr(e);
+        var c = kimCourse(e);
         var cell = a ? a[pi] : null;
         var n = cell ? cell[0] : 0;
-        h += '<th scope="row" class="k3-per k3-p' + pi + '"><span>' + esc(plabels[pi]) + '</span>' + (n ? '<small>' + n + '走</small>' : '') + '</th>';
-        if (!cell || !n) { h += '<td class="cmp6-v is-na k3-na" colspan="3"><b>—</b></td></tr>'; continue; }
+        h += '<tr class="k3-row">' +
+          '<th scope="row" class="k3-boat"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C進入</span></span></span></th>';
+        if (!cell || !n) {
+          h += '<td class="cmp6-v is-na k3-na"><b>—</b></td><td class="cmp6-v is-na k3-na" colspan="3"><b>—</b></td></tr>';
+          return;
+        }
+        h += '<td class="cmp6-v k3-n"><b>' + n + '走</b></td>';
         for (var mi = 1; mi <= 3; mi++) {
           var rv = kim3Rate(cell, mi);
-          var rk = ranks[pi][mi - 1][ei];
+          var rk = rkP[mi - 1][ei];
           h += '<td class="cmp6-v k3-v' + rankCls(rk) + '"><b>' + (rv == null ? '—' : rv.toFixed(1) + '%') + '</b></td>';
         }
         h += '</tr>';
-      }
-    });
-    h += '</tbody></table></div>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div>';
     return h;
   }
 
@@ -5078,12 +5369,12 @@
     ];
     var stTbl = cmp6Leg('各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）') +
       cmp6Table(Eo, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
-    var c3Tbl = course3TableHtml(Eo);
+    var c3Tbl = course3TableHtml(Eo, d.jcd + '-' + race.r);
     return head +
       cswControlHtml(E, d.jcd, race.r) +
-      '<div class="cmp6-sec"><span>進入コース別 1着率・2連対率・3連対率（3ヶ月 / 6ヶ月 / 1年）</span></div>' +
+      '<div class="cmp6-sec"><span>進入コース別 1着率・2連対率・3連対率（3ヶ月｜6ヶ月｜1年 切替）</span></div>' +
       c3Tbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>3ヶ月・6ヶ月・1年</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。1〜3位は色付き（各期間・各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
+      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>3ヶ月・6ヶ月・1年</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。表の上部の <b>[3ヶ月｜6ヶ月｜1年]</b> をワンタップで切り替えられます（1艇1行×6行・通信なしで即切替）。<b>走数</b> はそのコースでの出走数、1〜3位は色付き（各期間・各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
@@ -5375,6 +5666,15 @@
   }
 
   // ---------------------------------------------------------------- race card
+  // 確定結果バー: どの払戻金額でも1行に収まるよう、あふれる時だけ .is-tight で文字を一段詰める（高さは min-height で同じ）
+  function rcFitBars(root) {
+    if (!root || !root.querySelectorAll) return;
+    var bars = root.querySelectorAll('.rc-result');
+    Array.prototype.forEach.call(bars, function (b) {
+      b.classList.remove('is-tight');
+      if (b.clientWidth > 0 && b.scrollWidth > b.clientWidth + 1) b.classList.add('is-tight');
+    });
+  }
   function renderCard(view, d, rno, tab) {
     var race = d.races[rno - 1];
     var E = race.e.slice().sort(function (a, b) { return a.no - b.no; });
@@ -5492,6 +5792,7 @@
       '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
+    rcFitBars(view.card);
     scheduleRcSticky();
     rtOddsSync();
     if (tab === 'air') rtOddsFetch(d, rno, false);
@@ -5934,11 +6235,12 @@
     var hit = vrIsHit(p, res);
     var gate = room ? vrRaceState(room) : { open: true, label: '' };
     var badge = p.badge || {};
+    var dia = badge.tier === 'diamond';
     var plat = badge.tier === 'platinum';
     var gold = badge.tier === 'gold';
     var badgeTxt = badge.label || 'VIP';
-    // 肩書きの先頭に <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg>（PLATINUM VIP）/ 🥇（GOLD VIP）を付ける（絵文字はコードポイントから生成）
-    var badgePre = plat ? String.fromCodePoint(0x1F451) : (gold ? String.fromCodePoint(0x1F947) : '');
+    // 肩書きの先頭に <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg>（DIAMOND VIP）/ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg>（PLATINUM VIP）/ 🥇（GOLD VIP）を付ける（絵文字はコードポイントから生成）
+    var badgePre = dia ? String.fromCodePoint(0x1F48E) : (plat ? String.fromCodePoint(0x1F451) : (gold ? String.fromCodePoint(0x1F947) : ''));
     var form = p.form || { first: [], second: [], third: [] };
     function boats(arr) {
       return (arr || []).map(function (n) { return '<span class="boat b' + n + '">' + n + '</span>'; }).join('');
@@ -5958,7 +6260,7 @@
         '<span class="vr-hit-bonus">' + ic('coin') + ' 的中ボーナス +50,000 PGcoin</span></div>';
     }
     h += '<div class="vr-card-head">' +
-      '<span class="vr-badge' + (plat ? ' is-plat' : (gold ? ' is-gold' : '')) + '">' + (plat ? ic('crown') : (gold ? ic('medal') : ic('gem'))) + (badgePre ? '<i class="vr-badge-pre" aria-hidden="true">' + badgePre + '</i>' : '') + esc(badgeTxt) + '</span>' +
+      '<span class="vr-badge' + (dia ? ' is-diam' : (plat ? ' is-plat' : (gold ? ' is-gold' : ''))) + '">' + (dia ? ic('gem') : (plat ? ic('crown') : (gold ? ic('medal') : ic('gem')))) + (badgePre ? '<i class="vr-badge-pre" aria-hidden="true">' + badgePre + '</i>' : '') + esc(badgeTxt) + '</span>' +
       '<span class="vr-nick">' + esc(p.nickname || '名無しのVIP') + '</span>' +
       (p.isMine ? '<span class="vr-mine-tag">あなた</span>' : '') +
       '<span class="vr-post-time">' + esc(vrTimeLabel(p.createdAt)) + '</span>' +
@@ -6963,6 +7265,9 @@
       }
       return;
     }
+    // ---- 枠別データ: 3期間勝率の [3ヶ月｜6ヶ月｜1年] 1タップ切替
+    var k3Btn = e.target.closest ? e.target.closest('.k3-tab[data-k3p]') : null;
+    if (k3Btn) { e.preventDefault(); k3Tap(k3Btn); return; }
     // ---- 枠別データ: 進入コース切替（前付けシミュレート）のピル／枠なりリセット
     var cswPill = e.target.closest ? e.target.closest('.csw-pill[data-csw-boat]') : null;
     if (cswPill) { e.preventDefault(); cswTap(cswPill); return; }
