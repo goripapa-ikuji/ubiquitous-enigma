@@ -445,6 +445,13 @@ def main(argv=None):
                             sleep=max(1.1, args.sleep))
         except Exception as e:  # noqa: BLE001
             log('value races skipped:', e)
+        # 🔥 緊急・前付けR（スタート展示の進入が枠なりからズレたレース → maezuke_races.json）
+        try:
+            import fetch_maezuke
+            fetch_maezuke.run(data_dir=args.data_dir,
+                              out=os.path.join(args.data_dir, 'maezuke_races.json'))
+        except Exception as e:  # noqa: BLE001
+            log('maezuke races skipped:', e)
 
     return 0
 

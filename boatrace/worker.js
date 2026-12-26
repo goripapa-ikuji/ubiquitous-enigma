@@ -4,8 +4,8 @@
  * 個人情報ゼロ: ブラウザ生成のランダムID（UUID）・ニックネーム・週間スコアのみを KV (RANKING_KV) に保存します。
  *
  * Routes:
- *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、自分の順位、先週の週間確定TOP10（prevTop10 / prevMeFinal）
- *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance } を保存して順位を返す
+ *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、累計資産TOP100（cumRanking）、自分の順位（me / cumMe）、先週の週間確定TOP10（prevTop10 / prevMeFinal）
+ *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance, cumulativeAssets } を保存して順位を返す
  *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → BOAT RACE公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
@@ -15,10 +15,10 @@
  *   *（Pages 本番 boat-pegasus.pages.dev とそのプレビュー）→ env.ASSETS.fetch(request)（静的アセット配信）
  *   *（旧 mansyu Worker・mansyu.boat-vip.workers.dev 等）   → 404 Not Found（旧URLのサイト表示は閉鎖。APIのみ残す）
  *
- * Cron Trigger（scheduled・毎時 0/15/30/45 分・wrangler.jsonc の triggers.crons）:
+ * Cron Trigger（scheduled・毎10分 0/10/20/30/40/50 分・wrangler.jsonc の triggers.crons）:
  *   GitHub Actions の schedule は無料枠の混雑で 50〜60分おきに間引かれるため、
  *   この Worker の無料 Cron Trigger から GitHub API の workflow_dispatch を叩いて
- *   update_boatrace_results.yml を本当に15分ぴったり発火させる。
+ *   update_boatrace_results.yml を本当に10分ぴったり発火させる（fetch_maezuke.py の前付け検知も同じ便で走る）。
  *   トークンは Secret `GITHUB_DISPATCH_TOKEN`（fine-grained PAT・repo限定・Actions: read&write）。
  *   稼働時間帯は原本の schedule と同じ 08:30〜21:45 JST（23:30〜12:45 UTC）だけ。
  *
@@ -26,7 +26,9 @@
  * フロントはローカルプレビュー表示＋「ランキング準備中」案内にフォールバックします。
  *
  * KV schema:
- *   entry:{weekKey}:{clientId} → { clientId, nickname, weeklyNet, balance, updatedAt }  (TTL 60日)
+ *   entry:{weekKey}:{clientId} → { clientId, nickname, weeklyNet, balance, cumulativeAssets, updatedAt }  (TTL 60日)
+ *   cum:{clientId}            → { clientId, nickname, cumulativeAssets, updatedAt }  (TTL 3650日)
+ *                               累計資産ランキング（毎週月曜リセットで確定した純収支を積み上げた通算資産）用の全期間ストア
  *   final:{weekKey}            → { weekKey, finalizedAt, top10:[{rank, clientId, nickname, displayNickname, weeklyNet}] }
  *                                週が切り替わった最初の GET で先週分を確定スナップショットとして保存（TTL 180日）＝翌週も FINAL RANK を出せる
  *   nick:{normalizedNickname}  → clientId   （ニックネーム一意性: 別クライアントが同じ名前を使うと 409）
@@ -47,6 +49,10 @@ const MAX_ENTRIES = 1000;        // KV list の上限
 const ENTRY_TTL = 60 * 24 * 60 * 60; // 60日
 const FINAL_TTL = 180 * 24 * 60 * 60; // 180日（週間確定スナップショット）
 const FINAL_TOP_N = 10;
+const PLATINUM_TOP_N = 5;     // 週間1〜5位: PLATINUM VIP
+const GOLD_TOP_N = 10;        // 週間6〜10位: GOLD VIP
+const CUM_TTL = 3650 * 24 * 60 * 60; // 累計資産（通算）の保存期間（長期）
+const MAX_CUM = 1e12;         // 累計資産の異常値上限
 const NICK_MAX = 12;
 const DEFAULT_NICK = '名無しのVIP';
 const RESERVED_NICKS = ['名無しのvip'];
@@ -121,11 +127,94 @@ function parseEntry(raw) {
       nickname: typeof e.nickname === 'string' ? e.nickname : '',
       weeklyNet: Number.isFinite(Number(e.weeklyNet)) ? Math.round(Number(e.weeklyNet)) : 0,
       balance: Number.isFinite(Number(e.balance)) ? Number(e.balance) : 0,
+      cumulativeAssets: Number.isFinite(Number(e.cumulativeAssets)) ? Math.round(Number(e.cumulativeAssets)) : 0,
       updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : ''
     };
   } catch (e) {
     return null;
   }
+}
+
+// ---------------------------------------------------------------- 累計資産（通算PGcoin資産）
+//   毎週月曜0:00 JSTのリセットで確定した純収支（残高 − 100万）が前週までの累計資産に積み上がる。
+//   クライアントは「累計資産 = 過去週の確定分の累計 + 今週の途中経過（残高 − 100万）」を送る。
+function cumKeyOf(clientId) { return 'cum:' + clientId; }
+
+function parseCum(raw, clientId) {
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return null;
+    const cid = typeof o.clientId === 'string' ? o.clientId : clientId;
+    if (typeof cid !== 'string' || !CLIENT_ID_RE.test(cid)) return null;
+    return {
+      clientId: cid,
+      nickname: typeof o.nickname === 'string' ? o.nickname : '',
+      cumulativeAssets: Number.isFinite(Number(o.cumulativeAssets)) ? Math.round(Number(o.cumulativeAssets)) : 0,
+      updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : ''
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function rankCum(list) {
+  const arr = list.slice().sort((a, b) => {
+    if (b.cumulativeAssets !== a.cumulativeAssets) return b.cumulativeAssets - a.cumulativeAssets;
+    const ta = Date.parse(a.updatedAt || 0) || 0;
+    const tb = Date.parse(b.updatedAt || 0) || 0;
+    if (ta !== tb) return ta - tb;
+    return String(a.clientId).localeCompare(String(b.clientId));
+  });
+  arr.forEach((e, i) => { e.rank = i + 1; });
+  return arr;
+}
+
+function publicCum(e) {
+  return {
+    rank: e.rank,
+    clientId: e.clientId,
+    nickname: e.nickname || '',
+    displayNickname: e.nickname || DEFAULT_NICK,
+    cumulativeAssets: e.cumulativeAssets,
+    updatedAt: e.updatedAt || ''
+  };
+}
+
+async function loadCum(kv) {
+  const out = [];
+  if (!kv) return out;
+  let cursor;
+  let pages = 0;
+  do {
+    const res = await kv.list({ prefix: 'cum:', limit: 1000, cursor });
+    const keys = (res && res.keys) || [];
+    const vals = await Promise.all(keys.map((k) => kv.get(k.name)));
+    keys.forEach((k, i) => {
+      const cid = k.name.slice(4);
+      if (!CLIENT_ID_RE.test(cid)) return;
+      const e = parseCum(vals[i], cid);
+      if (!e || e.clientId !== cid) return;
+      out.push(e);
+    });
+    cursor = res && res.list_complete === false ? res.cursor : undefined;
+    pages++;
+  } while (cursor && out.length < MAX_ENTRIES && pages < 4);
+  return out;
+}
+
+function cumMeOf(list, clientId) {
+  if (!clientId) return null;
+  const e = list.find((x) => x.clientId === clientId);
+  if (!e) return null;
+  return {
+    rank: e.rank,
+    cumulativeAssets: e.cumulativeAssets,
+    nickname: e.nickname || '',
+    displayNickname: e.nickname || DEFAULT_NICK,
+    total: list.length,
+    inTop100: e.rank <= 100
+  };
 }
 
 async function loadWeek(kv, weekKey) {
@@ -172,6 +261,8 @@ function publicEntry(e) {
     nickname: e.nickname || '',
     displayNickname: e.nickname || DEFAULT_NICK,
     weeklyNet: e.weeklyNet,
+    cumulativeAssets: e.cumulativeAssets || 0,
+    tier: e.rank <= PLATINUM_TOP_N ? 'platinum' : (e.rank <= GOLD_TOP_N ? 'gold' : 'vip'),
     updatedAt: e.updatedAt || ''
   };
 }
@@ -187,7 +278,8 @@ function meOf(list, clientId) {
     displayNickname: e.nickname || DEFAULT_NICK,
     total: list.length,
     inTop100: e.rank <= 100,
-    top10: e.rank <= 10
+    top10: e.rank <= 10,
+    tier: e.rank <= PLATINUM_TOP_N ? 'platinum' : (e.rank <= GOLD_TOP_N ? 'gold' : 'vip')
   };
 }
 
@@ -253,14 +345,16 @@ export async function handleGet(url, env, now) {
     return jsonResponse(Object.assign({
       ok: true, ready: false, reason: 'kv_not_bound',
       total: 0, ranking: [], prevRanking: [], prevTop10: [], prevFinal: null, me: null, prevMe: null, prevMeFinal: null,
+      cumTotal: 0, cumRanking: [], cumMe: null,
       updatedAt: new Date(now).toISOString()
     }, base));
   }
   const rawCid = url.searchParams.get('clientId') || '';
   const clientId = CLIENT_ID_RE.test(rawCid) ? rawCid : '';
-  const [curRaw, prevRaw] = await Promise.all([loadWeek(kv, base.weekKey), loadWeek(kv, base.prevWeekKey)]);
+  const [curRaw, prevRaw, cumRaw] = await Promise.all([loadWeek(kv, base.weekKey), loadWeek(kv, base.prevWeekKey), loadCum(kv)]);
   const cur = rankEntries(curRaw);
   const prev = rankEntries(prevRaw);
+  const cumList = rankCum(cumRaw);
   // 週替わり後の最初の GET で先週 TOP10 を確定スナップショットとして保存（翌週の FINAL RANK 用）
   const prevSnap = await ensurePrevFinal(kv, base.prevWeekKey, prev, now);
   const prevTop10 = prevSnap ? prevSnap.top10 : [];
@@ -277,6 +371,9 @@ export async function handleGet(url, env, now) {
     total: cur.length,
     ranking: cur.slice(0, 100).map(publicEntry),
     prevRanking: prev.slice(0, 100).map(publicEntry),
+    cumTotal: cumList.length,
+    cumRanking: cumList.slice(0, 100).map(publicCum),
+    cumMe: cumMeOf(cumList, clientId),
     prevTop10,
     prevFinal: prevSnap ? { weekKey: prevSnap.weekKey, finalizedAt: prevSnap.finalizedAt } : null,
     me: meOf(cur, clientId),
@@ -326,6 +423,14 @@ export async function handlePost(request, env, now) {
     return jsonResponse({ ok: false, error: 'invalid_balance', message: '残高が不正です' }, 400);
   }
   const balance = Math.round(body.balance);
+  // 累計資産（通算）: 省略時は既存の累計値を維持（0で上書きしない）
+  let cumulativeAssets = null;
+  if (body.cumulativeAssets !== undefined && body.cumulativeAssets !== null) {
+    if (typeof body.cumulativeAssets !== 'number' || !Number.isFinite(body.cumulativeAssets) || Math.abs(body.cumulativeAssets) > MAX_CUM) {
+      return jsonResponse({ ok: false, error: 'invalid_cumulative', message: '累計資産が不正です' }, 400);
+    }
+    cumulativeAssets = Math.round(body.cumulativeAssets);
+  }
 
   // 現在の保存済みエントリ（今週）
   const eKey = entryKeyOf(base.weekKey, clientId);
@@ -379,8 +484,15 @@ export async function handlePost(request, env, now) {
   }
 
   const updatedAt = new Date(now).toISOString();
-  const record = { clientId, nickname: finalNick, weeklyNet, balance, updatedAt };
+  if (cumulativeAssets === null) {
+    const prevCum = parseCum(await kv.get(cumKeyOf(clientId)), clientId);
+    cumulativeAssets = prevCum ? prevCum.cumulativeAssets : 0;
+  }
+  const record = { clientId, nickname: finalNick, weeklyNet, balance, cumulativeAssets, updatedAt };
   await kv.put(eKey, JSON.stringify(record), { expirationTtl: ENTRY_TTL });
+  // 累計資産（通算）ストア: 累計ランキング用（週をまたいで保持）
+  const cumRecord = { clientId, nickname: finalNick, cumulativeAssets, updatedAt };
+  await kv.put(cumKeyOf(clientId), JSON.stringify(cumRecord), { expirationTtl: CUM_TTL });
 
   // 順位計算: KV の結果に今回の書き込みを必ず重ねる（結果整合の取りこぼし対策）
   const list = await loadWeek(kv, base.weekKey);
@@ -400,6 +512,8 @@ export async function handlePost(request, env, now) {
     inTop100: !!(me && me.inTop100),
     top10: !!(me && me.top10),
     weeklyNet: record.weeklyNet,
+    cumulativeAssets: record.cumulativeAssets,
+    tier: me ? (me.rank <= PLATINUM_TOP_N ? 'platinum' : (me.rank <= GOLD_TOP_N ? 'gold' : 'vip')) : 'vip',
     nickname: record.nickname,
     displayNickname: record.nickname || DEFAULT_NICK,
     updatedAt
@@ -645,8 +759,9 @@ async function vipBadgeFor(kv, clientId, now) {
     const me = list.find((e) => e.clientId === clientId);
     if (me && me.rank) {
       const rank = me.rank;
-      const tier = rank <= 10 ? 'platinum' : 'vip';
-      return { rank, tier, label: '#' + rank + (tier === 'platinum' ? ' プラチナVIP' : ' VIP') };
+      const tier = rank <= PLATINUM_TOP_N ? 'platinum' : (rank <= GOLD_TOP_N ? 'gold' : 'vip');
+      const nm = tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP');
+      return { rank, tier, label: (tier === 'vip' ? 'VIP' : ('週間' + rank + '位 ' + nm)) };
     }
   } catch (e) { /* fall through */ }
   return { rank: null, tier: 'vip', label: 'VIP' };
@@ -663,7 +778,7 @@ function vipPublicPost(p, clientId) {
     nickname: p.nickname || '',
     badge: {
       rank: (Number.isFinite(Number(b.rank)) && Number(b.rank) > 0) ? Number(b.rank) : null,
-      tier: b.tier === 'platinum' ? 'platinum' : 'vip',
+      tier: (b.tier === 'platinum' || b.tier === 'gold') ? b.tier : 'vip',
       label: typeof b.label === 'string' && b.label ? b.label : 'VIP'
     },
     form: {
@@ -682,6 +797,20 @@ function vipPublicPost(p, clientId) {
     },
     isMine: !!clientId && p.clientId === clientId
   };
+}
+
+// VIPルーム投稿の表示順: 👑 PLATINUM VIP（1〜5位・順位昇順）→ 🥇 GOLD VIP（6〜10位・順位昇順）→ 一般（新着順）
+function vipTierRank(p) {
+  const b = (p && p.badge && typeof p.badge === 'object') ? p.badge : {};
+  const tier = b.tier === 'platinum' ? 0 : (b.tier === 'gold' ? 1 : 2);
+  const rank = Number.isFinite(Number(b.rank)) && Number(b.rank) > 0 ? Number(b.rank) : 999;
+  return { tier, rank };
+}
+function vipPostOrder(a, b) {
+  const ta = vipTierRank(a), tb = vipTierRank(b);
+  if (ta.tier !== tb.tier) return ta.tier - tb.tier;
+  if (ta.tier < 2 && ta.rank !== tb.rank) return ta.rank - tb.rank;
+  return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 }
 
 function vipPutRoom(kv, rKey, room, now) {
@@ -719,7 +848,7 @@ export async function handleVipGet(url, env, now) {
       const posts = room.posts
         .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
         .slice()
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+        .sort(vipPostOrder)
         .map((p) => vipPublicPost(p, clientId));
       total += posts.length;
       rooms[tail] = { date, jcd: m[1], rno: Number(m[2]), posts };
@@ -1155,7 +1284,7 @@ const DISPATCH_REPO_DEFAULT = 'goripapa-ikuji/ubiquitous-enigma';
 const DISPATCH_WORKFLOW = 'update_boatrace_results.yml';
 const DISPATCH_REF = 'main';
 
-/** 原本の schedule（30,45 23 * * * / 0,15,30,45 0-12 * * * UTC）と同じ 08:30〜21:45 JST の時間帯か。 */
+/** 原本の schedule（30,40,50 23 * * * / 毎10分 0-11 * * * / 0,10,20,30,40 12 * * * UTC）と同じ 08:30〜21:40 JST の時間帯か。 */
 export function inDispatchWindow(d) {
   const h = d.getUTCHours();
   const m = d.getUTCMinutes();

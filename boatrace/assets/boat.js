@@ -753,6 +753,22 @@
       var bn = document.getElementById('evr-banner-n');
       if (bn) bn.textContent = String(n);
     }
+    // 上段「<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 緊急前付R」メインタブ: 青点滅＋件数バッジ、青テロップ（#mae-banner）
+    var mn = maeOpenCount();
+    var mOn = mn > 0;
+    var maeTab = document.querySelector('.mtab[data-maintab="mae"]');
+    if (maeTab) {
+      maeTab.classList.toggle('has-mae-alert', mOn);
+      maeTab.classList.toggle('has-mae-badge', mOn);
+      if (mOn) maeTab.setAttribute('data-mae-count', String(mn)); else maeTab.removeAttribute('data-mae-count');
+      maeTab.setAttribute('aria-label', '緊急前付R' + (mOn ? '（発生中 ' + mn + '件）' : ''));
+    }
+    var mBanner = document.getElementById('mae-banner');
+    if (mBanner) {
+      if (mOn) mBanner.removeAttribute('hidden'); else mBanner.setAttribute('hidden', '');
+      var mbn = document.getElementById('mae-banner-n');
+      if (mbn) mbn.textContent = String(mn);
+    }
     updateEvrCountdowns();
     syncMtabBarH();
   }
@@ -786,7 +802,7 @@
   }
   var EVR_RERENDER_T = 0;
   function updateEvrCountdowns() {
-    var els = document.querySelectorAll('.evr-cd[data-close]');
+    var els = document.querySelectorAll('.evr-cd[data-close], .mae-cd[data-close]');
     if (!els.length) return;
     var closedNow = false;
     Array.prototype.forEach.call(els, function (el) {
@@ -797,7 +813,7 @@
     // 発生中カードの締切時刻を過ぎたら（カウントダウンが「まもなく」になったら）、
     // 下の「本日の履歴・確定結果」へ移すため再描画する（1回だけ・0.8秒後）。
     if (closedNow && !EVR_RERENDER_T) {
-      EVR_RERENDER_T = setTimeout(function () { EVR_RERENDER_T = 0; if (typeof renderValueRaces === 'function') renderValueRaces(); }, 800);
+      EVR_RERENDER_T = setTimeout(function () { EVR_RERENDER_T = 0; if (typeof renderValueRaces === 'function') renderValueRaces(); if (typeof renderMaeRaces === 'function') renderMaeRaces(); }, 800);
     }
   }
   function applyRankResults() {
@@ -854,6 +870,7 @@
           pgRenderAll();
           renderStats();
           vrOnResults();
+          if (typeof renderMaeRaces === 'function') renderMaeRaces();
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
@@ -934,6 +951,30 @@
       })
       .catch(function () { KIM_PROMISE = null; /* 次の機会に再試行 */ });
     return KIM_PROMISE;
+  }
+
+  // ---------------------------------------------------------------- 進入コース別 1着率・2連対率・3連対率（3ヶ月/6ヶ月/1年）
+  var KIM3 = null, KIM3_PROMISE = null;
+  function loadKim3() {
+    if (KIM3_PROMISE) return KIM3_PROMISE;
+    KIM3_PROMISE = fetch('./data/kimarite_course3.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || typeof j !== 'object' || !j.racers || typeof j.racers !== 'object') throw new Error('bad course3 data');
+        KIM3 = j;
+        ['all', 'free'].forEach(function (k) {
+          var v = views[k];
+          if (!v || !v.jcd) return;
+          var d = cache[v.jcd];
+          if (d && v.rno) renderCard(v, d, v.rno, v.tab);
+        });
+        refreshTileTimes();
+      })
+      .catch(function () { KIM3_PROMISE = null; });
+    return KIM3_PROMISE;
   }
 
   // ---------------------------------------------------------------- 直近10走（./data/recent10_1y.json・約1.7MB）
@@ -1178,6 +1219,188 @@
         }
         if (tries++ < 40) setTimeout(waitAirbet, 120);
       })();
+    }).catch(function () { showToast('レースデータを読み込めませんでした'); });
+  }
+
+  // ---------------------------------------------------------------- <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 緊急・前付R（展示進入が枠なりからズレたレースを自動検知）
+  //  GitHub Actions が10分おきに ./data/maezuke_races.json を更新（fetch_maezuke.py）。
+  //  中身: {date, updated, window, checked, races:[{jcd,name,rno,time,order,orderText,shifted,boats:[{no,course}],at,closed}]}
+  //  ・締切前の前付けレースがある間だけ、青点滅タブ＋件数バッジ＋青テロップ（#mae-banner）を表示
+  //  ・カードから「枠別データで見る」（進入コースを前付けの並びにセットして枠別データへ）／「バーチャルベット」へ1タップ
+  var MAE = null;
+  var MAE_RAW = '';
+  function maeIsOpen(r) {
+    if (!r || !r.jcd || !r.rno) return false;
+    if (r.closed === true || r.closed === 'true') return false;
+    if (evrResultFor(r.jcd, r.rno)) return false;
+    var now = jstNow();
+    if (now && now.date && DAY && DAY.date) {
+      if (now.date > String(DAY.date)) return false;
+      if (now.date === String(DAY.date)) {
+        var m = raceMinutes(r.time);
+        if (m !== null && now.mins >= m) return false;
+      }
+    }
+    return true;
+  }
+  function maeOpenCount() {
+    if (!MAE || !Array.isArray(MAE.races)) return 0;
+    if (DAY && DAY.isCurrent === false) return 0;
+    if (DAY && DAY.date && MAE.date && String(MAE.date) !== String(DAY.date)) return 0;
+    var n = 0;
+    MAE.races.forEach(function (r) { if (maeIsOpen(r)) n++; });
+    return n;
+  }
+  function maeCardHtml(r, i) {
+    var jcd = String(r.jcd || '');
+    var rno = parseInt(r.rno, 10) || 0;
+    var open = maeIsOpen(r);
+    var boats = Array.isArray(r.boats) ? r.boats : [];
+    var tags = boats.map(function (b) {
+      var no = parseInt(b.no, 10) || 0, cs = parseInt(b.course, 10) || 0;
+      var inn = cs < no;
+      return '<span class="mae-tag' + (inn ? ' is-in' : ' is-out') + '"><span class="tb b' + esc(no) + '">' + esc(no) + '</span>号艇→<b>' + esc(cs) + 'C</b>' + (inn ? '<em>前付け</em>' : '<em>押し出され</em>') + '</span>';
+    }).join('');
+    var ord = String(r.orderText || (Array.isArray(r.order) ? r.order.join('-') : '')).split('-').filter(function (x) { return x; });
+    var ordHtml = ord.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i class="mae-dash" aria-hidden="true">-</i>');
+    return '<li class="mae-card' + (open ? '' : ' is-closed') + '" data-mae-jcd="' + esc(jcd) + '" data-mae-rno="' + rno + '">' +
+      '<div class="evr-top">' +
+        '<span class="evr-no mae-no" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<b class="evr-ven">' + esc(r.name || '') + '</b>' +
+        '<span class="evr-r">' + rno + 'R</span>' +
+        '<span class="evr-time">' + ic('cal') + '締切 ' + esc(r.time || '—') + '</span>' +
+        (open ? '<span class="mae-cd evr-cd" data-date="' + esc((MAE && MAE.date) || (DAY && DAY.date) || '') + '" data-close="' + esc(r.time || '') + '" role="timer" aria-label="締切までの残り時間"></span>' : '<span class="evr-closed">締切済</span>') +
+      '</div>' +
+      '<div class="mae-tags" aria-label="進入がズレた艇">' + tags + '</div>' +
+      '<div class="mae-order"><span class="mae-order-k">進入順（1C→6C）</span><span class="mae-order-b" aria-label="進入順 ' + esc(ord.join('-')) + '">' + ordHtml + '</span></div>' +
+      '<div class="evr-btns">' +
+        '<button type="button" class="evr-btn mae-gobtn" data-mae-go="' + esc(jcd + '-' + rno) + '">枠別データで見る <span aria-hidden="true">→</span></button>' +
+        (open ? '<button type="button" class="evr-btn mae-betbtn" data-mae-bet="' + esc(jcd + '-' + rno) + '">' + ic('ticket') + ' バーチャルベット</button>' : '') +
+      '</div>' +
+    '</li>';
+  }
+  function renderMaeRaces() {
+    var sec = document.getElementById('mae');
+    if (!sec) return;
+    var body = document.getElementById('mae-body');
+    var foot = document.getElementById('mae-foot');
+    if (!body) return;
+    if (DAY && DAY.isCurrent === false) { sec.setAttribute('hidden', ''); updateEvrAlert(); return; }
+    sec.removeAttribute('hidden');
+    var dstr = String(DAY.date || '');
+    var v = (MAE && MAE.date && (!dstr || String(MAE.date) === dstr)) ? MAE : null;
+    if (!v) {
+      body.innerHTML = evrWaitHtml('本日の前付けレースをチェック中', 'スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します');
+      if (foot) foot.textContent = '';
+      updateEvrAlert();
+      return;
+    }
+    var races = Array.isArray(v.races) ? v.races : [];
+    var upd = evrHm(v.updated);
+    if (!races.length) {
+      body.innerHTML = '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付けレース（展示進入が枠なりからズレたレース）は検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
+    } else {
+      var openList = races.filter(maeIsOpen);
+      openList.sort(evrTimeAsc);
+      var histList = races.filter(function (r) { return !maeIsOpen(r); });
+      histList.sort(evrTimeAsc);
+      var h = '';
+      if (openList.length) {
+        h += '<div class="evr-grp evr-grp-open mae-grp-open"><div class="evr-grp-h"><span class="evr-dot mae-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list mae-list">' + openList.map(maeCardHtml).join('') + '</ol></div>';
+      } else {
+        h += '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付けレースは検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
+      }
+      if (histList.length) {
+        h += '<div class="evr-grp evr-grp-hist"><div class="evr-grp-h"><span class="evr-hist-ic" aria-hidden="true">' + ic('cal') + '</span>本日の履歴<b>' + histList.length + '</b>件</div><ol class="evr-list is-hist mae-list">' + histList.map(maeCardHtml).join('') + '</ol></div>';
+      }
+      body.innerHTML = h;
+    }
+    if (foot) {
+      var bits = [];
+      if (upd) {
+        bits.push('最終チェック ' + upd);
+        if (v.checked !== undefined && v.checked !== null) bits.push('チェック ' + v.checked + 'R');
+        bits.push('締切' + (v.window || 45) + '分以内を監視');
+      }
+      foot.textContent = bits.join(' ・ ');
+    }
+    updateEvrCountdowns();
+    updateEvrAlert();
+  }
+  function loadMaezuke() {
+    if (DAY && DAY.isCurrent === false) { renderMaeRaces(); return Promise.resolve(); }
+    return fetch(DATA_BASE + 'maezuke_races.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || typeof j !== 'object' || !Array.isArray(j.races)) throw new Error('bad json');
+        var raw = JSON.stringify(j);
+        if (raw === MAE_RAW) return;
+        MAE_RAW = raw; MAE = j;
+        renderMaeRaces();
+      })
+      .catch(function () {
+        if (!MAE) { MAE_RAW = ''; renderMaeRaces(); }
+      });
+  }
+  // 前付けの進入（1C→6C の艇番配列）を、そのレースの e._kc に反映（枠別データが前付け前提で再描画される）
+  function maeApplyOrder(race, r) {
+    if (!race || !Array.isArray(race.e) || !r || !Array.isArray(r.order)) return;
+    var order = r.order;
+    race.e.forEach(function (e) {
+      var idx = order.indexOf(e.no);
+      if (idx < 0) return;
+      var c = idx + 1;
+      if (c !== kimBaseCourse(e)) e._kc = c;
+      else { try { delete e._kc; } catch (er) { e._kc = 0; } }
+    });
+  }
+  function maeGo(btn, mode) {
+    var attr = mode === 'air' ? 'data-mae-bet' : 'data-mae-go';
+    var parts = String(btn.getAttribute(attr) || '').split('-');
+    var jcd = parts[0] || '';
+    var rno = parseInt(parts[1], 10) || 0;
+    if (!jcd || !rno) return;
+    var savedY = window.pageYOffset || 0;
+    var rec = null;
+    (MAE && MAE.races || []).forEach(function (r) { if (!rec && String(r.jcd) === jcd && Number(r.rno) === rno) rec = r; });
+    loadVenue(jcd).then(function () {
+      var d = cache[jcd];
+      if (d && rec && d.races[rno - 1]) maeApplyOrder(d.races[rno - 1], rec);
+      if (mode === 'air') {
+        selectRace(views.all, jcd, rno, { tab: 'air', scroll: false, hash: false });
+        activateMain('all', { scroll: false, hash: false, skipAuto: true });
+        writeHash('#race-' + jcd + '-' + rno);
+        backNavShow({ tab: 'mae', scrollY: savedY, hash: '#tab-mae', label: '緊急前付Rに戻る' });
+        var tries = 0;
+        (function waitAirbet() {
+          var panel = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"] .airbet');
+          if (panel) {
+            var hdr = document.querySelector('.topbar');
+            var hh = (hdr ? hdr.offsetHeight : 0) + barH();
+            var y = panel.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hh - 6;
+            try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+            panel.classList.add('vr-flash');
+            setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
+            return;
+          }
+          if (tries++ < 40) setTimeout(waitAirbet, 120);
+        })();
+      } else {
+        selectRace(views.all, jcd, rno, { tab: 'kimarite', scroll: false, hash: false });
+        activateMain('all', { scroll: false, hash: false, skipAuto: true });
+        writeHash('#race-' + jcd + '-' + rno);
+        backNavShow({ tab: 'mae', scrollY: savedY, hash: '#tab-mae', label: '緊急前付Rに戻る' });
+        var card = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"]');
+        if (card) {
+          var hdr2 = document.querySelector('.topbar');
+          var hh2 = (hdr2 ? hdr2.offsetHeight : 0) + barH();
+          var y2 = card.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hh2 - 4;
+          try { window.scrollTo({ top: Math.max(0, y2), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y2)); }
+        }
+      }
     }).catch(function () { showToast('レースデータを読み込めませんでした'); });
   }
 
@@ -1434,11 +1657,62 @@
     if (typeof base.seq !== 'number') base.seq = 0;
     if (typeof base.bonusDate !== 'string') base.bonusDate = '';
     if (!base.vrBonus || typeof base.vrBonus !== 'object') base.vrBonus = {};
+    // 累計資産・週次リセット（2026-12-26）: 毎週月曜0:00 JSTに利用可能枠を100万へ戻し、前週までの確定純収支を累計資産へ
+    if (typeof base.cumulative !== 'number' || !isFinite(base.cumulative)) base.cumulative = 0;
+    if (!Array.isArray(base.weekHistory)) base.weekHistory = [];
+    if (typeof base.since !== 'string') base.since = '';
+    if (typeof base.weekKey !== 'string') base.weekKey = '';
     pg = base;
+    pgRolloverWeek(pg);
     return pg;
   }
   function pgSave() {
     try { localStorage.setItem(PG_KEY, JSON.stringify(pg)); } catch (e) {}
+  }
+  // 週替わり（月曜0:00 JST）: 前週までの確定純収支（残高 − 100万）を累計資産へ繰り越し、利用可能枠は100万へ公平リセット
+  function pgRolloverWeek(w) {
+    if (!w) return false;
+    var wk = '';
+    try { wk = rankCurWeekKey(); } catch (e) { wk = ''; }
+    if (!wk) return false;
+    if (typeof w.cumulative !== 'number' || !isFinite(w.cumulative)) w.cumulative = 0;
+    if (!Array.isArray(w.weekHistory)) w.weekHistory = [];
+    if (!w.weekKey) { w.weekKey = wk; pgSave(); return false; }
+    if (w.weekKey === wk) return false;
+    var prevNet = Math.round((Number(w.balance) || 0) - PG_START);
+    w.cumulative = Math.round((Number(w.cumulative) || 0) + prevNet);
+    w.weekHistory.push({ weekKey: w.weekKey, net: prevNet });
+    if (w.weekHistory.length > 60) w.weekHistory = w.weekHistory.slice(-60);
+    w.balance = PG_START;
+    w.weekKey = wk;
+    try { pgSave(); } catch (e) {}
+    return true;
+  }
+  // 累計資産 = 過去週までの確定純収支の累計 + 今週の途中経過（残高 − 100万）
+  function pgCumulative() {
+    if (!pg) return 0;
+    var c = Number(pg.cumulative) || 0;
+    return Math.round(c + ((Number(pg.balance) || 0) - PG_START));
+  }
+  function pgSince() {
+    if (!pg) return '';
+    if (pg.since) return pg.since;
+    var d = '';
+    (pg.tickets || []).forEach(function (t) { if (t && t.date && (!d || t.date < d)) d = t.date; });
+    if (!d) d = jstNow().date || '';
+    pg.since = d;
+    try { pgSave(); } catch (e) {}
+    return d;
+  }
+  // 会員ごとの固有カード番号（clientId から決定的に生成: PGX 4829 •••• •••• 7319）
+  function pgCardNo() {
+    var cid = rankCid();
+    var h1 = 2166136261, h2 = 0x811c9dc5;
+    for (var i = 0; i < cid.length; i++) {
+      h1 = Math.imul(h1 ^ cid.charCodeAt(i), 16777619) >>> 0;
+      h2 = (Math.imul(h2 ^ cid.charCodeAt(cid.length - 1 - i), 2246822519) + 0x9e3779b9) >>> 0;
+    }
+    return 'PGX ' + (1000 + (h1 % 9000)) + ' •••• •••• ' + (1000 + (h2 % 9000));
   }
   function pgStats() {
     var today = pgToday();
@@ -1524,6 +1798,15 @@
     var st = pgStats();
     var bEl = document.getElementById('pg-balance');
     if (bEl) bEl.textContent = fmtInt(pg.balance);
+    // 1枚VIPカード: 今週収支・累計資産・固有カード番号・MEMBER SINCE
+    var wnEl = document.getElementById('pg-week-net');
+    if (wnEl) { var wn = pgWeeklyNet(); wnEl.textContent = pgSigned(wn); wnEl.className = wn > 0 ? 'is-plus' : (wn < 0 ? 'is-minus' : ''); }
+    var cumEl = document.getElementById('pg-cum');
+    if (cumEl) { var cv = pgCumulative(); cumEl.textContent = pgSigned(cv); cumEl.className = cv > 0 ? 'is-plus' : (cv < 0 ? 'is-minus' : ''); }
+    var cnoEl = document.getElementById('vc-cno');
+    if (cnoEl) cnoEl.textContent = pgCardNo();
+    var sinceEl = document.getElementById('vc-since');
+    if (sinceEl) { var sd = pgSince(); sinceEl.textContent = sd ? String(sd).replace(/-/g, '.') : '—'; }
     var tEl = document.getElementById('pg-today');
     if (tEl) {
       tEl.innerHTML = pgSigned(st.todayPl) + '<small>PGcoin</small>';
@@ -2601,10 +2884,19 @@
     ['6号艇の逆襲', 85000], ['まくり一閃', 42000], ['ボート見習い', 18000],
     ['風まかせ', 5000], ['ガチ勢', 0], ['ド素人', -12000]
   ];
+  // API 未接続（ローカルプレビュー）時だけ使う累計資産ランキングのサンプル
+  var RK_SAMPLE_CUM = [
+    ['シャンパンゴールド', 3250000], ['ペガサス先輩', 2480000], ['万舟ハンター', 2130000],
+    ['イン逃げ職人', 1480000], ['差し切り名人', 1170000], ['PGcoin長者', 860000],
+    ['スタート巧者', 630000], ['ターン職人', 410000], ['荒波ライダー', 290000],
+    ['6号艇の逆襲', 180000], ['まくり一閃', 95000], ['ボート見習い', 42000],
+    ['風まかせ', 12000], ['ガチ勢', 0], ['ド素人', -80000]
+  ];
   var RANK = {
     inited: false, available: false, ready: false, source: 'preview',
     weekKey: '', prevWeekKey: '', weekEnd: '',
     current: [], prev: [], me: null, prevMe: null, total: 0,
+    cum: [], cumMe: null, cumTotal: 0, board: 'week',
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
     view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
     notice: 'ランキング準備中', updatedAt: '', noticeMsg: ''
@@ -2637,16 +2929,34 @@
     try { if (n) localStorage.setItem(RK_NICK_KEY, n); else localStorage.removeItem(RK_NICK_KEY); } catch (e) {}
     topbarNickUpdate();
   }
-  // トップヘッダー右上: 残高ピルの下に登録ユーザー名（VIP・○○／未設定は「名前未設定」）
+  // 週間ランキングの順位からVIPランク（1〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP）を返す
+  function rankTierOfRank(rank) {
+    var r = parseInt(rank, 10) || 0;
+    if (r >= 1 && r <= 5) return 'platinum';
+    if (r >= 6 && r <= 10) return 'gold';
+    return 'vip';
+  }
+  function rankTierNow() {
+    if (RANK && RANK.me && RANK.me.rank) return rankTierOfRank(RANK.me.rank);
+    return 'vip';
+  }
+  // トップヘッダー右上: 会員バッジ（週間ランク3段階: PLATINUM VIP・〇〇／GOLD VIP・〇〇／VIP会員・〇〇）
   function topbarNickUpdate() {
     var el = document.getElementById('topbar-nick');
     if (!el) return;
     var set = rankNickIsSet();
     var nm = set ? rankNick() : '';
+    var tier = rankTierNow();
+    var p = el.querySelector('.tbn-p');
+    if (p) p.textContent = tier === 'platinum' ? 'PLATINUM VIP・' : (tier === 'gold' ? 'GOLD VIP・' : 'VIP会員・');
+    el.classList.toggle('is-platinum', tier === 'platinum');
+    el.classList.toggle('is-gold', tier === 'gold');
+    el.classList.toggle('is-vip', tier === 'vip');
     var b = document.getElementById('topbar-nick-name');
     if (b) b.textContent = set ? nm : '名前未設定';
     el.classList.toggle('is-unset', !set);
-    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（タップで収支・順位へ）') : 'カード名義 未設定（タップで収支・順位・名前登録へ）');
+    var lbl = tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP会員');
+    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（' + lbl + '・タップで収支・順位へ）') : ('カード名義 未設定（' + lbl + '・タップで収支・順位・名前登録へ）'));
   }
   function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
   function rankWeekKey(dateStr) {
@@ -2722,7 +3032,22 @@
     RANK.current = rows;
     RANK.total = rows.length;
     RANK.me = rows.filter(function (r) { return r.clientId === cid; })[0] || null;
+    // 累計資産ランキングのプレビュー
+    var cum = RK_SAMPLE_CUM.map(function (s, i) {
+      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], cumulativeAssets: s[1], sample: true, updatedAt: '' };
+    });
+    cum.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), cumulativeAssets: pgCumulative(), me: true, updatedAt: '' });
+    cum.sort(function (a, b) {
+      if (b.cumulativeAssets !== a.cumulativeAssets) return b.cumulativeAssets - a.cumulativeAssets;
+      if (a.sample === b.sample) return 0;
+      return a.sample ? 1 : -1;
+    });
+    cum.forEach(function (r, i) { r.rank = i + 1; });
+    RANK.cum = cum;
+    RANK.cumTotal = cum.length;
+    RANK.cumMe = cum.filter(function (r) { return r.clientId === cid; })[0] || null;
     if (RANK.source !== 'api') { RANK.prev = []; RANK.prevMe = null; RANK.prevTop10 = null; RANK.prevMeFinal = null; RANK.prevFinal = null; }
+    if (RANK.cumMe) RANK.cumMe.inTop100 = true;
   }
 
   function rankMyTop() {
@@ -2737,51 +3062,57 @@
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
   function rankLiveTop() {
     var me = RANK.me;
-    if (me && me.rank && me.rank <= 10) {
-      return { rank: me.rank, weeklyNet: (me.weeklyNet != null ? Number(me.weeklyNet) : pgWeeklyNet()) };
+    if (me && me.rank) {
+      return { rank: me.rank, weeklyNet: (me.weeklyNet != null ? Number(me.weeklyNet) : pgWeeklyNet()), tier: rankTierOfRank(me.rank) };
     }
     return null;
   }
   function rankFinalTop() {
     var cid = rankCid();
     if (RANK.prevMeFinal && RANK.prevMeFinal.rank && RANK.prevMeFinal.rank <= 10) {
-      return { rank: RANK.prevMeFinal.rank, weeklyNet: Number(RANK.prevMeFinal.weeklyNet) || 0 };
+      return { rank: RANK.prevMeFinal.rank, weeklyNet: Number(RANK.prevMeFinal.weeklyNet) || 0, tier: rankTierOfRank(RANK.prevMeFinal.rank) };
     }
     if (RANK.prevTop10 && RANK.prevTop10.length) {
       var hit = null;
       RANK.prevTop10.forEach(function (e) { if (!hit && e && e.clientId === cid && e.rank <= 10) hit = e; });
-      return hit ? { rank: hit.rank, weeklyNet: Number(hit.weeklyNet) || 0 } : null;
+      return hit ? { rank: hit.rank, weeklyNet: Number(hit.weeklyNet) || 0, tier: rankTierOfRank(hit.rank) } : null;
     }
     var pm = RANK.prevMe;
-    if (pm && pm.rank && pm.rank <= 10) return { rank: pm.rank, weeklyNet: Number(pm.weeklyNet) || 0 };
+    if (pm && pm.rank && pm.rank <= 10) return { rank: pm.rank, weeklyNet: Number(pm.weeklyNet) || 0, tier: rankTierOfRank(pm.rank) };
     return null;
   }
-  function rankPlatState() {
+  // VIPカードのランク状態（3段階: platinum=週間1〜5位 / gold=6〜10位 / vip=11位〜・未参加）
+  //   mode: 'live'（今週の途中経過）／'final'（先週の週間確定）／'vip'
+  function rankTierState() {
     var live = rankLiveTop();
     var fin = rankFinalTop();
-    if (!live && !fin) return null;
     var mode = RANK.platMode;
-    if (mode === 'live' && !live) mode = 'final';
     if (mode === 'final' && !fin) mode = 'live';
-    if (mode !== 'live' && mode !== 'final') mode = live ? 'live' : 'final';
+    if (mode === 'live' && !live) mode = 'final';
+    if (mode !== 'live' && mode !== 'final') mode = live ? 'live' : (fin ? 'final' : 'vip');
     RANK.platMode = mode;
-    var cur = mode === 'live' ? live : fin;
-    return { mode: mode, live: live, final: fin, rank: cur.rank, weeklyNet: cur.weeklyNet, both: !!(live && fin) };
+    if (mode === 'live' && live) return { tier: live.tier, rank: live.rank, mode: 'live', weeklyNet: live.weeklyNet, live: live, final: fin, both: !!(live && fin) };
+    if (mode === 'final' && fin) return { tier: fin.tier, rank: fin.rank, mode: 'final', weeklyNet: fin.weeklyNet, live: live, final: fin, both: !!(live && fin) };
+    return { tier: 'vip', rank: null, mode: 'vip', weeklyNet: pgWeeklyNet(), live: live, final: fin, both: !!(live && fin) };
   }
+  // 旧名の互換（プラチナ状態 = tier状態）
+  function rankPlatState() { return rankTierState(); }
+  var RK_MEDAL_GOLD = String.fromCodePoint(0x1F947);
   function rankPlatShareText(stOrTop) {
     var st = (stOrTop && stOrTop.state) ? stOrTop.state : stOrTop;
-    if (!st || !st.rank) st = rankPlatState();
-    if (!st) return '';
+    if (!st || !st.tier) st = rankTierState();
     var live = st.mode === 'live';
     var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
     var signed = pgSigned(Number(st.weeklyNet) || 0);
-    var head = live ? '【競艇ペガサス認定・途中経過】' : '【競艇ペガサス認定・週間確定' + RK_PLAT_CROWN + '】';
-    var line = live
-      ? '今週の週間ランキング 第' + st.rank + '位（LIVE）獲得！'
-      : '先週の週間ランキング 第' + st.rank + '位（FINAL）確定！';
+    var tierName = st.tier === 'platinum' ? ('PLATINUM VIP ' + RK_PLAT_CROWN) : (st.tier === 'gold' ? ('GOLD VIP ' + RK_MEDAL_GOLD) : 'VIP');
+    var head = st.mode === 'vip' ? '【競艇ペガサス VIP PEGASUS CARD】' : ('【競艇ペガサス ' + tierName + '】');
+    var line = st.rank
+      ? (live ? '今週の週間ランキング 第' + st.rank + '位（LIVE）獲得！' : '先週の週間ランキング 第' + st.rank + '位（FINAL）確定！')
+      : '週間1〜5位 PLATINUM VIP・6〜10位 GOLD VIP を目指して参戦中！';
     var gainLbl = live ? '今週 ' : '先週 ';
     return head + '\n' + line + '\n' +
-      'カード名義：' + nick + '｜' + gainLbl + signed + ' ' + PG_EMOJI_COIN + 'PGcoin\n\n' +
+      'カード名義：' + nick + '｜' + gainLbl + signed + ' ' + PG_EMOJI_COIN + 'PGcoin\n' +
+      '累計資産：' + pgSigned(pgCumulative()) + ' ' + PG_EMOJI_COIN + 'PGcoin\n\n' +
       RK_PLAT_LEAD + '\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
   }
   function rankPlatShareUrl(st) {
@@ -2789,24 +3120,29 @@
   }
   function rankApplyPlatinum() {
     var card = document.getElementById('vip-card');
-    var st = rankPlatState();
-    var on = !!st;
+    var st = rankTierState();
+    var plat = st.tier === 'platinum', gold = st.tier === 'gold';
     if (card) {
-      card.classList.toggle('is-platinum', on);
-      if (on) card.setAttribute('data-plat-mode', st.mode); else card.removeAttribute('data-plat-mode');
+      card.classList.toggle('is-platinum', plat);
+      card.classList.toggle('is-gold', gold);
+      card.classList.toggle('is-vip', !plat && !gold);
+      if (card.setAttribute) card.setAttribute('data-vip-tier', st.tier);
+      if (st.rank) card.setAttribute('data-plat-mode', st.mode); else card.removeAttribute('data-plat-mode');
     }
-    var compact = vipCompactOn();
     var kick = document.getElementById('vip-kicker');
-    if (kick) kick.textContent = on ? (compact ? 'PLATINUM VIP CARD' : 'PLATINUM VIP PEGASUS CARD') : 'VIP PEGASUS CARD';
-    var plaque = document.getElementById('vip-platinum');
-    if (plaque) { if (on) plaque.removeAttribute('hidden'); else plaque.setAttribute('hidden', ''); }
+    if (kick) kick.textContent = plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
+    var lr = document.getElementById('vip-live-rank');
+    if (lr) {
+      lr.textContent = st.rank ? ((st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
+      lr.className = 'vc-rank' + (plat ? ' is-plat' : (gold ? ' is-gold' : ''));
+    }
     var nickSet = rankNickIsSet();
     var nickNow = rankNick();
     var hn = document.getElementById('vip-holder-name');
     if (hn) {
       hn.textContent = nickSet ? nickNow : RK_UNSET_LABEL;
       hn.classList.toggle('is-unset', !nickSet);
-      var hb = hn.closest ? hn.closest('.vip-holder') : null;
+      var hb = hn.closest ? hn.closest('.vc-holder') : null;
       if (hb) hb.classList.toggle('is-unset', !nickSet);
     }
     var eb = document.getElementById('vip-nick-edit');
@@ -2815,43 +3151,15 @@
       eb.classList.toggle('is-unset', !nickSet);
       eb.setAttribute('aria-label', nickSet ? 'カード名義（ニックネーム）を変更' : 'カード名義（ニックネーム）を登録（未登録）');
     }
+    var shb = document.getElementById('vip-card-share');
+    if (shb) shb.setAttribute('aria-label', (plat ? 'プラチナVIPカード' : (gold ? 'ゴールドVIPカード' : 'VIPカード')) + 'を画像付きで𝕏にシェア');
     var mn = document.getElementById('my-nick');
     if (mn) { mn.textContent = nickSet ? nickNow : RK_UNSET_LABEL; mn.classList.toggle('is-unset', !nickSet); }
     var mps = document.getElementById('my-plat-share');
     if (mps) {
-      if (on) mps.removeAttribute('hidden'); else mps.setAttribute('hidden', '');
-    }
-    if (on) {
-      var rk = document.getElementById('vp-rank');
-      if (rk) rk.textContent = (st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank;
-      var rks = document.getElementById('vp-rank-sub');
-      if (rks) rks.textContent = st.mode === 'live' ? '（今週の途中経過）' : '（先週・週間確定）';
-      var md = document.getElementById('vp-mode');
-      if (md) {
-        md.textContent = st.mode === 'live' ? '途中経過' : '週間確定';
-        md.className = 'vp-mode ' + (st.mode === 'live' ? 'is-live' : 'is-final');
-      }
-      var gk = document.getElementById('vp-gain-k');
-      if (gk) gk.textContent = st.mode === 'live' ? '今週の獲得' : '先週の獲得';
-      var g = document.getElementById('vp-gain');
-      if (g) g.textContent = pgSigned(Number(st.weeklyNet) || 0);
-      var h = document.getElementById('vp-holder');
-      if (h) {
-        h.textContent = nickSet ? nickNow : RK_UNSET_LABEL;
-        h.classList.toggle('is-unset', !nickSet);
-      }
-      var modes = document.getElementById('vp-modes');
-      if (modes) {
-        if (st.both) modes.removeAttribute('hidden'); else modes.setAttribute('hidden', '');
-        Array.prototype.forEach.call(modes.querySelectorAll('.vp-mode-btn'), function (b) {
-          var m = b.getAttribute('data-plat-mode');
-          var onb = m === st.mode;
-          b.classList.toggle('is-active', onb);
-          b.setAttribute('aria-pressed', onb ? 'true' : 'false');
-          if (m === 'live' && st.live) b.textContent = '途中経過 LIVE #' + st.live.rank;
-          if (m === 'final' && st.final) b.textContent = '週間確定 FINAL #' + st.final.rank;
-        });
-      }
+      if (plat || gold) mps.removeAttribute('hidden'); else mps.setAttribute('hidden', '');
+      var mpsTx = mps.querySelector ? mps.lastChild : null;
+      if (mpsTx && mpsTx.nodeType === 3) mpsTx.textContent = plat ? 'プラチナカードを画像でシェア' : 'ゴールドカードを画像でシェア';
     }
     topbarNickUpdate();
   }
@@ -2962,149 +3270,150 @@
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var ctx = c.getContext('2d');
+    var tier = st.tier || 'vip';
     var live = st.mode === 'live';
+    var plat = tier === 'platinum', gold = tier === 'gold';
     var nick = rankNickIsSet() ? rankNick() : RK_DEFAULT_NICK;
-    var gain = pgSigned(Number(st.weeklyNet) || 0);
-    var balance = fmtInt(pg ? pg.balance : 0);
-    var rankStr = (live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank;
-    var subStr = live ? '（今週の途中経過）' : '（先週・週間確定）';
-    var gainLbl = live ? '今週の獲得' : '先週の獲得';
-    var modeWord = live ? 'LIVE · 途中経過' : 'FINAL · 週間確定';
+    var gain = pgSigned(pgWeeklyNet());
+    var cum = pgSigned(pgCumulative());
+    var avail = fmtInt(pg ? pg.balance : 0);
+    var rankStr = st.rank ? ((live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
+    var subStr = st.rank ? (live ? '（今週の途中経過）' : '（先週・週間確定）') : '（週間1〜5位 PLATINUM・6〜10位 GOLD）';
+    var titleStr = plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
+    var cno = pgCardNo();
+    var since = String(pgSince() || '').replace(/-/g, '.');
 
-    // 1) 白銀メタリック・ベース
+    // 配色（3段階）
+    var colInk, colSub, colGold, colLine, colPanel, colPanelStroke;
+    if (plat) { colInk = '#14161a'; colSub = '#55606f'; colGold = '#6a5210'; colLine = 'rgba(120,100,40,.35)'; colPanel = 'rgba(255,255,255,.62)'; colPanelStroke = 'rgba(150,120,40,.65)'; }
+    else if (gold) { colInk = '#2a1f02'; colSub = '#6a5210'; colGold = '#5a4306'; colLine = 'rgba(90,67,6,.35)'; colPanel = 'rgba(255,250,225,.68)'; colPanelStroke = 'rgba(120,90,10,.7)'; }
+    else { colInk = '#F7E6AE'; colSub = '#C9B98A'; colGold = '#F5D77F'; colLine = 'rgba(245,215,127,.35)'; colPanel = 'rgba(20,18,12,.72)'; colPanelStroke = 'rgba(245,215,127,.65)'; }
+
+    // 1) ベース
     var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#fdfefe'); bg.addColorStop(.14, '#d6dce6'); bg.addColorStop(.3, '#f7f9fc'); bg.addColorStop(.46, '#b9c2d0');
-    bg.addColorStop(.6, '#eef1f6'); bg.addColorStop(.74, '#ffffff'); bg.addColorStop(.88, '#c3cbd8'); bg.addColorStop(1, '#9ea8b8');
+    if (plat) {
+      bg.addColorStop(0, '#fdfefe'); bg.addColorStop(.14, '#d6dce6'); bg.addColorStop(.3, '#f7f9fc'); bg.addColorStop(.46, '#b9c2d0');
+      bg.addColorStop(.6, '#eef1f6'); bg.addColorStop(.74, '#ffffff'); bg.addColorStop(.88, '#c3cbd8'); bg.addColorStop(1, '#9ea8b8');
+    } else if (gold) {
+      bg.addColorStop(0, '#fff6cf'); bg.addColorStop(.14, '#e6c25a'); bg.addColorStop(.3, '#fbeaa4'); bg.addColorStop(.46, '#c99a25');
+      bg.addColorStop(.6, '#f3d672'); bg.addColorStop(.74, '#fff3c4'); bg.addColorStop(.88, '#d4a62f'); bg.addColorStop(1, '#9c7414');
+    } else {
+      bg.addColorStop(0, '#17181d'); bg.addColorStop(.3, '#0b0c10'); bg.addColorStop(.52, '#1b1a15'); bg.addColorStop(.74, '#0a0b10'); bg.addColorStop(1, '#141310');
+    }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    // 2) 斜めのヘアライン・シーン（金属反射）
+    // 2) 斜めのヘアライン
     ctx.save();
-    ctx.globalCompositeOperation = 'screen';
+    ctx.globalCompositeOperation = plat ? 'screen' : 'screen';
     for (var i = 0; i < 6; i++) {
       var x = -240 + i * 230;
       var g = ctx.createLinearGradient(x, 0, x + 160, H);
       g.addColorStop(0, 'rgba(255,255,255,0)');
-      g.addColorStop(.45, 'rgba(255,255,255,' + (0.16 + (i % 3) * 0.09) + ')');
+      g.addColorStop(.45, 'rgba(255,255,255,' + (plat ? (0.16 + (i % 3) * 0.09) : (0.05 + (i % 3) * 0.035)) + ')');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 130, 0); ctx.lineTo(x + 330, H); ctx.lineTo(x + 200, H); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
-    // 3) オーロラ反射
+    // 3) 光沢
     var a1 = ctx.createRadialGradient(170, 120, 0, 170, 120, 460);
-    a1.addColorStop(0, 'rgba(150,190,255,.42)'); a1.addColorStop(.55, 'rgba(150,190,255,.10)'); a1.addColorStop(1, 'rgba(150,190,255,0)');
+    a1.addColorStop(0, plat ? 'rgba(150,190,255,.42)' : (gold ? 'rgba(255,240,180,.42)' : 'rgba(212,175,55,.20)'));
+    a1.addColorStop(.55, 'rgba(150,190,255,.08)'); a1.addColorStop(1, 'rgba(150,190,255,0)');
     ctx.fillStyle = a1; ctx.fillRect(0, 0, W, H);
     var a2 = ctx.createRadialGradient(1060, 610, 0, 1060, 610, 520);
-    a2.addColorStop(0, 'rgba(255,205,150,.38)'); a2.addColorStop(.5, 'rgba(255,215,170,.08)'); a2.addColorStop(1, 'rgba(255,215,170,0)');
+    a2.addColorStop(0, plat ? 'rgba(255,205,150,.38)' : (gold ? 'rgba(255,245,200,.35)' : 'rgba(212,175,55,.18)'));
+    a2.addColorStop(.5, 'rgba(255,215,170,.08)'); a2.addColorStop(1, 'rgba(255,215,170,0)');
     ctx.fillStyle = a2; ctx.fillRect(0, 0, W, H);
-    var a3 = ctx.createRadialGradient(600, 340, 0, 600, 340, 420);
-    a3.addColorStop(0, 'rgba(255,255,255,.5)'); a3.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = a3; ctx.fillRect(0, 0, W, H);
-    // 4) ヘアライン・ギヨシェ
-    ctx.save();
-    ctx.strokeStyle = 'rgba(90,104,126,.075)'; ctx.lineWidth = 1;
-    for (var y = -H; y < H * 2; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y + 260); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(255,255,255,.32)';
-    for (var x2 = -H; x2 < W + H; x2 += 26) { ctx.beginPath(); ctx.moveTo(x2, 0); ctx.lineTo(x2 + 220, H); ctx.stroke(); }
-    ctx.restore();
-    // 5) 額縁
+    // 4) 額縁
     ctx.save();
     var fr = ctx.createLinearGradient(0, 0, W, H);
-    fr.addColorStop(0, '#fff8dd'); fr.addColorStop(.2, '#d0a83e'); fr.addColorStop(.4, '#ffffff'); fr.addColorStop(.6, '#b8c2d2'); fr.addColorStop(.8, '#e2bd55'); fr.addColorStop(1, '#8a6a18');
+    if (plat) { fr.addColorStop(0, '#fff8dd'); fr.addColorStop(.2, '#d0a83e'); fr.addColorStop(.4, '#ffffff'); fr.addColorStop(.6, '#b8c2d2'); fr.addColorStop(.8, '#e2bd55'); fr.addColorStop(1, '#8a6a18'); }
+    else if (gold) { fr.addColorStop(0, '#fffbe6'); fr.addColorStop(.2, '#f0c94a'); fr.addColorStop(.4, '#fff6cc'); fr.addColorStop(.6, '#b88a1e'); fr.addColorStop(.8, '#ffe08a'); fr.addColorStop(1, '#7a5a0e'); }
+    else { fr.addColorStop(0, '#fff6d2'); fr.addColorStop(.25, '#b8902e'); fr.addColorStop(.5, '#3a3018'); fr.addColorStop(.75, '#e6c766'); fr.addColorStop(1, '#7a5c12'); }
     platRoundRect(ctx, 14, 14, W - 28, H - 28, 30); ctx.strokeStyle = fr; ctx.lineWidth = 6; ctx.stroke();
-    platRoundRect(ctx, 26, 26, W - 52, H - 52, 22); ctx.strokeStyle = 'rgba(120,96,32,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-    platRoundRect(ctx, 31, 31, W - 62, H - 62, 19); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.stroke();
+    platRoundRect(ctx, 26, 26, W - 52, H - 52, 22); ctx.strokeStyle = plat || gold ? 'rgba(120,96,32,.45)' : 'rgba(245,215,127,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
 
-    // 6) ヘッダー（紋章・認定文・タイトル・ICチップ）
-    platDrawEmblem(ctx, 122, 128, 54, img);
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#6a5210';
-    ctx.font = '800 21px ' + PLAT_FONT_SANS;
-    ctx.fillText('OFFICIAL CERTIFIED · 競艇ペガサス認定', 202, 106);
-    ctx.fillStyle = '#14161a';
-    ctx.font = '800 42px ' + PLAT_FONT_SERIF;
-    ctx.fillText('PLATINUM VIP PEGASUS CARD', 202, 160);
-    var lg = ctx.createLinearGradient(202, 0, 780, 0);
-    lg.addColorStop(0, 'rgba(184,140,36,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
-    ctx.fillStyle = lg; ctx.fillRect(202, 174, 580, 3);
-    platDrawChip(ctx, 1016, 92, 104, 72);
-    ctx.fillStyle = '#6a5210'; ctx.font = '700 14px ' + PLAT_FONT_NUM; ctx.textAlign = 'center';
-    ctx.fillText('PLATINUM', 1068, 190);
+    // 5) ヘッダー
+    platDrawEmblem(ctx, 122, 110, 50, img);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillStyle = colGold; ctx.font = '800 20px ' + PLAT_FONT_SANS;
+    ctx.fillText('OFFICIAL CERTIFIED · 競艇ペガサス認定', 198, 90);
+    ctx.fillStyle = colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
+    ctx.fillText(titleStr, 198, 140);
+    var lg = ctx.createLinearGradient(198, 0, 820, 0);
+    lg.addColorStop(0, plat || gold ? 'rgba(184,140,36,.85)' : 'rgba(245,215,127,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
+    ctx.fillStyle = lg; ctx.fillRect(198, 154, 620, 3);
+    platDrawChip(ctx, 1016, 70, 104, 70);
+    ctx.fillStyle = colGold; ctx.font = '700 14px ' + PLAT_FONT_NUM; ctx.textAlign = 'center';
+    ctx.fillText(plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'), 1068, 166);
     ctx.textAlign = 'left';
     var dv = ctx.createLinearGradient(60, 0, 1140, 0);
-    dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, 'rgba(168,130,40,.75)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
-    ctx.fillStyle = dv; ctx.fillRect(60, 214, 1080, 2);
+    dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, plat || gold ? 'rgba(168,130,40,.75)' : 'rgba(245,215,127,.55)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
+    ctx.fillStyle = dv; ctx.fillRect(60, 190, 1080, 2);
 
-    // 7) ランク（LIVE / FINAL）
-    ctx.font = '800 20px ' + PLAT_FONT_SANS;
-    var pw = ctx.measureText(modeWord).width + 36;
-    platRoundRect(ctx, 72, 238, pw, 40, 20);
-    if (live) {
-      ctx.fillStyle = '#14161a'; ctx.fill();
-      ctx.fillStyle = '#ffe9a8'; ctx.fillText(modeWord, 90, 266);
-    } else {
-      var pg2 = ctx.createLinearGradient(72, 238, 72 + pw, 278);
-      pg2.addColorStop(0, '#fff3c4'); pg2.addColorStop(.5, '#f0cf62'); pg2.addColorStop(1, '#c99d2e');
-      ctx.fillStyle = pg2; ctx.fill();
-      ctx.fillStyle = '#2a1f02'; ctx.fillText(modeWord, 90, 266);
-    }
-    var rankTop = 380;
-    var rankFont = function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; };
-    var rs = platFitFont(ctx, rankStr, 610, rankFont, 92, 46);
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
-    ctx.fillText(rankStr, 75, rankTop + 2);
-    var rgr = ctx.createLinearGradient(0, rankTop - rs * .8, 0, rankTop + 6);
-    rgr.addColorStop(0, '#3b4250'); rgr.addColorStop(.5, '#14161a'); rgr.addColorStop(1, '#0b0d11');
-    ctx.fillStyle = rgr;
+    // 6) 左: ランク・名義・カード番号・MEMBER SINCE
+    var rankTop = 300;
+    var rankFont = function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_NUM; };
+    var rs = platFitFont(ctx, rankStr, 520, rankFont, 72, 40);
+    ctx.fillStyle = colInk;
     ctx.fillText(rankStr, 72, rankTop);
-    ctx.font = '800 30px ' + PLAT_FONT_SANS;
-    ctx.fillStyle = '#232936';
-    ctx.fillText(subStr, 74, rankTop + 52);
-    ctx.font = '700 19px ' + PLAT_FONT_SANS;
-    ctx.fillStyle = '#55606f';
-    ctx.fillText('完全無料のバーチャルベットバトル「競艇ペガサス」週間PGcoinランキング', 74, rankTop + 98);
+    ctx.font = '800 24px ' + PLAT_FONT_SANS;
+    ctx.fillStyle = colSub;
+    ctx.fillText(subStr, 74, rankTop + 42);
+    ctx.font = '700 18px ' + PLAT_FONT_SANS;
+    ctx.fillStyle = colSub;
+    ctx.fillText('カード名義', 74, rankTop + 96);
+    ctx.fillStyle = colInk;
+    platFitFont(ctx, nick, 520, function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_SERIF; }, 40, 22);
+    ctx.fillText(nick, 74, rankTop + 142);
+    ctx.strokeStyle = colLine; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(74, rankTop + 162); ctx.lineTo(600, rankTop + 162); ctx.stroke();
+    ctx.fillStyle = colSub; ctx.font = '700 18px ' + PLAT_FONT_SANS;
+    ctx.fillText('カード番号', 74, rankTop + 200);
+    ctx.fillStyle = colInk; ctx.font = '700 26px ' + PLAT_FONT_NUM;
+    ctx.fillText(cno, 74, rankTop + 236);
+    ctx.fillStyle = colSub; ctx.font = '700 15px ' + PLAT_FONT_NUM;
+    ctx.fillText('MEMBER SINCE ' + since, 74, rankTop + 270);
 
-    // 8) 右インフォパネル（カード名義・獲得・残高）
-    var px = 760, py = 232, pw2 = 380, ph = 356;
+    // 7) 右パネル: 利用可能枠（主役） / 今週収支 / 累計資産（PGcoin 右寄せ）
+    var px = 660, py = 206, pw2 = 480, ph = 400;
     platRoundRect(ctx, px, py, pw2, ph, 20);
-    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(150,120,40,.65)'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1;
-    platRoundRect(ctx, px + 4, py + 4, pw2 - 8, ph - 8, 17); ctx.stroke();
-    var ix = px + 26, iw = pw2 - 52;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
-    ctx.fillText('カード名義', ix, py + 46);
-    ctx.fillStyle = '#14161a';
-    platFitFont(ctx, nick, iw, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_SERIF; }, 40, 22);
-    ctx.fillText(nick, ix, py + 94);
-    ctx.strokeStyle = 'rgba(120,100,40,.35)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(ix, py + 112); ctx.lineTo(ix + iw, py + 112); ctx.stroke();
-    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
-    ctx.fillText(gainLbl, ix, py + 148);
-    platFitFont(ctx, gain, iw - 82, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; }, 42, 22);
-    var gainW = ctx.measureText(gain).width;
-    ctx.fillStyle = '#14161a';
-    ctx.fillText(gain, ix, py + 196);
-    ctx.font = '700 19px ' + PLAT_FONT_SANS; ctx.fillStyle = '#6a5210';
-    ctx.fillText('PGcoin', ix + gainW + 8, py + 196);
-    ctx.fillStyle = '#55606f'; ctx.font = '700 19px ' + PLAT_FONT_SANS;
-    ctx.fillText('現在残高', ix, py + 248);
-    ctx.fillStyle = '#14161a';
-    platFitFont(ctx, balance, iw - 82, function (s) { return '800 ' + s + 'px ' + PLAT_FONT_NUM; }, 36, 20);
-    var balW = ctx.measureText(balance).width;
-    ctx.fillText(balance, ix, py + 292);
-    ctx.font = '700 19px ' + PLAT_FONT_SANS; ctx.fillStyle = '#6a5210';
-    ctx.fillText('PGcoin', ix + balW + 8, py + 292);
-    ctx.fillStyle = '#55606f'; ctx.font = '700 15px ' + PLAT_FONT_SANS;
-    ctx.fillText('WEEK ' + (RANK.weekKey || rankCurWeekKey()), ix, py + 334);
+    ctx.fillStyle = colPanel; ctx.fill();
+    ctx.strokeStyle = colPanelStroke; ctx.lineWidth = 2; ctx.stroke();
+    var ix = px + 24, ir = px + pw2 - 24;
+    function row(y, label, value, big) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colSub; ctx.font = '700 ' + (big ? 22 : 18) + 'px ' + PLAT_FONT_SANS;
+      ctx.fillText(label, ix, y);
+      var fontFn = function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_NUM; };
+      var sz = big ? 46 : 34;
+      var unitW = big ? 88 : 74;
+      var val = String(value);
+      ctx.textAlign = 'right';
+      ctx.font = '700 ' + (big ? 22 : 17) + 'px ' + PLAT_FONT_SANS;
+      ctx.fillStyle = colGold;
+      ctx.fillText('PGcoin', ir, y);
+      ctx.fillStyle = colInk;
+      platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, big ? 24 : 18);
+      ctx.fillText(val, ir - unitW, y);
+      ctx.textAlign = 'left';
+    }
+    row(py + 76, '利用可能枠', avail, true);
+    ctx.strokeStyle = colLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, py + 104); ctx.lineTo(ir, py + 104); ctx.stroke();
+    row(py + 166, '今週収支', gain, false);
+    ctx.beginPath(); ctx.moveTo(ix, py + 196); ctx.lineTo(ir, py + 196); ctx.stroke();
+    row(py + 252, '累計資産', cum, false);
+    ctx.beginPath(); ctx.moveTo(ix, py + 282); ctx.lineTo(ir, py + 282); ctx.stroke();
+    ctx.fillStyle = colSub; ctx.font = '700 13px ' + PLAT_FONT_SANS;
+    ctx.fillText('毎週月曜0:00 利用可能枠1,000,000 PGcoinへ公平リセット', ix, py + 320);
+    ctx.fillText('確定収支は累計資産へ（1〜5位 PLATINUM・6〜10位 GOLD VIP）', ix, py + 344);
+    ctx.fillText('WEEK ' + (RANK.weekKey || rankCurWeekKey()), ix, py + 370);
 
-    // 9) フッター（サイトURL・カード番号）
-    ctx.fillStyle = '#2c313a'; ctx.font = '700 22px ' + PLAT_FONT_SANS; ctx.textAlign = 'left';
-    ctx.fillText(RK_SITE, 72, 628);
-    ctx.fillStyle = '#55606f'; ctx.font = '700 15px ' + PLAT_FONT_NUM; ctx.textAlign = 'right';
-    ctx.fillText('PGX 2026 •••• 1000 ・ OFFICIAL PLATINUM MEMBER', 1128, 628);
+    // 8) フッター
+    ctx.fillStyle = colInk; ctx.font = '700 22px ' + PLAT_FONT_SANS; ctx.textAlign = 'left';
+    ctx.fillText(RK_SITE, 72, 640);
+    ctx.fillStyle = colSub; ctx.font = '700 15px ' + PLAT_FONT_NUM; ctx.textAlign = 'right';
+    ctx.fillText(cno + ' ・ OFFICIAL ' + (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP')) + ' MEMBER', 1128, 640);
     ctx.textAlign = 'left';
     return c;
   }
@@ -3158,6 +3467,10 @@
   function platShareRender() {
     var st = rankPlatState();
     if (!st) return;
+    var ttl = document.getElementById('plat-share-title');
+    if (ttl) ttl.textContent = st.tier === 'platinum' ? 'プラチナカードを𝕏でシェア' : (st.tier === 'gold' ? 'ゴールドカードを𝕏でシェア' : 'VIPカードを𝕏でシェア');
+    var kk = document.querySelector('#plat-share .pl-kicker');
+    if (kk) kk.textContent = st.tier === 'platinum' ? 'PLATINUM VIP PEGASUS CARD' : (st.tier === 'gold' ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD');
     var img = document.getElementById('plat-prev-img');
     var load = document.getElementById('plat-prev-load');
     var tx = document.getElementById('plat-prev-text');
@@ -3268,35 +3581,45 @@
   }
 
   function rankMeState() {
-    if (RANK.source === 'preview') return 'プレビュー表示中：サーバー接続後に全ユーザーの週間ランキングが反映されます';
+    if (RANK.source === 'preview') return 'プレビュー表示中：サーバー接続後に全ユーザーのランキングが反映されます';
+    if (RANK.board === 'cum') {
+      var cm = RANK.cumMe;
+      if (!cm) return 'バーチャルベットをすると累計資産ランキングに参加できます';
+      if (cm.rank <= 10) return '累計資産 第' + cm.rank + '位（全' + (RANK.cumTotal || 0) + '人中）！ この調子で積み上げよう';
+      return '累計資産 ' + cm.rank + '位（全' + (RANK.cumTotal || 0) + '人中）';
+    }
     if (RANK.view === 'prev') {
       var pm = RANK.prevMe;
       if (!pm) return '先週はランキング参加なし';
-      return pm.rank <= 10 ? '先週TOP10入賞（週間確定 FINAL #' + pm.rank + '）！ プラチナVIPカード保持中' : '先週は ' + pm.rank + ' 位でした';
+      if (pm.rank <= 5) return '先週PLATINUM VIP入賞（週間確定 FINAL #' + pm.rank + '）！ プラチナカード保持中';
+      return pm.rank <= 10 ? '先週GOLD VIP入賞（週間確定 FINAL #' + pm.rank + '）！ ゴールドカード保持中' : '先週は ' + pm.rank + ' 位でした';
     }
     var me = RANK.me;
     if (!me) return 'バーチャルベットをするとランキングに参加できます';
-    if (me.rank <= 10) return 'TOP10入賞（途中経過 LIVE #' + me.rank + '）！ プラチナVIPカード解放中';
-    if (me.rank <= 100) return 'TOP10まであと ' + (me.rank - 10) + ' 位';
+    if (me.rank <= 5) return 'PLATINUM VIP（LIVE #' + me.rank + '）！ プラチナカード解放中';
+    if (me.rank <= 10) return 'GOLD VIP（LIVE #' + me.rank + '）！ ゴールドカード解放中';
+    if (me.rank <= 100) return 'GOLD VIPまであと ' + (me.rank - 10) + ' 位';
     return 'TOP100圏外（あと ' + (me.rank - 100) + ' 位上）';
   }
 
   function rankListHtml() {
     var cid = rankCid();
-    var arr = RANK.view === 'prev' ? RANK.prev : RANK.current;
+    var isCum = RANK.board === 'cum';
+    var arr = isCum ? RANK.cum : (RANK.view === 'prev' ? RANK.prev : RANK.current);
     if (!arr || !arr.length) return '';
     return arr.slice(0, 100).map(function (e) {
       var r = e.rank;
-      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (e.clientId === cid ? ' is-me' : '');
+      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : '')) + (e.clientId === cid ? ' is-me' : '');
       var badge = r <= 3
         ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
         : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
       var nm = esc(rankNickLabel(e.nickname != null && e.nickname !== '' ? e.nickname : e.displayNickname));
-      var net = Number(e.weeklyNet) || 0;
+      var net = Number(isCum ? e.cumulativeAssets : e.weeklyNet) || 0;
       var netCls = net > 0 ? ' is-plus' : (net < 0 ? ' is-minus' : '');
-      // 並び: 順位メダル → [VIPバッジ] → ニックネーム →（自分の行だけ右側に）あなた → 獲得PGcoin
-      return '<li class="' + cls + '" data-rank="' + r + '">' + badge +
-        (r <= 10 ? '<span class="rk-vip-tag">' + ic('crown') + 'VIP</span>' : '') +
+      // 並び: 順位メダル → [VIPバッジ] → ニックネーム →（自分の行だけ右側に）あなた → 獲得/累計PGcoin
+      var tag = r <= 5 ? '<span class="rk-vip-tag rk-vip-plat">' + ic('crown') + 'PLATINUM VIP</span>'
+        : (r <= 10 ? '<span class="rk-vip-tag rk-vip-gold">' + RK_MEDAL_GOLD + ' GOLD VIP</span>' : '');
+      return '<li class="' + cls + '" data-rank="' + r + '">' + badge + tag +
         '<span class="rk-name"><b>' + nm + '</b></span>' +
         (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
         '<span class="rk-net' + netCls + '">' + pgSigned(net) + '<small>PGcoin</small></span></li>';
@@ -3313,15 +3636,21 @@
     if (vinp && document.activeElement !== vinp) vinp.value = nick;
     // 自分の現在順位カード
     var isPrev = RANK.view === 'prev';
-    var mv = isPrev ? RANK.prevMe : RANK.me;
+    var isCum = RANK.board === 'cum';
+    var mv = isCum ? RANK.cumMe : (isPrev ? RANK.prevMe : RANK.me);
+    var totN = isCum ? (RANK.cumTotal || 0) : (RANK.total || 0);
+    var posK = document.getElementById('rk-me-pos-k');
+    if (posK) posK.textContent = isCum ? '累計順位' : '現在の順位';
     var posEl = document.getElementById('rank-me-pos');
     if (posEl) {
-      if (mv) posEl.innerHTML = '#' + mv.rank + '<small>/' + (RANK.total || 0) + '人中</small>';
+      if (mv) posEl.innerHTML = '#' + mv.rank + '<small>/' + totN + '人中</small>';
       else posEl.innerHTML = '<span class="rk-me-none">—</span>';
     }
+    var netK = document.getElementById('rk-me-net-k');
+    if (netK) netK.textContent = isCum ? '累計資産' : '今週の獲得';
     var netEl = document.getElementById('rank-me-net');
     if (netEl) {
-      var nv = isPrev ? (RANK.prevMe ? RANK.prevMe.weeklyNet : 0) : pgWeeklyNet();
+      var nv = isCum ? pgCumulative() : (isPrev ? (RANK.prevMe ? RANK.prevMe.weeklyNet : 0) : pgWeeklyNet());
       netEl.innerHTML = pgSigned(nv) + '<small>PGcoin</small>';
       netEl.className = 'rk-me-net' + (nv > 0 ? ' is-plus' : (nv < 0 ? ' is-minus' : ''));
     }
@@ -3344,19 +3673,29 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    Array.prototype.forEach.call(document.querySelectorAll('.rk-board-btn[data-rk-board]'), function (b) {
+      var on = b.getAttribute('data-rk-board') === RANK.board;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var wkSeg = document.getElementById('rk-week-seg');
+    if (wkSeg) { if (isCum) wkSeg.setAttribute('hidden', ''); else wkSeg.removeAttribute('hidden'); }
     var ol = document.getElementById('rank-list');
-    if (ol) ol.innerHTML = rankListHtml();
+    if (ol) {
+      ol.innerHTML = rankListHtml();
+      ol.setAttribute('aria-label', isCum ? '累計資産ランキング TOP100' : '週間PGcoinランキング TOP100');
+    }
     var em = document.getElementById('rank-empty');
     if (em) {
-      var arr = RANK.view === 'prev' ? RANK.prev : RANK.current;
+      var arr = isCum ? RANK.cum : (RANK.view === 'prev' ? RANK.prev : RANK.current);
       if (arr && arr.length) { em.setAttribute('hidden', ''); }
       else {
         em.removeAttribute('hidden');
-        em.textContent = RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。バーチャルベットで1位を狙おう！';
+        em.textContent = isCum ? '累計資産ランキングはまだありません。バーチャルベットで資産を積み上げよう！' : (RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。バーチャルベットで1位を狙おう！');
       }
     }
     var up = document.getElementById('rank-updated');
-    if (up) up.textContent = RANK.source === 'api' ? (RANK.total ? RANK.total + '人参加' : '') : 'プレビュー';
+    if (up) up.textContent = RANK.source === 'api' ? ((isCum ? (RANK.cumTotal || 0) : (RANK.total || 0)) ? (isCum ? (RANK.cumTotal || 0) : (RANK.total || 0)) + '人参加' : '') : 'プレビュー';
     rankApplyPlatinum();
     rankRenderReset();
     rankRenderBets();
@@ -3656,6 +3995,9 @@
         RANK.prevMeFinal = j.prevMeFinal || null;
         RANK.prevFinal = j.prevFinal || null;
         RANK.total = Number(j.total) || RANK.current.length;
+        RANK.cum = Array.isArray(j.cumRanking) ? j.cumRanking : [];
+        RANK.cumMe = j.cumMe || null;
+        RANK.cumTotal = Number(j.cumTotal) || RANK.cum.length;
         var localNet = pgWeeklyNet();
         if (j.me) RANK.me = j.me;
         else if (RANK.me && RANK.me.weeklyNet === localNet) { /* 書き込み直後の結果整合は楽観表示を維持 */ }
@@ -3683,10 +4025,11 @@
     var nick = rankNick();
     var net = pgWeeklyNet();
     var wk = rankCurWeekKey();
-    var sig = [wk, cid, nick, net, Math.round(pg.balance)].join('|');
+    var cum = pgCumulative();
+    var sig = [wk, cid, nick, net, Math.round(pg.balance), cum].join('|');
     if (!force && sig === RANK.lastSig) return Promise.resolve(null);
     RANK.lastSig = sig;
-    var body = { clientId: cid, nickname: nick, weekKey: wk, weeklyNet: net, balance: Math.max(0, Math.round(pg.balance)) };
+    var body = { clientId: cid, nickname: nick, weekKey: wk, weeklyNet: net, balance: Math.max(0, Math.round(pg.balance)), cumulativeAssets: cum };
     return fetch(RK_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
         return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
@@ -3706,7 +4049,8 @@
           rank: j.rank, weeklyNet: j.weeklyNet != null ? j.weeklyNet : net,
           nickname: j.nickname != null ? j.nickname : nick,
           displayNickname: j.displayNickname || rankDisplayNick(nick),
-          total: j.total, inTop100: j.inTop100, top10: j.top10
+          total: j.total, inTop100: j.inTop100, top10: j.top10,
+          tier: j.tier || rankTierOfRank(j.rank)
         };
         RANK.total = Number(j.total) || RANK.total;
         rankRenderAll();
@@ -3900,12 +4244,13 @@
     rankRenderReset();
     var wk = rankCurWeekKey();
     if (RANK.inited && wk && wk !== RANK.weekKey) {
-      // 週替わり（月曜 0:00 JST）: 新しい週として再取得・再集計
+      // 週替わり（月曜 0:00 JST）: 利用可能枠を100万へリセットし、前週の確定純収支を累計資産へ繰り越す
       RANK.weekKey = wk;
       RANK.prevWeekKey = rankAddDays(wk, -7);
       RANK.weekEnd = rankAddDays(wk, 7);
       RANK.lastSig = '';
       RANK.platMode = '';
+      if (pg && pgRolloverWeek(pg)) pgRenderAll();
       if (RANK.available) rankFetch(true); else { rankBuildPreview(); rankRenderAll(); }
     }
   }
@@ -4302,7 +4647,7 @@
   // cols: [{ label, get(e), fmt(v), heat: false|true|'invert', rank: {dir, dec} }]
   function cmp6Table(E, cols, opts) {
     opts = opts || {};
-    var nos = opts.nos || [1, 2, 3, 4, 5, 6];
+    var nos = opts.nos || E.map(function (e) { return e.no; });
     var by = {};
     E.forEach(function (e) { by[e.no] = e; });
     var ranks = cols.map(function (c) {
@@ -4386,39 +4731,63 @@
     return !!(E && E.some(function (e) { return kimCourse(e) !== kimBaseCourse(e); }));
   }
   // 「🔄 進入コース切替（前付けシミュレート）」コントロール（枠別データ タブ上部・スリム）
-  //  各艇の行に 1C〜6C のピル。タップすると、そのコースにいる艇と入れ替え（重複なし・常に1〜6Cの順列を保つ）。
-  function cswControlHtml(E) {
+  //   初期は1行のスリムバー（🔄 進入コース：枠なり（123456） [コース変更 ▾]）だけに畳み、タップで 1C〜6C のピル群を開閉。
+  //   変更中は「🔄 前付け中：1-5-2-4-3-6」＋「枠なりに戻す」を表示。
+  var CSW_OPEN = {};
+  function cswOpenOf(jcd, rno) { return !!CSW_OPEN[String(jcd) + '-' + String(rno)]; }
+  function cswOrderText(E) {
+    return E.slice().sort(function (a, b) {
+      var ca = kimCourse(a), cb = kimCourse(b);
+      if (ca !== cb) return ca - cb;
+      return (a.no || 0) - (b.no || 0);
+    }).map(function (e) { return e.no; }).join('-');
+  }
+  function cswControlHtml(E, jcd, rno) {
     var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
     var mod = kimCourseMod(rows);
+    var open = cswOpenOf(jcd, rno);
     var byC = {};
     rows.forEach(function (e) { byC[kimCourse(e)] = e.no; });
-    var h = '<div class="csw' + (mod ? ' is-mod' : '') + '" role="group" aria-label="進入コース切替（前付けシミュレート）">' +
-      '<div class="csw-head">' +
-        '<span class="csw-title"><span class="csw-ic" aria-hidden="true">🔄</span><b class="csw-t-main">進入コース切替</b><span class="csw-t-sub">（前付けシミュレート）</span></span>' +
-        '<span class="csw-badge' + (mod ? ' is-on' : '') + '" role="status" aria-live="polite">' + (mod ? '前付け中' : '枠なり') + '</span>' +
-      '</div>' +
-      '<div class="csw-list">';
-    rows.forEach(function (e) {
-      var cur = kimCourse(e), base = kimBaseCourse(e);
-      h += '<div class="csw-row' + (cur !== base ? ' is-mod' : '') + '" data-csw-row="' + esc(e.no) + '">' +
-        '<span class="csw-boat"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><b class="csw-nm">' + esc(e.nm || ('艇' + e.no)) + '</b></span>' +
-        '<span class="csw-pills" role="radiogroup" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' の進入コース') + '">';
-      for (var c = 1; c <= 6; c++) {
-        var on = c === cur;
-        var other = byC[c];
-        var aria = e.no + '号艇を' + c + 'Cへ' + (on ? '（現在の進入コース）' : (other && other !== e.no ? '（' + other + '号艇と入れ替え）' : 'に変更'));
-        h += '<button type="button" class="csw-pill c' + c + (on ? ' is-on' : '') + (c === base ? ' is-orig' : '') + '"' +
-          ' data-csw-boat="' + esc(e.no) + '" data-csw-c="' + c + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">' + c + 'C</button>';
-      }
-      h += '</span></div>';
-    });
-    h += '</div>' +
-      '<div class="csw-foot">' +
-        '<span class="csw-hint">「◯C」タップで入れ替え（例：6号艇→2C）3表に即反映</span>' +
-        '<button type="button" class="csw-reset" aria-label="進入コースを枠なり（123456）に戻す"' + (mod ? '' : ' disabled') + '>枠なり（123456）に戻す</button>' +
-      '</div>' +
-    '</div>';
+    var barTx = mod ? ('前付け中：' + cswOrderText(rows)) : '進入コース：枠なり（123456）';
+    var h = '<div class="csw' + (mod ? ' is-mod' : '') + (open ? ' is-open' : '') + '" role="group" aria-label="進入コース切替（前付けシミュレート）">' +
+      '<div class="csw-bar">' +
+        '<button type="button" class="csw-toggle" data-csw-toggle="1" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="進入コース切替（前付けシミュレート）を' + (open ? '閉じる' : '開く') + '">' +
+          '<span class="csw-bar-l"><span class="csw-ic" aria-hidden="true">🔄</span><b class="csw-bar-t">' + esc(barTx) + '</b></span>' +
+          '<span class="csw-tg">コース変更 <i class="csw-chev" aria-hidden="true">▾</i></span>' +
+        '</button>' +
+        (mod ? '<button type="button" class="csw-reset csw-reset-bar" aria-label="進入コースを枠なり（123456）に戻す">枠なりに戻す</button>' : '') +
+      '</div>';
+    if (open) {
+      h += '<div class="csw-list">';
+      rows.forEach(function (e) {
+        var cur = kimCourse(e), base = kimBaseCourse(e);
+        h += '<div class="csw-row' + (cur !== base ? ' is-mod' : '') + '" data-csw-row="' + esc(e.no) + '">' +
+          '<span class="csw-boat"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><b class="csw-nm">' + esc(e.nm || ('艇' + e.no)) + '</b></span>' +
+          '<span class="csw-pills" role="radiogroup" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' の進入コース') + '">';
+        for (var c = 1; c <= 6; c++) {
+          var on = c === cur;
+          var other = byC[c];
+          var aria = e.no + '号艇を' + c + 'Cへ' + (on ? '（現在の進入コース）' : (other && other !== e.no ? '（' + other + '号艇と入れ替え）' : 'に変更'));
+          h += '<button type="button" class="csw-pill c' + c + (on ? ' is-on' : '') + (c === base ? ' is-orig' : '') + '"' +
+            ' data-csw-boat="' + esc(e.no) + '" data-csw-c="' + c + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">' + c + 'C</button>';
+        }
+        h += '</span></div>';
+      });
+      h += '</div>' +
+        '<div class="csw-foot">' +
+          '<span class="csw-hint">「◯C」タップで入れ替え（例：6号艇→2C）↓の4表が進入順に並び替わります</span>' +
+          '<button type="button" class="csw-reset" aria-label="進入コースを枠なり（123456）に戻す"' + (mod ? '' : ' disabled') + '>枠なり（123456）に戻す</button>' +
+        '</div>';
+    }
+    h += '</div>';
     return h;
+  }
+  function cswToggle(btn) {
+    var ctx = cswCtx(btn);
+    if (!ctx) return;
+    var k = ctx.jcd + '-' + ctx.rno;
+    CSW_OPEN[k] = !CSW_OPEN[k];
+    cswRerender(ctx.jcd, ctx.rno);
   }
   function cswCtx(el) {
     var card = el && el.closest ? el.closest('.rcard') : null;
@@ -4553,7 +4922,7 @@
     }
     var per = REC10.period || {};
     var stt = REC10.stats || {};
-    var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
+    var rows = E.slice().sort(function (a, b) { var ca = kimCourse(a), cb = kimCourse(b); if (ca !== cb) return ca - cb; return (a.no || 0) - (b.no || 0); });
     var h = '<div class="r10m-guide" role="note" aria-label="直近10走は左上が最新（新しい順）。左から右へ進み、上段が1〜5走目、下段が6〜10走目"><span class="r10m-g-arr" aria-hidden="true">←</span><b class="r10m-g-new">新しい順</b><span class="r10m-g-txt">（上段 1〜5走目 ／ 下段 6〜10走目）</span></div>' +
       '<div class="r10m" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 行・直近1〜10走 横並び（上段1〜5走・下段6〜10走）">';
     rows.forEach(function (e) {
@@ -4596,6 +4965,55 @@
     return head + h +
       mxAcc('<p class="mx-note" style="margin-top:6px">左列に1〜6号艇、右は直近10走を横並び（上段＝直近1〜5走、下段＝6〜10走、左上が最新）で表示しています。各艇が現在の進入コース（通常は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの走りです。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。左列の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>');
+  }
+
+  // ---- 進入コース別 1着率・2連対率・3連対率（3ヶ月 / 6ヶ月 / 1年）----
+  function kim3Arr(e) {
+    if (!KIM3 || !KIM3.racers) return null;
+    var rc = KIM3.racers[String(e && e.to != null ? e.to : '')];
+    if (!rc || rc.length !== 6) return null;
+    var a = rc[kimCourse(e) - 1];
+    return (Array.isArray(a) && a.length === 3) ? a : null;
+  }
+  function kim3Rate(cell, idx) {
+    if (!cell || !cell[0]) return null;
+    return cell[idx] / cell[0] * 100;
+  }
+  // E は進入コース順に並んだ6艇。各期間×各率で6艇の1〜3位を色付け（0.0%以下は順位・色なし）。
+  function course3TableHtml(E) {
+    if (!KIM3) { if (!KIM3_PROMISE) loadKim3(); return '<p class="mx-note">3ヶ月・6ヶ月・1年の成績を読み込み中です…（数秒で表示されます）</p>'; }
+    var per = KIM3.periods || [];
+    var plabels = per.length === 3 ? per.map(function (x) { return x.label; }) : ['3ヶ月', '6ヶ月', '1年'];
+    var ranks = [0, 1, 2].map(function (pi) {
+      return [1, 2, 3].map(function (mi) {
+        var vals = E.map(function (e) { var a = kim3Arr(e); return a ? num(kim3Rate(a[pi], mi)) : null; });
+        return rankList(vals, 1, 1, false, true);
+      });
+    });
+    var h = '<div class="k3-wrap"><table class="k3" aria-label="進入コース別 1着率・2連対率・3連対率（3ヶ月・6ヶ月・1年）">' +
+      '<colgroup><col class="k3-cb"><col class="k3-cp"><col class="k3-cn"><col><col><col></colgroup>' +
+      '<thead><tr><th scope="col" class="k3-hb">艇・選手</th><th scope="col">期間</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
+    E.forEach(function (e, ei) {
+      var a = kim3Arr(e);
+      var c = kimCourse(e);
+      h += '<tr class="k3-row">' +
+        '<th scope="row" rowspan="3" class="k3-boat"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C・' + (a && a[2] && a[2][0] ? a[2][0] + '走' : 'データなし') + '</span></span></span></th>';
+      for (var pi = 0; pi < 3; pi++) {
+        if (pi > 0) h += '<tr class="k3-pr">';
+        var cell = a ? a[pi] : null;
+        var n = cell ? cell[0] : 0;
+        h += '<th scope="row" class="k3-per k3-p' + pi + '"><span>' + esc(plabels[pi]) + '</span>' + (n ? '<small>' + n + '走</small>' : '') + '</th>';
+        if (!cell || !n) { h += '<td class="cmp6-v is-na k3-na" colspan="3"><b>—</b></td></tr>'; continue; }
+        for (var mi = 1; mi <= 3; mi++) {
+          var rv = kim3Rate(cell, mi);
+          var rk = ranks[pi][mi - 1][ei];
+          h += '<td class="cmp6-v k3-v' + rankCls(rk) + '"><b>' + (rv == null ? '—' : rv.toFixed(1) + '%') + '</b></td>';
+        }
+        h += '</tr>';
+      }
+    });
+    h += '</tbody></table></div>';
+    return h;
   }
 
   function paneKimarite(d, race, E) {
@@ -4649,17 +5067,23 @@
     };
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
+    // 進入コース順（1C→6C）に並び替えた6艇で下の4表（新設のコース別勝率・決まり手・平均ST・直近10走）を描画
+    var Eo = E.slice().sort(function (a, b) { var ca = kimCourse(a), cb = kimCourse(b); if (ca !== cb) return ca - cb; return (a.no || 0) - (b.no || 0); });
     var tbl = cmp6Leg('1列目は1C＝逃げ・2C＝逃し（壁の硬さ）・3〜6C＝—（順位・色なし）／差し・まくり・まく差は2〜6C進入の5艇順位（同率同順位・0.0%は順位・色なし・4〜5位は無色）／1C進入の艇は比較対象外') +
-      cmp6Table(E, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+      cmp6Table(Eo, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
     var stCols = [
       { label: '平均ST', get: kimStAvg, fmt: function (v) { return kimStTxt(v); }, rank: { dir: -1, dec: 2 } },
       { label: '平均ST順位', get: kimStRankAvg, fmt: function (v) { return v.toFixed(1) + '位'; }, rank: { dir: -1, dec: 1 } }
     ];
     var stTbl = cmp6Leg('各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）') +
-      cmp6Table(E, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+      cmp6Table(Eo, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
+    var c3Tbl = course3TableHtml(Eo);
     return head +
-      cswControlHtml(E) +
+      cswControlHtml(E, d.jcd, race.r) +
+      '<div class="cmp6-sec"><span>進入コース別 1着率・2連対率・3連対率（3ヶ月 / 6ヶ月 / 1年）</span></div>' +
+      c3Tbl +
+      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>3ヶ月・6ヶ月・1年</b> の <b>1着率・2連対率（1〜2着）・3連対率（1〜3着）</b> です。1〜3位は色付き（各期間・各率ごとに6艇で順位付け・同率は同順位・0.0%は順位・色なし）。行は現在の進入コース順（1C→6C）に並んでいます。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
@@ -4669,7 +5093,7 @@
       '<div class="cmp6-sec"><span>進入コース別 平均ST時間・平均ST順位（過去1年・全6艇）</span></div>' +
       stTbl +
       mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
-      rec10SectionHtml(E);
+      rec10SectionHtml(Eo);
   }
 
   // ---------------------------------------------------------------- 今節成績
@@ -5511,7 +5935,10 @@
     var gate = room ? vrRaceState(room) : { open: true, label: '' };
     var badge = p.badge || {};
     var plat = badge.tier === 'platinum';
+    var gold = badge.tier === 'gold';
     var badgeTxt = badge.label || 'VIP';
+    // 肩書きの先頭に <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.2 7.9 12 12 5.6 16.1 12l4.5-3.8-1.6 9.8H5L3.4 8.2z"/><path d="M5.6 20.4h12.8"/></svg>（PLATINUM VIP）/ 🥇（GOLD VIP）を付ける（絵文字はコードポイントから生成）
+    var badgePre = plat ? String.fromCodePoint(0x1F451) : (gold ? String.fromCodePoint(0x1F947) : '');
     var form = p.form || { first: [], second: [], third: [] };
     function boats(arr) {
       return (arr || []).map(function (n) { return '<span class="boat b' + n + '">' + n + '</span>'; }).join('');
@@ -5531,7 +5958,7 @@
         '<span class="vr-hit-bonus">' + ic('coin') + ' 的中ボーナス +50,000 PGcoin</span></div>';
     }
     h += '<div class="vr-card-head">' +
-      '<span class="vr-badge' + (plat ? ' is-plat' : '') + '">' + (plat ? ic('crown') : ic('gem')) + esc(badgeTxt) + '</span>' +
+      '<span class="vr-badge' + (plat ? ' is-plat' : (gold ? ' is-gold' : '')) + '">' + (plat ? ic('crown') : (gold ? ic('medal') : ic('gem'))) + (badgePre ? '<i class="vr-badge-pre" aria-hidden="true">' + badgePre + '</i>' : '') + esc(badgeTxt) + '</span>' +
       '<span class="vr-nick">' + esc(p.nickname || '名無しのVIP') + '</span>' +
       (p.isMine ? '<span class="vr-mine-tag">あなた</span>' : '') +
       '<span class="vr-post-time">' + esc(vrTimeLabel(p.createdAt)) + '</span>' +
@@ -5975,6 +6402,12 @@
     } else if (s.tab === 'pick') {
       activateMain('pick', { scroll: false, hash: false });
       writeHash(s.hash || '#tab-pick');
+    } else if (s.tab === 'mae') {
+      activateMain('mae', { scroll: false, hash: false });
+      writeHash(s.hash || '#tab-mae');
+    } else if (s.tab === 'evr') {
+      activateMain('evr', { scroll: false, hash: false });
+      writeHash(s.hash || '#tab-evr');
     } else if (s.tab === 'free') {
       activateMain('free', { scroll: false, hash: false });
       writeHash(s.hash || ('#free-' + ((views.free && views.free.jcd) || firstFreeJcd())));
@@ -6420,9 +6853,16 @@
       }
       return;
     }
+    var rkBoardBtn = e.target.closest ? e.target.closest('.rk-board-btn[data-rk-board]') : null;
+    if (rkBoardBtn) {
+      RANK.board = rkBoardBtn.getAttribute('data-rk-board') === 'cum' ? 'cum' : 'week';
+      rankRenderAll();
+      return;
+    }
     var rkWeekBtn = e.target.closest ? e.target.closest('.rk-seg-btn[data-rk-week]') : null;
     if (rkWeekBtn) {
       RANK.view = rkWeekBtn.getAttribute('data-rk-week') === 'prev' ? 'prev' : 'cur';
+      RANK.board = 'week';
       rankRenderAll();
       return;
     }
@@ -6434,6 +6874,16 @@
       return;
     }
     if (e.target.closest && e.target.closest('#vip-mini-guide')) { vipGuideOpen(); return; }
+    // ---- 進入コース切替（折りたたみバーの開閉）
+    var cswTg = e.target.closest ? e.target.closest('[data-csw-toggle]') : null;
+    if (cswTg) { cswToggle(cswTg); return; }
+    // ---- <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 緊急・前付R: 枠別データで見る／バーチャルベット
+    var maeGoBtn = e.target.closest ? e.target.closest('.mae-gobtn[data-mae-go]') : null;
+    if (maeGoBtn) { e.preventDefault(); maeGo(maeGoBtn, 'kimarite'); return; }
+    var maeBetBtn = e.target.closest ? e.target.closest('.mae-betbtn[data-mae-bet]') : null;
+    if (maeBetBtn) { e.preventDefault(); maeGo(maeBetBtn, 'air'); return; }
+    // ---- <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 緊急・前付R 青テロップ「今すぐ見る」
+    if (e.target.closest && e.target.closest('#mae-banner')) { activateMain('mae', { scroll: true }); return; }
     // ---- 緊急・妙味レース: 全場データで見る → / この買い目でバーチャルベット
     var evrGo = e.target.closest ? e.target.closest('.evr-gobtn[data-evr-go]') : null;
     if (evrGo) {
@@ -6606,7 +7056,7 @@
     var vipDt = e.target.closest ? e.target.closest('#vip-details-toggle') : null;
     if (vipDt) { vipDetailsToggle(); return; }
     // ---- プラチナVIPカード画像シェア（プレビューモーダル）
-    var platSh = e.target.closest ? e.target.closest('#vip-plat-share,#my-plat-share') : null;
+    var platSh = e.target.closest ? e.target.closest('#vip-plat-share,#my-plat-share,#vip-card-share') : null;
     if (platSh) { platShareOpen(); return; }
     var platMd = e.target.closest ? e.target.closest('.vp-mode-btn[data-plat-mode]') : null;
     if (platMd) {
@@ -6738,6 +7188,7 @@
     if (h === 'tab-free' || h === 'free') { setMain('free'); currentMain = 'free'; freeSubSet('free'); ensureFree(); return true; }
     if (h === 'tab-pick' || h === 'pick') { setMain('pick'); currentMain = 'pick'; return true; }
     if (h === 'tab-evr' || h === 'evr') { setMain('evr'); currentMain = 'evr'; return true; }
+    if (h === 'tab-mae' || h === 'mae') { setMain('mae'); currentMain = 'mae'; return true; }
     if (h === 'tab-all' || h === 'all') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     if (h.indexOf('water-') === 0) {
       setMain('water'); currentMain = 'water';
@@ -6860,7 +7311,9 @@
   loadResults();
   loadOdds();
   loadValueRaces();
+  loadMaezuke();
   loadKim();
+  loadKim3();
   loadRec10();
   renderStats();
   rrApply();
@@ -6870,7 +7323,8 @@
   setInterval(loadResults, 180000);
   setInterval(loadOdds, 300000);
   setInterval(loadValueRaces, 300000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); } });
+  setInterval(loadMaezuke, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); loadMaezuke(); } });
   // 開催日切替（前日⇄本日）の裏先読み: 初回描画が落ち着いてから別開催日のページを取得してHTTPキャッシュへ。
   // Worker が HTML に本文ハッシュ ETag を付けるので、タップ時は If-None-Match → 304 で即表示になる。
   (function () {

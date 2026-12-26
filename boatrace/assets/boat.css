@@ -3675,3 +3675,263 @@ details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outl
   .csw-boat .cmp6-b{width:21px;height:21px;min-width:21px;line-height:21px;font-size:12px}
   .csw-nm{font-size:11.5px}
 }
+
+/* ---------- ① メインタブ 8タブ（上段4＋下段4・対称） ---------- */
+.mtab-in{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:5px 12px}
+.mtab[data-maintab="all"],.mtab[data-maintab="pick"],.mtab[data-maintab="evr"],.mtab[data-maintab="mae"]{grid-column:span 3}
+.mtab[data-maintab="free"],.mtab[data-maintab="vip"],.mtab[data-maintab="rank"],.mtab[data-maintab="water"]{grid-column:span 3}
+@media (max-width:429.98px){
+  .mtab{font-size:11px;letter-spacing:-.01em;gap:1px;padding:0 1px}
+  .mtab .mtab-ic{font-size:.95em}
+  .mtab > span{font-size:1em}
+  .mtab-in{gap:4px;padding:5px 10px}
+}
+@media (max-width:374.98px){ .mtab{font-size:10.2px} .mtab .mtab-ic{font-size:.9em} }
+@media (min-width:760px){ .mtab{height:40px;font-size:13.5px;padding:0 8px;gap:4px} }
+
+/* ---------- ② 🔥 緊急前付R タブ（青点滅＋件数バッジ）＋青テロップ ---------- */
+.mtab[data-maintab="mae"] .mtab-ic{color:#7CC8FF}
+.mtab[data-maintab="mae"].is-active .mtab-ic{color:#0b1220}
+.mtab.has-mae-badge::after{content:attr(data-mae-count);position:absolute;top:-5px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-size:11px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#3FB6FF,#1565E0);border:1px solid #BFE6FF;box-shadow:0 0 6px rgba(50,150,255,.6);pointer-events:none}
+.mtab[data-maintab="mae"].has-mae-alert{animation:maeTabPulse 1.9s ease-in-out infinite;border-color:#3FA9FF;background:linear-gradient(180deg,rgba(12,38,72,.96),rgba(6,14,28,.97));color:#DDF0FF}
+.mtab[data-maintab="mae"].has-mae-alert .mtab-ic{color:#8FD3FF}
+.mtab[data-maintab="mae"].has-mae-alert.is-active{background:linear-gradient(135deg,#BFE6FF 0%,#5BB8FF 45%,#1E78E0 100%);color:#04101e;border-color:#D8F0FF}
+@keyframes maeTabPulse{0%,100%{box-shadow:0 0 0 1px rgba(80,170,255,.35),0 0 6px rgba(30,120,230,.25);opacity:1}50%{box-shadow:0 0 0 2px rgba(120,190,255,.9),0 0 16px rgba(40,130,255,.7);opacity:.86}}
+.mae-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 24px);max-width:var(--wrap);margin:0 auto 6px;min-height:42px;padding:5px 9px;border-radius:11px;border:1.5px solid #3FA9FF;background:linear-gradient(135deg,rgba(8,30,60,.98) 0%,rgba(6,18,38,.99) 46%,rgba(4,8,16,.99) 100%);color:#DDF0FF;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 1px rgba(110,190,255,.25),0 0 14px rgba(30,110,230,.5),inset 0 1px 0 rgba(190,225,255,.2);animation:maeBannerPulse 1.8s ease-in-out infinite}
+.mae-banner[hidden]{display:none}
+.mae-banner .evr-banner-main{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.mae-banner .evr-banner-siren{display:inline-flex;align-items:center;color:#8FD3FF;filter:drop-shadow(0 0 4px rgba(60,150,255,.9))}
+.mae-banner .evr-banner-siren .ic{width:16px;height:16px;display:block}
+.mae-banner .evr-banner-tx{color:#DDF0FF}
+.mae-banner .evr-banner-tx b{font-family:var(--num);font-size:16px;font-weight:800;color:#9BD8FF;margin:0 1px;text-shadow:0 0 8px rgba(60,150,255,.7)}
+.mae-banner .evr-banner-go{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;padding:4px 7px;border-radius:8px;font-size:12.5px;font-weight:800;color:#04101e;background:linear-gradient(135deg,#E6F5FF 0%,#8FD0FF 45%,#3E9BFF 100%);border:1px solid #BFE6FF;box-shadow:0 2px 10px rgba(40,130,255,.45);white-space:nowrap}
+.mae-banner .evr-banner-go i{font-style:normal;font-family:var(--num)}
+@keyframes maeBannerPulse{0%,100%{opacity:1;box-shadow:0 0 0 1px rgba(110,190,255,.25),0 0 10px rgba(30,110,230,.35),inset 0 1px 0 rgba(190,225,255,.2)}50%{opacity:.88;box-shadow:0 0 0 2px rgba(130,200,255,.85),0 0 24px rgba(50,140,255,.75),inset 0 1px 0 rgba(210,235,255,.3)}}
+@media (max-width:389.98px){.mae-banner{font-size:12px;padding:5px 7px;gap:4px}.mae-banner .evr-banner-tx b{font-size:14px}.mae-banner .evr-banner-go{font-size:12px;padding:4px 6px}}
+@media (prefers-reduced-motion:reduce){.mae-banner,.mtab[data-maintab="mae"].has-mae-alert{animation:none}}
+#evr-banner{margin-bottom:0}
+/* 緊急前付R 専用ビュー（青アクセント） */
+#panel-mae .evr-head{border-color:rgba(63,169,255,.45)}
+#panel-mae .evr-title{color:#DDF0FF}
+#panel-mae .evr-siren{color:#8FD3FF}
+#panel-mae .evr-live{background:linear-gradient(135deg,#2563EB,#0EA5E9);border-color:#BFE6FF;color:#fff}
+#panel-mae .mae-dot{background:#3FA9FF;box-shadow:0 0 8px rgba(63,169,255,.9)}
+#panel-mae .mae-grp-open .evr-grp-h{color:#9BD8FF}
+#panel-mae .mae-grp-open .evr-grp-h b{color:#9BD8FF}
+#panel-mae .evr-card{border-color:rgba(63,169,255,.55)}
+#panel-mae .evr-card.is-closed{border-color:rgba(120,150,190,.3)}
+#panel-mae .evr-no{background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff}
+#panel-mae .evr-cd{border-color:rgba(63,169,255,.6);background:linear-gradient(135deg,rgba(12,40,80,.9),rgba(6,18,38,.9));color:#9BD8FF;box-shadow:0 0 8px rgba(40,130,255,.3)}
+.mae-tags{display:flex;flex-wrap:wrap;gap:4px 5px;margin:5px 0 4px}
+.mae-tag{display:inline-flex;align-items:center;gap:2px;padding:2px 7px 2px 4px;border-radius:999px;border:1px solid rgba(63,169,255,.55);background:linear-gradient(180deg,rgba(12,34,64,.95),rgba(6,14,28,.96));color:#DDF0FF;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap}
+.mae-tag .tb{width:22px;height:22px;border-radius:6px;font-size:13px;margin-right:2px}
+.mae-tag b{font-family:var(--num);font-size:14px;color:#8FD3FF;margin:0 1px}
+.mae-tag em{font-style:normal;font-size:10.5px;font-weight:800;color:#9BD8FF;margin-left:2px}
+.mae-tag.is-out{border-color:rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(40,34,16,.95),rgba(16,13,8,.96));color:#FFE9A8}
+.mae-tag.is-out b{color:#FFD75E}
+.mae-tag.is-out em{color:#D8C08A}
+.mae-order{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.mae-order-k{font-size:11px;font-weight:800;color:#9BD8FF;letter-spacing:.02em;white-space:nowrap}
+.mae-order-b{display:inline-flex;align-items:center;gap:1px}
+.mae-order-b .tb{width:22px;height:22px;border-radius:6px;font-size:13px}
+.mae-dash{font-style:normal;color:#57708f;font-family:var(--num);font-size:12px;margin:0 1px}
+#panel-mae .evr-btn.mae-gobtn{background:linear-gradient(135deg,#1E78E0 0%,#2563EB 55%,#0EA5E9 100%);color:#fff;border-color:#BFE6FF}
+#panel-mae .evr-btn.mae-betbtn{background:linear-gradient(135deg,#FFF6D8 0%,#F5D77F 45%,#D4AF37 100%);color:#1b1404;border-color:#fff3c4}
+.mae-about{border-color:rgba(63,169,255,.3);background:rgba(10,20,34,.72)}
+#mae,#panel-mae{--mae-b:#3FA9FF}
+#mae{border-color:rgba(63,169,255,.55);background:radial-gradient(120% 100% at 50% -25%,rgba(50,130,255,.22),rgba(50,130,255,0) 62%),linear-gradient(180deg,rgba(9,23,42,.94),rgba(9,10,14,.98));box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(160,210,255,.14)}
+#mae .evr-siren{color:#EAF6FF;background:linear-gradient(160deg,#1E78E0,#0B2E63);box-shadow:0 0 0 1px rgba(160,210,255,.45),0 3px 12px rgba(30,110,230,.5)}
+#mae .evr-title{color:#DDF0FF;text-shadow:0 0 14px rgba(60,150,255,.5),0 1px 0 rgba(0,0,0,.6)}
+#mae .evr-kicker{color:#A8D4FF}
+#mae .evr-card{background:linear-gradient(180deg,rgba(10,24,44,.9),rgba(12,12,16,.96));border-color:rgba(63,169,255,.42)}
+#mae .evr-none .ic{color:#8FD3FF}
+#mae .evr-grp-hist .evr-grp-h{color:#9FB8D8}
+
+/* ---------- ③ ヒーロー: 大きめ日付（のみ）＋コピー ---------- */
+.hero .hero-eyebrow{padding-right:64px}
+.hero .hero-eyebrow #hero-date{font-family:var(--num);font-size:18px;font-weight:800;letter-spacing:.08em;color:#F7E6AE;text-shadow:0 2px 10px rgba(0,0,0,.7);line-height:1.25}
+@media (min-width:900px){.hero .hero-eyebrow #hero-date{font-size:20px}}
+.hero-sub .hs-seg{display:inline-block;white-space:nowrap}
+
+/* ---------- ④ 折りたたみ 進入コース切替（1行スリムバー） ---------- */
+.csw{padding:5px 8px 6px}
+.csw-bar{display:flex;align-items:center;gap:6px;min-width:0}
+.csw-toggle{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+.csw-bar-l{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.csw-bar-t{font-size:12.5px;font-weight:800;color:#F7F3E6;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csw.is-mod .csw-bar-t{color:#FFE08A}
+.csw-tg{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;padding:3px 8px;border-radius:999px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(64,52,22,.85),rgba(24,20,10,.85));color:#FFE9A8;font-size:11.5px;font-weight:800;white-space:nowrap}
+.csw-chev{font-style:normal;display:inline-block;transition:transform .2s ease}
+.csw.is-open .csw-chev{transform:rotate(180deg)}
+.csw-reset-bar{flex-shrink:0;min-height:26px;padding:0 8px;font-size:11px}
+.csw-list{margin-top:6px;padding-top:6px;border-top:1px solid rgba(245,215,127,.2)}
+@media (max-width:389.98px){ .csw-bar-t{font-size:12px} .csw-tg{font-size:11px;padding:3px 6px} }
+
+/* ---------- ⑤ 進入コース別 1着率・2連対率・3連対率（3ヶ月/6ヶ月/1年） ---------- */
+.k3-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid rgba(245,215,127,.28);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.94))}
+table.k3{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:11.5px}
+.k3 col.k3-cb{width:31%} .k3 col.k3-cp{width:13%} .k3 col.k3-cn{width:12%}
+.k3 thead th{padding:5px 2px;font-size:10.5px;font-weight:800;color:#E9D9A8;letter-spacing:.01em;text-align:center;white-space:nowrap;border-bottom:1px solid rgba(245,215,127,.28);background:rgba(255,255,255,.03)}
+.k3 thead th.k3-hb{text-align:left;padding-left:6px}
+.k3 tbody th,.k3 tbody td{padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
+.k3 tr.k3-row:first-child th,.k3 tr.k3-row:first-child td{border-top:0}
+.k3-boat{text-align:left;padding:4px 4px 4px 5px !important;border-right:1px solid rgba(245,215,127,.16);background:rgba(255,255,255,.02)}
+.k3-boat .cmp6-bwrap{gap:4px}
+.k3-boat .cmp6-b{width:22px;height:22px;min-width:22px;line-height:22px;font-size:12.5px;border-radius:6px}
+.k3-boat .cmp6-nm{font-size:12px;font-weight:800;color:#F7F3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.k3-boat .cmp6-sub{font-size:10.5px;color:var(--muted);display:block;white-space:nowrap}
+.k3-per{text-align:center;font-weight:800;color:#E9D9A8;background:rgba(255,255,255,.02);white-space:nowrap;border-right:1px solid rgba(255,255,255,.06)}
+.k3-per span{display:block;font-size:11.5px;line-height:1.2}
+.k3-per small{display:block;font-family:var(--num);font-size:10px;font-weight:700;color:var(--muted);line-height:1.2}
+.k3-per.k3-p0 span{color:#FFD75E}
+.k3-per.k3-p1 span{color:#E6C766}
+.k3-per.k3-p2 span{color:#D4C9A6}
+.k3 td.k3-v{text-align:center;font-family:var(--num);font-weight:800;color:#F1EBDD;white-space:nowrap;font-size:12px}
+.k3 td.k3-v.r1,.k3 td.k3-v.r2,.k3 td.k3-v.r3{border-radius:0}
+.k3 td.k3-v.r1{background:rgba(212,175,55,.26);color:#FFE9A8;box-shadow:inset 0 0 0 1px rgba(245,215,127,.65)}
+.k3 td.k3-v.r2{background:rgba(150,180,220,.2);color:#DCE6F5;box-shadow:inset 0 0 0 1px rgba(190,210,240,.5)}
+.k3 td.k3-v.r3{background:rgba(255,255,255,.09);color:#F1EBDD;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.k3 td.k3-v.is-na,.k3 td.k3-na{color:var(--muted);font-weight:600}
+@media (max-width:389.98px){ table.k3{font-size:11px} .k3 td.k3-v{font-size:11.5px} .k3-boat .cmp6-nm{font-size:11.5px} }
+
+/* ---------- ⑥ 1枚VIPカード（利用可能枠・今週収支・累計資産） ---------- */
+.vipcard{padding:10px 11px 9px}
+.vipcard .vc-card{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.34fr);gap:7px;align-items:stretch}
+.vc-l>*{min-width:0;max-width:100%}
+.vc-holder b,.vc-cno b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vc-top{display:flex;align-items:center;gap:6px;min-width:0}
+.vc-emblem{width:34px;height:34px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(245,215,127,.55);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.5)}
+.vc-titles{min-width:0}
+.vc-kicker{margin:0;font-family:var(--num);font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-rank{margin:1px 0 0;font-family:var(--num);font-size:16px;font-weight:800;letter-spacing:.01em;color:#F7E6AE;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vc-holder,.vc-cno,.vc-since{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.22}
+.vc-holder,.vc-cno{display:flex;flex-direction:column;align-items:flex-start}
+.vc-holder .vc-k,.vc-cno .vc-k{display:block;margin:0;font-size:8.5px;letter-spacing:.05em}
+.vc-k{display:inline;font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin-right:4px}
+.vc-holder b{font-size:13.5px;font-weight:800;color:#FFF3C8}
+.vc-holder b.is-unset{color:#FFB199;font-weight:700}
+.vc-cno b{font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.02em;color:#F7E6AE}
+.vc-since{font-family:var(--num);font-size:9px;letter-spacing:.06em;color:var(--muted)}
+.vc-since b{color:#E9D9A8;font-weight:700}
+.vc-r{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:4px 7px;border-radius:11px;border:1px solid rgba(245,215,127,.26);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.14))}
+.vc-cell{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;padding:1px 0}
+.vc-cell .vc-k{white-space:nowrap;font-size:9px}
+.vc-cell .vc-k{margin:0}
+.vc-v{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;justify-content:flex-end;min-width:0}
+.vc-v small{font-family:var(--num);font-size:9px;color:var(--gold-hi);letter-spacing:.03em}
+.vc-main .vc-v b{font-family:var(--num);font-size:20px;font-weight:800;color:#FFF4CD;letter-spacing:.005em;text-shadow:0 1px 10px rgba(212,175,55,.35)}
+.vc-main .vc-v small{font-size:10px}
+.vc-cell:not(.vc-main) .vc-v b{font-family:var(--num);font-size:13.5px;font-weight:800;color:#FFE9A8}
+.vc-v b.is-plus{color:#9FE3C0}
+.vc-v b.is-minus{color:#FF9AA5}
+.vc-main + .vc-cell{border-top:1px dashed rgba(245,215,127,.22);margin-top:1px;padding-top:2px}
+.vc-acts{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin-top:7px}
+.vip-act{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:0 5px;border-radius:999px;border:1px solid rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(48,40,18,.9),rgba(20,17,9,.92));color:#FFE9A8;font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.vip-act .ic{width:1.05em;height:1.05em;color:var(--gold-hi);display:block}
+.vip-act:active{transform:scale(.97)}
+.vip-act.vip-nick-edit.is-unset{border-color:#FFB35C;background:linear-gradient(180deg,#FFE1A8,#E6A64A);color:#2a1c02}
+.vip-act.vip-act-x{border-color:rgba(255,255,255,.6);background:linear-gradient(180deg,rgba(40,40,46,.95),rgba(14,14,18,.96));color:#fff}
+.vip-act.vip-act-x .vip-xg{font-weight:800}
+.vipcard .vip-nick-form{margin-top:6px}
+.vipcard .vip-note{margin-top:6px;font-size:10px;line-height:1.5;color:var(--muted)}
+/* 3段階VIP: 白銀プラチナ（1〜5位）／ゴールド（6〜10位）／黒×金（11位〜） */
+.vipcard.is-platinum{color:#14161a}
+.vipcard.is-platinum .vc-k{color:#475262}
+.vipcard.is-platinum .vc-kicker{color:#2c313a}
+.vipcard.is-platinum .vc-kicker,.vipcard.is-gold .vc-kicker{font-size:8px;letter-spacing:.01em}
+.vipcard.is-platinum .vc-rank{color:#14161a}
+.vipcard.is-platinum .vc-holder b{color:#14161a}
+.vipcard.is-platinum .vc-cno b{color:#2c313a}
+.vipcard.is-platinum .vc-since{color:#55606f}
+.vipcard.is-platinum .vc-since b{color:#3a4354}
+.vipcard.is-platinum .vc-r{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(222,230,242,.55));border-color:rgba(120,132,152,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.vipcard.is-platinum .vc-main .vc-v b{color:#14161a;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.vipcard.is-platinum .vc-v small{color:#5a4712}
+.vipcard.is-platinum .vc-cell:not(.vc-main) .vc-v b{color:#14161a}
+.vipcard.is-platinum .vc-v b.is-plus{color:#0b6b3a}
+.vipcard.is-platinum .vc-v b.is-minus{color:#b3261e}
+.vipcard.is-platinum .vip-act{border-color:rgba(84,96,116,.55);background:linear-gradient(180deg,#ffffff,#dde3ec);color:#1e2530;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(40,52,72,.18)}
+.vipcard.is-platinum .vip-act .ic{color:#7a5c12}
+.vipcard.is-platinum .vip-act.vip-act-x{background:linear-gradient(180deg,#2a2d33,#14161a);color:#fff;border-color:#14161a}
+.vipcard.is-platinum .vip-note{color:#4f5a6b}
+.vipcard.is-gold{color:#2a1f02;
+  background:linear-gradient(148deg,#fff6cf 0%,#e6c25a 22%,#fbeaa4 44%,#c99a25 66%,#f3d672 86%,#a87c18 100%) padding-box,
+             linear-gradient(135deg,#fffbe6 0%,#f5d77f 22%,#8a6a18 46%,#f0c94a 68%,#fff3c4 86%,#8a6a18 100%) border-box;
+  box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(90,67,6,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 46px rgba(255,240,180,.25)}
+.vipcard.is-gold::before{opacity:.55;background:repeating-linear-gradient(115deg,rgba(255,255,255,.4) 0 1px,transparent 1px 6px)}
+.vipcard.is-gold::after{background:radial-gradient(closest-side,rgba(255,248,210,.5),rgba(255,220,120,.18) 46%,transparent 72%)}
+.vipcard.is-gold .vc-k{color:#6a5210}
+.vipcard.is-gold .vc-kicker{color:#5a4306}
+.vipcard.is-gold .vc-rank{color:#2a1f02}
+.vipcard.is-gold .vc-holder b{color:#2a1f02}
+.vipcard.is-gold .vc-cno b{color:#3a2b05}
+.vipcard.is-gold .vc-since{color:#6a5210}
+.vipcard.is-gold .vc-since b{color:#5a4306}
+.vipcard.is-gold .vc-emblem{border-color:rgba(120,90,10,.85);box-shadow:0 0 0 2px rgba(255,250,220,.55),0 2px 8px rgba(90,67,6,.4)}
+.vipcard.is-gold .vc-r{background:linear-gradient(180deg,rgba(255,252,235,.72),rgba(250,235,180,.6));border-color:rgba(120,90,10,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.vipcard.is-gold .vc-main .vc-v b{color:#2a1f02;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.vipcard.is-gold .vc-v small{color:#6a5210}
+.vipcard.is-gold .vc-cell:not(.vc-main) .vc-v b{color:#2a1f02}
+.vipcard.is-gold .vc-v b.is-plus{color:#0b5a2e}
+.vipcard.is-gold .vc-v b.is-minus{color:#a5231b}
+.vipcard.is-gold .vip-act{border-color:rgba(120,90,10,.6);background:linear-gradient(180deg,#fffbe6,#f0d27a);color:#2a1f02;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(90,67,6,.25)}
+.vipcard.is-gold .vip-act .ic{color:#7a5c12}
+.vipcard.is-gold .vip-act.vip-act-x{background:linear-gradient(180deg,#3a2c08,#1c1502);color:#FFE9A8;border-color:#5a4306}
+.vipcard.is-gold .vip-note{color:#5a4712}
+@media (max-width:389.98px){
+  .vipcard{padding:9px 9px 8px}
+  .vipcard .vc-card{gap:6px}
+  .vc-emblem{width:32px;height:32px}
+  .vc-rank{font-size:15px}
+  .vc-kicker{font-size:9px;letter-spacing:.06em}
+  .vc-main .vc-v b{font-size:18px}
+  .vc-main .vc-v small{font-size:9px}
+  .vc-cell:not(.vc-main) .vc-v b{font-size:12px}
+  .vc-cell .vc-k{font-size:8.5px}
+  .vc-holder b{font-size:12.5px}
+  .vc-cno b{font-size:11px}
+  .vip-act{font-size:11px;min-height:32px}
+}
+
+/* ---------- ⑦ トップバー: 利用可能残高（1行）＋3段階会員バッジ ---------- */
+.topbar-bal .tb-k{font-size:8.5px;letter-spacing:.01em}
+.topbar-bal b{font-size:13px}
+@media (max-width:389.98px){
+  .topbar-bal{gap:2px;padding:0 7px;height:34px}
+  .topbar-bal .tb-k{font-size:8px}
+  .topbar-bal b{font-size:11.5px}
+  .topbar-bal small{font-size:7.5px}
+}
+.topbar-nick.is-platinum{padding:2px 8px;border-radius:999px;border:1px solid #FFFFFF;background:linear-gradient(135deg,#ffffff 0%,#dbe2ec 28%,#f7f9fc 50%,#b9c2d0 72%,#eef1f6 100%);color:#14161a;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(150,170,200,.55),0 2px 8px rgba(190,200,220,.35);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.topbar-nick.is-platinum .tbn-p{color:#3a4354}
+.topbar-nick.is-platinum b{color:#14161a}
+.topbar-nick.is-gold{padding:2px 8px;border-radius:999px;border:1px solid #FFF3C4;background:linear-gradient(135deg,#fff3c4 0%,#e8c45a 28%,#fbeaa4 50%,#c99a25 72%,#f3d672 100%);color:#2a1f02;box-shadow:inset 0 1px 0 #fff8dd,0 0 0 1px rgba(160,120,20,.55),0 2px 8px rgba(200,160,40,.4)}
+.topbar-nick.is-gold .tbn-p{color:#5a4306}
+.topbar-nick.is-gold b{color:#2a1f02}
+@media (max-width:429.98px){
+  .topbar-nick.is-platinum,.topbar-nick.is-gold{font-size:11.5px;padding:2px 6px;max-width:188px;letter-spacing:-.01em}
+}
+@media (max-width:389.98px){ .topbar-nick{font-size:13.5px} }
+@media (max-width:374.98px){
+  .topbar-nick.is-platinum,.topbar-nick.is-gold{font-size:10.5px;padding:2px 5px;max-width:172px}
+}
+@media (min-width:640px){
+  .topbar-nick.is-platinum,.topbar-nick.is-gold{max-width:260px}
+}
+
+/* ---------- ⑧ 収支・順位: 週間 ｜ 累計資産ランキング切替＋3段階VIPタグ ---------- */
+.rk-board-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 7px;padding:4px;border-radius:12px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.95))}
+.rk-board-btn{min-height:36px;padding:2px 4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.rk-board-btn.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+.rk-vip-tag.rk-vip-plat{color:#14161a;border-color:#FFF3C4;background:linear-gradient(135deg,#FFFFFF 0%,#E8EDF4 34%,#C6CEDA 62%,#FFFFFF 100%);box-shadow:0 2px 8px rgba(210,220,235,.3)}
+.rk-vip-tag.rk-vip-plat .ic{color:#7a5c12}
+.rk-vip-tag.rk-vip-gold{color:#2a1f02;border-color:#FFF3C4;background:linear-gradient(135deg,#fff3c4 0%,#e8c45a 40%,#f3d672 70%,#c99a25 100%);box-shadow:0 2px 8px rgba(200,160,40,.3)}
+.rk-row.rk-plat{border-color:rgba(226,234,248,.6)}
+.rk-row.rk-gold{border-color:rgba(245,215,127,.5)}
+#rk-week-seg[hidden]{display:none}
+
+/* ---------- ⑨ VIPルーム: GOLD VIP バッジ ---------- */
+.vr-badge.is-gold{color:#2a1f02;border:1px solid #FFF3C4;background:linear-gradient(135deg,#fff3c4 0%,#e8c45a 40%,#f3d672 70%,#c99a25 100%);box-shadow:0 2px 8px rgba(200,160,40,.35);font-weight:800}
+.vr-badge.is-gold .ic{color:#5a4306}
+.vr-badge-pre{font-style:normal;margin-right:1px}
