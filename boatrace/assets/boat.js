@@ -3969,7 +3969,8 @@
       var rem = remainMinutes(el.getAttribute('data-date') || '', el.getAttribute('data-close'), now);
       setDlClass(el, dlClass(rem));
       var d = el.querySelector('.rc-dl');
-      if (d) d.textContent = dlText(rem);
+      // 2026-12-26 18: ヘッダーの締切ボックスは幅が限られるので、締切ちょうどの瞬間はスリムバーと同じ「まもなく」表記（場名拡大後も1行に収める）
+      if (d) { var dtxt = dlText(rem); d.textContent = (dtxt === 'まもなく締切' ? 'まもなく' : dtxt); }
     });
     // レースカードのスリム固定バー（.rc-stickybar）の「あと◯分」も更新
     Array.prototype.forEach.call(document.querySelectorAll('.rc-stickybar[data-close]'), function (el) {

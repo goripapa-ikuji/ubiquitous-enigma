@@ -3326,30 +3326,40 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 .rc-airbtn.is-on{color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 45%,#D4AF37 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.6)}
 .rc-airbtn.is-on .ic{color:#1b1404}
 /* 1行目のヘッダーを詰めて、レース名・級別・締切予定が潰れず バーチャルベットまで収まるサイズ調整（390/360対応） */
+/* 2026-12-26 18: レース名・サブタイトルを二回り大きく（場名27px/R19px/場コード25px・12px/サブタイトル14.5px #c8cdd8）。
+   390/360 の全13場×12R で 1行目（場コード〜場名〜R〜級別・締切予定・バーチャルベット）が折り返さないよう、ヘッダー内の余白・ボタン・締切ボックスのみ圧縮 */
 @media (max-width:639.98px){
-  .rc-head{gap:7px 4px;padding:7px 2px 7px}
+  .rc-head{gap:7px 2px;padding:7px 1px 7px}
   .rc-head-r{gap:4px}
-  .rc-head-l{gap:5px;padding-left:1px}
-  .rc-jcd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;box-sizing:border-box;font-size:10.5px;padding:1px 3px;margin-top:2px;line-height:1.45}
-  .rc-ven{gap:4px;line-height:1.2}
-  .rc-ven b{font-size:21px;letter-spacing:.04em}
-  .rc-ven span{font-size:15.5px;font-weight:600}
-  .rc-ven .grd{font-size:9.5px;padding:0 3px;line-height:1.5}
-  .rc-close small{font-size:8.5px}
-  .rc-close b{font-size:18px}
-  .rc-head > .rc-meet{font-size:13px;line-height:1.55;margin-top:2px}
+  .rc-head-l{gap:3px;padding-left:1px}
+  .rc-jcd{display:inline-flex;align-items:center;justify-content:center;min-width:25px;box-sizing:border-box;font-size:12px;padding:1px 3px;margin-top:2px;line-height:1.45;letter-spacing:.02em}
+  .rc-ven{gap:2px;line-height:1.15}
+  .rc-ven b{font-size:27px;letter-spacing:.01em}
+  .rc-ven span{font-size:19px;font-weight:600;letter-spacing:0}
+  .rc-ven .grd{font-size:9.5px;padding:0 2px;line-height:1.5;letter-spacing:0}
+  .rc-close{padding:2px 3px}
+  .rc-close small{font-size:8.5px;letter-spacing:.04em}
+  .rc-close b{font-size:17px}
+  .rc-close .rc-dl{font-size:10.5px}
+  .rc-head > .rc-meet{font-size:14.5px;line-height:1.5;margin-top:2px;color:#c8cdd8}
+  .rc-airbtn{font-size:11.5px;padding:4px 6px;gap:2px}
+  .rc-airbtn .ic{width:13px;height:13px}
 }
 @media (max-width:389.98px){
-  .rc-head{gap:7px 4px;padding:7px 2px 7px}
-  .rc-head-l{gap:4px;padding-left:1px}
-  .rc-jcd{min-width:20px;font-size:10px;padding:1px 2.5px}
-  .rc-airbtn{font-size:12px;padding:4px 7px;min-height:31px}
-  .rc-airbtn .ic{width:13px;height:13px}
-  .rc-ven b{font-size:19.5px}
-  .rc-ven span{font-size:14.5px}
-  .rc-ven .grd{font-size:9px;padding:0 3px}
-  .rc-close b{font-size:17px}
-  .rc-head > .rc-meet{font-size:12.5px;line-height:1.55}
+  .rc-head{gap:7px 2px;padding:7px 1px 7px}
+  .rc-head-l{gap:3px;padding-left:1px}
+  .rc-jcd{min-width:22px;font-size:11px;padding:1px 2.5px;letter-spacing:.02em}
+  .rc-airbtn{font-size:11.5px;padding:4px 6px;min-height:31px}
+  .rc-airbtn .ic{width:12px;height:12px}
+  .rc-ven{gap:2px}
+  .rc-ven b{font-size:24px;letter-spacing:0}
+  .rc-ven span{font-size:17px}
+  .rc-ven .grd{font-size:9px;padding:0 1px}
+  .rc-close{padding:2px 2px}
+  .rc-close small{font-size:8.5px}
+  .rc-close b{font-size:16px}
+  .rc-close .rc-dl{font-size:10.5px}
+  .rc-head > .rc-meet{font-size:13.5px;line-height:1.5;color:#c8cdd8}
 }
 .rc-stickybar:not(.is-stuck){display:none}
 .rc-stickybar.is-stuck{display:flex;position:fixed;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;margin:0}
