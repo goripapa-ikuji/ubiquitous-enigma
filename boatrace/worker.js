@@ -10,6 +10,8 @@
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
+ *   POST /api/transfer/create        → { clientId, nickname, balance, weeklyNet, wallet } を短い引き継ぎコード（PGS-XXXX-XXXX）に保存（TTL 180日）
+ *   POST /api/transfer/restore       → { code } から保存済みデータ（clientId/nickname/balance/weeklyNet/wallet）を返す（同一IP 1時間30回まで）
  *   *（Pages 本番 boat-pegasus.pages.dev とそのプレビュー）→ env.ASSETS.fetch(request)（静的アセット配信）
  *   *（旧 mansyu Worker・mansyu.boat-vip.workers.dev 等）   → 404 Not Found（旧URLのサイト表示は閉鎖。APIのみ残す）
  *
@@ -31,6 +33,9 @@
  *   cnick:{clientId}           → normalizedNickname（現在のニックネーム。変更時に古い nick: を解放）
  *   viproom:{date}:{jcd}-{rno} → { date, jcd, rno, posts:[{ id, clientId, nickname, badge:{rank,tier,label}, form:{first,second,third},
  *                                                      combos:[...], tags:[...], createdAt, reactions:{hot:[],ride:[]} }], updatedAt }  (TTL 3日)
+ *   trf:{PGS-XXXX-XXXX}        → { v, clientId, nickname, balance, weeklyNet, wallet, createdAt, updatedAt }  (TTL 180日)
+ *   trfcur:{clientId}          → 最新の引き継ぎコード（再発行時に旧コードを無効化・TTL 180日）
+ *   trfrl:{ip}                 → 引き継ぎ復元の試行回数（1時間で30回上限・総当たり対策・TTL 1時間）
  */
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -402,6 +407,169 @@ export async function handlePost(request, env, now) {
 }
 
 const MARKER = '<meta name="pegasus-rank-api" content="1">';
+
+// ================================================================ データ引き継ぎ（別ブラウザ・機種変更用）
+//   短いコード PGS-XXXX-XXXX（I・L・O・0・1 を除く31種の英大文字数字8桁＝約8.5e11通り）を RANKING_KV に保存。
+//   ・create : 現在の clientId・nickname・balance・weeklyNet・wallet（PGcoin残高・投票履歴など）を保存してコードを返す。
+//              再発行すると同じ clientId の古いコードは無効化（有効なコードは常に最新の1つ）。TTL 180日。
+//   ・restore: コードから保存データを返す。総当たり対策として同一IP 1時間30回まで（KV カウンタ・TTL 1時間）。
+const TRANSFER_TTL = 180 * 24 * 60 * 60;
+const TRANSFER_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const TRANSFER_MAX_WALLET = 400 * 1024; // 400KB を超える wallet は拒否
+const TRANSFER_RL_MAX = 30;
+const TRANSFER_RL_TTL = 3600;
+
+export function transferNormCode(raw) {
+  const s = String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s.length !== 11 || !s.startsWith('PGS')) return '';
+  return 'PGS-' + s.slice(3, 7) + '-' + s.slice(7, 11);
+}
+
+function transferGenCode() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < 8; i++) out += TRANSFER_ALPHABET[bytes[i] % TRANSFER_ALPHABET.length];
+  return 'PGS-' + out.slice(0, 4) + '-' + out.slice(4);
+}
+
+function transferCleanWallet(w) {
+  if (w == null) return null;
+  if (typeof w !== 'object' || Array.isArray(w)) return undefined;
+  let s;
+  try { s = JSON.stringify(w); } catch (e) { return undefined; }
+  if (typeof s !== 'string' || s.length > TRANSFER_MAX_WALLET) return undefined;
+  return w;
+}
+
+/** POST /api/transfer/create */
+export async function handleTransferCreate(request, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  const kv = env && env.RANKING_KV;
+  if (!kv) {
+    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', message: '引き継ぎ機能は準備中です' }, 503);
+  }
+  const clientId = typeof body.clientId === 'string' ? body.clientId : '';
+  if (!CLIENT_ID_RE.test(clientId)) {
+    return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
+  }
+  if (typeof body.balance !== 'number' || !Number.isFinite(body.balance) || body.balance < 0 || body.balance > MAX_BALANCE) {
+    return jsonResponse({ ok: false, error: 'invalid_balance', message: '残高が不正です' }, 400);
+  }
+  const balance = Math.round(body.balance);
+  let weeklyNet = 0;
+  if (body.weeklyNet !== undefined && body.weeklyNet !== null) {
+    if (typeof body.weeklyNet !== 'number' || !Number.isFinite(body.weeklyNet) || Math.abs(body.weeklyNet) > MAX_WEEKLY_NET) {
+      return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアが不正です' }, 400);
+    }
+    weeklyNet = Math.round(body.weeklyNet);
+  }
+  let nickname = '';
+  if (body.nickname !== undefined && body.nickname !== null) {
+    if (typeof body.nickname !== 'string') {
+      return jsonResponse({ ok: false, error: 'invalid_nickname', message: 'ニックネームが不正です' }, 400);
+    }
+    if (normalizeNickname(body.nickname) !== '') {
+      const nv = validateNickname(body.nickname);
+      if (!nv.ok) return jsonResponse({ ok: false, error: nv.error, message: nv.message }, 400);
+      nickname = nv.value;
+    }
+  }
+  const wallet = transferCleanWallet(body.wallet);
+  if (wallet === undefined) {
+    return jsonResponse({ ok: false, error: 'invalid_wallet', message: '保存データが大きすぎるか形式が不正です' }, 400);
+  }
+
+  // コード生成（万一の衝突は最大3回まで再試行）
+  let code = '';
+  for (let i = 0; i < 3 && !code; i++) {
+    const c = transferGenCode();
+    const dup = await kv.get('trf:' + c);
+    if (!dup) code = c;
+  }
+  if (!code) {
+    return jsonResponse({ ok: false, error: 'code_generation_failed', message: '引き継ぎコードの発行に失敗しました。もう一度お試しください' }, 500);
+  }
+  const prevCodeRaw = await kv.get('trfcur:' + clientId);
+  const createdAt = new Date(now).toISOString();
+  const record = { v: 1, clientId, nickname, balance, weeklyNet, wallet, createdAt, updatedAt: createdAt };
+  await kv.put('trf:' + code, JSON.stringify(record), { expirationTtl: TRANSFER_TTL });
+  await kv.put('trfcur:' + clientId, code, { expirationTtl: TRANSFER_TTL });
+  // 再発行: 同じ clientId の古いコードは無効化（最新の1コードのみ有効）
+  if (prevCodeRaw && prevCodeRaw !== code) {
+    try { await kv.delete('trf:' + prevCodeRaw); } catch (e) { /* ignore */ }
+  }
+  return jsonResponse({
+    ok: true,
+    code,
+    expiresAt: new Date(now + TRANSFER_TTL * 1000).toISOString(),
+    nickname,
+    balance,
+    weeklyNet,
+    createdAt
+  });
+}
+
+/** POST /api/transfer/restore */
+export async function handleTransferRestore(request, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  const kv = env && env.RANKING_KV;
+  if (!kv) {
+    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', message: '引き継ぎ機能は準備中です' }, 503);
+  }
+  const code = transferNormCode(body.code);
+  if (!code) {
+    return jsonResponse({ ok: false, error: 'invalid_code', message: '引き継ぎコードの形式が正しくありません（例：PGS-XXXX-XXXX）' }, 400);
+  }
+  // 総当たり対策: 同一IPあたり1時間30回まで
+  const ip = String(request.headers.get('cf-connecting-ip') || '').trim();
+  if (ip) {
+    const rlKey = 'trfrl:' + ip;
+    const cnt = parseInt((await kv.get(rlKey)) || '0', 10) || 0;
+    if (cnt >= TRANSFER_RL_MAX) {
+      return jsonResponse({ ok: false, error: 'too_many_attempts', message: '試行回数が多すぎます。しばらくしてからお試しください' }, 429);
+    }
+    try { await kv.put(rlKey, String(cnt + 1), { expirationTtl: TRANSFER_RL_TTL }); } catch (e) { /* ignore */ }
+  }
+  const raw = await kv.get('trf:' + code);
+  if (!raw) {
+    return jsonResponse({ ok: false, error: 'code_not_found', message: '引き継ぎコードが見つかりません。入力違いか有効期限切れ（180日）の可能性があります' }, 404);
+  }
+  let rec;
+  try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+  if (!rec || typeof rec !== 'object' || typeof rec.clientId !== 'string' || !CLIENT_ID_RE.test(rec.clientId)) {
+    return jsonResponse({ ok: false, error: 'code_not_found', message: '引き継ぎコードが見つかりません。入力違いか有効期限切れ（180日）の可能性があります' }, 404);
+  }
+  return jsonResponse({
+    ok: true,
+    code,
+    clientId: rec.clientId,
+    nickname: typeof rec.nickname === 'string' ? rec.nickname : '',
+    balance: Number.isFinite(Number(rec.balance)) ? Math.max(0, Math.round(Number(rec.balance))) : 0,
+    weeklyNet: Number.isFinite(Number(rec.weeklyNet)) ? Math.round(Number(rec.weeklyNet)) : 0,
+    wallet: (rec.wallet && typeof rec.wallet === 'object' && !Array.isArray(rec.wallet)) ? rec.wallet : null,
+    createdAt: typeof rec.createdAt === 'string' ? rec.createdAt : '',
+    updatedAt: typeof rec.updatedAt === 'string' ? rec.updatedAt : ''
+  });
+}
 
 // ================================================================ VIPルーム（おすすめ6R限定・みんなの予想投稿・試作版）
 // 自由文ゼロ: 3連単フォーメーション（MAX12点）＋定型タグ（最大3個）＋リアクション（hot=激アツ / ride=乗ります）。
@@ -1082,6 +1250,20 @@ export default {
         return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
       }
       return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+    }
+    if (path === '/api/transfer/create' || path === '/api/transfer/create/') {
+      if (request.method === 'POST') return handleTransferCreate(request, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
+    }
+    if (path === '/api/transfer/restore' || path === '/api/transfer/restore/') {
+      if (request.method === 'POST') return handleTransferRestore(request, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
     }
     if (path === '/api' || path.startsWith('/api/')) {
       return jsonResponse({ ok: false, error: 'not_found', message: 'APIが見つかりません' }, 404);
