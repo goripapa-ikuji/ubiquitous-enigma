@@ -4329,10 +4329,97 @@
   //    0〜10 = 決まり手集計、11〜14 = コース別ST集計（st_sum=ST合計(1/100秒)・st_cnt・strank_sum=レース内ST順位合計・strank_cnt）
   var KIM_I = { n: 0, w: 1, nage: 2, sashi: 3, makuri: 4, makurisashi: 5, nuki: 6, other: 7, sasare: 8, makurare: 9, makurisashare: 10,
     st: 11, stn: 12, strk: 13, strkn: 14 };
-  function kimCourse(e) {
+  // 進入コース切替（前付けシミュレート）: 各艇の出走選手オブジェクト e に e._kc（手動で選んだ進入コース1〜6）を
+  //  持たせて上書きする。e はレースごとに独立しているので他レースには影響せず、通信も不要で即座に再描画できる。
+  function kimBaseCourse(e) {
     var c = parseInt(e && e.c, 10);
     if (!(c >= 1 && c <= 6)) c = parseInt(e && e.no, 10);
     return (c >= 1 && c <= 6) ? c : 1;
+  }
+  function kimCourse(e) {
+    var o = parseInt(e && e._kc, 10);
+    if (o >= 1 && o <= 6) return o;
+    return kimBaseCourse(e);
+  }
+  function kimCourseMod(E) {
+    return !!(E && E.some(function (e) { return kimCourse(e) !== kimBaseCourse(e); }));
+  }
+  // 「🔄 進入コース切替（前付けシミュレート）」コントロール（枠別データ タブ上部・スリム）
+  //  各艇の行に 1C〜6C のピル。タップすると、そのコースにいる艇と入れ替え（重複なし・常に1〜6Cの順列を保つ）。
+  function cswControlHtml(E) {
+    var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
+    var mod = kimCourseMod(rows);
+    var byC = {};
+    rows.forEach(function (e) { byC[kimCourse(e)] = e.no; });
+    var h = '<div class="csw' + (mod ? ' is-mod' : '') + '" role="group" aria-label="進入コース切替（前付けシミュレート）">' +
+      '<div class="csw-head">' +
+        '<span class="csw-title"><span class="csw-ic" aria-hidden="true">🔄</span><b class="csw-t-main">進入コース切替</b><span class="csw-t-sub">（前付けシミュレート）</span></span>' +
+        '<span class="csw-badge' + (mod ? ' is-on' : '') + '" role="status" aria-live="polite">' + (mod ? '前付け中' : '枠なり') + '</span>' +
+      '</div>' +
+      '<div class="csw-list">';
+    rows.forEach(function (e) {
+      var cur = kimCourse(e), base = kimBaseCourse(e);
+      h += '<div class="csw-row' + (cur !== base ? ' is-mod' : '') + '" data-csw-row="' + esc(e.no) + '">' +
+        '<span class="csw-boat"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><b class="csw-nm">' + esc(e.nm || ('艇' + e.no)) + '</b></span>' +
+        '<span class="csw-pills" role="radiogroup" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' の進入コース') + '">';
+      for (var c = 1; c <= 6; c++) {
+        var on = c === cur;
+        var other = byC[c];
+        var aria = e.no + '号艇を' + c + 'Cへ' + (on ? '（現在の進入コース）' : (other && other !== e.no ? '（' + other + '号艇と入れ替え）' : 'に変更'));
+        h += '<button type="button" class="csw-pill c' + c + (on ? ' is-on' : '') + (c === base ? ' is-orig' : '') + '"' +
+          ' data-csw-boat="' + esc(e.no) + '" data-csw-c="' + c + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">' + c + 'C</button>';
+      }
+      h += '</span></div>';
+    });
+    h += '</div>' +
+      '<div class="csw-foot">' +
+        '<span class="csw-hint">「◯C」タップで入れ替え（例：6号艇→2C）3表に即反映</span>' +
+        '<button type="button" class="csw-reset" aria-label="進入コースを枠なり（123456）に戻す"' + (mod ? '' : ' disabled') + '>枠なり（123456）に戻す</button>' +
+      '</div>' +
+    '</div>';
+    return h;
+  }
+  function cswCtx(el) {
+    var card = el && el.closest ? el.closest('.rcard') : null;
+    if (!card) return null;
+    var jcd = card.getAttribute('data-jcd') || '';
+    var rno = parseInt(card.getAttribute('data-r') || '0', 10) || 0;
+    var d = cache[jcd];
+    if (!d || !d.races || !d.races[rno - 1]) return null;
+    return { card: card, jcd: jcd, rno: rno, d: d, race: d.races[rno - 1] };
+  }
+  function cswRerender(jcd, rno) {
+    var d = cache[jcd];
+    if (!d || !d.races || !d.races[rno - 1]) return;
+    var race = d.races[rno - 1];
+    var E = race.e.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
+    var panes = document.querySelectorAll('.rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"] .spane[data-pane="kimarite"]');
+    Array.prototype.forEach.call(panes, function (pane) { pane.innerHTML = paneKimarite(d, race, E); });
+  }
+  function cswTap(btn) {
+    var ctx = cswCtx(btn);
+    if (!ctx) return;
+    var boat = parseInt(btn.getAttribute('data-csw-boat'), 10);
+    var c = parseInt(btn.getAttribute('data-csw-c'), 10);
+    if (!(boat >= 1 && boat <= 6) || !(c >= 1 && c <= 6)) return;
+    var E = ctx.race.e, me = null, other = null;
+    E.forEach(function (e) {
+      if (e.no === boat) me = e;
+      if (kimCourse(e) === c) other = e;
+    });
+    if (!me) return;
+    var cur = kimCourse(me);
+    if (cur === c) return;
+    if (other && other !== me) { me._kc = c; other._kc = cur; }
+    else { me._kc = c; }
+    E.forEach(function (e) { if (e._kc != null && parseInt(e._kc, 10) === kimBaseCourse(e)) { try { delete e._kc; } catch (er) { e._kc = 0; } } });
+    cswRerender(ctx.jcd, ctx.rno);
+  }
+  function cswReset(btn) {
+    var ctx = cswCtx(btn);
+    if (!ctx) return;
+    ctx.race.e.forEach(function (e) { try { delete e._kc; } catch (er) { e._kc = 0; } });
+    cswRerender(ctx.jcd, ctx.rno);
   }
   function kimCourseArr(e) {
     if (!KIM || !KIM.racers) return null;
@@ -4466,7 +4553,7 @@
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
     return head + h +
-      mxAcc('<p class="mx-note" style="margin-top:6px">左列に1〜6号艇、右は直近10走を横並び（上段＝直近1〜5走、下段＝6〜10走、左上が最新）で表示しています。各艇が本日の進入コース（通常は枠番どおり）に入ったときの走りです。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。左列の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
+      mxAcc('<p class="mx-note" style="margin-top:6px">左列に1〜6号艇、右は直近10走を横並び（上段＝直近1〜5走、下段＝6〜10走、左上が最新）で表示しています。各艇が現在の進入コース（通常は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの走りです。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。左列の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>');
   }
 
@@ -4510,7 +4597,7 @@
     };
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
-    var tbl = cmp6Leg('各項目の2〜6号艇（5艇）順位・同率は同順位／0.0%は順位・色なし／4〜5位は無色・1号艇(1C)行はイン指標（比較対象外）') +
+    var tbl = cmp6Leg('各項目の2〜6C進入の艇（5艇）順位・同率は同順位／0.0%は順位・色なし／4〜5位は無色・1C進入の艇はイン指標（比較対象外）') +
       cmp6Table(E, cols, { label: '1〜6号艇 進入コース別 決まり手比較（そのコース進入時・過去1年）', cls: 'kim-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     // ② コース別 平均ST時間＆平均ST順位（小さいほど上位・A改1ハイライト）
     var stCols = [
@@ -4520,15 +4607,16 @@
     var stTbl = cmp6Leg('各項目の6艇順位（平均ST・平均ST順位とも小さい方が上位・同率は同順位／4〜6位は無色）') +
       cmp6Table(E, stCols, { label: '1〜6号艇 進入コース別 平均ST・平均ST順位（そのコース進入時・過去1年）', cls: 'kim-st-cmp', noWide: true, corner: '艇・選手', sub: sub6 });
     return head +
+      cswControlHtml(E) +
       '<div class="cmp6-sec"><span>進入コース別 決まり手（過去1年・全6艇）</span></div>' +
       tbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年実績です。' +
-        '1号艇（1C）行は上から順に「逃げ率・差され率・まくられ率・被まくされ差し率」のイン指標、2〜6号艇の行は「1着率・差し率・まくり率・まくり差し率」。' +
-        '縦一列でそのまま比較できます（1C行は比較対象外、0.0%は順位・色なし）。</p>' +
+      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（基本は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの過去1年実績です。' +
+        '1C進入の艇（通常は1号艇）の行は上から順に「逃げ率・差され率・まくられ率・被まくされ差し率」のイン指標、2〜6C進入の艇の行は「1着率・差し率・まくり率・まくり差し率」。' +
+        '縦一列でそのまま比較できます（1C進入の艇は比較対象外、0.0%は順位・色なし）。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (st.races ? '・' + fmtInt(st.races) + 'レース' : '') + '）から集計。率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。差し・まくり・まくり差しはそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
       '<div class="cmp6-sec"><span>進入コース別 平均ST時間・平均ST順位（過去1年・全6艇）</span></div>' +
       stTbl +
-      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が本日の進入コース（1〜6コース）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
+      mxAcc('<p class="mx-note" style="margin-top:6px">各選手が現在の進入コース（1〜6コース・基本は枠番どおり）に入ったときの過去1年の<b>平均ST時間</b>（例 .14＝0.14秒・小さいほど好スタート）と<b>平均ST順位</b>（そのレースの6艇のSTの中で何番目に速いか＝1位が最速、その平均）です。STは各レース全6艇のSTから順位（1〜6位・同タイム同順位）を付けて集計しています。フライング（F）・欠場などSTの記録が無い走は集計から除外しています。</p>') +
       rec10SectionHtml(E);
   }
 
@@ -6354,6 +6442,11 @@
       }
       return;
     }
+    // ---- 枠別データ: 進入コース切替（前付けシミュレート）のピル／枠なりリセット
+    var cswPill = e.target.closest ? e.target.closest('.csw-pill[data-csw-boat]') : null;
+    if (cswPill) { e.preventDefault(); cswTap(cswPill); return; }
+    var cswResetBtn = e.target.closest ? e.target.closest('.csw-reset') : null;
+    if (cswResetBtn) { e.preventDefault(); cswReset(cswResetBtn); return; }
     var tabBtn = e.target.closest ? e.target.closest('.sbtn[data-tab]') : null;
     if (tabBtn) {
       var card = tabBtn.closest('.rcard');
