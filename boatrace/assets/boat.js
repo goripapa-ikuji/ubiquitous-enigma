@@ -3761,7 +3761,7 @@
   function paneGrid(d, race, E) {
     return '<div class="spane-head"><h4>1〜6号艇 出走表（全データ）</h4><span class="mx-tag">OFFICIAL RACELIST</span></div>' +
       '<p class="mx-note">BOAT RACE公式 出走表（' + esc(d.fetched) + '取得）。艇番の背景は公式ボートカラーです。' + gl('期別勝率', '期別勝率', true) + 'は2025/11/01〜2026/04/30の期別成績、' + gl('進入', '進入', true) + 'はこの場の枠番別コース取得率（最近3ヶ月）の最頻コースです。</p>' +
-      '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位）</em></div>' +
+      '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位／4〜6位は無色）</em></div>' +
       buildBg6(E) +
       '<p class="mx-note" style="margin-top:6px">※「—」は公式データなし。今節成績は「' + ic('cal') + ' 今節成績」タブで確認できます。</p>';
   }
@@ -3810,7 +3810,7 @@
     return h;
   }
   function cmp6Leg() {
-    return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位）</em></div>';
+    return '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均ST・STは小さい方が上位・同率は同順位／4〜6位は無色）</em></div>';
   }
 
   // ---------------------------------------------------------------- 勝率・ST
@@ -3828,7 +3828,7 @@
       { label: '当地2連', get: function (e) { return e.l2; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
     ];
     return '<div class="spane-head"><h4>勝率・ST 視覚比較</h4><span class="mx-tag">RATES &amp; ST</span></div>' +
-      '<p class="mx-note">' + gl('全国勝率', '全国勝率', true) + '・' + gl('当地勝率', '当地勝率', true) + '・' + gl('期別勝率', '期別勝率', true) + '・' + gl('平均ST', '平均ST', true) + '（小さいほど鋭い＝上位）を1〜6号艇の6行で横比較。1位はゴールド塗り＋太枠、2位は控えめなシルバー枠、3位は淡いグレー枠（同率は同順位）。</p>' +
+      '<p class="mx-note">' + gl('全国勝率', '全国勝率', true) + '・' + gl('当地勝率', '当地勝率', true) + '・' + gl('期別勝率', '期別勝率', true) + '・' + gl('平均ST', '平均ST', true) + '（小さいほど鋭い＝上位）を1〜6号艇の6行で横比較。1位は金枠＋薄赤グラデ、2位は銀枠＋薄青グラデ、3位は白枠＋薄グレー、4〜6位は無色（同率は同順位）。</p>' +
       cmp6Leg() +
       '<div class="cmp6-sec"><span>勝率・ST</span></div>' +
       cmp6Table(E, c1, { label: '1〜6号艇 勝率・ST比較', sub: function (e) { return e.gr || ''; } }) +
@@ -3845,7 +3845,7 @@
       { label: 'ボート3連', get: function (e) { return e.b3; }, fmt: function (v) { return fmt(v, 1, '%'); }, heat: true, rank: { dir: 1, dec: 1 } }
     ];
     return '<div class="spane-head"><h4>モーター・ボート比較</h4><span class="mx-tag">MOTOR POWER</span></div>' +
-      '<p class="mx-note">1〜6号艇の並びのまま、' + gl('モーター2連', 'モーター2連', true) + '・3連対率と' + gl('ボート2連', 'ボート2連', true) + '・3連対率を6行で横比較。ゴールドが濃いほど上位評価で、<b class="rk-t r1">金=1位</b>／<b class="rk-t r2">銀=2位</b>／<b class="rk-t r3">灰=3位</b>（各項目内の6艇比較）。モーターNo・ボートNoは艇番の下に表示しています。</p>' +
+      '<p class="mx-note">1〜6号艇の並びのまま、' + gl('モーター2連', 'モーター2連', true) + '・3連対率と' + gl('ボート2連', 'ボート2連', true) + '・3連対率を6行で横比較。上位3艇は <b class="rk-t r1">1位＝金枠＋薄赤グラデ</b>／<b class="rk-t r2">2位＝銀枠＋薄青グラデ</b>／<b class="rk-t r3">3位＝白枠＋薄グレー</b>（各項目内の6艇比較・4〜6位は無色）。モーターNo・ボートNoは艇番の下に表示しています。</p>' +
       cmp6Leg() +
       cmp6Table(E, c1, { label: '1〜6号艇 モーター・ボート比較', sub: function (e) { return 'M' + (e.m != null ? e.m : '—') + '・B' + (e.b != null ? e.b : '—'); } });
   }
@@ -3989,7 +3989,7 @@
       { label: '平均ST', get: function (e) { return e.st; }, fmt: function (v) { return fmt(v, 2); }, heat: 'invert', rank: { dir: -1, dec: 2 } }
     ];
     return '<div class="spane-head"><h4>1〜6号艇 視覚比較ヒートマップ</h4><span class="mx-tag">RELATIVE HEATMAP</span></div>' +
-      '<p class="mx-note">全国勝率・当地勝率・モーター2連率・平均ST（小さいほど鋭い＝上位）を1〜6号艇の6行で相対比較。1位はゴールド塗り＋太枠、2位は控えめなシルバー枠、3位は淡いグレー枠（同率は同順位）。期別・コース別・今節成績は「勝率・ST」「今節成績」タブで確認できます。</p>' +
+      '<p class="mx-note">全国勝率・当地勝率・モーター2連率・平均ST（小さいほど鋭い＝上位）を1〜6号艇の6行で相対比較。1位は金枠＋薄赤グラデ、2位は銀枠＋薄青グラデ、3位は白枠＋薄グレー、4〜6位は無色（同率は同順位）。期別・コース別・今節成績は「勝率・ST」「今節成績」タブで確認できます。</p>' +
       cmp6Leg() +
       cmp6Table(E, c1, { label: '1〜6号艇 ヒートマップ比較', sub: function (e) { return (e.gr || '') + (e.c ? ' ・' + e.c + 'C' : ''); } });
   }
@@ -4168,11 +4168,19 @@
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
       ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームへ直行') + '">' + ic('gem') + ' VIPルーム <span aria-hidden="true">→</span></button>'
       : '';
-    // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST）」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
-    // ※BOATCAST は場別の直リンクURL形式が存在しない（live/index.html?jyo= 等はパラメータ無視・同一内容）ため公式トップを使う。
-    var liveUrl = 'https://boatcast.jp/';
+    // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST 場別直リンク）」／「リプレイを見る」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
+    // BOATCAST は場別の直リンク https://race.boatcast.jp/?jo={jcd}（2桁ゼロ埋め）が公式。中止・非開催の場はBOATCAST側が自動でリプレイ（/replay?jo=XX）へ転送する。
+    // 当日中止（results.json の中止・不成立）の場はボタン表記を「リプレイを見る」にして、いま見られるのがリプレイであることを伝える。
+    var jcd2 = ('0' + String(jcd)).slice(-2);
+    var liveUrl = 'https://race.boatcast.jp/?jo=' + encodeURIComponent(jcd2);
+    var liveCxl = venueCanceled(jcd, d.date);
+    var liveReplay = !!resRefund(d, rno) || !!(liveCxl && (!liveCxl.from || rno >= liveCxl.from));
+    var liveLabel = liveReplay ? 'リプレイを見る' : 'ライブを見る';
+    var liveAria = liveReplay
+      ? d.name + ' ' + rno + 'R のリプレイ映像をBOATCASTで見る（新しいタブで開く）'
+      : d.name + ' ' + rno + 'R のライブ配信をBOATCASTで見る（新しいタブで開く）';
     var extBarHtml = '<div class="rc-extbar" aria-label="公式のライブ・展示直前情報リンク">' +
-      '<a class="rc-xlink rc-xlive" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R のライブ配信をBOATCASTで見る（新しいタブで開く）') + '">' + ic('tv') + '<span>ライブを見る</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
+      '<a class="rc-xlink rc-xlive' + (liveReplay ? ' is-replay' : '') + '" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(liveAria) + '" data-boatcast-jo="' + esc(jcd2) + '">' + ic('tv') + '<span>' + liveLabel + '</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をBOAT RACE公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '</div>';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
@@ -4188,7 +4196,7 @@
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
-      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ中継は「ライブを見る（BOATCAST）」から確認できます。</span></div>' +
+      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
     rtOddsSync();

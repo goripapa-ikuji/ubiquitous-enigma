@@ -672,37 +672,45 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .g6-name{background:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.022) 55%,rgba(0,0,0,.14) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.45)}
 .g6-kv{background:linear-gradient(180deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,.02) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.45)}
 
-/* ---------- 6艇比較 1〜3位ランキング色付け（金・銀・青）＋凡例 ---------- */
+/* ---------- 6艇比較 1〜3位ランキング色付け（A改1: 1位=金枠1.5px+明るめ赤グラデ／2位=銀枠1px+薄青グラデ／3位=白枠1px+薄グレーグラデ／4〜6位=完全無色）＋凡例 ---------- */
 .g6-leg{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:7px 1px 4px;line-height:1.3}
 .g6-leg em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.01em}
 .g6-lg{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 5px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.55;white-space:nowrap;letter-spacing:.02em}
 .g6-lg i{font-style:normal;font-size:12px;line-height:1}
-.g6-lg.r1{color:#1C1300;background:linear-gradient(180deg,#FFF0B8 0%,#F2CE5C 45%,#C99A1E 100%);box-shadow:0 1px 6px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.7)}
-.g6-lg.r2{color:#111A27;background:linear-gradient(180deg,#F6F8FC 0%,#C9D3E1 45%,#8E9CB2 100%);box-shadow:0 1px 6px rgba(180,195,215,.25),inset 0 1px 0 rgba(255,255,255,.75)}
-.g6-lg.r3{color:#ECEDF0;background:transparent;border:1px solid rgba(220,224,232,.55);box-shadow:none}
+.g6-lg.r1{color:#FFF8E7;background:linear-gradient(180deg,rgba(244,63,74,.36) 0%,rgba(220,38,38,.14) 100%);border:1.5px solid #FFD75E;box-shadow:0 1px 6px rgba(245,205,80,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+.g6-lg.r2{color:#F3F8FF;background:linear-gradient(180deg,rgba(59,130,246,.20) 0%,rgba(59,130,246,.06) 100%);border:1px solid #DCE4EF;box-shadow:0 1px 5px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.20)}
+.g6-lg.r3{color:#F2F3F6;background:linear-gradient(180deg,rgba(226,232,240,.14) 0%,rgba(226,232,240,.04) 100%);border:1px solid rgba(255,255,255,.40);box-shadow:none}
 .g6-kv.r1,.g6-kv.r2,.g6-kv.r3{position:relative}
-/* 1〜3位セル（出走表 .bg6）: 比較表 .cmp6 td.r1/r2/r3 と凡例 .g6-lg と完全に同じ階段色に統一
-   1位＝濃いゴールド塗り＋金の太枠(2px)＋太字 ／ 2位＝控えめ半透明シルバー＋細枠 ／ 3位＝背景塗りなし＋極薄グレー枠のみ */
-.g6-kv.r1{background:linear-gradient(180deg,rgba(255,232,150,.58) 0%,rgba(222,180,52,.44) 55%,rgba(118,84,8,.32) 100%);box-shadow:inset 0 0 0 2px #FFD75E,inset 0 1px 0 rgba(255,255,255,.4),0 0 12px rgba(245,205,80,.45),0 2px 6px rgba(0,0,0,.55)}
-.g6-kv.r1 small{color:#FFF3C4}
-.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#FFF8DC;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 8px rgba(245,205,80,.45)}
-.g6-kv.r2{background:linear-gradient(180deg,rgba(214,226,240,.22) 0%,rgba(150,166,188,.13) 100%);box-shadow:inset 0 0 0 1px rgba(206,218,234,.58)}
-.g6-kv.r2 small{color:#DCE5F2}
-.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#F2F6FB;font-weight:700;text-shadow:none}
-.g6-kv.r3{background:transparent;box-shadow:inset 0 0 0 1px rgba(200,204,212,.3)}
-.g6-kv.r3 small{color:#C9CCD4}
-.g6-kv.r3 b,.g6-kv.r3 b.hi{color:#E3E0D6;font-weight:700;text-shadow:none}
-/* 勝率・ST / モーター比較ヒートマップの1〜3位アクセント（同じ金・銀・灰の枠） */
-.hm-cell.rk1{border-color:#F5D77F;box-shadow:inset 0 0 0 1.5px rgba(245,215,127,.92),0 0 10px rgba(245,215,127,.3)}
-.hm-cell.rk1 .hm-v{color:#FFF3C4}
-.hm-cell.rk2{border-color:#CBD5E4;box-shadow:inset 0 0 0 1.5px rgba(203,213,228,.9),0 0 8px rgba(203,213,228,.22)}
-.hm-cell.rk2 .hm-v{color:#ECF2FA}
-.hm-cell.rk3{border-color:rgba(200,204,212,.55);box-shadow:inset 0 0 0 1px rgba(200,204,212,.35)}
-.hm-cell.rk3 .hm-v{color:#E3E0D6}
+/* 1〜3位セル（出走表 .bg6）: A改1（1位=金枠1.5px+明るめ赤グラデ・数字クッキリ／2位=銀枠1px+薄青グラデ／3位=白枠1px+薄グレーグラデ） */
+.g6-kv.r1{background:linear-gradient(180deg,rgba(244,63,74,.36) 0%,rgba(220,38,38,.14) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.g6-kv.r1 small{color:#FFE3DE}
+.g6-kv.r1 b,.g6-kv.r1 b.hi{color:#FFF8E7;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.g6-kv.r2{background:linear-gradient(180deg,rgba(59,130,246,.20) 0%,rgba(59,130,246,.06) 100%);box-shadow:inset 0 0 0 1px #DCE4EF,0 2px 5px rgba(0,0,0,.45)}
+.g6-kv.r2 small{color:#D6E4FF}
+.g6-kv.r2 b,.g6-kv.r2 b.hi{color:#F3F8FF;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.g6-kv.r3{background:linear-gradient(180deg,rgba(226,232,240,.14) 0%,rgba(226,232,240,.04) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.40),0 2px 5px rgba(0,0,0,.45)}
+.g6-kv.r3 small{color:#C8CCD4}
+.g6-kv.r3 b,.g6-kv.r3 b.hi{color:#F2F3F6;font-weight:700;text-shadow:none}
+/* 勝率・ST / モーター比較ヒートマップの1〜3位アクセント（A改1: 同じ配色・4〜6位は完全無色） */
+.hm-cell.rk1{background:linear-gradient(180deg,rgba(244,63,74,.36) 0%,rgba(220,38,38,.14) 100%);border-color:#FFD75E;box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.22)}
+.hm-cell.rk1 .hm-v{color:#FFF8E7}
+.hm-cell.rk2{background:linear-gradient(180deg,rgba(59,130,246,.20) 0%,rgba(59,130,246,.06) 100%);border-color:#DCE4EF;box-shadow:inset 0 0 0 1px #DCE4EF}
+.hm-cell.rk2 .hm-v{color:#F3F8FF}
+.hm-cell.rk3{background:linear-gradient(180deg,rgba(226,232,240,.14) 0%,rgba(226,232,240,.04) 100%);border-color:rgba(255,255,255,.40);box-shadow:inset 0 0 0 1px rgba(255,255,255,.40)}
+.hm-cell.rk3 .hm-v{color:#F2F3F6}
 .rk-t{font-weight:700}
-.rk-t.r1{color:#F5D77F}
-.rk-t.r2{color:#DCE4EE}
-.rk-t.r3{color:#D9DCE2}
+.rk-t.r1{color:#FFD98A}
+.rk-t.r2{color:#BFD8FF}
+.rk-t.r3{color:#E5E7EB}
+/* 4〜6位: 完全無色（旧ヒートマップの金・茶背景ゼロ・素の黒カード地に統一） */
+.hm-cell.h0:not(.rk1):not(.rk2):not(.rk3),
+.hm-cell.h1:not(.rk1):not(.rk2):not(.rk3),
+.hm-cell.h2:not(.rk1):not(.rk2):not(.rk3),
+.hm-cell.h3:not(.rk1):not(.rk2):not(.rk3),
+.hm-cell.h4:not(.rk1):not(.rk2):not(.rk3),
+.hm-cell.h5:not(.rk1):not(.rk2):not(.rk3){background:rgba(255,255,255,.022);border-color:rgba(255,255,255,.05);box-shadow:none}
+.hm-cell.h4:not(.rk1):not(.rk2):not(.rk3) .hm-v,
+.hm-cell.h5:not(.rk1):not(.rk2):not(.rk3) .hm-v{color:var(--ink)}
 
 /* ---------- 厳選10R オッズ表示（買い目チップ）＋オッズ＆予算配分シミュレーター ---------- */
 .tkt-odds{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:baseline;gap:1px;padding:2px 7px 2px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.42);background:linear-gradient(180deg,rgba(30,26,13,.92),rgba(12,12,10,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-family:var(--num);font-weight:700;font-size:14.5px;line-height:1.25;letter-spacing:.01em;color:var(--gold-pale);white-space:nowrap}
@@ -2870,25 +2878,22 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .cmp6 td.cmp6-v b{display:block;font-family:var(--num);font-weight:700;font-size:15px;line-height:1.25;letter-spacing:-.02em;color:#FBFAF4;white-space:nowrap}
 .cmp6 td.cmp6-v.is-na{opacity:.5}
 .cmp6 td.cmp6-v.is-na b{color:var(--muted-2)}
-.cmp6 td.h1{background:rgba(212,175,55,.1)}
-.cmp6 td.h2{background:rgba(212,175,55,.17)}
-.cmp6 td.h3{background:rgba(212,175,55,.25)}
-.cmp6 td.h4{background:rgba(212,175,55,.34)}
-.cmp6 td.h5{background:linear-gradient(135deg,rgba(245,215,127,.46),rgba(160,120,28,.32))}
-.cmp6 td.h4 b{color:var(--gold-pale)}
-.cmp6 td.h5 b{color:#FFF4CF}
-/* 1〜3位ハイライト（階段式: 黒背景で3位が2位より目立たない視認性バランス）
-   1位＝ゴールド塗り＋太め枠 ／ 2位＝明るい白銀（淡いアイスシルバー）背景＋細枠 ／ 3位＝背景塗りなし＋淡い白グレー細枠（銅色は使わない） */
-/* 1〜3位ハイライト（階段式・1＞2＞3 の視線順を担保）:
-   1位＝濃いゴールド塗り＋金の太枠(2px)＋太字 ／ 2位＝控えめ半透明シルバー＋細枠 ／ 3位＝極薄グレー枠のみ（塗りなし） */
-.cmp6 td.r1{background:linear-gradient(180deg,rgba(255,232,150,.58) 0%,rgba(222,180,52,.44) 55%,rgba(118,84,8,.32) 100%);box-shadow:inset 0 0 0 2px #FFD75E,inset 0 1px 0 rgba(255,255,255,.4),0 0 12px rgba(245,205,80,.45),0 2px 6px rgba(0,0,0,.55)}
-.cmp6 td.r1 b{color:#FFF8DC;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 8px rgba(245,205,80,.45)}
-.cmp6 td.r2{background:linear-gradient(180deg,rgba(214,226,240,.22) 0%,rgba(150,166,188,.13) 100%);box-shadow:inset 0 0 0 1px rgba(206,218,234,.58)}
-.cmp6 td.r2 b{color:#F2F6FB;font-weight:700;text-shadow:none}
-.cmp6 td.r3{background:transparent;box-shadow:inset 0 0 0 1px rgba(200,204,212,.3)}
-.cmp6 td.r3 b{color:#E3E0D6;font-weight:700;text-shadow:none}
-/* 上位3位以外のセルは少し落ち着かせて、1位＞2位＞3位の階段を際立たせる */
-.cmp6 td.cmp6-v:not(.r1):not(.r2):not(.r3):not(.is-na) b{color:#E6E2D5;font-weight:700}
+/* 4〜6位: 完全無色（旧ヒートマップの金・茶背景を消して黒カード地に統一。色を持つのは1〜3位のランキング色だけ） */
+.cmp6 td.cmp6-v.h0:not(.r1):not(.r2):not(.r3),
+.cmp6 td.cmp6-v.h1:not(.r1):not(.r2):not(.r3),
+.cmp6 td.cmp6-v.h2:not(.r1):not(.r2):not(.r3),
+.cmp6 td.cmp6-v.h3:not(.r1):not(.r2):not(.r3),
+.cmp6 td.cmp6-v.h4:not(.r1):not(.r2):not(.r3),
+.cmp6 td.cmp6-v.h5:not(.r1):not(.r2):not(.r3){background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.018) 60%,rgba(0,0,0,.1) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.38)}
+/* 1〜3位ハイライト（A改1: 1位=金枠1.5px+明るめ赤グラデ・数字クッキリ／2位=銀枠1px+薄青グラデ／3位=白枠1px+薄グレーグラデ・4〜6位=完全無色） */
+.cmp6 td.cmp6-v.r1{background:linear-gradient(180deg,rgba(244,63,74,.36) 0%,rgba(220,38,38,.14) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.cmp6 td.cmp6-v.r1 b{color:#FFF8E7;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.cmp6 td.cmp6-v.r2{background:linear-gradient(180deg,rgba(59,130,246,.20) 0%,rgba(59,130,246,.06) 100%);box-shadow:inset 0 0 0 1px #DCE4EF,0 2px 5px rgba(0,0,0,.45)}
+.cmp6 td.cmp6-v.r2 b{color:#F3F8FF;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.cmp6 td.cmp6-v.r3{background:linear-gradient(180deg,rgba(226,232,240,.14) 0%,rgba(226,232,240,.04) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.40),0 2px 5px rgba(0,0,0,.45)}
+.cmp6 td.cmp6-v.r3 b{color:#F2F3F6;font-weight:700;text-shadow:none}
+/* 上位3位以外のセルは落ち着かせて、1位＞2位＞3位の階段を際立たせる */
+.cmp6 td.cmp6-v:not(.r1):not(.r2):not(.r3):not(.is-na) b{color:#F2F0E8;font-weight:700}
 /* 今節レース成績（6行のまま各行に結果チップを並べる） */
 .cmp6-sr{margin-top:3px;display:flex;flex-direction:column;gap:2px}
 .cmp6-srrow{display:grid;grid-template-columns:94px minmax(0,1fr);gap:4px;align-items:start;padding:3px 2px;border-radius:9px;border:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg,rgba(20,24,36,.8),rgba(10,12,18,.9))}
@@ -3064,3 +3069,12 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 @media (min-width:390px) and (max-width:429.98px){.rc-result{gap:4px}.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (max-width:389.98px){.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (min-width:640px){.rc-result .rr-kimari{font-size:11px;padding:1px 7px}}
+
+/* 左paddingを0にして「全場データ」をスクロール端(x=0)まではり付ける（発具は先頭タブの margin-left で確保） */
+.mtab-in{padding-left:0}
+.mtab-in > .mtab[data-maintab="all"]{margin-left:12px}
+@media (min-width:760px){.mtab-in > .mtab[data-maintab="all"]{margin-left:16px}}
+.mtab-in > .mtab[data-maintab="all"]{position:sticky;left:0;z-index:6;isolation:isolate}
+.mtab-in > .mtab[data-maintab="all"]:not(.is-active){background:linear-gradient(180deg,#141826 0%,#0b0d14 100%);border-color:rgba(245,215,127,.22);box-shadow:8px 0 10px -6px rgba(0,0,0,.9)}
+.mtab-in > .mtab[data-maintab="all"].is-active{box-shadow:8px 0 10px -6px rgba(0,0,0,.85),0 4px 16px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.mtab-in > .mtab[data-maintab="all"]::after{content:"";position:absolute;top:0;bottom:0;right:-9px;width:10px;background:linear-gradient(90deg,rgba(9,11,16,.98) 0%,rgba(9,11,16,.72) 45%,rgba(9,11,16,0) 100%);pointer-events:none;z-index:-1}
