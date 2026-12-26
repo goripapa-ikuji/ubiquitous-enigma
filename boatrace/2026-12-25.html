@@ -1563,6 +1563,10 @@
     </div>
 
     <!-- ---------- サブピル: 週間ランキング（初期表示） ---------- -->
+    <div class="rk-board-seg" id="rk-board-seg" role="group" aria-label="ランキングの種類（週間／累計資産）">
+      <button type="button" class="rk-board-btn is-active" data-rk-board="week" aria-pressed="true">週間ランキング</button>
+      <button type="button" class="rk-board-btn" data-rk-board="cum" aria-pressed="false">累計資産ランキング</button>
+    </div>
     <div class="rk-view" id="rank-view-board">
     <section class="rk-rule" aria-label="週間ランキングのルール">
       <ul class="rk-rule-list">
@@ -1591,10 +1595,6 @@
       </form>
     </section>
 
-    <div class="rk-board-seg" id="rk-board-seg" role="group" aria-label="ランキングの種類（週間／累計資産）">
-      <button type="button" class="rk-board-btn is-active" data-rk-board="week" aria-pressed="true">週間ランキング</button>
-      <button type="button" class="rk-board-btn" data-rk-board="cum" aria-pressed="false">累計資産ランキング</button>
-    </div>
     <div class="rk-list-head">
       <div class="rk-seg" id="rk-week-seg" role="group" aria-label="表示する週">
         <button type="button" class="rk-seg-btn is-active" data-rk-week="cur" aria-pressed="true">今週（途中経過）</button>
