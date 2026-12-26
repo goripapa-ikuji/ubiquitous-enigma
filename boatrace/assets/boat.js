@@ -2935,7 +2935,7 @@
   // 週間ランキングの順位からVIPランク（1位 DIAMOND／2〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP）を返す
   function rankTierOfRank(rank) {
     var r = parseInt(rank, 10) || 0;
-    // 4段階: 1位=DIAMOND VIP／2〜5位=PLATINUM VIP／6〜10位=GOLD VIP／11位〜=VIP
+    // 4段階: 1位=DIAMOND／2〜5位=PLATINUM／6〜10位=GOLD／11位〜=VIP
     if (r === 1) return 'diamond';
     if (r >= 2 && r <= 5) return 'platinum';
     if (r >= 6 && r <= 10) return 'gold';
