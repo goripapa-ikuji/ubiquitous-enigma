@@ -10,7 +10,8 @@
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
- *   *                                → env.ASSETS.fetch(request)（静的アセット配信）
+ *   *（Pages 本番 boat-pegasus.pages.dev とそのプレビュー）→ env.ASSETS.fetch(request)（静的アセット配信）
+ *   *（旧 mansyu Worker・mansyu.boat-vip.workers.dev 等）   → 404 Not Found（旧URLのサイト表示は閉鎖。APIのみ残す）
  *
  * Cron Trigger（scheduled・毎時 0/15/30/45 分・wrangler.jsonc の triggers.crons）:
  *   GitHub Actions の schedule は無料枠の混雑で 50〜60分おきに間引かれるため、
@@ -1025,6 +1026,27 @@ export async function dispatchBoatraceUpdate(env, now) {
   return { ok: true, status: 204 };
 }
 
+// ---------------------------------------------------------------- 旧URL（mansyu Worker）のサイト表示停止
+// 静的サイト（/・/*.html・/assets/*・/data/* など）は Pages 本番 boat-pegasus.pages.dev（とそのプレビュー
+// <hash>.boat-pegasus.pages.dev）だけで配信する。旧 mansyu Worker（mansyu.boat-vip.workers.dev など）は
+// /api/* のみ生き残し、それ以外のリクエストはすべて 404（リンク切れ）を返す。
+const PAGES_SITE_HOST = 'boat-pegasus.pages.dev';
+export function isPagesSiteHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  return h === PAGES_SITE_HOST || h.endsWith('.' + PAGES_SITE_HOST);
+}
+
+function legacyNotFoundResponse() {
+  return new Response('404 Not Found', {
+    status: 404,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex'
+    }
+  });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const at = new Date((event && event.scheduledTime) || Date.now());
@@ -1063,6 +1085,11 @@ export default {
     }
     if (path === '/api' || path.startsWith('/api/')) {
       return jsonResponse({ ok: false, error: 'not_found', message: 'APIが見つかりません' }, 404);
+    }
+
+    // 旧URL（mansyu Worker 等）はサイト表示をここで 404 に閉じる（/api/* は上で処理済みのまま生きている）
+    if (!isPagesSiteHost(url.hostname)) {
+      return legacyNotFoundResponse();
     }
 
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {

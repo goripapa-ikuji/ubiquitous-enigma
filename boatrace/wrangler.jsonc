@@ -3,6 +3,10 @@
 // - worker.js が /api/ranking（GET/POST）と静的アセット配信（env.ASSETS）を担当します。
 // - HTML 応答には <meta name="pegasus-rank-api" content="1"> を Worker が注入し、
 //   フロントは Worker が有効な時だけ API を呼びます（未デプロイの静的配信では 404 を出さずプレビュー表示）。
+// - 旧URL mansyu.boat-vip.workers.dev はサイト表示を 404 にするため run_worker_first を true にして
+//   全リクエストを Worker に通します（/api/* 以外は worker.js が 404。静的サイトは Pages 本番
+//   boat-pegasus.pages.dev 側だけで配信）。/api/* 内の env.ASSETS.fetch() による data/*.json 取得は
+//   run_worker_first の影響を受けず、そのまま利用できます。
 // - KV（RANKING_KV）は Cloudflare ダッシュボードで作成済み。本番 namespace ID を下の kv_namespaces に設定済み。
 {
   "name": "mansyu",
@@ -11,7 +15,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index.html", "/api/*"]
+    "run_worker_first": true
   },
   // 週間PGcoinランキングの共有ストア（Cloudflare Workers KV）
   "kv_namespaces": [
