@@ -3425,6 +3425,51 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
   .pk-vipbtn span{font-size:13.5px}
 }
 
+/* 艇カラーバー（今節レース成績 srz-bar／直近10走 r10t-bar）: 太め5px、2号艇は濃チャコール＋銀の縁取りで一目でわかる */
+.srz-run{padding-top:8px}
+.srz-bar{height:5px}
+.r10t-bar.b1,.srz-bar.b1{background:linear-gradient(180deg,#FFFFFF,#E9E4D6)}
+.r10t-bar.b2,.srz-bar.b2{background:#1f2430;box-shadow:inset 0 0 0 1.5px #cbd5e1!important}
+.r10t-bar.b3,.srz-bar.b3{background:linear-gradient(180deg,#F0564C,#C9281F)}
+.r10t-bar.b4,.srz-bar.b4{background:linear-gradient(180deg,#4C86E8,#2258B5)}
+.r10t-bar.b5,.srz-bar.b5{background:linear-gradient(180deg,#F7CE3C,#D6A20E)}
+.r10t-bar.b6,.srz-bar.b6{background:linear-gradient(180deg,#3BB072,#1E7B4C)}
+
+/* 直近10走フォーム: 1〜6号艇が横並び（6列）・上から新しい順の10行＋平均ST／ST順位の比較表 */
+.r10t{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.r10t-row{display:grid;grid-template-columns:28px repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
+.r10t-lab{display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:12px;font-weight:700;color:var(--muted);line-height:1.15;text-align:center}
+.r10t-hr .r10t-bh{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:3px 1px 4px;border-radius:7px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(245,215,127,.14),rgba(0,0,0,.22))}
+.r10t-bh .cmp6-b{width:20px;height:20px;min-width:20px;font-size:12.5px;line-height:20px}
+.r10t-nm{font-size:12px;font-weight:700;color:#F7F3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.25}
+.r10t-c{font-style:normal;font-family:var(--num);font-size:12px;font-weight:700;color:#FFD75E;line-height:1.2;white-space:nowrap}
+.r10t-v{display:flex;align-items:center;justify-content:center;min-width:0;padding:3px 1px;border-radius:6px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);font-family:var(--num);font-size:12.5px;font-weight:800;white-space:nowrap}
+.r10t-v.r10t-st{color:#FFF3C4}
+.r10t-v.r10t-rk{color:#FFE08A}
+.r10t-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:7px 1px 3px;border-radius:7px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.16));overflow:hidden;line-height:1.15}
+.r10t-bar{position:absolute;left:0;right:0;top:0;height:5px;box-shadow:none!important}
+.r10t-bar.is-none{background:rgba(255,255,255,.10)}
+.r10t-stc{font-family:var(--num);font-size:13px;font-weight:800;color:#FBFAF4;white-space:nowrap}
+.r10t-rkc{font-family:var(--sans);font-size:12px;font-weight:800;color:#E8E6DC;white-space:nowrap}
+.r10t-rkc.is-1{color:#FFD95A;text-shadow:0 0 8px rgba(255,215,90,.55)}
+.r10t-rkc.is-top{color:#FFF3C4}
+.r10t-rkc.is-pen{color:#FF8A96}
+.r10t-cell.is-empty{opacity:.38}
+@media (max-width:389.98px){
+  .r10t-row{gap:2px;grid-template-columns:26px repeat(6,minmax(0,1fr))}
+  .r10t-stc{font-size:12.5px}
+  .r10t-v{font-size:12px}
+  .r10t-c,.r10t-nm{font-size:12px}
+}
+
+/* 小さい画面でも「確定する／キャンセル」が必ず画面内：全体は flex 縦並び・max-height calc(100dvh - 32px)、中身(.cf-body)だけスクロール */
+.cf-pop{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-bottom,0px))}
+.cf-head{flex:0 0 auto}
+.cf-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:1px}
+.cf-actions{flex:0 0 auto}
+.cf-note{flex:0 0 auto}
+@media (min-width:640px){.cf-pop{max-height:calc(100dvh - 32px)}}
+
 /* BET ACCEPTED · HAVE A NICE RACE. を画面中央にドカンと出す豪華黒×金カード（静止のメタリック光沢＋斜めハイライト） */
 .sim-toast.is-bet{position:fixed;left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,calc(100vw - 32px));max-width:none;padding:26px 20px 22px;border-radius:22px;border:2px solid transparent;color:#FFF3C4;text-align:center;white-space:normal;pointer-events:none;opacity:0;transition:opacity .18s ease;z-index:10000;
   background:

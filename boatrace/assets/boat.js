@@ -2429,6 +2429,7 @@
     CF.oddsSpec = opts.oddsSpec || null;
     var t = cfEl('cf-title'); if (t) t.textContent = opts.title || 'この内容でベットしますか？';
     var b = cfEl('cf-body'); if (b) b.innerHTML = opts.bodyHtml || '';
+    cfSyncChips();
     var kick = cfEl('cf-kicker'); if (kick) kick.textContent = (CF.kind === 'vr') ? 'VIP ROOM FINAL CONFIRM' : 'BET FINAL CONFIRM';
     cfSetBusy(false);
     var mask = cfEl('cf-mask');
@@ -2489,7 +2490,7 @@
     var race = d.races[rno - 1] || {};
     var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? '無料予想でチャレンジ' : 'フォーメーション');
     var h = '<div class="cf-race"><b>' + esc(d.name || '') + ' ' + rno + 'R</b><span>' + esc(race.t || '') + ' 締切 ・ ' + modeLabel + '</span></div>';
-    h += '<div class="cf-sec"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
     h += '<div class="cf-sec"><div class="cf-k">投資</div><div class="cf-invest"><span>1点 <b>' + fmtInt(amt) + '</b> PGcoin</span><span class="cf-mul" aria-hidden="true">×</span><span><b>' + combos.length + '</b>点</span><span class="cf-eq" aria-hidden="true">＝</span><span class="cf-total">合計 <b>' + fmtInt(total) + '</b> PGcoin</span></div>' +
       '<div class="cf-bal">残高 ' + fmtInt(pg ? pg.balance : 0) + ' → <b>' + fmtInt((pg ? pg.balance : 0) - total) + '</b> PGcoin</div></div>';
     h += cfOddsHtml(d, rno, combos, amt, false);
@@ -2504,6 +2505,15 @@
     var d = cache[sp.jcd];
     if (!d) return;
     box.outerHTML = cfOddsHtml(d, sp.rno, sp.combos || [], sp.amt || 0, !!sp.isRef);
+    cfSyncChips();
+  }
+  // 確認モーダル: 上部の「買い目」チップは下のオッズ一覧（買い目ごとの倍率・的中配当）と同じ内容の重複になるため、
+  //   オッズ一覧が出ているときは隠す（オッズ未取得・発売前・エラー時だけ買い目チップを表示する）
+  function cfSyncChips() {
+    var pop = cfEl('confirm-modal');
+    if (!pop) return;
+    var hasList = !!pop.querySelector('.cf-odds .rt-list, .cf-odds .rt-one, .cf-odds .rt-multi');
+    Array.prototype.forEach.call(pop.querySelectorAll('.cf-sec-cmb'), function (el) { el.hidden = hasList; });
   }
 
   // ---------------------------------------------------------------- 週間PGcoinランキング + プラチナVIPカード
@@ -4377,21 +4387,73 @@
       '<div class="rc10-grid" aria-label="' + esc(e.no + '号艇 直近10走（新しい順）') + '">' + cells + '</div>' +
       '</section>';
   }
+  // 直近10走フォーム: 横6列（1〜6号艇が横並び・上から新しい順の10行）＋ 平均ST・平均ST順位を同じ表で一発比較
   function rec10SectionHtml(E) {
-    var head = '<div class="cmp6-sec"><span>進入コース別 直近10走フォーム</span><span class="rc10-tag">LAST 10 RUNS</span></div>';
+    var head = '<div class="cmp6-sec"><span>進入コース別 直近10走フォーム（1〜6号艇 横並び）</span><span class="rc10-tag">LAST 10 RUNS</span></div>';
     if (!REC10) {
       if (!REC10_PROMISE) loadRec10();
       return head + '<p class="mx-note">直近10走データを読み込み中です…（数秒で表示されます）</p>';
     }
     var per = REC10.period || {};
     var stt = REC10.stats || {};
-    var cards = '';
-    E.forEach(function (e) { cards += rec10CardHtml(e); });
+    var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
+    var h = '<div class="r10t" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 横並び">';
+    // 見出し行（号艇バッジ・選手名・進入コース）
+    h += '<div class="r10t-row r10t-hr" role="row"><span class="r10t-lab" role="columnheader"></span>';
+    rows.forEach(function (e) {
+      var c = kimCourse(e);
+      h += '<div class="r10t-bh" role="columnheader" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' ' + c + 'コース進入') + '">' +
+        '<span class="cmp6-b b' + esc(e.no) + '">' + esc(e.no) + '</span>' +
+        '<b class="r10t-nm">' + esc(e.nm || '—') + '</b>' +
+        '<em class="r10t-c">' + c + 'C進入</em></div>';
+    });
+    h += '</div>';
+    // 平均ST（直近10走）
+    h += '<div class="r10t-row r10t-sum" role="row"><span class="r10t-lab" role="rowheader">平均<br>ST</span>';
+    rows.forEach(function (e) {
+      var runs = rec10Runs(e), stSum = 0, stN = 0;
+      (runs || []).forEach(function (r) { if (r && r[2] != null && isFinite(Number(r[2]))) { stSum += Number(r[2]); stN++; } });
+      h += '<div class="r10t-v r10t-st" role="cell">' + esc(stN ? kimStTxt(stSum / stN / 100) : '—') + '</div>';
+    });
+    h += '</div>';
+    // 平均ST順位（過去1年・枠別ST集計）
+    h += '<div class="r10t-row r10t-sum" role="row"><span class="r10t-lab" role="rowheader">ST<br>順位</span>';
+    rows.forEach(function (e) {
+      var rk = kimStRankAvg(e);
+      h += '<div class="r10t-v r10t-rk" role="cell">' + (rk == null ? '—' : (Math.round(rk * 10) / 10).toFixed(1) + '位') + '</div>';
+    });
+    h += '</div>';
+    // 10走（新しい順）
+    for (var i = 0; i < 10; i++) {
+      h += '<div class="r10t-row" role="row"><span class="r10t-lab" role="rowheader">' + (i + 1) + '</span>';
+      rows.forEach(function (e) {
+        var runs = rec10Runs(e);
+        var r = runs && runs[i];
+        if (!r) {
+          h += '<div class="r10t-cell is-empty" role="cell" aria-label="データなし"><i class="r10t-bar is-none" aria-hidden="true"></i><b class="r10t-stc">—</b><span class="r10t-rkc">—</span></div>';
+          return;
+        }
+        var boat = parseInt(r[1], 10);
+        if (!(boat >= 1 && boat <= 6)) boat = e.no || 1;
+        var rk = String(r[3] == null ? '' : r[3]);
+        var rkCls = rk === '1' ? ' is-1' : ((rk === '2' || rk === '3') ? ' is-top' : ((rk === 'F' || /^[SLK]/.test(rk)) ? ' is-pen' : ''));
+        var rkTxt = /^[1-6]$/.test(rk) ? rk + '着' : (rk || '—');
+        var stTxt = rec10StTxt(r[2]);
+        var ymd = String(r[0] || '');
+        var ymdTxt = ymd.length === 6 ? ('20' + ymd.slice(0, 2) + '/' + ymd.slice(2, 4) + '/' + ymd.slice(4, 6)) : ymd;
+        var aria = ymdTxt + ' ' + boat + '号艇 ST' + stTxt + ' ' + rkTxt;
+        h += '<div class="r10t-cell" role="cell" title="' + esc(aria) + '" aria-label="' + esc(aria) + '">' +
+          '<i class="r10t-bar b' + boat + '" aria-hidden="true"></i>' +
+          '<b class="r10t-stc">' + esc(stTxt) + '</b>' +
+          '<span class="r10t-rkc' + rkCls + '">' + esc(rkTxt) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
-    return head +
-      '<div class="rc10-list">' + cards + '</div>' +
-      '<p class="mx-note" style="margin-top:6px">各艇が本日の進入コース（1〜6コース・通常は枠番どおり）に入ったときの直近10走を新しい順に2段×5走で表示しています。各走の上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤、右端の<b>平均ST</b>はそのコースでの平均スタートタイムです。「—」はそのコースのデータがない走です。</p>' +
+    return head + h +
+      '<p class="mx-note" style="margin-top:6px">1〜6号艇を横に並べ、縦は上から新しい順の直近10走です。各艇が本日の進入コース（通常は枠番どおり）に入ったときの走りを表示しています。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。上段の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>';
   }
   function paneKimarite(d, race, E) {
@@ -5572,7 +5634,7 @@
     var d = cache[c.jcd];
     if (d) rtOddsFetch(d, c.rno, false);
     var h = '<div class="cf-race"><b>' + esc(r.ven) + ' ' + r.rno + 'R</b><span>' + esc(r.time) + ' 締切 ・ VIPルーム予想</span></div>';
-    h += '<div class="cf-sec"><div class="cf-k">買い目<span>有効 ' + combos.length + '点（3連単フォーメーション）</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点（3連単フォーメーション）</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
     h += '<div class="cf-sec"><div class="cf-k">1着 → 2着 → 3着</div><div class="cf-formrows">' +
       '<span class="cf-formrow"><em>1着</em>' + (c.first.length ? c.first.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
       '<span class="cf-formrow"><em>2着</em>' + (c.second.length ? c.second.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
