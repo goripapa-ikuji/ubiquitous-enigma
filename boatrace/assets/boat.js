@@ -5519,17 +5519,18 @@
       var vals = E.map(function (e) { return kimvRate(jcd, e, mi); });
       return rankList(vals, 1, 1, false, true);
     });
-    var h = '<table class="k3" aria-label="進入コース別 1着率・2連対率・3連対率（' + esc(sname + '・' + plabel) + '）">' +
-      '<colgroup><col class="k3-cb"><col class="k3-cn"><col><col><col></colgroup>' +
-      '<thead><tr><th scope="col" class="k3-hb">艇・選手</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
+    // 2026-12-27 朝: 下の「決まり手」「平均ST」表（table.cmp6）と同じ角丸ダーク立体ボックス型に統一（.cmp6 共通クラス＋.cmp6-wrap）
+    var h = '<div class="cmp6-wrap k3-wrap"><table class="cmp6 k3" aria-label="進入コース別 1着率・2連対率・3連対率（' + esc(sname + '・' + plabel) + '）">' +
+      '<colgroup><col class="cmp6-cb"><col><col><col><col></colgroup>' +
+      '<thead><tr><th scope="col" class="cmp6-hb">艇・選手</th><th scope="col">走数</th><th scope="col">1着率</th><th scope="col">2連対率</th><th scope="col">3連対率</th></tr></thead><tbody>';
     E.forEach(function (e, ei) {
       var cell = kimvCell(jcd, e);
       var c = kimCourse(e);
       var n = cell ? cell[KIM_I.n] : 0;
       h += '<tr class="k3-row">' +
-        '<th scope="row" class="k3-boat"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C進入</span></span></span></th>';
+        '<th scope="row"><span class="cmp6-bwrap"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><span class="cmp6-btx"><span class="cmp6-nm">' + esc(e.nm || '—') + '</span><span class="cmp6-sub">' + esc(c) + 'C進入</span></span></span></th>';
       if (!cell || !n) {
-        h += '<td class="cmp6-v is-na k3-na"><b>—</b></td><td class="cmp6-v is-na k3-na" colspan="3"><b>—</b></td></tr>';
+        h += '<td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td><td class="cmp6-v is-na"><b>—</b></td></tr>';
         return;
       }
       h += '<td class="cmp6-v k3-n"><b>' + n + '走</b></td>';
@@ -5540,7 +5541,7 @@
       }
       h += '</tr>';
     });
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
     return h;
   }
 
@@ -5614,6 +5615,7 @@
     };
     return head +
       kimvSwitchHtml(jcd, d) +
+      cswControlHtml(E, jcd, race.r) +
       emptyNote +
       '<div class="cmp6-sec cmp6-sec-h"><span>進入コース別 1着率・2連対率・3連対率</span></div>' +
       secSub('') +
