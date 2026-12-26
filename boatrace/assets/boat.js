@@ -652,6 +652,10 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    // サブタブ（すべて/鉄板/波乱）と TOP20 の絞り込み（RR.filter）は同じ絞り込み → 常に同期する。
+    //   片方だけ「波乱」・もう片方が「鉄板」のままだと、CSS の [data-pksub] と [data-rrfilter] が
+    //   それぞれ逆側のランキング箱を隠して両方消える（鉄板ランキングが表示されないバグ）→ 同期で防止。
+    if (RR.filter !== name) { RR.filter = name; rrApply(); }
   }
   // 締切前の有効な「緊急・妙味レース」か（closed フラグ・確定結果・締切時刻で判定）
   function evrIsOpen(r) {
@@ -4460,11 +4464,14 @@
     var cls = f === '1' ? ' is-1' : ((f === '2' || f === '3') ? ' is-top' : (/^[1-6]$/.test(f) ? '' : ' is-pen'));
     var fTxt = /^[1-6]$/.test(f) ? f + '着' : (f || '—');
     var stTxt = s.st ? String(s.st) : '—';
-    return '<div class="srz-run' + cls + '">' +
+    // 進入コース（号艇）は「2C」等の文字ではなく、上部カラーバー（1白・2黒・3赤・4青・5黄・6緑）で表現（直近10走フォームと同色）
+    var cn = parseInt(s.c, 10);
+    var bar = (cn >= 1 && cn <= 6) ? ('<i class="srz-bar b' + cn + '" aria-hidden="true"></i>') : '<i class="srz-bar is-none" aria-hidden="true"></i>';
+    var aria = 'R' + s.r + ' ' + (s.c ? s.c + 'コース' : 'コース—') + ' ST' + stTxt + ' ' + fTxt;
+    return '<div class="srz-run' + cls + '" title="' + esc(aria) + '" aria-label="' + esc(aria) + '">' +
+      bar +
       '<i class="srz-r">R' + esc(s.r) + '</i>' +
-      '<span class="srz-c">' + (s.c ? esc(s.c) + 'C' : '—') + '</span>' +
-      '<span class="srz-st">' + esc(stTxt) + '</span>' +
-      '<span class="srz-f">' + esc(fTxt) + '</span></div>';
+      '<span class="srz-bot"><b class="srz-st">' + esc(stTxt) + '</b><span class="srz-f">' + esc(fTxt) + '</span></span></div>';
   }
   function srzCardHtml(n, e, board) {
     var items = srList(e);
@@ -4478,7 +4485,7 @@
                '<span class="srz-rk"><em>順位</em><b>' + (rk ? rk + '位' : '—') + '</b></span>' : '') +
       '</div>' +
       (items.length
-        ? '<div class="srz-grid' + (items.length > 6 ? ' is-two' : '') + '">' + items.map(srzRunHtml).join('') + '</div>'
+        ? '<div class="srz-grid">' + items.map(srzRunHtml).join('') + '</div>'
         : '<p class="srz-none">今節成績なし</p>') +
       '</section>';
   }
@@ -4795,7 +4802,7 @@
       : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>';
     // 本日のピックアップ6R（鉄板TOP3＋波乱TOP3＝VIPルーム対象）のレースカードには VIPルーム → ボタンを付ける
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
-      ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームへ直行') + '">' + ic('gem') + ' VIPルーム <span aria-hidden="true">→</span></button>'
+      ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームで予想を投稿する') + '">' + ic('gem') + ' 予想を投稿（VIP） <span aria-hidden="true">→</span></button>'
       : '';
     // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST 場別直リンク）」／「リプレイを見る」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
     // BOATCAST は場別の直リンク https://race.boatcast.jp/?jo={jcd}（2桁ゼロ埋め）が公式。中止・非開催の場はBOATCAST側が自動でリプレイ（/replay?jo=XX）へ転送する。
@@ -4830,10 +4837,11 @@
       stickyBarHtml +
       '<div class="rc-head"><div class="rc-head-l"><span class="rc-jcd">' + jcd + '</span><div>' +
       '<h3 class="rc-ven"><b>' + esc(d.name) + '</b><span>' + rno + 'R</span>' + gradeBadge(d.grade, 'rc-grd') + '</h3>' +
-      '<p class="rc-meet">' + esc(meetLine) + '</p></div></div>' +
+      '</div></div>' +
       airBtnHeadHtml +
       '<div class="rc-head-r">' + closeHtml + '</div>' +
-      extraHeadHtml + '</div>' +
+      extraHeadHtml +
+      '<p class="rc-meet">' + esc(meetLine) + '</p></div>' +
       extBarHtml +
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +
@@ -5936,7 +5944,8 @@
     else if (tab === 'pick') {
       setMain('pick'); currentMain = 'pick';
       if (st.sort) RR.sort = st.sort === 'time' ? 'time' : 'score';
-      if (st.filter) RR.filter = st.filter;
+      RR.filter = (st.filter === 'katai' || st.filter === 'haran') ? st.filter : 'all';
+      pkSubSet(RR.filter);   // サブタブ側も同じ絞り込みに揃える
       rrApply();
     }
     // スクロール位置の復元（レースデータの非同期読み込みで高さが変わるので、少しの間くり返し合わせる）
@@ -6109,7 +6118,13 @@
     var rrSort = e.target.closest ? e.target.closest('.rr-seg-btn[data-rr-sort]') : null;
     if (rrSort) { RR.sort = rrSort.getAttribute('data-rr-sort') === 'time' ? 'time' : 'score'; rrApply(); return; }
     var rrFilt = e.target.closest ? e.target.closest('.rr-filt-btn[data-rr-filter]') : null;
-    if (rrFilt) { RR.filter = rrFilt.getAttribute('data-rr-filter') || 'all'; rrApply(); return; }
+    if (rrFilt) {
+      var rrf = rrFilt.getAttribute('data-rr-filter') || 'all';
+      RR.filter = (rrf === 'katai' || rrf === 'haran') ? rrf : 'all';
+      rrApply();
+      if (PKSUB !== RR.filter) pkSubSet(RR.filter);   // サブタブ側の絞り込みも同期
+      return;
+    }
     var pksBtn = e.target.closest ? e.target.closest('.pksub-btn[data-pksub]') : null;
     if (pksBtn) { pkSubSet(pksBtn.getAttribute('data-pksub')); return; }
     var evrBanner = e.target.closest ? e.target.closest('#evr-banner[data-evr-banner]') : null;
