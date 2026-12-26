@@ -1670,6 +1670,7 @@ input,select,textarea{font-size:16px !important}
 .nk-x .ic{width:14px;height:14px;display:block}
 .nk-lead{margin-top:9px;font-size:13px;line-height:1.65;color:var(--ink-2)}
 .nk-lead b{color:var(--gold-pale);font-weight:700}
+.nk-safe{margin-top:8px;padding:6px 9px;border-radius:9px;border:1px solid rgba(245,215,127,.4);background:linear-gradient(135deg,rgba(245,215,127,.14),rgba(212,175,55,.04));font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:.01em;color:#FFE9A8;box-shadow:inset 0 1px 0 rgba(255,240,190,.12)}
 .nk-pend{margin-top:8px;padding:7px 9px;border-radius:10px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(245,215,127,.1),rgba(0,0,0,.2));font-family:var(--num);font-size:13px;font-weight:700;line-height:1.5;color:#FFE9A8}
 .nk-form{margin-top:9px}
 .nk-lbl{display:block;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:#D8C08A;line-height:1.4}
@@ -3466,41 +3467,53 @@ details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outl
   .pk-vipbtn span{font-size:13.5px}
 }
 
-/* 艇カラーバー（今節レース成績 srz-bar／直近10走 r10t-bar）: 太め5px、2号艇は濃チャコール＋銀の縁取りで一目でわかる */
+/* 艇カラーバー（今節レース成績 srz-bar／直近10走 r10m-bar）: 太め5px、2号艇は濃チャコール＋銀の縁取りで一目でわかる */
 .srz-run{padding-top:8px}
 .srz-bar{height:5px}
-.r10t-bar.b1,.srz-bar.b1{background:linear-gradient(180deg,#FFFFFF,#E9E4D6)}
-.r10t-bar.b2,.srz-bar.b2{background:#1f2430;box-shadow:inset 0 0 0 1.5px #cbd5e1!important}
-.r10t-bar.b3,.srz-bar.b3{background:linear-gradient(180deg,#F0564C,#C9281F)}
-.r10t-bar.b4,.srz-bar.b4{background:linear-gradient(180deg,#4C86E8,#2258B5)}
-.r10t-bar.b5,.srz-bar.b5{background:linear-gradient(180deg,#F7CE3C,#D6A20E)}
-.r10t-bar.b6,.srz-bar.b6{background:linear-gradient(180deg,#3BB072,#1E7B4C)}
+.r10m-bar.b1,.srz-bar.b1{background:linear-gradient(180deg,#FFFFFF,#E9E4D6)}
+.r10m-bar.b2,.srz-bar.b2{background:#1f2430;box-shadow:inset 0 0 0 1.5px #cbd5e1!important}
+.r10m-bar.b3,.srz-bar.b3{background:linear-gradient(180deg,#F0564C,#C9281F)}
+.r10m-bar.b4,.srz-bar.b4{background:linear-gradient(180deg,#4C86E8,#2258B5)}
+.r10m-bar.b5,.srz-bar.b5{background:linear-gradient(180deg,#F7CE3C,#D6A20E)}
+.r10m-bar.b6,.srz-bar.b6{background:linear-gradient(180deg,#3BB072,#1E7B4C)}
 
-/* 直近10走フォーム: 1〜6号艇が横並び（6列）・上から新しい順の10行＋平均ST／ST順位の比較表 */
-.r10t{display:flex;flex-direction:column;gap:3px;margin-top:4px}
-.r10t-row{display:grid;grid-template-columns:28px repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
-.r10t-lab{display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:12px;font-weight:700;color:var(--muted);line-height:1.15;text-align:center}
-.r10t-hr .r10t-bh{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:3px 1px 4px;border-radius:7px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(245,215,127,.14),rgba(0,0,0,.22))}
-.r10t-bh .cmp6-b{width:20px;height:20px;min-width:20px;font-size:12.5px;line-height:20px}
-.r10t-nm{font-size:12px;font-weight:700;color:#F7F3E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.25}
-.r10t-c{font-style:normal;font-family:var(--num);font-size:12px;font-weight:700;color:#FFD75E;line-height:1.2;white-space:nowrap}
-.r10t-v{display:flex;align-items:center;justify-content:center;min-width:0;padding:3px 1px;border-radius:6px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);font-family:var(--num);font-size:12.5px;font-weight:800;white-space:nowrap}
-.r10t-v.r10t-st{color:#FFF3C4}
-.r10t-v.r10t-rk{color:#FFE08A}
-.r10t-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:7px 1px 3px;border-radius:7px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.16));overflow:hidden;line-height:1.15}
-.r10t-bar{position:absolute;left:0;right:0;top:0;height:5px;box-shadow:none!important}
-.r10t-bar.is-none{background:rgba(255,255,255,.10)}
-.r10t-stc{font-family:var(--num);font-size:13px;font-weight:800;color:#FBFAF4;white-space:nowrap}
-.r10t-rkc{font-family:var(--sans);font-size:12px;font-weight:800;color:#E8E6DC;white-space:nowrap}
-.r10t-rkc.is-1{color:#FFD95A;text-shadow:0 0 8px rgba(255,215,90,.55)}
-.r10t-rkc.is-top{color:#FFF3C4}
-.r10t-rkc.is-pen{color:#FF8A96}
-.r10t-cell.is-empty{opacity:.38}
+/* 直近10走フォーム: 左列＝1〜6号艇（艇番・選手名・進入コース・平均ST・ST順位）／右＝5列×2段（上段＝直近1〜5走・下段＝6〜10走） */
+.r10m{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.r10m-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px;align-items:stretch}
+.r10m-boat{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:3px 2px 3px 3px;border-radius:9px;border:1px solid rgba(245,215,127,.26);background:linear-gradient(180deg,rgba(20,24,36,.94),rgba(10,12,18,.97));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.35)}
+.r10m-btop{display:flex;align-items:center;gap:4px;min-width:0}
+.r10m-btop .cmp6-b{width:22px;height:22px;min-width:22px;font-size:12.5px;line-height:22px;border-radius:6px}
+.r10m-nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#F7F3E6;letter-spacing:.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r10m-meta{display:block;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r10m-meta em{font-style:normal;font-family:var(--num);font-size:11px;font-weight:800;color:#FFD75E;margin-right:4px}
+.r10m-meta b{font-family:var(--num);font-size:11.5px;font-weight:800;color:#FFF3C4}
+.r10m-runs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-width:0}
+.r10m-cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;padding:8px 1px 4px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.16));line-height:1.15;overflow:hidden}
+.r10m-bar{position:absolute;left:0;right:0;top:0;height:5px;box-shadow:none!important}
+.r10m-bar.is-none{background:rgba(255,255,255,.12)}
+.r10m-bot{display:inline-flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap;max-width:100%}
+.r10m-st{font-family:var(--num);font-size:13px;font-weight:800;color:#FBFAF4;white-space:nowrap;line-height:1.15}
+.r10m-rk{font-family:var(--sans);font-size:12px;font-weight:800;color:#E8E6DC;white-space:nowrap;line-height:1.15}
+.r10m-cell.is-1{border-color:#FFD75E;background:linear-gradient(180deg,rgba(245,215,127,.26) 0%,rgba(212,175,55,.09) 100%);box-shadow:inset 0 0 0 1.5px #FFD75E,0 0 8px rgba(245,205,80,.24),0 2px 5px rgba(0,0,0,.45)}
+.r10m-cell.is-1 .r10m-st{color:#FFF0B8}
+.r10m-cell.is-1 .r10m-rk{color:#FFD95A;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.r10m-cell.is-top{border-color:rgba(245,215,127,.48);background:linear-gradient(180deg,rgba(245,215,127,.12),rgba(0,0,0,.12))}
+.r10m-cell.is-top .r10m-rk{color:#FFE9A8}
+.r10m-cell.is-pen{border-color:rgba(255,120,130,.55);background:linear-gradient(180deg,rgba(255,90,110,.16),rgba(0,0,0,.12))}
+.r10m-cell.is-pen .r10m-rk,.r10m-cell.is-pen .r10m-st{color:#FF8A96}
+.r10m-cell.is-empty{opacity:.38}
 @media (max-width:389.98px){
-  .r10t-row{gap:2px;grid-template-columns:26px repeat(6,minmax(0,1fr))}
-  .r10t-stc{font-size:12.5px}
-  .r10t-v{font-size:12px}
-  .r10t-c,.r10t-nm{font-size:12px}
+  .r10m-row{grid-template-columns:100px minmax(0,1fr);gap:3px}
+  .r10m-runs{gap:2px}
+  .r10m-boat{padding:3px 1px 3px 2px}
+  .r10m-btop{gap:3px}
+  .r10m-btop .cmp6-b{width:21px;height:21px;min-width:21px;font-size:12px;line-height:21px}
+  .r10m-nm{font-size:12px}
+  .r10m-meta{font-size:10px}
+  .r10m-meta em{font-size:10.5px}
+  .r10m-meta b{font-size:11px}
+  .r10m-st{font-size:12.5px}
+  .r10m-rk{font-size:12px}
 }
 
 /* 小さい画面でも「確定する／キャンセル」が必ず画面内：全体は flex 縦並び・max-height calc(100dvh - 32px)、中身(.cf-body)だけスクロール */
@@ -3542,3 +3555,37 @@ details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outl
 .cf-pop .cf-badge{background:linear-gradient(135deg,#ffd6dd 0%,#e11d48 55%,#8f1030 100%);color:#fff;box-shadow:0 0 10px rgba(225,29,72,.5)}
 /* 確定するボタン: 斜めのハイライト入り静止メタリック金（アニメなし） */
 .cf-ok{background:linear-gradient(115deg,#FFF6D8 0%,#F9E7AD 18%,#FFFBEA 30%,#F0D27A 42%,#E6C766 56%,#CDA637 76%,#EFD078 100%);border:1px solid #FFF3C4;box-shadow:0 6px 18px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -6px 10px rgba(140,100,15,.22)}
+
+.rc-head{align-items:stretch}
+.rc-head-r{align-items:stretch;margin-right:1px}   /* 締切ボックスとバーチャルベットの間隔（ベース5px＋1px＝6px） */
+.rc-head-acts{align-items:stretch}
+.rc-airbtn{flex-direction:column;align-items:center;justify-content:center;gap:1px;align-self:stretch;padding:3px 8px;min-height:32px;line-height:1.1}
+.rc-air-k{display:block;font-family:var(--num);font-size:9.5px;font-weight:700;line-height:1;letter-spacing:.05em;color:#E8C766;text-shadow:0 0 6px rgba(245,200,90,.35);white-space:nowrap}
+.rc-air-b{display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1.15;white-space:nowrap}
+.rc-airbtn.is-on .rc-air-k{color:#4a3708;text-shadow:none}
+.rc-close{padding:3px 6px}
+@media (max-width:639.98px){
+  /* 締切ボックスを広げた分、ヘッダー内の余白を1px単位で詰めて 390/360 の1行を維持 */
+  .rc-head{gap:7px 0;padding:7px 0}
+  .rc-head-l{gap:1px;padding-left:0}
+  .rc-ven{gap:1px}
+  .rc-jcd{min-width:22px}
+  .rc-ven .grd{padding:0 1px}
+  .rc-close .rc-dl{font-size:10px;letter-spacing:0}
+  .rc-head-r{margin-right:6px}
+  .rc-airbtn{padding:3px 4px;gap:1px}
+  .rc-air-k{font-size:9.5px}
+  .rc-air-b{gap:2px}
+}
+@media (max-width:389.98px){
+  .rc-close{padding:3px 4px}
+  .rc-jcd{min-width:19px}
+  .rc-airbtn{padding:3px 4px}
+  .rc-air-k{font-size:9px}
+}
+#panel-rank .blk-sub{white-space:normal;line-height:1.5}
+@media (max-width:389.98px){#panel-rank .blk-title small{display:block;margin-left:0;margin-top:1px}}
+@media (min-width:760px){
+  .rc-air-k{font-size:10.5px}
+  .rc-airbtn{padding:3px 10px}
+}

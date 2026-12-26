@@ -2061,9 +2061,9 @@
     h += '<p class="ch-warn"' + (!locked && !c.ok ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, c.short)) + ' PGcoin）</p>';
     if (doneTk) {
       h += '<div class="ch-done" role="status">' +
-        '<div class="ch-done-msg">' + ic('check') + ' 発券しました！<b>投票照会</b>で見れます</div>' +
+        '<div class="ch-done-msg">' + ic('check') + ' 発券しました！<b>ベット履歴</b>で見れます</div>' +
         pgReceiptHtml(doneTk) +
-        '<button type="button" class="ch-done-go" data-goto-tickets="1">投票照会を見る →</button>' +
+        '<button type="button" class="ch-done-go" data-goto-tickets="1">ベット履歴を見る →</button>' +
         '</div>';
     }
     h += '<button type="button" class="air-cta ch-more" data-goto-tab="air">自分で1〜6号艇を組みたい方は → フォーメーションへ</button>';
@@ -2566,7 +2566,7 @@
     weekKey: '', prevWeekKey: '', weekEnd: '',
     current: [], prev: [], me: null, prevMe: null, total: 0,
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
-    view: 'cur', sub: 'my', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
+    view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
     notice: 'ランキング準備中', updatedAt: '', noticeMsg: ''
   };
   var rankSyncTimer = null;
@@ -3322,9 +3322,9 @@
     rankRenderBets();
   }
 
-  // サブピル切替（マイ戦績／投票照会／週間ランキング）
+  // サブピル切替（週間ランキング＝初期表示／収支成績／ベット履歴）
   function rankSetSub(sub) {
-    RANK.sub = (sub === 'tickets' || sub === 'rank') ? sub : 'my';
+    RANK.sub = (sub === 'my' || sub === 'tickets') ? sub : 'rank';
     Array.prototype.forEach.call(document.querySelectorAll('.rk-subtab[data-rk-view]'), function (b) {
       var on = b.getAttribute('data-rk-view') === RANK.sub;
       b.classList.toggle('is-active', on);
@@ -3340,7 +3340,7 @@
     if (RANK.sub === 'rank' && RANK.available && !RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
   }
 
-  // 投票照会（自分のバーチャルベット一覧：結果待ち＋精算済みを新しい順に）
+  // ベット履歴（自分のバーチャルベット一覧：結果待ち＋精算済みを新しい順に）
   function rbBetChipsHtml(t) {
     if (t.kind === 'form' && t.bets.length > 8) {
       var f = t.form || { first: [], second: [], third: [] };
@@ -4416,9 +4416,9 @@
       '<div class="rc10-grid" aria-label="' + esc(e.no + '号艇 直近10走（新しい順）') + '">' + cells + '</div>' +
       '</section>';
   }
-  // 直近10走フォーム: 横6列（1〜6号艇が横並び・上から新しい順の10行）＋ 平均ST・平均ST順位を同じ表で一発比較
+  // 直近10走フォーム: 左に1〜6号艇（行）・右に直近10走を横並び（5列×2段・上段＝直近1〜5走、下段＝6〜10走）＝今節成績と同じ見方
   function rec10SectionHtml(E) {
-    var head = '<div class="cmp6-sec"><span>進入コース別 直近10走フォーム（1〜6号艇 横並び）</span><span class="rc10-tag">LAST 10 RUNS</span></div>';
+    var head = '<div class="cmp6-sec"><span>進入コース別 直近10走フォーム（1〜6号艇 × 直近1〜10走）</span><span class="rc10-tag">LAST 10 RUNS</span></div>';
     if (!REC10) {
       if (!REC10_PROMISE) loadRec10();
       return head + '<p class="mx-note">直近10走データを読み込み中です…（数秒で表示されます）</p>';
@@ -4426,65 +4426,49 @@
     var per = REC10.period || {};
     var stt = REC10.stats || {};
     var rows = E.slice().sort(function (a, b) { return (a.no || 0) - (b.no || 0); });
-    var h = '<div class="r10t" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 横並び">';
-    // 見出し行（号艇バッジ・選手名・進入コース）
-    h += '<div class="r10t-row r10t-hr" role="row"><span class="r10t-lab" role="columnheader"></span>';
+    var h = '<div class="r10m" role="table" aria-label="進入コース別 直近10走フォーム 1〜6号艇 行・直近1〜10走 横並び（上段1〜5走・下段6〜10走）">';
     rows.forEach(function (e) {
       var c = kimCourse(e);
-      h += '<div class="r10t-bh" role="columnheader" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' ' + c + 'コース進入') + '">' +
-        '<span class="cmp6-b b' + esc(e.no) + '">' + esc(e.no) + '</span>' +
-        '<b class="r10t-nm">' + esc(e.nm || '—') + '</b>' +
-        '<em class="r10t-c">' + c + 'C進入</em></div>';
-    });
-    h += '</div>';
-    // 平均ST（直近10走）
-    h += '<div class="r10t-row r10t-sum" role="row"><span class="r10t-lab" role="rowheader">平均<br>ST</span>';
-    rows.forEach(function (e) {
       var runs = rec10Runs(e), stSum = 0, stN = 0;
       (runs || []).forEach(function (r) { if (r && r[2] != null && isFinite(Number(r[2]))) { stSum += Number(r[2]); stN++; } });
-      h += '<div class="r10t-v r10t-st" role="cell">' + esc(stN ? kimStTxt(stSum / stN / 100) : '—') + '</div>';
-    });
-    h += '</div>';
-    // 平均ST順位（過去1年・枠別ST集計）
-    h += '<div class="r10t-row r10t-sum" role="row"><span class="r10t-lab" role="rowheader">ST<br>順位</span>';
-    rows.forEach(function (e) {
-      var rk = kimStRankAvg(e);
-      h += '<div class="r10t-v r10t-rk" role="cell">' + (rk == null ? '—' : (Math.round(rk * 10) / 10).toFixed(1) + '位') + '</div>';
-    });
-    h += '</div>';
-    // 10走（新しい順）
-    for (var i = 0; i < 10; i++) {
-      h += '<div class="r10t-row" role="row"><span class="r10t-lab" role="rowheader">' + (i + 1) + '</span>';
-      rows.forEach(function (e) {
-        var runs = rec10Runs(e);
+      var avg = stN ? kimStTxt(stSum / stN / 100) : '—';
+      var srank = kimStRankAvg(e);
+      var srankTxt = srank == null ? '—' : (Math.round(srank * 10) / 10).toFixed(1) + '位';
+      h += '<div class="r10m-row" role="row">';
+      h += '<div class="r10m-boat" role="rowheader" aria-label="' + esc(e.no + '号艇 ' + (e.nm || '') + ' ' + c + 'コース進入 平均ST ' + avg + ' ST順位 ' + srankTxt) + '">' +
+        '<div class="r10m-btop"><span class="cmp6-b b' + esc(e.no) + '" aria-hidden="true">' + esc(e.no) + '</span><b class="r10m-nm">' + esc(e.nm || '—') + '</b></div>' +
+        '<span class="r10m-meta"><em>' + esc(c) + 'C進入</em>平均ST <b>' + esc(avg) + '</b></span>' +
+        '<span class="r10m-meta">ST順位 <b>' + esc(srankTxt) + '</b></span></div>';
+      h += '<div class="r10m-runs" role="presentation">';
+      for (var i = 0; i < 10; i++) {
         var r = runs && runs[i];
         if (!r) {
-          h += '<div class="r10t-cell is-empty" role="cell" aria-label="データなし"><i class="r10t-bar is-none" aria-hidden="true"></i><b class="r10t-stc">—</b><span class="r10t-rkc">—</span></div>';
-          return;
+          h += '<div class="r10m-cell is-empty" role="cell" aria-label="直近' + (i + 1) + '走 データなし"><i class="r10m-bar is-none" aria-hidden="true"></i><span class="r10m-bot"><b class="r10m-st">—</b><span class="r10m-rk">—</span></span></div>';
+          continue;
         }
         var boat = parseInt(r[1], 10);
         if (!(boat >= 1 && boat <= 6)) boat = e.no || 1;
-        var rk = String(r[3] == null ? '' : r[3]);
-        var rkCls = rk === '1' ? ' is-1' : ((rk === '2' || rk === '3') ? ' is-top' : ((rk === 'F' || /^[SLK]/.test(rk)) ? ' is-pen' : ''));
-        var rkTxt = /^[1-6]$/.test(rk) ? rk + '着' : (rk || '—');
+        var fin = String(r[3] == null ? '' : r[3]);
+        var finCls = fin === '1' ? ' is-1' : ((fin === '2' || fin === '3') ? ' is-top' : ((fin === 'F' || /^[SLK]/.test(fin)) ? ' is-pen' : ''));
+        var finTxt = /^[1-6]$/.test(fin) ? fin + '着' : (fin || '—');
         var stTxt = rec10StTxt(r[2]);
         var ymd = String(r[0] || '');
         var ymdTxt = ymd.length === 6 ? ('20' + ymd.slice(0, 2) + '/' + ymd.slice(2, 4) + '/' + ymd.slice(4, 6)) : ymd;
-        var aria = ymdTxt + ' ' + boat + '号艇 ST' + stTxt + ' ' + rkTxt;
-        h += '<div class="r10t-cell" role="cell" title="' + esc(aria) + '" aria-label="' + esc(aria) + '">' +
-          '<i class="r10t-bar b' + boat + '" aria-hidden="true"></i>' +
-          '<b class="r10t-stc">' + esc(stTxt) + '</b>' +
-          '<span class="r10t-rkc' + rkCls + '">' + esc(rkTxt) + '</span></div>';
-      });
-      h += '</div>';
-    }
+        var aria = '直近' + (i + 1) + '走 ' + ymdTxt + ' ' + boat + '号艇 ST' + stTxt + ' ' + finTxt;
+        h += '<div class="r10m-cell' + finCls + '" role="cell" title="' + esc(aria) + '" aria-label="' + esc(aria) + '">' +
+          '<i class="r10m-bar b' + boat + '" aria-hidden="true"></i>' +
+          '<span class="r10m-bot"><b class="r10m-st">' + esc(stTxt) + '</b><span class="r10m-rk">' + esc(finTxt) + '</span></span></div>';
+      }
+      h += '</div></div>';
+    });
     h += '</div>';
     var fromTxt = esc(String(per.from || '').replace(/-/g, '/'));
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
     return head + h +
-      mxAcc('<p class="mx-note" style="margin-top:6px">1〜6号艇を横に並べ、縦は上から新しい順の直近10走です。各艇が本日の進入コース（通常は枠番どおり）に入ったときの走りを表示しています。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。上段の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
+      mxAcc('<p class="mx-note" style="margin-top:6px">左列に1〜6号艇、右は直近10走を横並び（上段＝直近1〜5走、下段＝6〜10走、左上が最新）で表示しています。各艇が本日の進入コース（通常は枠番どおり）に入ったときの走りです。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。左列の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
       '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>');
   }
+
   function paneKimarite(d, race, E) {
     var head = '<div class="spane-head"><h4>枠別データ</h4><span class="mx-tag">COURSE DATA</span></div>';
     if (!KIM) {
@@ -4921,7 +4905,7 @@
       '</div>';
     // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → 締切予定 → バーチャルベット（右端）の順で並べる（2026-12-26 大毅さん指定で左右入替）
     //   無料予想（.rc-feat）・VIPルーム（.rc-vipgo）は折り返し用の .rc-head-extra へ。入りきらないときだけ2行目に右寄せで並ぶ。
-    var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + '<span>バーチャルベット</span></button></div>';
+    var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '"><span class="rc-air-k" aria-hidden="true">PGcoinで</span><span class="rc-air-b">' + ic('ticket') + '<span>バーチャルベット</span></span></button></div>';
     var featBtnHtml = feat ? ('<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>') : '';
     var extraHeadHtml = (featBtnHtml || vipGoCard) ? ('<div class="rc-head-extra">' + featBtnHtml + vipGoCard + '</div>') : '';
     var html = '<article class="rcard" id="race-' + jcd + '-' + rno + '-' + view.name + '" data-jcd="' + jcd + '" data-r="' + rno + '" data-view="' + view.name + '">' +
@@ -6285,7 +6269,7 @@
     var rkSubBtn = e.target.closest ? e.target.closest('.rk-subtab[data-rk-view]') : null;
     if (rkSubBtn) { rankSetSub(rkSubBtn.getAttribute('data-rk-view')); return; }
     if (e.target.closest && (e.target.closest('#vip-go-bets') || e.target.closest('#vip-mini-rank'))) {
-      rankSetSub('my');
+      rankSetSub('rank');
       activateMain('rank', { scroll: true });
       return;
     }
