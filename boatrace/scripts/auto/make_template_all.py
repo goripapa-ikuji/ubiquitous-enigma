@@ -291,7 +291,7 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
     <section class="rk-rule" aria-label="週間ランキングのルール">
       <ul class="rk-rule-list">
         <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>毎週月曜 0:00（JST）全員1,000,000 PGcoin へ公平リセット！</b><em>今週の獲得PGcoin（今週の純増／稼ぎ）で1位を争う公平バトル。新規も先週負けた人も毎週対等にスタート</em></span></li>
-        <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_LIST@@</span><span class="rk-rule-tx"><b>確定した純収支は「累計資産」へ永遠に積み上がる</b><em>借金返済RPGのように毎週の収支（残高 − 100万）が通算資産に加算。マイナスもそのまま繰り越され、1タップで「週間ランキング ｜ 累計資産ランキング」を切替表示</em></span></li>
+        <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_LIST@@</span><span class="rk-rule-tx"><b>勝ちも負けもすべて「累計資産」へ刻み、大富豪を目指せ！</b><em>毎週の純収支はプラスもマイナスもそのまま累計資産へ繰り越し。狙うは頂点の大富豪——もし大きくマイナスになっても、そこからは逆転の「借金返済RPG」が開幕！1タップで「週間／累計資産ランキング」を切替可能。</em></span></li>
         <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true">@@RK_CROWN@@</span><span class="rk-rule-tx"><b>4段階VIPランク：1位 DIAMOND／2〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP</b><em>1位＝ダイヤモンドカード、2〜5位＝白銀プラチナカード、6〜10位＝ゴールドカード、11位〜＝黒×金VIPカード。VIPルームでは上位VIPの投稿が優先表示される特典つき</em></span></li>
         <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>「途中経過 LIVE」と「週間確定 FINAL」を分けて表示</b><em>今週の順位は途中経過（LIVE RANK）。日曜24:00〆の最終TOP10は翌週も確定称号（FINAL RANK）としてカードに残ります</em></span></li>
       </ul>
@@ -2617,10 +2617,11 @@ VIP_HTML = '''
         <p class="vc-cert">OFFICIAL CERTIFIED · 競艇ペガサス認定</p>
         <p class="vip-kicker vc-kicker" id="vip-kicker">VIP PEGASUS CARD</p>
       </div>
-      <div class="vc-chipbox" aria-hidden="true">
-        <span class="vc-chip">@@VCCHIP@@</span>
+      <button type="button" class="vc-chipbox vc-chipbtn" id="vc-chip-rank" aria-label="ランキング確認：収支・順位の週間ランキングを見る" aria-controls="panel-rank">
+        <span class="vc-chip" aria-hidden="true">@@VCCHIP@@</span>
+        <span class="vc-chip-lbl" aria-hidden="true"><i class="vc-chip-tf">@@TROPHY@@</i>ランキング確認</span>
         <span class="vc-tier" id="vc-tier-label">VIP</span>
-      </div>
+      </button>
     </div>
     <div class="vc-body">
       <div class="vc-l">
@@ -4211,10 +4212,18 @@ table.k3[hidden]{display:none}
 .vc-titles::after{content:"";display:block;height:1.5px;margin-top:2px;background:linear-gradient(90deg,var(--vc-gold-txt) 0%,var(--vc-gold-txt) 55%,rgba(226,189,85,0) 100%);opacity:.9}
 .vc-cert{margin:0;font-family:var(--num);font-size:7.5px;font-weight:800;letter-spacing:.06em;color:var(--vc-gold-txt);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
 .vc-kicker{margin:1px 0 0;padding:0;font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.01em;line-height:1.2;color:var(--vc-ink);white-space:nowrap;overflow:visible;text-overflow:clip;text-shadow:0 1px 0 rgba(0,0,0,.4)}
-.vc-chipbox{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:1px;margin-left:auto;padding-left:2px}
+/* 2026-12-27 朝③: VIPカード右上の金色ICチップを「🏆 ランキング確認」ボタン化（タップで収支・順位の週間ランキングへ） */
+.vc-chipbox{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:0;margin-left:auto;padding:3px 5px 2px;border-radius:12px;border:1px solid rgba(245,215,127,.62);background:linear-gradient(180deg,rgba(74,60,24,.9) 0%,rgba(36,29,12,.92) 46%,rgba(18,15,8,.95) 100%);box-shadow:inset 0 1px 0 rgba(255,240,184,.32),inset 0 -1px 0 rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.45),0 0 10px rgba(245,205,80,.16);cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vc-chipbox:hover{border-color:rgba(255,233,160,.85);box-shadow:inset 0 1px 0 rgba(255,240,184,.4),inset 0 -1px 0 rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.5),0 0 14px rgba(245,205,80,.3)}
+.vc-chipbox:active{transform:scale(.95)}
+.vc-chipbox:focus-visible{outline:none;box-shadow:0 0 0 2px #0b0b0c,0 0 0 4px #f5d77f}
+.vc-chip-lbl{display:inline-flex;align-items:center;justify-content:center;gap:2px;margin-top:1px;font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.01em;line-height:1.2;color:#FFE9A8;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.55)}
+.vc-chip-tf{display:inline-flex;width:11px;height:11px;flex-shrink:0;color:#FFD766}
+.vc-chip-tf .ic{width:100%;height:100%;display:block}
 .vc-chip{display:block;width:32px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,220,130,.3))}
 .vc-chip svg{display:block;width:100%;height:100%}
 .vc-tier{font-family:var(--num);font-size:7.5px;font-weight:800;letter-spacing:.08em;color:var(--vc-gold-txt);line-height:1.2;white-space:nowrap}
+@media (max-width:389.98px){.vc-chip-lbl{font-size:9px}.vc-chip-tf{width:10px;height:10px}}
 .vc-body{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.3fr);gap:7px;align-items:stretch;margin-top:5px}
 .vc-l{display:flex;flex-direction:column;gap:1.5px;min-width:0}
 .vc-l>*{min-width:0;max-width:100%}

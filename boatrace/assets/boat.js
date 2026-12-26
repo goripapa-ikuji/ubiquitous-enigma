@@ -7437,6 +7437,26 @@
       activateMain('rank', { scroll: true });
       return;
     }
+    // ---- VIPカード右上の金色ICチップ＝「🏆 ランキング確認」ボタン（収支・順位の週間ランキングへ）
+    var vcChipRank = e.target.closest ? e.target.closest('#vc-chip-rank') : null;
+    if (vcChipRank) {
+      var rkpEl = document.getElementById('panel-rank');
+      var alreadyRankView = (currentMain === 'rank' && RANK.sub === 'rank' && rkpEl && !rkpEl.hidden);
+      if (RANK.board !== 'week') { RANK.board = 'week'; rankRenderAll(); }
+      rankSetSub('rank');
+      if (alreadyRankView) {
+        var rbT = document.getElementById('rank-view-board') || document.getElementById('rank-list');
+        if (rbT) {
+          var hdrT = document.querySelector('.topbar');
+          var offT = (hdrT ? hdrT.offsetHeight : 0) + barH() + 4;
+          var yT = Math.max(0, rbT.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - offT);
+          try { window.scrollTo({ top: yT, behavior: 'smooth' }); } catch (errT) { window.scrollTo(0, yT); }
+        }
+      } else {
+        activateMain('rank', { scroll: true });
+      }
+      return;
+    }
     if (e.target.closest && e.target.closest('#vip-mini-guide')) { vipGuideOpen(); return; }
     // ---- 進入コース切替（折りたたみバーの開閉）
     var cswTg = e.target.closest ? e.target.closest('[data-csw-toggle]') : null;
