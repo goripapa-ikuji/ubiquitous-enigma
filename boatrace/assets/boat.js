@@ -630,6 +630,75 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+
+  // ---------------------------------------------------------------- ピックアップ: サブタブ（すべて／鉄板／波乱）
+  //  #panel-pick の data-pksub を切り替え、CSS で表示セクションを出し分ける
+  var PKSUB = 'all';
+  var PKSUB_LABEL = { all: 'すべて', katai: '鉄板', haran: '波乱' };
+  function pkSubSet(name) {
+    if (!PKSUB_LABEL[name]) name = 'all';
+    PKSUB = name;
+    var panel = document.getElementById('panel-pick');
+    if (panel) panel.setAttribute('data-pksub', name);
+    Array.prototype.forEach.call(document.querySelectorAll('.pksub-btn[data-pksub]'), function (b) {
+      var on = b.getAttribute('data-pksub') === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  // 締切前の有効な「緊急・妙味レース」か（closed フラグ・確定結果・締切時刻で判定）
+  function evrIsOpen(r) {
+    if (!r || !r.jcd || !r.rno) return false;
+    if (r.closed === true || r.closed === 'true') return false;
+    if (evrResultFor(r.jcd, r.rno)) return false;
+    var now = jstNow();
+    if (now && now.date && DAY && DAY.date) {
+      if (now.date > String(DAY.date)) return false;
+      if (now.date === String(DAY.date)) {
+        var m = raceMinutes(r.time);
+        if (m !== null && now.mins >= m) return false;
+      }
+    }
+    return true;
+  }
+  function valueOpenCount() {
+    if (!VALUE || !Array.isArray(VALUE.races)) return 0;
+    if (DAY && DAY.isCurrent === false) return 0;
+    if (DAY && DAY.date && VALUE.date && String(VALUE.date) !== String(DAY.date)) return 0;
+    var n = 0;
+    VALUE.races.forEach(function (r) { if (evrIsOpen(r)) n++; });
+    return n;
+  }
+  function syncMtabBarH() {
+    var b = document.querySelector('.mtab-bar');
+    if (b && b.offsetHeight) document.documentElement.style.setProperty('--mtabbar-h', b.offsetHeight + 'px');
+  }
+  function updateEvrAlert() {
+    var n = valueOpenCount();
+    var on = n > 0;
+    // 上段「緊急・妙味」メインタブ: 赤点滅＋件数バッジ
+    var evrTab = document.querySelector('.mtab[data-maintab="evr"]');
+    if (evrTab) {
+      evrTab.classList.toggle('has-evr-alert', on);
+      evrTab.classList.toggle('has-evr-badge', on);
+      if (on) evrTab.setAttribute('data-evr-count', String(n)); else evrTab.removeAttribute('data-evr-count');
+      evrTab.setAttribute('aria-label', '緊急・妙味' + (on ? '（発生中 ' + n + '件）' : ''));
+    }
+    // 上段「ピックアップ」メインタブ: 点滅はせず、小さな件数バッジだけ（穏やか）
+    var pickTab = document.querySelector('.mtab[data-maintab="pick"]');
+    if (pickTab) {
+      pickTab.classList.toggle('has-evr-badge', on);
+      if (on) pickTab.setAttribute('data-evr-count', String(n)); else pickTab.removeAttribute('data-evr-count');
+    }
+    // メインタブバー直下の1タップ直行バナー（0件なら非表示）
+    var banner = document.getElementById('evr-banner');
+    if (banner) {
+      if (on) banner.removeAttribute('hidden'); else banner.setAttribute('hidden', '');
+      var bn = document.getElementById('evr-banner-n');
+      if (bn) bn.textContent = String(n);
+    }
+    syncMtabBarH();
+  }
   function applyRankResults() {
     var items = Array.prototype.slice.call(document.querySelectorAll('.rr-item[data-jcd]'));
     if (!items.length) return;
@@ -874,7 +943,7 @@
     var foot = document.getElementById('evr-foot');
     var live = document.getElementById('evr-live');
     if (!body) return;
-    if (DAY && DAY.isCurrent === false) { sec.setAttribute('hidden', ''); return; }
+    if (DAY && DAY.isCurrent === false) { sec.setAttribute('hidden', ''); updateEvrAlert(); return; }
     sec.removeAttribute('hidden');
     var dstr = String(DAY.date || '');
     var v = (VALUE && VALUE.date && (!dstr || String(VALUE.date) === dstr)) ? VALUE : null;
@@ -882,6 +951,7 @@
       body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します');
       if (foot) foot.textContent = '';
       if (live) live.setAttribute('hidden', '');
+      updateEvrAlert();
       return;
     }
     var races = Array.isArray(v.races) ? v.races : [];
@@ -894,9 +964,23 @@
       }
       if (live) live.setAttribute('hidden', '');
     } else {
-      body.innerHTML = '<ol class="evr-list">' + races.map(evrCardHtml).join('') + '</ol>';
-      var anyOpen = races.some(function (r) { return !r.closed; });
-      if (live) { if (anyOpen) live.removeAttribute('hidden'); else live.setAttribute('hidden', ''); }
+      var openList = races.filter(evrIsOpen);
+      var histList = races.filter(function (r) { return !evrIsOpen(r); });
+      histList.sort(function (a, b) {
+        var ma = raceMinutes(a.time), mb = raceMinutes(b.time);
+        return (ma == null ? 9999 : ma) - (mb == null ? 9999 : mb);
+      });
+      var h = '';
+      if (openList.length) {
+        h += '<div class="evr-grp evr-grp-open"><div class="evr-grp-h"><span class="evr-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list">' + openList.map(evrCardHtml).join('') + '</ol></div>';
+      } else {
+        h += '<p class="evr-none">' + ic('siren') + '<span>現在、締切前のAI期待値 ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
+      }
+      if (histList.length) {
+        h += '<div class="evr-grp evr-grp-hist"><div class="evr-grp-h"><span class="evr-hist-ic" aria-hidden="true">' + ic('cal') + '</span>本日の履歴・確定結果<b>' + histList.length + '</b>件</div><ol class="evr-list is-hist">' + histList.map(evrCardHtml).join('') + '</ol></div>';
+      }
+      body.innerHTML = h;
+      if (live) { if (openList.length) live.removeAttribute('hidden'); else live.setAttribute('hidden', ''); }
       applyValueResults();
     }
     if (foot) {
@@ -908,6 +992,7 @@
       }
       foot.textContent = bits.join(' ・ ');
     }
+    updateEvrAlert();
   }
   // ページ表示時・5分ごとに ./data/value_races.json?t=... を非同期取得（無くても通常表示のまま）
   function loadValueRaces() {
@@ -944,7 +1029,7 @@
       selectRace(views.all, jcd, rno, { tab: 'air', scroll: false, hash: false });
       activateMain('all', { scroll: false, hash: false, skipAuto: true });
       writeHash('#race-' + jcd + '-' + rno);
-      backNavShow({ tab: 'pick', scrollY: savedY, hash: '#tab-pick', label: 'おすすめに戻る' });
+      backNavShow({ tab: 'pick', scrollY: savedY, hash: '#tab-pick', label: 'ピックアップに戻る' });
       var tries = 0;
       (function waitAirbet() {
         var panel = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"] .airbet');
@@ -2386,6 +2471,18 @@
   }
   function rankSaveNick(n) {
     try { if (n) localStorage.setItem(RK_NICK_KEY, n); else localStorage.removeItem(RK_NICK_KEY); } catch (e) {}
+    topbarNickUpdate();
+  }
+  // トップヘッダー右上: 残高ピルの下に登録ユーザー名（VIP・○○／未設定は「名前未設定」）
+  function topbarNickUpdate() {
+    var el = document.getElementById('topbar-nick');
+    if (!el) return;
+    var set = rankNickIsSet();
+    var nm = set ? rankNick() : '';
+    var b = document.getElementById('topbar-nick-name');
+    if (b) b.textContent = set ? nm : '名前未設定';
+    el.classList.toggle('is-unset', !set);
+    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（タップで戦績・順位へ）') : 'カード名義 未設定（タップで戦績・順位・名前登録へ）');
   }
   function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
   function rankWeekKey(dateStr) {
@@ -2592,6 +2689,7 @@
         });
       }
     }
+    topbarNickUpdate();
   }
 
   // ---------------------------------------------------------------- プラチナVIPカード画像（Canvas PNG）＋𝕏シェア
@@ -3632,6 +3730,7 @@
       if (d) { var t = dlText(rem); d.textContent = (t === 'まもなく締切' ? 'まもなく' : t); }
     });
     pgUpdateClosings();
+    updateEvrAlert();
   }
 
   function barH() { return bar ? bar.offsetHeight : 0; }
@@ -4775,7 +4874,7 @@
     var el = document.getElementById('vr-room-head');
     if (!el) return;
     var r = vrCurRoom();
-    if (!r) { el.innerHTML = '<p class="vr-head-sub">おすすめレースが取得できませんでした。</p>'; return; }
+    if (!r) { el.innerHTML = '<p class="vr-head-sub">ピックアップレースが取得できませんでした。</p>'; return; }
     var res = vrResFor(r.jcd, r.rno);
     var rf = null;
     if (!res && RESULTS && RESULTS.venues && (!RESULTS.date || String(RESULTS.date) === String(VR.date))) {
@@ -5557,6 +5656,10 @@
     if (rrSort) { RR.sort = rrSort.getAttribute('data-rr-sort') === 'time' ? 'time' : 'score'; rrApply(); return; }
     var rrFilt = e.target.closest ? e.target.closest('.rr-filt-btn[data-rr-filter]') : null;
     if (rrFilt) { RR.filter = rrFilt.getAttribute('data-rr-filter') || 'all'; rrApply(); return; }
+    var pksBtn = e.target.closest ? e.target.closest('.pksub-btn[data-pksub]') : null;
+    if (pksBtn) { pkSubSet(pksBtn.getAttribute('data-pksub')); return; }
+    var evrBanner = e.target.closest ? e.target.closest('#evr-banner[data-evr-banner]') : null;
+    if (evrBanner) { activateMain('evr', { scroll: true }); return; }
     var vrRoomBtn = e.target.closest ? e.target.closest('.vr-room[data-vr-room]') : null;
     if (vrRoomBtn) { vrSelectRoom(vrRoomBtn.getAttribute('data-vr-room')); return; }
     if (e.target.closest && e.target.closest('#vr-post-go')) { vrOpenComposer(); return; }
@@ -5638,7 +5741,7 @@
       var evrSavedY = window.pageYOffset || 0;
       activateMain('all', { scroll: false, hash: false, skipAuto: true });
       selectRace(views.all, egj, egr, { scroll: true });
-      backNavShow({ tab: 'pick', scrollY: evrSavedY, hash: '#tab-pick', label: 'おすすめに戻る' });
+      backNavShow({ tab: 'pick', scrollY: evrSavedY, hash: '#tab-pick', label: 'ピックアップに戻る' });
       return;
     }
     var evrBetBtn = e.target.closest ? e.target.closest('.evr-betbtn[data-evr-bet]') : null;
@@ -5671,7 +5774,7 @@
         }
         selectRace(views.all, pj, pr, { scroll: true });
       }
-      if (pkFrom === 'pick') backNavShow({ tab: 'pick', scrollY: pkSavedY, hash: '#tab-pick', label: 'おすすめに戻る' });
+      if (pkFrom === 'pick') backNavShow({ tab: 'pick', scrollY: pkSavedY, hash: '#tab-pick', label: 'ピックアップに戻る' });
       return;
     }
     var airGo = e.target.closest ? e.target.closest('.air-cta[data-goto-tab]') : null;
@@ -5782,6 +5885,13 @@
         y = Math.max(0, y);
         try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, y); }
       }
+      return;
+    }
+    var tbNickBtn = e.target.closest ? e.target.closest('#topbar-nick') : null;
+    if (tbNickBtn) {
+      activateMain('rank', { scroll: true });
+      var nkEl = document.getElementById('rank-me-nick') || document.getElementById('my-nick');
+      if (nkEl) setTimeout(function () { try { nkEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {} }, 450);
       return;
     }
     var vipDt = e.target.closest ? e.target.closest('#vip-details-toggle') : null;
@@ -5918,6 +6028,7 @@
     }
     if (h === 'tab-free' || h === 'free') { setMain('free'); currentMain = 'free'; freeSubSet('free'); ensureFree(); return true; }
     if (h === 'tab-pick' || h === 'pick') { setMain('pick'); currentMain = 'pick'; return true; }
+    if (h === 'tab-evr' || h === 'evr') { setMain('evr'); currentMain = 'evr'; return true; }
     if (h === 'tab-all' || h === 'all') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     if (h.indexOf('water-') === 0) {
       setMain('water'); currentMain = 'water';
@@ -6015,6 +6126,9 @@
   loadKim();
   renderStats();
   rrApply();
+  pkSubSet('all');
+  updateEvrAlert();
+  topbarNickUpdate();
   setInterval(loadResults, 180000);
   setInterval(loadOdds, 300000);
   setInterval(loadValueRaces, 300000);

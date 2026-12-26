@@ -3122,3 +3122,74 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 @media (min-width:390px) and (max-width:429.98px){.rc-result{gap:4px}.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (max-width:389.98px){.rc-result .rr-kimari{font-size:9px;padding:1px 4px}}
 @media (min-width:640px){.rc-result .rr-kimari{font-size:11px;padding:1px 7px}}
+
+/* メインタブ 7タブ・2行（上段: 全場データ｜ピックアップ｜緊急・妙味 / 下段: VIPルーム｜無料予想｜戦績・順位｜水面データ） */
+.mtab-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;width:100%;max-width:var(--wrap);margin-inline:auto;padding:5px 12px;overflow:visible;white-space:normal}
+.mtab{flex:none;width:auto;min-width:0;height:36px;padding:0 2px;gap:2px;font-size:12px;letter-spacing:0;line-height:1.1;position:relative;white-space:nowrap}
+.mtab[data-maintab="all"],.mtab[data-maintab="pick"],.mtab[data-maintab="evr"]{grid-column:span 4}
+.mtab[data-maintab="vip"],.mtab[data-maintab="free"],.mtab[data-maintab="rank"],.mtab[data-maintab="water"]{grid-column:span 3}
+.mtab .mtab-ic{font-size:1em}
+.mtab .mtab-ic svg{width:1em;height:1em}
+.mtab > span{font-size:1em;letter-spacing:0}
+.mtab[data-maintab="evr"] .mtab-ic{color:#FF8A96}
+.mtab[data-maintab="evr"].is-active .mtab-ic{color:#7a0f18}
+.mtab.has-evr-badge::after{content:attr(data-evr-count);position:absolute;top:-5px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-size:11px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#FF6B78,#C81E33);border:1px solid #FFD0D5;box-shadow:0 0 6px rgba(255,70,90,.55);pointer-events:none}
+.mtab[data-maintab="evr"].has-evr-alert{animation:evrTabPulse 1.9s ease-in-out infinite;border-color:#FF5A6A;background:linear-gradient(180deg,rgba(70,14,20,.95),rgba(26,8,11,.96));color:#FFE3E6}
+.mtab[data-maintab="evr"].has-evr-alert .mtab-ic{color:#FFD766}
+.mtab[data-maintab="evr"].has-evr-alert.is-active{background:linear-gradient(135deg,#FFB199 0%,#FF6B6B 45%,#D81E35 100%);color:#fff;border-color:#FFD0D5}
+.mtab[data-maintab="evr"].has-evr-alert.is-active .mtab-ic{color:#fff}
+@keyframes evrTabPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,90,105,.35),0 0 6px rgba(230,40,60,.25);opacity:1}50%{box-shadow:0 0 0 2px rgba(255,110,125,.9),0 0 16px rgba(255,50,75,.7);opacity:.86}}
+@media (max-width:389.98px){
+  .mtab{font-size:12px;letter-spacing:0;gap:2px;padding:0 1px}
+  .mtab > span{font-size:1em}
+  .mtab .mtab-ic{font-size:1em}
+  .mtab .mtab-ic svg{width:1em;height:1em}
+}
+@media (min-width:760px){
+  .mtab{height:40px;font-size:14px;padding:0 10px;gap:5px}
+}
+/* メインタブバー直下: 1タップ直行バナー（黒×赤・ふわっと赤点滅。有効な妙味レース≥1のときだけ表示） */
+.evr-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 24px);max-width:var(--wrap);margin:0 auto 6px;min-height:42px;padding:5px 9px;border-radius:11px;border:1.5px solid #FF5A6A;background:linear-gradient(135deg,rgba(66,10,16,.98) 0%,rgba(28,7,10,.99) 46%,rgba(10,6,8,.99) 100%);color:#FFE3E6;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 1px rgba(255,120,130,.25),0 0 14px rgba(230,40,60,.45),inset 0 1px 0 rgba(255,200,205,.18);animation:evrBannerPulse 1.8s ease-in-out infinite}
+.evr-banner[hidden]{display:none}
+.evr-banner-main{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.evr-banner-siren{display:inline-flex;align-items:center;color:#FFD766;filter:drop-shadow(0 0 4px rgba(255,80,90,.9))}
+.evr-banner-siren .ic{width:16px;height:16px;display:block}
+.evr-banner-tx{color:#FFE3E6}
+.evr-banner-tx b{font-family:var(--num);font-size:16px;font-weight:800;color:#FFD75E;margin:0 1px;text-shadow:0 0 8px rgba(255,90,80,.7)}
+.evr-banner-go{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;padding:4px 7px;border-radius:8px;font-size:12.5px;font-weight:800;color:#1a0507;background:linear-gradient(135deg,#FFE1A8 0%,#FFB35C 45%,#FF6A5A 100%);border:1px solid #FFD0A8;box-shadow:0 2px 8px rgba(255,80,90,.4);white-space:nowrap}
+.evr-banner-go i{font-style:normal;font-family:var(--num)}
+@keyframes evrBannerPulse{0%,100%{opacity:1;box-shadow:0 0 0 1px rgba(255,120,130,.25),0 0 10px rgba(230,40,60,.35),inset 0 1px 0 rgba(255,200,205,.18)}50%{opacity:.88;box-shadow:0 0 0 2px rgba(255,150,160,.85),0 0 24px rgba(255,60,80,.75),inset 0 1px 0 rgba(255,220,220,.3)}}
+@media (max-width:389.98px){
+  .evr-banner{font-size:12px;padding:5px 7px;gap:4px}
+  .evr-banner-tx b{font-size:14px}
+  .evr-banner-go{font-size:12px;padding:4px 6px}
+}
+@media (prefers-reduced-motion:reduce){.evr-banner,.mtab[data-maintab="evr"].has-evr-alert{animation:none}}
+/* ピックアップ内 サブタブ（すべて｜鉄板｜波乱） */
+.pksub{display:flex;gap:5px;margin:2px 0 7px;padding:4px;border-radius:12px;border:1px solid rgba(245,215,127,.28);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.95))}
+.pksub-btn{flex:1 1 0;min-width:0;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 4px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:700;line-height:1.15;white-space:nowrap;cursor:pointer;touch-action:manipulation;position:relative}
+.pksub-btn.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+#panel-pick[data-pksub="katai"] .pk-col-haran,#panel-pick[data-pksub="haran"] .pk-col-katai{display:none}
+#panel-pick[data-pksub="katai"] .rr-block-haran,#panel-pick[data-pksub="haran"] .rr-block-katai{display:none}
+/* トップヘッダー右上: 残高ピルの下に登録ユーザー名（VIP・○○／未設定は名前未設定） */
+.topbar-rt{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;margin-left:auto;flex:0 0 auto;min-width:0}
+.topbar-rt .topbar-bal{margin-left:0}
+.topbar-nick{display:inline-flex;align-items:center;gap:0;max-width:168px;padding:0 2px;border:0;background:none;color:#FFE7B0;font-family:var(--sans);font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.topbar-nick .tbn-p{color:#FFD766;font-weight:800;flex-shrink:0}
+.topbar-nick b{font-weight:800;color:#FFF3C8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.topbar-nick.is-unset{color:var(--muted)}
+.topbar-nick.is-unset .tbn-p{display:none}
+.topbar-nick.is-unset b{color:var(--muted);font-weight:700}
+.topbar-nick:active{transform:scale(.97)}
+/* 緊急・妙味専用ビュー: 発生中／本日の履歴・確定結果 */
+.evr-grp + .evr-grp{margin-top:11px}
+.evr-grp-h{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:13px;font-weight:800;color:var(--gold-pale);line-height:1.3}
+.evr-grp-h b{font-family:var(--num);font-size:15px;font-weight:800;color:#FFD75E}
+.evr-grp-open .evr-grp-h{color:#FF9AA5}
+.evr-dot{width:8px;height:8px;border-radius:50%;background:#FF5A6A;box-shadow:0 0 8px rgba(255,90,105,.9);flex-shrink:0}
+.evr-grp-hist .evr-grp-h{color:#D8C08A}
+.evr-hist-ic{display:inline-flex;align-items:center;color:#D8C08A}
+.evr-hist-ic .ic{width:15px;height:15px;display:block}
+.evr-list.is-hist .evr-card{border-color:rgba(212,175,55,.34)}
+.evr-about{margin:8px 1px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(245,215,127,.28);background:rgba(20,16,12,.72);font-size:12.5px;line-height:1.7;color:var(--ink-2);font-weight:600}
+#evr .evr-note{font-size:12px;line-height:1.65}
