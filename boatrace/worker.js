@@ -2116,6 +2116,69 @@ function softNotFoundFix(res, path) {
   return /\.json$/i.test(path) ? notFoundJsonResponse() : notFoundPlainResponse();
 }
 
+// ---------------------------------------------------------------- 一時メンテナンス（2026-12-27）
+//  検証用ダミーランキング「てんてん検証」だけを KV から削除する使い捨て処理。
+//  ニックネームが完全一致するレコードのみを対象にし、他のユーザーのデータには触れない。
+const CLEANUP_TARGET_NICK_1227 = 'てんてん検証';
+export async function handleCleanupVerifyEntry1227(url, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  const kv = env && env.RANKING_KV;
+  if (!kv) return jsonResponse({ ok: false, error: 'kv_not_bound' }, 503);
+  const base = baseInfo(now);
+  const weekKeys = [base.weekKey, base.prevWeekKey];
+  const targetCids = new Set();
+  const deleted = [];
+  for (const wk of weekKeys) {
+    let ids = await readIdx(kv, weekIdxKey(wk));
+    if (!ids) {
+      try { ids = await listIds(kv, 'entry:' + wk + ':', ('entry:' + wk + ':').length); } catch (e) { ids = []; }
+    }
+    const keep = [];
+    for (const cid of ids) {
+      const e = parseEntry(await kv.get(entryKeyOf(wk, cid)));
+      if (e && e.nickname === CLEANUP_TARGET_NICK_1227) {
+        await kv.delete(entryKeyOf(wk, cid));
+        deleted.push({ key: entryKeyOf(wk, cid), nickname: e.nickname });
+        targetCids.add(cid);
+      } else {
+        keep.push(cid);
+      }
+    }
+    if (keep.length !== ids.length) await writeIdx(kv, weekIdxKey(wk), keep);
+  }
+  let cumIds = await readIdx(kv, CUM_IDX_KEY);
+  if (cumIds) {
+    const keep = [];
+    for (const cid of cumIds) {
+      const c = parseCum(await kv.get(cumKeyOf(cid)), cid);
+      if (c && c.nickname === CLEANUP_TARGET_NICK_1227) {
+        await kv.delete(cumKeyOf(cid));
+        deleted.push({ key: cumKeyOf(cid), nickname: c.nickname });
+        targetCids.add(cid);
+      } else {
+        keep.push(cid);
+      }
+    }
+    if (keep.length !== cumIds.length) await writeIdx(kv, CUM_IDX_KEY, keep);
+  }
+  if (targetCids.size) {
+    const nickOwner = await kv.get(nickKeyOf(CLEANUP_TARGET_NICK_1227));
+    if (nickOwner && targetCids.has(nickOwner)) {
+      await kv.delete(nickKeyOf(CLEANUP_TARGET_NICK_1227));
+      deleted.push({ key: nickKeyOf(CLEANUP_TARGET_NICK_1227) });
+    }
+    for (const cid of targetCids) {
+      const cn = await kv.get('cnick:' + cid);
+      if (cn && String(cn).toLowerCase() === CLEANUP_TARGET_NICK_1227.toLowerCase()) {
+        await kv.delete('cnick:' + cid);
+        deleted.push({ key: 'cnick:' + cid });
+      }
+    }
+  }
+  clearRankSnapshot(url.origin, base);
+  return jsonResponse({ ok: true, target: CLEANUP_TARGET_NICK_1227, deletedCount: deleted.length, deleted, targetClientIds: Array.from(targetCids), weekKey: base.weekKey });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const at = new Date((event && event.scheduledTime) || Date.now());
@@ -2144,6 +2207,10 @@ async function handleRequest(request, env, ctx) {
   // 内部ファイル（Worker ソース・設定・ビルドスクリプト等）への直接アクセスは 404 で隠す（env.ASSETS に渡さない）
   if (isInternalPath(path)) return legacyNotFoundResponse();
 
+  if (path === '/api/_cleanup_tenten_verify_1227') {
+    if (request.method === 'POST') return handleCleanupVerifyEntry1227(url, env || {});
+    return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405);
+  }
   if (path === '/api/ranking' || path === '/api/ranking/') {
     if (request.method === 'GET') return handleGet(url, env || {});
     if (request.method === 'POST') return handlePost(request, env || {});
