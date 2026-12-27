@@ -2677,7 +2677,7 @@ VIP_HTML = '''
     </div>
     <p class="rk-nick-msg" id="vip-nick-msg" role="status" aria-live="polite"></p>
   </form>
-  <p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>
+  <p class="vip-note">※PGcoinは完全無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>
 </section>
 </div>
 
@@ -2811,7 +2811,7 @@ t = t.replace(m_disc.group(0), '<p class="foot-disc">※無料シミュレーシ
 
 # 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）
 BETA_NOTE = '※現在β版のため、正式版リリース時にランキング・累計資産等はリセットされる場合があります。'
-_vip_note_old = '<p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>'
+_vip_note_old = '<p class="vip-note">※PGcoinは完全無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>'
 assert _vip_note_old in t, 'vip-note not found'
 t = t.replace(_vip_note_old, _vip_note_old + '\n  <p class="vip-beta-note">' + BETA_NOTE + '</p>', 1)
 _rk_reset_old = '<p class="rk-reset" id="rank-reset"></p>'
