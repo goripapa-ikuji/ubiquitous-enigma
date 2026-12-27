@@ -5042,7 +5042,7 @@ post_css += r"""
   .vc-cno b{font-size:11.5px}
 }
 
-/* ⑱ バーチャルベット題名: 高級白銀プレート（メイン：バーチャルベット／サブ：PGcoinで舟券を購入） */
+/* ⑱ バーチャルベット題名: 高級白銀プレート（メイン：バーチャルベット／サブ：PGcoinで仮想ベット（無料）） */
 .ab-plate{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 13px 8px 10px;border-radius:12px;overflow:hidden;
   background:linear-gradient(135deg,#FBFCFE 0%,#D5DCE7 16%,#F3F6FA 30%,#A9B4C4 47%,#E7ECF3 60%,#C2CBD8 76%,#F8FAFD 88%,#C8D0DC 100%);
   border:1px solid #FFFFFF;

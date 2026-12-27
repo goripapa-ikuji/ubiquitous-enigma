@@ -2111,7 +2111,7 @@
     h += '<section class="airbet' + (locked ? ' is-locked' : '') + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '" data-date="' + esc(d.date || '') + '" data-close="' + esc(race.t || '') + '" aria-label="無料バーチャルベット マークシート">';
     h += '<div class="ab-plate" role="heading" aria-level="3">' +
       '<span class="ab-plate-ic" aria-hidden="true">' + ic('ticket') + '</span>' +
-      '<span class="ab-plate-tx"><span class="ab-plate-main">バーチャルベット</span><span class="ab-plate-sub">PGcoinで舟券を購入</span></span>' +
+      '<span class="ab-plate-tx"><span class="ab-plate-main">バーチャルベット</span><span class="ab-plate-sub">PGcoinで仮想ベット（無料）</span></span>' +
       '</div>';
     if (locked) {
       var res = resFor(d, rno);
