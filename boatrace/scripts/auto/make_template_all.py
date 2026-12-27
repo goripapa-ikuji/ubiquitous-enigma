@@ -176,8 +176,8 @@ new_nav = '''<div class="wrap mtab-in" role="tablist" aria-label="メインメ�
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">@@IC_WAVE@@</i>水面データ</button>
   </div>
 </nav>
-  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx">緊急・妙味レース <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
-  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx">緊急・前付けレース <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
+  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx"><span class="evr-ban-nm">妙味レース</span> <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
+  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx"><span class="evr-ban-nm">前付けレース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
 for _k, _ic in (('@@IC_FLAG@@', IC['flag']), ('@@IC_STAR@@', IC['star']), ('@@IC_VIP@@', IC['gem']), ('@@IC_TARGET@@', IC['target']), ('@@IC_WAVE@@', IC['wave']), ('@@IC_TROPHY@@', IC['trophy']), ('@@IC_PATROL@@', IC['patrol'])):
     new_nav = new_nav.replace(_k, _ic)
 t = t.replace(old_nav.group(0), new_nav)
@@ -5337,6 +5337,24 @@ post_css += r"""
 @media (max-width:389.98px){.rt-li{padding:5px 7px 5px 6px;column-gap:5px}.rt-li .rt-o{font-size:14px}.rt-li em{font-size:14.5px}}
 /* ㊴ 2026-12-27 監査対応: 無料予想成績の検証成績注記 */
 .stats-note{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+/* ㊶ 2026-12-27: 緊急バナー2段（赤＝妙味／青＝前付け）の縦軸統一＋「・」を光るパトランプへ
+   並び: [左パトランプ] 緊急 [中パトランプ] レース名 N件発生中 [右パトランプ] [今すぐ見る →]
+   ・「緊急」は両段とも同じ2文字なので、左パトランプ・緊急・中パトランプ・レース名開始位置がそのまま一直線に揃う
+   ・レース名〜件数は flex:1 の tx に収め、右パトランプ＋ボタンは右端固定（両段のボタンは同幅なので右パトランプも一直線）
+   ・gap は 3px 均等（390px で2桁件数でもあふれない余白を確保） */
+.evr-banner{display:flex;align-items:center;justify-content:flex-start;gap:0;column-gap:3px}
+.evr-banner > .evr-banner-siren{flex:0 0 auto}
+.evr-banner > .evr-ban-k{flex:0 0 auto;white-space:nowrap}
+.evr-banner > .evr-banner-tx{flex:1 1 auto;min-width:0;white-space:nowrap}
+.evr-banner > .evr-banner-go{flex:0 0 auto;margin-left:0;padding:4px 6px}
+/* 320〜339px級の小さいスマホでも折り返し・見切れしないよう一段だけ小さく */
+@media (max-width:339.98px){
+  .evr-banner{column-gap:2px;padding:5px 5px;font-size:11px;letter-spacing:0}
+  .evr-banner > .evr-banner-siren .ic{width:14px;height:14px}
+  .evr-banner .evr-banner-tx b{font-size:13px}
+  .evr-banner > .evr-banner-go{font-size:11px;padding:4px 5px}
+}
 """
 
 _style_end = t.rfind('</style>')
