@@ -6,7 +6,7 @@
  * Routes:
  *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、累計資産TOP100（cumRanking）、自分の順位（me / cumMe）、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance, cumulativeAssets } を保存して順位を返す
- *   GET  /api/visits                   → 来場者カウンター（今日/累計）。メモリに増分を溜め 50件ごと or 1時間ごとにだけ KV put
+ *   GET  /api/visits                   → 来場者カウンター（今日/累計）。1アクセスごとに KV の単一キー visits:state を +1 して即保存
  *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → ボートレース公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
@@ -1417,28 +1417,22 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 
 
 // ================================================================ 来場者カウンター（GET /api/visits）
-//  ■ 表示値は必ず「全 isolate 共有」の場所から返す（2026-12-27 修正）
-//    従来は isolate ローカルのメモリ（__visit の base+pend）をそのまま画面値にしていたため、新しい isolate が
-//    KV の未反映値 0 を読むと「今日 1／累計 1」に化ける分裂バグが起きていた（実測で12回中9回が 1/1）。
-//    ・共有スナップショット: caches.default に key = <origin>/api/visits?__snapshot=1 で { day, today, total } を 30秒 TTL 保存
-//    ・キャッシュミス時は KV（visits:d:YYYY-MM-DD / visits:total）から読み、値をスナップショットへ保存
-//    ・KV が未作成（累計0）の初回だけ旧・外部カウンター（Abacus）から引き継ぐ。それでも取れない時は
-//      today/total を null で返し、1 などの嘘の数字を作らない（フロントは「—」表示のまま）
-//    ・来場カウントの加算は従来どおり isolate メモリに溜め、20件ごと or 5分経過したアクセスでまとめて KV に反映。
-//      反映後にスナップショットも更新するので、全 isolate が同じ値を返す（KV put は 1日1,000回の無料枠内）。
-//  KV: visits:total = 累計 / visits:d:YYYY-MM-DD = 今日（JST日付・TTL 3日）
-const VISIT_FLUSH_COUNT = 20;
-const VISIT_FLUSH_MS = 5 * 60 * 1000;
-const VISIT_TODAY_TTL = 3 * 24 * 60 * 60;
+//  ■ 1人来たら確実に +1（2026-12-27 夜 修正）
+//    ・旧実装は isolate メモリに 20件 or 5分 溜めてから KV へまとめて書き込んでいたため、
+//      その間に isolate が入れ替わると未保存分が消え、カウンターが 25 / 2,957 のまま止まった。
+//    ・新実装: 1回の GET /api/visits ごとに、KV の単一キー visits:state を読み → today / total を +1 →
+//      その場で KV へ書き戻す（1 visit = 1 put）。応答は保存後の値を返すので、誰がいつ見ても同じ数字になる。
+//    ・KV 無料枠は put 1,000回/日。1日1,000アクセスまでは確実に保存でき、上限（429）に達した時だけ
+//      isolate メモリに未保存分を保持し、次のアクセスで再挑戦する（表示は止めない）。
+//    ・JST の日付が替わったら today は 1 から、total は前日までの累計に +1 で積み上げる。
+//    ・KV が空（初回）のときだけ旧キー visits:d:YYYY-MM-DD / visits:total → 旧・外部カウンター（Abacus）の順で
+//      引き継ぐ。それでも取れない時は today/total を null で返し、1 などの嘘の数字を作らない。
+//  KV: visits:state = {"day":"YYYY-MM-DD","today":N,"total":M}（JST日付・単一キー）
+const VISIT_STATE_KEY = 'visits:state';
 const VISIT_SNAP_TTL = 30;   // 共有スナップショットの TTL（秒）
-// 同一IPからの短時間連打（連続リロード・bot）で水増しされないよう、1 IP につき一定時間に1回だけ加算する。
-//  Isolate メモリの Map だけで判定（KV 読み書きなし＝KV put 枠も消費しない）。
-const VISIT_IP_COOLDOWN_MS = 5 * 60 * 1000;   // 5分
-const VISIT_IP_MAX = 5000;                    // Map の最大保持件数（超えたら古いものから掃除）
-let __visitIpHits = new Map();
 const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
-// isolate ローカルの「未反映カウンタ」（表示には使わない。KV へ flush する時だけ使う）
-let __visit = { day: '', pend: 0, lastSaveAt: 0 };
+// KV put が上限等で失敗した時だけ使う isolate ローカルの未保存値（{ day, today, total }）
+let __visitPending = null;
 
 export function visitDayKey(now) {
   return new Date(now + JST_OFFSET_MS).toISOString().slice(0, 10);
@@ -1464,18 +1458,6 @@ function visitCacheApi() {
 function visitSnapRequest(origin) {
   return new Request(String(origin || 'https://boat-pegasus.pages.dev') + '/api/visits?__snapshot=1', { method: 'GET' });
 }
-async function visitSnapGet(cache, origin, day) {
-  if (!cache) return null;
-  try {
-    const hit = await cache.match(visitSnapRequest(origin));
-    if (!hit) return null;
-    const j = await hit.json();
-    if (!j || j.day !== day) return null;
-    const t = Number(j.today), a = Number(j.total);
-    if (j.today == null || j.total == null || !isFinite(t) || !isFinite(a) || a <= 0) return null;
-    return { day: day, today: t, total: a };
-  } catch (e) { return null; }
-}
 async function visitSnapPut(cache, origin, snap) {
   if (!cache || !snap) return;
   try {
@@ -1486,37 +1468,32 @@ async function visitSnapPut(cache, origin, snap) {
   } catch (e) { /* ignore */ }
 }
 
-/** isolate に溜めた未反映分を KV へまとめて反映し、共有スナップショットも更新する。 */
-async function visitFlush(st, kv, day, now, origin) {
-  if (!kv || !st || st.pend <= 0) return null;
-  const add = st.pend;
+/** visits:state（無ければ旧キー → Abacus）から今日の基準値を読む。取れなければ null。 */
+async function visitReadState(kv, day) {
   try {
-    const [curD, curA] = await Promise.all([
-      kv.get('visits:d:' + day).catch(() => null),
-      kv.get('visits:total').catch(() => null)
-    ]);
-    let curToday = parseInt(curD, 10); if (!isFinite(curToday) || curToday < 0) curToday = 0;
-    let curTotal = parseInt(curA, 10); if (!isFinite(curTotal) || curTotal < 0) curTotal = 0;
-    if (curTotal <= 0) {
-      // KV がまだ無い初回だけ旧・外部カウンターから引き継ぐ（取れなければ書き込まない＝1に化けさせない）
-      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
-      if (bt > 0) curTotal = bt;
-      if (bday > 0) curToday = bday;
-      if (curTotal <= 0) return null;
+    const raw = await kv.get(VISIT_STATE_KEY);
+    if (raw) {
+      const j = JSON.parse(raw);
+      const total = Number(j && j.total);
+      if (j && typeof j.day === 'string' && isFinite(total) && total > 0) {
+        const today = (j.day === day) ? Math.max(0, Math.floor(Number(j.today) || 0)) : 0;
+        return { day: day, today: today, total: Math.floor(total) };
+      }
     }
-    const newToday = curToday + add;
-    const newTotal = curTotal + add;
-    await kv.put('visits:d:' + day, String(newToday), { expirationTtl: VISIT_TODAY_TTL });
-    await kv.put('visits:total', String(newTotal));
-    st.pend = Math.max(0, st.pend - add);
-    st.lastSaveAt = now;
-    const snap = { day: day, today: newToday, total: newTotal };
-    await visitSnapPut(visitCacheApi(), origin, snap);
-    return snap;
-  } catch (e) {
-    console.error('visit flush failed', e && e.message ? e.message : String(e));
-    return null;
+  } catch (e) { /* ignore */ }
+  // 旧キー（visits:d:YYYY-MM-DD / visits:total）からの引き継ぎ
+  let bd = null, ba = null;
+  try {
+    const [d0, a0] = await Promise.all([kv.get('visits:d:' + day), kv.get('visits:total')]);
+    bd = parseInt(d0, 10); ba = parseInt(a0, 10);
+  } catch (e) { /* ignore */ }
+  if (isFinite(ba) && ba > 0) {
+    return { day: day, today: (isFinite(bd) && bd > 0 ? bd : 0), total: ba };
   }
+  // KV 未作成: 旧・外部カウンターから引き継ぎを試す（失敗したら null のまま＝1 に化けさせない）
+  const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
+  if (bt > 0) return { day: day, today: (bday > 0 ? bday : 0), total: bt };
+  return null;
 }
 
 export async function handleVisit(url, env, now, request) {
@@ -1529,57 +1506,37 @@ export async function handleVisit(url, env, now, request) {
   const origin = (url && url.origin) || 'https://boat-pegasus.pages.dev';
   const cache = visitCacheApi();
 
-  // --- 来場カウント（isolate メモリに溜めてまとめて flush）
-  let countThisVisit = true;
-  const visitIp = clientIpOf(request);
-  if (visitIp) {
-    const last = __visitIpHits.get(visitIp);
-    if (last !== undefined && last <= now && (now - last) < VISIT_IP_COOLDOWN_MS) {
-      countThisVisit = false;
-    } else {
-      __visitIpHits.set(visitIp, now);
-      if (__visitIpHits.size > VISIT_IP_MAX) {
-        const cutoff = now - VISIT_IP_COOLDOWN_MS;
-        for (const [k, t] of __visitIpHits) {
-          if (t < cutoff) __visitIpHits.delete(k);
-          if (__visitIpHits.size <= VISIT_IP_MAX / 2) break;
-        }
-        if (__visitIpHits.size > VISIT_IP_MAX) __visitIpHits = new Map();
-      }
-    }
-  }
-  if (countThisVisit) {
-    if (!__visit || __visit.day !== day) __visit = { day: day, pend: 0, lastSaveAt: 0 };
-    __visit.pend += 1;
-    const dueTime = __visit.lastSaveAt > 0 && (now - __visit.lastSaveAt >= VISIT_FLUSH_MS);
-    if (__visit.pend >= VISIT_FLUSH_COUNT || dueTime) {
-      await visitFlush(__visit, kv, day, now, origin);
-    }
+  // 1) 基準値: この isolate の未保存値（前回の put が 429 だった時）→ KV の順で読む
+  if (__visitPending && __visitPending.day !== day) __visitPending = null;
+  let base = __visitPending ? __visitPending : null;
+  if (!base) base = await visitReadState(kv, day);
+  if (!base) {
+    // データが一切無い初回: 嘘の 1 を作らず null で返す（フロントは「—」表示のまま）
+    return jsonResponse({ ok: true, ready: true, date: day, today: null, total: null, pending: 0 });
   }
 
-  // --- 表示値は全 isolate 共有のスナップショット（caches.default → KV）から返す。
-  //     この isolate の未反映分（__visit.pend）は足さない（isolate ごとに値が割れる原因になるため）。
-  let snap = await visitSnapGet(cache, origin, day);
-  if (!snap) {
-    let bd = null, ba = null;
-    try {
-      const [d0, a0] = await Promise.all([kv.get('visits:d:' + day), kv.get('visits:total')]);
-      bd = parseInt(d0, 10); ba = parseInt(a0, 10);
-    } catch (e) { /* ignore */ }
-    if (isFinite(ba) && ba > 0) {
-      snap = { day: day, today: (isFinite(bd) && bd > 0 ? bd : 0), total: ba };
-    } else {
-      // KV 未作成: 旧カウンターから引き継ぎを試す（失敗したら null のまま＝1 に化けさせない）
-      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
-      if (bt > 0) snap = { day: day, today: (bday > 0 ? bday : 0), total: bt };
-    }
-    if (snap) await visitSnapPut(cache, origin, snap);
+  // 2) 来場 +1（日付が替わったら today は 1 から）
+  const next = { day: day, today: base.today + 1, total: base.total + 1 };
+
+  // 3) 確実に KV へ保存（1 visit = 1 put）。保存できた値をそのまま返す。
+  let saved = false;
+  try {
+    await kv.put(VISIT_STATE_KEY, JSON.stringify(next));
+    saved = true;
+  } catch (e) {
+    // 無料枠 429 等: メモリに残して次のアクセスで再挑戦する
+    console.error('visit put failed', e && e.message ? e.message : String(e));
+  }
+  if (saved) {
+    __visitPending = null;
+    if (cache) { try { await visitSnapPut(cache, origin, next); } catch (e) { /* ignore */ } }
+  } else {
+    __visitPending = next;
   }
   return jsonResponse({
     ok: true, ready: true, date: day,
-    today: snap ? snap.today : null,
-    total: snap ? snap.total : null,
-    pending: (__visit && __visit.day === day) ? __visit.pend : 0
+    today: next.today, total: next.total,
+    pending: saved ? 0 : 1
   });
 }
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
@@ -2163,7 +2120,7 @@ async function handleRequest(request, env, ctx) {
     return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
   }
   if (path === '/api/visits' || path === '/api/visits/') {
-    if (request.method === 'GET') return handleVisit(url, env || {}, undefined, request);
+    if (request.method === 'GET') return handleVisit(url, env || {}, undefined, request, ctx);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
     }

@@ -835,20 +835,66 @@ def _pill_tag(d, day, today):
 
 
 def build_day_switch(day, days, today):
-    """days: [{date, page, isCurrent}]。今のページの日を is-active にする。"""
-    parts = []
-    for d in days:
-        lab, _, _ = day_short(d['date'])
-        tag, kind = _pill_tag(d, day, today)
-        if d['date'] == day['date']:
-            parts.append(f'<span class="ds-pill is-active" data-date="{d["date"]}" data-kind="{kind}" aria-current="page">'
-                         f'<span class="ds-date">{lab}</span><span class="ds-tag ds-{kind}">{tag}</span></span>')
+    """開催日ピッカー（2026-12-27 夜〜）: 普段は 2ボタン構成。
+      左 = 最新開催日（当日 index.html）ボタン／右 = 「過去の結果を見る（全◯日）▾」ボタン。
+      右ボタンを押すと、過去日アーカイブ（新しい順）を選べるパネル #ds-past-panel が開く。
+      days: [{date, isCurrent}]（日付昇順）。どのページからも当日 index.html と全過去日に1タップで移動できる。"""
+    days = sorted(days, key=lambda x: x['date'])
+    latest = days[-1] if days else None
+    archives = sorted([d for d in days if not d.get('isCurrent')], key=lambda x: x['date'], reverse=True)
+    n_past = len(archives)
+    on_current = bool(day.get('isCurrent'))
+
+    # 左ボタン: 最新開催日（当日）
+    left = ''
+    if latest:
+        lab, _, _ = day_short(latest['date'])
+        tag, kind = day_tag(latest['date'], today)
+        if not latest.get('isCurrent'):
+            tag, kind = '確定結果', 'result'
+        if on_current and latest['date'] == day['date']:
+            left = (f'<span class="ds-pill ds-cur is-active" data-date="{latest["date"]}" data-kind="{kind}" aria-current="page">'
+                    f'<span class="ds-date">{lab}</span><span class="ds-tag ds-{kind}">{tag}</span></span>')
         else:
-            href = './index.html' if d.get('isCurrent') else f'./{d["date"]}.html'
-            parts.append(f'<a class="ds-pill" href="{href}" data-date="{d["date"]}" data-kind="{kind}">'
-                         f'<span class="ds-date">{lab}</span><span class="ds-tag ds-{kind}">{tag}</span></a>')
-    return ('<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（前日 確定結果 ｜ 本日 開催）">'
-            '<span class="ds-k">開催日</span>' + ''.join(parts) + '</nav>')
+            left = (f'<a class="ds-pill ds-cur" href="./index.html" data-date="{latest["date"]}" data-kind="{kind}">'
+                    f'<span class="ds-date">{lab}</span><span class="ds-tag ds-{kind}">{tag}</span></a>')
+
+    # 右ボタン: 過去の結果を見る（全◯日）▾
+    right = ('<button type="button" class="ds-pill ds-past' + (' is-on' if not on_current else '') + '" id="ds-past-btn" '
+             'aria-haspopup="true" aria-expanded="false" aria-controls="ds-past-panel">'
+             f'<span class="ds-past-ic" aria-hidden="true">{IC["folder"]}</span>'
+             '<span class="ds-past-t">過去の結果を見る</span>'
+             f'<span class="ds-past-n">全{n_past}日</span>'
+             f'<span class="ds-caret" aria-hidden="true">{IC["chevron"]}</span></button>')
+
+    # パネル: 過去日アーカイブ一覧（新しい順）。今開いている過去日は「表示中」。
+    opts = []
+    for d in archives:
+        lab, _, _ = day_short(d['date'])
+        tag, kind = day_tag(d['date'], today)
+        if d['date'] == day['date']:
+            opts.append(f'<li><span class="ds-opt is-active" data-date="{d["date"]}" aria-current="page">'
+                        f'<span class="ds-opt-date">{lab}</span><span class="ds-opt-tag ds-{kind}">{tag}</span>'
+                        f'<span class="ds-opt-now">表示中</span></span></li>')
+        else:
+            opts.append(f'<li><a class="ds-opt" href="./{d["date"]}.html" data-date="{d["date"]}">'
+                        f'<span class="ds-opt-date">{lab}</span><span class="ds-opt-tag ds-{kind}">{tag}</span>'
+                        f'<span class="ds-opt-go" aria-hidden="true">→</span></a></li>')
+    if opts:
+        body = '<ul class="ds-opts" role="list">' + ''.join(opts) + '</ul>'
+    else:
+        body = '<p class="ds-none">過去の結果はまだありません。</p>'
+
+    panel = ('<div class="ds-panel" id="ds-past-panel" hidden>'
+             '<div class="ds-panel-hd">'
+             f'<span class="ds-panel-ic" aria-hidden="true">{IC["folder"]}</span>'
+             '<span class="ds-panel-ttl">過去の結果を見る</span>'
+             f'<span class="ds-panel-n">全{n_past}日</span>'
+             '<button type="button" class="ds-panel-x" id="ds-past-close" aria-label="過去の結果一覧を閉じる">×</button>'
+             '</div>' + body + '</div>')
+
+    return ('<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（最新の開催日 ｜ 過去の結果）">'
+            + left + right + '</nav>\n' + panel)
 
 
 def build_day_badge(day, today):

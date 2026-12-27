@@ -1628,8 +1628,8 @@
   }
   var PG_MANBARI_P = 10000, PG_MANBARI_BONUS = 100000;
   var PG_SITE = 'https://boat-pegasus.pages.dev/';
-  // Xでインプが伸びやすい黄金バランスの4タグ（#PGcoin #マンバリ などの内輪タグは使わない）
-  var PG_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
+  // Xでインプが伸びやすい黄金バランスの4タグ（#PGcoin #マンバリ などの内輪タグは使わない）＋固有タグ #DBペガサス（2026-12-27 追加）
+  var PG_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス #DBペガサス';
   var PG_LEAD = '無料のバーチャルベットバトル参戦中👇';
   // 絵文字はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var PG_EMOJI_TARGET = String.fromCodePoint(0x1F3AF);
@@ -3371,7 +3371,7 @@
     return { rank: st.rank, which: st.mode === 'live' ? 'cur' : 'prev', mode: st.mode, state: st };
   }
   // ---- プラチナ称号の状態（途中経過 LIVE / 週間確定 FINAL）
-  var RK_PLAT_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
+  var RK_PLAT_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス #DBペガサス';
   var RK_PLAT_LEAD = '無料のバーチャルベットバトル参戦中👇';
   // 王冠絵文字（U+1F451）はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
@@ -7988,6 +7988,26 @@
     var h = daySwitchHref(href);
     if (h) location.href = h;
   }
+  // 開催日ピッカー（2026-12-27 夜〜）: 「過去の結果を見る（全◯日）▾」ボタンでパネルを開閉する。
+  function dsPastEls() {
+    return { p: document.getElementById('ds-past-panel'), b: document.getElementById('ds-past-btn') };
+  }
+  function dsPastClose() {
+    var e = dsPastEls();
+    if (!e.p) return;
+    e.p.hidden = true;
+    if (e.b) e.b.setAttribute('aria-expanded', 'false');
+  }
+  function dsPastToggle() {
+    var e = dsPastEls();
+    if (!e.p || !e.b) return;
+    var open = e.p.hidden;
+    e.p.hidden = !open;
+    e.b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      try { e.p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (err) { /* ignore */ }
+    }
+  }
   function daySwitchRestore() {
     var st = null;
     try {
@@ -8209,12 +8229,28 @@
     // ---- 丸いペガサスバッジ（固定トップバーのロゴ／ヒーロー右上の金箔スタンプ）: 1タップで最新データに更新
     var rfrHit = e.target.closest ? e.target.closest('.brand, .hero-seal, .rfr-tag-hero') : null;
     if (rfrHit) { e.preventDefault(); refreshNow(); return; }
-    // ---- 開催日切替ピル（前日 確定結果｜本日開催）: スクロール位置・タブを保ったまま切り替え
-    var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href]') : null;
+    // ---- 開催日ピッカー（左=最新開催日ボタン／右=過去の結果を見る → パネル）: スクロール位置・タブを保ったまま切り替え
+    var dsPastBtn = e.target.closest ? e.target.closest('#ds-past-btn') : null;
+    if (dsPastBtn) {
+      e.preventDefault();
+      dsPastToggle();
+      return;
+    }
+    if (e.target.closest && e.target.closest('#ds-past-close')) {
+      e.preventDefault();
+      dsPastClose();
+      return;
+    }
+    var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href], #ds-past-panel a.ds-opt[href]') : null;
     if (dsPill) {
       e.preventDefault();
       daySwitchGo(dsPill.getAttribute('href'), dsPill.getAttribute('data-date'));
       return;
+    }
+    // パネルの外側をタップしたら閉じる（他の操作はそのまま通す）
+    var dsEls = dsPastEls();
+    if (dsEls.p && !dsEls.p.hidden && !(e.target.closest && (e.target.closest('#ds-past-panel') || e.target.closest('#ds-past-btn')))) {
+      dsPastClose();
     }
     // ---- VIPルーム（おすすめ6レース・みんなの予想投稿）
     var vrGoRoom = e.target.closest ? e.target.closest('[data-goto-vip-room]') : null;
@@ -8910,6 +8946,9 @@
     })();
   })();
   window.addEventListener('hashchange', applyHash);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) dsPastClose();
+  });
 
   // 24場グリッドの時刻表示を現在のJST時刻に合わせる（30秒ごと＋タブ復帰時）
   refreshTileTimes();
@@ -8943,7 +8982,7 @@
       if (warmed) return; warmed = true;
       try {
         if (navigator && navigator.connection && navigator.connection.saveData) return;
-        var a = document.querySelector('#day-switch a.ds-pill[href]');
+        var a = document.querySelector('#day-switch a.ds-pill[href]') || document.querySelector('#ds-past-panel a.ds-opt[href]');
         if (!a) return;
         var href = daySwitchHref(a.getAttribute('href'));
         if (!href) return;
@@ -8961,7 +9000,7 @@
   })();
 })();
 
-/* ---------- access counter（Cloudflare Workers /api/visits: 今日 = JST日別 / 累計。KV put は50カウントごと・1時間ごとに集約） ---------- */
+/* ---------- access counter（Cloudflare Workers /api/visits: 今日 = JST日別 / 累計。1アクセスごとに Worker が KV へ +1 して即保存） ---------- */
 (function () {
   var box = document.getElementById('pv-counter');
   if (!box) return;
@@ -8983,7 +9022,7 @@
     el.style.fontSize = (len <= 6 ? 17 : (len <= 8 ? 15.5 : (len <= 10 ? 14 : 12))) + 'px';
   }
 
-  // アクセスごとに 1 カウント（メモリ上で即返る）。KV への保存は Worker 側が 50件ごと・1時間ごとにまとめる
+  // アクセスごとに 1 カウント（Worker 側が KV の単一キー visits:state を +1 して即保存し、保存後の値を返す）
   fetch('./api/visits', { cache: 'no-store', headers: { accept: 'application/json' }, credentials: 'omit' })
     .then(function (r) { if (!r.ok) throw new Error('visits ' + r.status); return r.json(); })
     .then(function (j) {

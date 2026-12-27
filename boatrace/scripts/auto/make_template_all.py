@@ -2824,12 +2824,43 @@ _rk_reset_old = '<p class="rk-reset" id="rank-reset"></p>'
 assert _rk_reset_old in t, 'rank-reset not found'
 t = t.replace(_rk_reset_old, _rk_reset_old + '\n      <p class="rk-beta-note">' + BETA_NOTE + '</p>', 1)
 
-# 9.6) フッターに「💬 ご意見・バグ報告」ボタン（匿名β版フィードバック）
+# 9.6) フッターに「公式SNS」5媒体リンク列＋「💬 ご意見・バグ報告」ボタン（匿名β版フィードバック）
 FB_CHAT_INNER = '<path d="M5 4.6h14a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-7.2L7 20.4v-3.6H5a2 2 0 0 1-2-2V6.6a2 2 0 0 1 2-2z"/><path d="M7.6 8.6h8.8M7.6 12h5.8"/>'
 FB_CHAT_IC = _svg(FB_CHAT_INNER)
+
+# 2026-12-27 夜: 公式SNS 5媒体（X / note / YouTube / Instagram / TikTok）。すべて別タブ・noopener noreferrer。
+# アイコンはサイト内の他アイコンと同じ自作インラインSVG（外部画像・絵文字なし。CSP img-src 'self' に抵触しない）。
+def _sns_svg(inner, sw='1.8'):
+    return ('<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw + '" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>')
+SNS_IC = {
+    'x': _sns_svg('<path d="M4.4 4.2l15.2 15.6M19.6 4.2 4.4 19.8"/>', '2.3'),
+    'note': _sns_svg('<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><path d="M8.6 16V8.4l6.8 7.6V8.4"/>'),
+    'yt': _sns_svg('<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="4.2"/><path d="M10 9.2l5.2 2.8-5.2 2.8z" fill="currentColor" stroke="none"/>'),
+    'ig': _sns_svg('<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>'),
+    'tt': _sns_svg('<path d="M14.2 3.6v10.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14.2 3.6c.5 2.6 2.2 4.1 4.8 4.4"/>'),
+}
+SNS_LINKS = [
+    ('x', 'X', 'https://x.com/pegasus_boat', 'X（旧Twitter）公式アカウント @pegasus_boat'),
+    ('note', 'note', 'https://note.com/pegasus_boat', 'note公式アカウント「競艇ペガサス」'),
+    ('yt', 'YouTube', 'https://www.youtube.com/@pegasus_boat', 'YouTube公式チャンネル @pegasus_boat'),
+    ('ig', 'Instagram', 'https://www.instagram.com/pegasus_boat/', 'Instagram公式アカウント @pegasus_boat'),
+    ('tt', 'TikTok', 'https://www.tiktok.com/@databankpegasus', 'TikTok公式アカウント @databankpegasus'),
+]
+_sns_items = ''.join(
+    f'<li><a class="sns-a sns-{k}" href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{aria}">'
+    f'<span class="sns-ic" aria-hidden="true">{SNS_IC[k]}</span><span class="sns-nm">{label}</span></a></li>'
+    for k, label, url, aria in SNS_LINKS)
+SNS_FOOT_HTML = ('    <section class="sns-foot" aria-label="公式SNS">\n'
+                 '      <p class="sns-head"><span class="sns-line" aria-hidden="true"></span>'
+                 '<span class="sns-title">公式SNS</span><span class="sns-sub">OFFICIAL</span>'
+                 '<span class="sns-line" aria-hidden="true"></span></p>\n'
+                 '      <ul class="sns-list">' + _sns_items + '</ul>\n'
+                 '      <p class="sns-lead">各媒体で最新の予想・データを配信中。フォローお待ちしています。</p>\n'
+                 '    </section>\n')
 _foot_anchor = '<footer class="site-footer">\n  <div class="wrap">\n'
 assert _foot_anchor in t, 'footer anchor not found'
-_foot_btn = _foot_anchor + '    <div class="fb-foot"><button type="button" class="fb-open" id="fb-open" aria-haspopup="dialog" aria-controls="fb-pop">' + FB_CHAT_IC + '<span>ご意見・バグ報告</span><em>匿名OK</em></button></div>\n'
+_foot_btn = _foot_anchor + SNS_FOOT_HTML + '    <div class="fb-foot"><button type="button" class="fb-open" id="fb-open" aria-haspopup="dialog" aria-controls="fb-pop">' + FB_CHAT_IC + '<span>ご意見・バグ報告</span><em>匿名OK</em></button></div>\n'
 t = t.replace(_foot_anchor, _foot_btn, 1)
 
 # 9.7) ご意見・バグ報告モーダル（匿名β版フィードバック）
@@ -5450,16 +5481,68 @@ post_css += r"""
 /* ㊽ 2026-12-27 夕②: オッズ取得中の補足（初回のみ時間がかかる案内） */
 .rt-msg-note{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--muted)}
 
-/* ㊾ 2026-12-27 夕②: 日付切替ピルが3日分（12/25・12/26・12/27…）になっても390pxで溢れないよう横スクロール許容＋少しコンパクト化 */
-.dayswitch{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.dayswitch::-webkit-scrollbar{display:none}
-.ds-pill{flex:1 0 auto;padding:4px 5px;gap:3px}
-.ds-pill .ds-date{font-size:13px}
-.ds-pill .ds-tag{font-size:11px;padding:1px 4px}
-@media (max-width:389.98px){
-  .ds-pill .ds-date{font-size:12px}
-  .ds-pill .ds-tag{font-size:10px;padding:1px 3px}
+/* ㊾ 2026-12-27 夜: 開催日ピッカー（左=最新開催日 ｜ 右=過去の結果を見る → パネル）。旧「全過去日を横に並べる」ピルから2ボタン構成へ */
+.dayswitch{overflow:visible;display:flex;align-items:stretch;gap:6px}
+.ds-pill{flex:1 1 0;min-width:0;min-height:46px;padding:5px 8px;gap:5px;cursor:pointer;font-family:inherit}
+.ds-pill .ds-date{font-family:var(--num);font-size:15px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+.ds-pill .ds-tag{font-size:11.5px;font-weight:800;padding:1px 6px;line-height:1.35}
+.ds-pill .ds-tag.ds-today{background:linear-gradient(135deg,#F9E7AD,#D4AF37);color:#1b1404;border-color:#FFF3C4}
+.ds-pill .ds-tag.ds-tomorrow{background:linear-gradient(135deg,#D9E6FF,#8FB4E8);color:#101827;border-color:#EEF4FF}
+.ds-pill.ds-cur{flex:0 0 auto;border-color:rgba(245,215,127,.55);color:#FFE9A8}
+a.ds-pill.ds-cur .ds-tag.ds-result{background:linear-gradient(135deg,#E8ECF2,#9AA3B1);color:#141820;border-color:#fff}
+.ds-pill.ds-past{flex:1 1 auto;appearance:none;-webkit-appearance:none;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(34,30,18,.96),rgba(12,14,21,.97));color:#FFE9A8;font-family:var(--sans);font-weight:800;letter-spacing:.01em;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,184,.16);white-space:nowrap}
+.ds-pill.ds-past.is-on{border-color:transparent;background:linear-gradient(180deg,rgba(62,50,20,.96),rgba(18,15,9,.98)) padding-box,linear-gradient(135deg,#FFF6D8,#D4AF37 45%,#F5D77F 75%,#8a6d1f) border-box;box-shadow:0 4px 14px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,240,184,.35)}
+.ds-pill.ds-past:active{transform:scale(.985)}
+.ds-past-ic{display:inline-flex;flex-shrink:0;color:#FFD766}
+.ds-past-ic .ic{width:18px;height:18px}
+.ds-past-t{font-size:12.5px;font-weight:800;white-space:nowrap;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ds-past-n{font-family:var(--num);font-size:11px;font-weight:800;padding:1px 5px;border-radius:999px;border:1px solid rgba(245,215,127,.55);background:rgba(245,215,127,.12);color:#FFF3C8;white-space:nowrap;line-height:1.35;flex-shrink:0}
+.ds-caret{display:inline-flex;flex-shrink:0;color:#FFD766;transition:transform .18s ease}
+.ds-caret .ic{width:15px;height:15px}
+button.ds-past[aria-expanded="true"] .ds-caret{transform:rotate(180deg)}
+/* 過去の結果一覧パネル（ドロップダウン） */
+.ds-panel{margin:-2px 0 8px;padding:9px 9px 8px;border-radius:13px;border:1px solid rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(26,22,12,.98),rgba(11,13,20,.99));box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,184,.16)}
+.ds-panel[hidden]{display:none}
+.ds-panel-hd{display:flex;align-items:center;gap:6px;padding:0 2px 7px;margin-bottom:7px;border-bottom:1px solid rgba(245,215,127,.22)}
+.ds-panel-ic{display:inline-flex;color:#FFD766;flex-shrink:0}
+.ds-panel-ic .ic{width:17px;height:17px}
+.ds-panel-ttl{font-size:13px;font-weight:800;color:#FFF3C8;letter-spacing:.02em}
+.ds-panel-n{font-family:var(--num);font-size:11px;font-weight:800;color:#1b1404;background:linear-gradient(135deg,#FFF6D8,#F5D77F 45%,#D4AF37);border:1px solid #FFF3C4;border-radius:999px;padding:1px 7px;line-height:1.35}
+.ds-panel-x{margin-left:auto;width:32px;height:32px;border-radius:999px;border:1px solid rgba(245,215,127,.45);background:rgba(255,255,255,.05);color:#FFE9A8;font-size:18px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.ds-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(46vh,300px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ds-opt{display:flex;align-items:center;gap:5px;min-height:44px;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(26,29,42,.9),rgba(12,14,21,.95));color:var(--ink-2);text-decoration:none;line-height:1.2;white-space:nowrap}
+.ds-opt:active{transform:scale(.985)}
+.ds-opt .ds-opt-date{font-family:var(--num);font-size:14px;font-weight:800;color:#FFF3C8;letter-spacing:.01em}
+.ds-opt .ds-opt-tag{font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:linear-gradient(135deg,#E8ECF2,#9AA3B1);color:#141820;border:1px solid #fff;line-height:1.35}
+.ds-opt .ds-opt-go{margin-left:auto;font-size:13px;font-weight:800;color:#FFD766}
+.ds-opt.is-active{border-color:transparent;background:linear-gradient(180deg,rgba(62,50,20,.96),rgba(18,15,9,.98)) padding-box,linear-gradient(135deg,#FFF6D8,#D4AF37 45%,#F5D77F 75%,#8a6d1f) border-box;color:#FFF3C8;box-shadow:0 3px 12px rgba(212,175,55,.22)}
+.ds-opt .ds-opt-now{margin-left:auto;font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:linear-gradient(135deg,#F9E7AD,#D4AF37);color:#1b1404;border:1px solid #FFF3C4;line-height:1.35}
+.ds-none{margin:4px 2px 2px;font-size:12.5px;color:var(--muted)}
+@media (max-width:374.98px){
+  .ds-pill{padding:5px 6px;gap:4px}
+  .ds-pill .ds-date{font-size:13.5px}
+  .ds-pill .ds-tag{font-size:10.5px;padding:1px 4px}
+  .ds-past-t{font-size:11.5px}
+  .ds-past-n{font-size:10px;padding:1px 4px}
+  .ds-opts{grid-template-columns:1fr}
 }
+
+/* ㊿ 2026-12-27 夜: フッター「公式SNS」リンク列（X / note / YouTube / Instagram / TikTok）黒×ゴールド統一 */
+.sns-foot{margin:2px 0 12px;padding:10px 8px 9px;border-radius:14px;border:1px solid rgba(245,215,127,.32);background:linear-gradient(180deg,rgba(22,19,12,.85),rgba(9,11,17,.92));box-shadow:inset 0 1px 0 rgba(255,240,184,.1)}
+.sns-head{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 8px;line-height:1.2}
+.sns-line{flex:1 1 auto;height:1px;max-width:64px;background:linear-gradient(90deg,rgba(212,175,55,0),rgba(245,215,127,.7))}
+.sns-line:last-child{background:linear-gradient(90deg,rgba(245,215,127,.7),rgba(212,175,55,0))}
+.sns-title{font-family:var(--serif);font-size:14px;font-weight:800;color:#FFF3C8;letter-spacing:.08em;white-space:nowrap}
+.sns-sub{font-family:var(--num);font-size:10px;font-weight:800;color:#1b1404;background:linear-gradient(135deg,#FFF6D8,#F5D77F 45%,#D4AF37);border:1px solid #FFF3C4;border-radius:999px;padding:1px 6px;letter-spacing:.05em;line-height:1.35;white-space:nowrap}
+.sns-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.sns-list li{min-width:0}
+.sns-a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:5px 2px 4px;border-radius:11px;border:1px solid rgba(245,215,127,.45);background:linear-gradient(180deg,rgba(34,30,18,.95),rgba(10,12,18,.98));color:#FFE9A8;text-decoration:none;line-height:1.1;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,240,184,.12)}
+.sns-a:active{transform:scale(.96);border-color:#F5D77F}
+.sns-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:#FFD766}
+.sns-ic svg{width:22px;height:22px}
+.sns-nm{font-family:var(--num);font-size:10.5px;font-weight:800;letter-spacing:.01em;color:#FFF3C8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sns-lead{margin:7px 0 0;text-align:center;font-size:11px;font-weight:600;color:var(--muted);line-height:1.5}
+@media (max-width:359.98px){ .sns-nm{font-size:9.5px} }
 
 """
 
