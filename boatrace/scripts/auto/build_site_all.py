@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build 競艇ペガサス pages: index.html (最新開催日) + 前日アーカイブ {date}.html.
+"""Build 競艇データバンク ペガサス pages: index.html (最新開催日) + 前日アーカイブ {date}.html.
 
 2日切替（2026-12-26〜）:
   - index.html … 最新開催日（data_plus.json / data/{jcd}.json）。切替ピルは「前日 確定結果 ｜ 本日開催」
@@ -7,7 +7,7 @@
   - 新しい日をビルドすると、前日のデータは archive_day.archive_prev_day() が data/archive/{前日}/ に退避する。
     （呼び出しは build_venue_data.main() の先頭。すでに退避済みなら中身を上書きしない）
 
-おすすめタブ（ポセイドン式）:
+おすすめタブ（鉄板・波乱レースランキング）:
   - 鉄板レースランキング TOP20 … イン逃げ期待度が高い順
   - 波乱レースランキング TOP20 … 波乱期待度（= 100 − イン逃げ期待度）が高い順
   - 本日のピックアップ6R = 鉄板TOP3 + 波乱TOP3 → VIPルームの6部屋と完全連動
@@ -382,6 +382,7 @@ def build_stats_box(day):
     return (
         '<section class="stats-box" id="stats-box" role="region" aria-label="無料予想 今日の結果・累計成績・日別の結果一覧">\n'
         f'  <div class="stats-top"><span class="stats-title">{IC["trend"]} 無料予想 成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>\n'
+        '  <p class="stats-note" id="stats-note">※予想の検証成績です。実際に舟券を購入したものではありません（1点100円換算）。</p>\n'
         '  <div class="stats-duo">\n'
         '    <article class="scard scard-today" id="st-today" aria-label="今日の結果">\n'
         f'      <div class="sc-head"><span class="sc-k">今日の結果</span><span class="sc-badge{" is-wait" if t_races == 0 else ""}" id="st-today-badge">{esc(t_badge)}</span></div>\n'
@@ -584,7 +585,7 @@ def glbtn(term, label=None):
             f'{esc(lab)}{IC["help"]}</button>')
 
 
-# ------------------------------------------------------------ おすすめ（ポセイドン式ランキング＋ピックアップ6R）
+# ------------------------------------------------------------ おすすめ（鉄板・波乱レースランキング＋ピックアップ6R）
 def rank_items(day):
     scores = day['scores']
     alldata = day['alldata']
@@ -650,7 +651,7 @@ def _rank_row(it, rank, mode):
 
 
 def build_value_panel(day):
-    """🚨 緊急・妙味レース（AI期待値の歪みを自動検知）の外枠。
+    """🚨 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）の外枠。
 
     中身は JS（all_script.js の renderValueRaces）が 15分おき更新の ./data/value_races.json を読んで描画する。
     - 発売前（evaluated==0）は「本日のオッズ発売待ち」だけを表示（捏造・仮数値なし）
@@ -659,12 +660,12 @@ def build_value_panel(day):
     siren = IC.get('siren', '')
     hour = IC.get('hourglass', '')
     hid = '' if day.get('isCurrent') else ' hidden'
-    return f'''<section class="evr" id="evr" aria-label="緊急・妙味レース（AI期待値の高いレースを自動検知）"{hid}>
+    return f'''<section class="evr" id="evr" aria-label="緊急・妙味レース（独自モデル期待値スコアの高いレースを自動検知）"{hid}>
   <div class="evr-head">
     <span class="evr-siren" aria-hidden="true">{siren}</span>
     <div class="evr-ht">
       <h3 class="evr-title">緊急・妙味レース</h3>
-      <span class="evr-kicker">人気と実力のギャップを自動検知 ・ AI期待値200%超</span>
+      <span class="evr-kicker">人気と実力のギャップを自動検知 ・ 独自モデル期待値スコア200%超</span>
     </div>
     <span class="evr-live" id="evr-live" hidden>LIVE</span>
   </div>
@@ -672,7 +673,7 @@ def build_value_panel(day):
     <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="evr-foot"></p>
-  <p class="evr-note">※AI予想確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「AI期待値（%）」が200%を超えたレース（予想確率10%以上・オッズ40倍以下の買い目）を自動でピックアップしています。予想であり的中を保証するものではありません。オッズは15分おきに公式から自動更新（変動します）。</p>
+  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア（%）」が200%を超えたレース（予想確率10%以上・オッズ40倍以下の買い目）を自動でピックアップしています。予想であり的中を保証するものではありません。オッズは15分おきに公式から自動更新（変動します）。</p>
 </section>
 '''
 
@@ -698,7 +699,7 @@ def build_maezuke_panel(day):
     <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日の前付けレースをチェック中</b>（スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="mae-foot"></p>
-  <p class="evr-note">※BOAT RACE公式「直前情報」のスタート展示（コース・並び）から、進入が枠なり（1・2・3・4・5・6）と1艇でも異なるレースを自動検知しています。展示と本番で進入が変わることもあります。予想であり的中を保証するものではありません。10分おきに自動更新。</p>
+  <p class="evr-note">※ボートレース公式「直前情報」のスタート展示（コース・並び）から、進入が枠なり（1・2・3・4・5・6）と1艇でも異なるレースを自動検知しています。展示と本番で進入が変わることもあります。予想であり的中を保証するものではありません。10分おきに自動更新。</p>
 </section>
 '''
 
@@ -733,7 +734,7 @@ def build_pick_panel(day):
   <p class="pk-foot">※この6レースが本日の「予想投稿コーナー（VIPルーム）」の対象レースです（皆様の予想を閲覧・投稿できます）。各行の「VIP (予想を投稿) →」でそのレースの部屋へ直行。</p>
 </section>
 
-<section class="rrwrap" id="rrwrap" aria-label="ポセイドン式 鉄板・波乱レースランキング TOP20">
+<section class="rrwrap" id="rrwrap" aria-label="鉄板・波乱レースランキング TOP20">
   <div class="rr-ctrl">
     <div class="rr-seg" role="group" aria-label="並び替え">
       <button type="button" class="rr-seg-btn is-active" data-rr-sort="score" aria-pressed="true">{IC["crown"]} 期待度順</button>

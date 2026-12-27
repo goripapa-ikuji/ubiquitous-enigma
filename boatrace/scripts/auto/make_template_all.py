@@ -1,10 +1,9 @@
-"""Create template_all.html = latest template_tab.html (font-boosted) + 4-tab UI (全場データ / 無料予想 / 水面 / note).
+"""Create template_all.html = latest template_tab.html (font-boosted) + multi-tab UI (全場データ / ピックアップ / 無料予想 / VIPルーム / 水面 ほか).
 
-4-tab structure (2026-12-25〜):
+tab structure:
   1. 🏁 全場データ   … 24場グリッド + 1R〜12R（180レース）閲覧タブ（初期表示）
   2. 🎯 無料予想 10R … 厳選10レース即ジャンプ + 累計的中率・平買い回収率枠 + 予想カード
   3. 🌊 水面データ   … 15場水面ランキング＆ガイド
-  4. 💎 有料note    … note誘導
 The two race areas (data-view="all" / data-view="free") are driven by all_script.js.
 """
 import re
@@ -22,9 +21,9 @@ t = t.replace('<p class="hero-eyebrow"><b>{{DATE_DOT}} FRI</b><i></i><span>年�
 t = t.replace('<main class="wrap main" id="main">', '<main class="wrap main" id="main">\n{{DAY_SWITCH}}')
 js = open(JS, encoding='utf-8').read()
 
-# 0) brand refresh: 万舟夢屋 -> 競艇データバンク ペガサス（全置換）＋ 100%オリジナル SVGアイコン定義
+# 0) brand: {{BRAND}} プレースホルダを 競艇データバンク ペガサス に解決＋ 100%オリジナル SVGアイコン定義
 BRAND = '競艇データバンク ペガサス'
-t = t.replace('万舟夢屋 🎯', BRAND).replace('万舟夢屋', BRAND)
+t = t.replace('{{BRAND}}', BRAND)
 
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -88,7 +87,7 @@ t = t.replace(old_desc, '<meta name="description" content="2026年12月25日開�
 # 1.5) hero heading / subcopy (PREMIUM EDITION ヒーロー, AI 表記なし) + hero image cache-bust
 old_h1 = re.search(r'<h1>本日の無料競艇予想.*?</h1>', t, re.S)
 assert old_h1, 'hero h1 not found'
-new_h1 = '''<p class="hero-brand"><span class="hb-main">BOAT RACE PEGASUS</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
+new_h1 = '''<p class="hero-brand"><span class="hb-main">PEGASUS DATA BANK</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
     <div class="hero-title-row">
       <h1><span class="h1-seg">競艇データ ×</span><span class="h1-seg">バーチャルベット</span></h1>
       <div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
@@ -98,7 +97,7 @@ new_h1 = '''<p class="hero-brand"><span class="hb-main">BOAT RACE PEGASUS</span>
         <span class="pv-cell"><span class="pv-k">累計</span><span class="pv-v" id="pv-total">—</span></span>
       </div>
     </div>
-    <p class="hero-sub"><span class="hs-seg">全場データ × 無料予想 × 100万コインで仮想ベット！</span><span class="hs-seg">完全無料でレースを分析して、ランキング1位を目指そう。</span></p>'''
+    <p class="hero-sub"><span class="hs-seg">全場データ × 無料予想 × 100万コインで仮想ベット！</span><span class="hs-seg">無料の仮想ゲームでレースを分析して、ランキング1位を目指そう。</span></p>'''
 t = t.replace(old_h1.group(0), new_h1)
 t = t.replace('url("./img/hero-boat.jpg")', 'url("./img/hero-boat.jpg?v=20261225d")')
 t = t.replace('aria-label="漆黒のナイター水面を黄金の水しぶきと共に走る競艇ボート"', 'aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"')
@@ -137,7 +136,7 @@ HERO_WM_BOAT = """<svg class="hero-wm-svg" viewBox="0 0 360 200" preserveAspectR
     <circle cx="40" cy="102" r="2.2"/><circle cx="24" cy="108" r="1.6"/><circle cx="48" cy="94" r="1.5"/><circle cx="18" cy="120" r="1.4"/><circle cx="30" cy="126" r="1.8"/><circle cx="54" cy="118" r="1.3"/>
   </g>
 </svg>"""
-HERO_SEAL_BOAT = """<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="BOAT RACE 金箔エンブレムスタンプ">
+HERO_SEAL_BOAT = """<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="PEGASUS DATA BANK 金箔エンブレムスタンプ">
   <defs>
     <linearGradient id="hsGradBoat" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff6d2"/><stop offset=".22" stop-color="#e9cb6c"/><stop offset=".46" stop-color="#b08326"/><stop offset=".68" stop-color="#f4de95"/><stop offset=".86" stop-color="#c79b34"/><stop offset="1" stop-color="#8f6a12"/>
@@ -148,8 +147,8 @@ HERO_SEAL_BOAT = """<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria
   <circle cx="60" cy="60" r="56" fill="none" stroke="url(#hsGradBoat)" stroke-width="2.6"/>
   <circle cx="60" cy="60" r="50.5" fill="none" stroke="url(#hsGradBoat)" stroke-width="1.1"/>
   <circle cx="60" cy="60" r="46.5" fill="none" stroke="url(#hsGradBoat)" stroke-width=".8" stroke-dasharray=".8 3"/>
-  <text fill="url(#hsGradBoat)" font-size="11.5" font-weight="700" letter-spacing="1.6"><textPath href="#hsArcTopBoat" startOffset="50%" text-anchor="middle">BOAT RACE</textPath></text>
-  <text fill="url(#hsGradBoat)" font-size="7.5" font-weight="700" letter-spacing="1.4"><textPath href="#hsArcBotBoat" startOffset="50%" text-anchor="middle">PEGASUS</textPath></text>
+  <text fill="url(#hsGradBoat)" font-size="8.6" font-weight="700" letter-spacing="1.2"><textPath href="#hsArcTopBoat" startOffset="50%" text-anchor="middle">KYOTEI PEGASUS</textPath></text>
+  <text fill="url(#hsGradBoat)" font-size="7.5" font-weight="700" letter-spacing="1.4"><textPath href="#hsArcBotBoat" startOffset="50%" text-anchor="middle">DATA BANK</textPath></text>
   <path d="M60 42 L63.2 56.8 L78 60 L63.2 63.2 L60 78 L56.8 63.2 L42 60 L56.8 56.8 Z" fill="url(#hsGradBoat)"/>
   <path d="M27 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
   <path d="M86 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
@@ -231,7 +230,7 @@ PICK_SEC = '''  <!-- ================= TAB: PICK（ピックアップ） =======
 PICK_SEC = PICK_SEC.replace('@@IC_VIP@@', IC['gem'])
 
 EVR_SEC = '''  <!-- ================= TAB: EVR（緊急・妙味） ================= -->
-  <section class="m-panel" data-panel="evr" id="panel-evr" role="tabpanel" aria-label="緊急・妙味レース（AI期待値の高いレースを自動検知）" hidden>
+  <section class="m-panel" data-panel="evr" id="panel-evr" role="tabpanel" aria-label="緊急・妙味レース（独自モデル期待値スコアの高いレースを自動検知）" hidden>
 {{EVR_PANEL}}
     <p class="evr-about" role="note">緊急・妙味レースは、選手の成績データ・勝率と最新オッズの歪み（期待値）から、配当に妙味がある狙い目レースだけを緊急ピックアップして掲載しています。発売中（締切前）のレースがあるときは、上のメインタブ「緊急・妙味」と直行バナーが赤く点滅してお知らせします。</p>
   </section>
@@ -240,7 +239,7 @@ EVR_SEC = '''  <!-- ================= TAB: EVR（緊急・妙味） ============
 MAE_SEC = '''  <!-- ================= TAB: MAE（緊急・前付け） ================= -->
   <section class="m-panel" data-panel="mae" id="panel-mae" role="tabpanel" aria-label="緊急・前付けレース（展示進入が枠なりからズレたレースを自動検知）" hidden>
 {{MAE_PANEL}}
-    <p class="evr-about mae-about" role="note">緊急・前付けレースは、開催中・締切前のレースのうち、BOAT RACE公式「直前情報」のスタート展示で進入が枠なり（1・2・3・4・5・6）から1艇でもズレているレース（前付け発生）を自動で検知して掲載しています。発生中は上のメインタブ「🔥 緊急前付R」と青い直行バナーが青色で点滅してお知らせします。</p>
+    <p class="evr-about mae-about" role="note">緊急・前付けレースは、開催中・締切前のレースのうち、ボートレース公式「直前情報」のスタート展示で進入が枠なり（1・2・3・4・5・6）から1艇でもズレているレース（前付け発生）を自動で検知して掲載しています。発生中は上のメインタブ「🔥 緊急前付R」と青い直行バナーが青色で点滅してお知らせします。</p>
   </section>
 '''
 
@@ -334,7 +333,7 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
     <p class="rk-notice" id="rank-notice" role="status" hidden></p>
     <ol class="rk-list" id="rank-list" aria-label="週間PGcoinランキング TOP100"></ol>
     <p class="rk-empty" id="rank-empty" hidden></p>
-    <p class="rk-note">※毎週月曜0:00（JST）の公平バトル：利用可能額は全員1,000,000 PGcoinへリセットされ、前週までの確定純収支（残高 − 100万）は累計資産へ引き継がれてずっと積み上がります（借金返済RPG方式・マイナスも繰り越し）。<b>週間1位＝DIAMOND VIP／2〜5位＝PLATINUM VIP／6〜10位＝GOLD VIP</b>（VIPルーム投稿が優先表示）／11位〜＝VIP。週間ランキング（今週の払戻・万舟祝儀・復活ボーナス − 今週の購入）と累計資産ランキングを上のボタンで1タップ切替できます。個人情報は扱わず、ランダムID・ニックネーム・スコアのみを保存します。</p>
+    <p class="rk-note">※毎週月曜0:00（JST）の公平バトル：利用可能額は全員1,000,000 PGcoinへリセットされ、前週までの確定純収支（残高 − 100万）は累計資産へ引き継がれてずっと積み上がります（借金返済RPG方式・マイナスも繰り越し）。<b>週間1位＝DIAMOND VIP／2〜5位＝PLATINUM VIP／6〜10位＝GOLD VIP</b>（VIPルーム投稿が優先表示）／11位〜＝VIP。週間ランキング（今週の払戻・万舟祝儀・復活ボーナス − 今週の購入）と累計資産ランキングを上のボタンで1タップ切替できます。個人情報は扱わず、ランダムID・ニックネーム・スコアのみを保存します（不正アクセス防止のため、IPアドレスを制御キーとして最大1時間のみ一時保持し自動削除します）。</p>
     </div>
 
     <!-- ---------- サブピル: 収支成績 ---------- -->
@@ -386,14 +385,9 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
 RANK_SEC = (RANK_SEC.replace('@@RK_TROPHY@@', IC['trophy']).replace('@@RK_CAL@@', IC['cal']).replace('@@RK_TICKET@@', IC['ticket'])
                     .replace('@@RK_LIST@@', IC['list']).replace('@@RK_CROWN@@', IC['crown'])
                     .replace('@@REFRESH@@', IC['refresh']).replace('@@TARGET@@', IC['target']))
-rank_anchor = '  <!-- ================= TAB: NOTE ================= -->'
-assert rank_anchor in t, 'note tab anchor not found'
-t = t.replace(rank_anchor, RANK_SEC + rank_anchor, 1)
-
-# 有料noteタブ（パネル・note.com/mansyujijii への誘導導線）は一旦非表示・削除（集客優先：3タブ構成）
-m_note = re.search(r'  <!-- ================= TAB: NOTE ================= -->.*?\n  </section>\n', t, re.S)
-assert m_note, 'note panel not found'
-t = t.replace(m_note.group(0), '', 1)
+rank_anchor = '\n</main>'
+assert rank_anchor in t, 'main end anchor not found'
+t = t.replace(rank_anchor, '\n' + RANK_SEC + '</main>', 1)
 
 # 4.6) VIPルーム（おすすめ6レース限定・みんなの予想投稿・試作版）tab panel
 VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
@@ -418,7 +412,7 @@ VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
     <p class="vr-status" id="vr-status" role="status" aria-live="polite"></p>
     <div class="vr-list" id="vr-list" aria-label="みんなの予想"></div>
     <div class="vr-empty" id="vr-empty" hidden>まだ予想がありません。最初の1人目に！</div>
-    <p class="vr-note">※無料シミュレーション（PGcoin）およびみんなの予想は実際のお金・公営投票とは無関係の独自コンテンツです。登録ニックネーム・予想（買い目・定型タグ）・リアクションのみを保存し、的中を保証するものではありません。</p>
+    <p class="vr-note">※無料シミュレーション（PGcoin）およびみんなの予想は実際のお金・公営投票とは無関係の独自コンテンツです。登録ニックネーム・予想（買い目・定型タグ）・リアクションのみを保存し、的中を保証するものではありません。PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
   </section>
 '''
 VIP_SEC = (VIP_SEC.replace('@@IC_VIP@@', IC['gem']).replace('@@IC_SEND@@', IC['send'])
@@ -431,7 +425,7 @@ t = re.sub(r'(<section class="m-panel"[^>]*>)', r'\1\n{{DAY_BADGE}}', t)
 
 # 5) footer source line
 old_src = re.search(r'    <p class="foot-src">.*?</p>', t, re.S).group(0)
-new_src = '''    <p class="foot-src">出典：BOAT RACE公式 出走表（全15場・1R〜12R＝180レース、{{FETCHED_RAW}}取得）／レーサー検索 期別成績（2025/11/01〜2026/04/30）・コース別成績（厳選10Rの6艇）／ボートレース場データ（最近3ヶ月 2026/09/01〜11/30）。「—」は公式データなしを示します。締切予定時刻・クラスは発表後に変更される場合があります。予想の的中率・回収率は1点100円×5点＝1R500円の平買いで集計しています。</p>'''
+new_src = '''    <p class="foot-src">出典：ボートレース公式 出走表（全15場・1R〜12R＝180レース、{{FETCHED_RAW}}取得）／レーサー検索 期別成績（2025/11/01〜2026/04/30）・コース別成績（厳選10Rの6艇）／ボートレース場データ（最近3ヶ月 2026/09/01〜11/30）。「—」は公式データなしを示します。締切予定時刻・クラスは発表後に変更される場合があります。予想の的中率・回収率は1点100円×5点＝1R500円の平買いで集計しています。</p>'''
 t = t.replace(old_src, new_src)
 
 # 6) CSS additions (inserted before template_tab's mobile block so that our mobile block below wins)
@@ -2070,7 +2064,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 @keyframes vrFlash{0%,100%{box-shadow:0 0 0 1px rgba(255,224,138,0)}35%{box-shadow:0 0 0 2px rgba(255,224,138,.9),0 0 26px rgba(245,200,90,.6)}}
 .airbet.vr-flash{animation:vrFlash 1.1s ease-in-out 2}
 
-/* ================= 2026-12-26 追加: 日付切替・開催日バッジ・ポセイドン式ランキング・VIPルーム締切ロック ================= */
+/* ================= 2026-12-26 追加: 日付切替・開催日バッジ・鉄板・波乱レースランキング・VIPルーム締切ロック ================= */
 .dayswitch{position:static;display:flex;align-items:center;gap:5px;margin:2px -4px 6px;padding:6px 4px;background:linear-gradient(180deg,#090B10 0%,#0B0D14 100%);border-bottom:1px solid rgba(212,175,55,.28);box-shadow:0 6px 14px rgba(0,0,0,.28)}
 .ds-k{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
 .ds-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:4px 6px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(26,29,42,.9),rgba(12,14,21,.95));color:var(--ink-2);text-decoration:none;line-height:1.2;white-space:nowrap}
@@ -2108,7 +2102,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .daybadge .db-date{font-family:var(--num);font-size:18px;font-weight:700;color:#FFF3C8;letter-spacing:.02em;line-height:1.2}
 .daybadge .db-tag{font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#D4AF37);white-space:nowrap;margin-left:auto}
 .daybadge .db-tag.db-result{background:linear-gradient(135deg,#EDF1F7,#9AA3B1);color:#141820}
-/* ---- おすすめ: ポセイドン式ランキング ---- */
+/* ---- おすすめ: 鉄板・波乱レースランキング ---- */
 .rrwrap{margin-top:10px}
 .rr-ctrl{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:8px;border-radius:14px;border:1px solid var(--line);background:rgba(12,14,21,.7)}
 .rr-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -2519,7 +2513,7 @@ NICKGATE_HTML = '''
     <button type="button" class="nk-x" id="nick-gate-close" aria-label="ニックネーム登録を閉じる">@@CLOSE@@</button>
   </div>
   <p class="nk-lead">バーチャルベットの発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。</p>
-  <p class="nk-safe" role="note">※ 完全無料の仮想コイン（PGcoin）専用です。課金・個人情報の入力は一切ありませんので安心してお楽しみください。</p>
+  <p class="nk-safe" role="note">※ 無料の仮想コイン（PGcoin）専用です。課金・個人情報の入力は一切ありませんので安心してお楽しみください。</p>
   <p class="nk-pend" id="nick-gate-pend" hidden></p>
   <form class="nk-form" id="nick-gate-form" autocomplete="off" novalidate>
     <label class="nk-lbl" for="nick-gate-input">ニックネーム（1〜10文字・同じ名前は使えません）</label>
@@ -2600,7 +2594,7 @@ CONFIRM_HTML = '''
     <button type="button" class="cf-cancel" id="cf-cancel">キャンセル</button>
     <button type="button" class="cf-ok" id="cf-ok" aria-busy="false">確定してベット</button>
   </div>
-  <p class="cf-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係です。</p>
+  <p class="cf-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係です。PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
 </div>
 '''
 CONFIRM_HTML = (CONFIRM_HTML.replace('@@CROWN@@', IC['crown'])
@@ -2640,7 +2634,7 @@ VIP_HTML = '''
       <span class="vc-gemstar vc-gemstar-platinum" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><defs><radialGradient id="gplatSheen" cx="0.30" cy="0.22" r="0.95"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".22" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset=".46" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000018" stop-opacity=".42"/></radialGradient><linearGradient id="gplatEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset="1" stop-color="#000014" stop-opacity=".55"/></linearGradient><linearGradient id="gplatTable" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEF3FA"/><stop offset="1" stop-color="#B9C7DB"/></linearGradient><radialGradient id="gplatBase" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="#DCE5F2"/><stop offset="1" stop-color="#63738E"/></radialGradient><linearGradient id="gplatPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D6E8FF"/><stop offset=".75" stop-color="#FFE9F4"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="url(#gplatBase)"/><path d="M29.63,10.42L24.00,2.70L32.15,4.32Z" fill="#FFFFFF"/><path d="M29.63,10.42L32.15,4.32L39.06,8.94Z" fill="#E2E9F3"/><path d="M37.58,18.37L39.06,8.94L43.68,15.85Z" fill="#C7D2E2"/><path d="M37.58,18.37L43.68,15.85L45.30,24.00Z" fill="#7E8EA8"/><path d="M37.58,29.63L45.30,24.00L43.68,32.15Z" fill="#7E8EA8"/><path d="M37.58,29.63L43.68,32.15L39.06,39.06Z" fill="#44536B"/><path d="M29.63,37.58L39.06,39.06L32.15,43.68Z" fill="#7E8EA8"/><path d="M29.63,37.58L32.15,43.68L24.00,45.30Z" fill="#5E6E88"/><path d="M18.37,37.58L24.00,45.30L15.85,43.68Z" fill="#A3B2C8"/><path d="M18.37,37.58L15.85,43.68L8.94,39.06Z" fill="#A3B2C8"/><path d="M10.42,29.63L8.94,39.06L4.32,32.15Z" fill="#F7FAFF"/><path d="M10.42,29.63L4.32,32.15L2.70,24.00Z" fill="#E2E9F3"/><path d="M10.42,18.37L2.70,24.00L4.32,15.85Z" fill="#FFFFFF"/><path d="M10.42,18.37L4.32,15.85L8.94,8.94Z" fill="#F7FAFF"/><path d="M18.37,10.42L8.94,8.94L15.85,4.32Z" fill="#FFFFFF"/><path d="M18.37,10.42L15.85,4.32L24.00,2.70Z" fill="#F7FAFF"/><path d="M24.00,13.60L18.37,10.42L24.00,2.70L29.63,10.42Z" fill="#FFFFFF"/><path d="M31.35,16.65L29.63,10.42L39.06,8.94L37.58,18.37Z" fill="#E2E9F3"/><path d="M34.40,24.00L37.58,18.37L45.30,24.00L37.58,29.63Z" fill="#7E8EA8"/><path d="M31.35,31.35L37.58,29.63L39.06,39.06L29.63,37.58Z" fill="#44536B"/><path d="M24.00,34.40L29.63,37.58L24.00,45.30L18.37,37.58Z" fill="#7E8EA8"/><path d="M16.65,31.35L18.37,37.58L8.94,39.06L10.42,29.63Z" fill="#E2E9F3"/><path d="M13.60,24.00L10.42,29.63L2.70,24.00L10.42,18.37Z" fill="#FFFFFF"/><path d="M16.65,16.65L10.42,18.37L8.94,8.94L18.37,10.42Z" fill="#FFFFFF"/><path d="M24.00,13.60L31.35,16.65L29.63,10.42Z" fill="#F7FAFF"/><path d="M31.35,16.65L34.40,24.00L37.58,18.37Z" fill="#C7D2E2"/><path d="M34.40,24.00L31.35,31.35L37.58,29.63Z" fill="#7E8EA8"/><path d="M31.35,31.35L24.00,34.40L29.63,37.58Z" fill="#7E8EA8"/><path d="M24.00,34.40L16.65,31.35L18.37,37.58Z" fill="#C7D2E2"/><path d="M16.65,31.35L13.60,24.00L10.42,29.63Z" fill="#F7FAFF"/><path d="M13.60,24.00L16.65,16.65L10.42,18.37Z" fill="#FFFFFF"/><path d="M16.65,16.65L24.00,13.60L18.37,10.42Z" fill="#FFFFFF"/><polygon points="24.00,13.60 31.35,16.65 34.40,24.00 31.35,31.35 24.00,34.40 16.65,31.35 13.60,24.00 16.65,16.65" fill="url(#gplatTable)"/><polygon points="16.65,31.35 13.60,24.00 16.65,16.65 24.00,13.60" fill="#FFFFFF" fill-opacity=".34"/><polygon points="34.40,24.00 31.35,31.35 24.00,34.40" fill="#000018" fill-opacity=".10"/><path d="M24.00,13.60L29.63,10.42M24.00,13.60L18.37,10.42M29.63,10.42L24.00,2.70M29.63,10.42L32.15,4.32M29.63,10.42L39.06,8.94M31.35,16.65L37.58,18.37M31.35,16.65L29.63,10.42M37.58,18.37L39.06,8.94M37.58,18.37L43.68,15.85M37.58,18.37L45.30,24.00M34.40,24.00L37.58,29.63M34.40,24.00L37.58,18.37M37.58,29.63L45.30,24.00M37.58,29.63L43.68,32.15M37.58,29.63L39.06,39.06M31.35,31.35L29.63,37.58M31.35,31.35L37.58,29.63M29.63,37.58L39.06,39.06M29.63,37.58L32.15,43.68M29.63,37.58L24.00,45.30M24.00,34.40L18.37,37.58M24.00,34.40L29.63,37.58M18.37,37.58L24.00,45.30M18.37,37.58L15.85,43.68M18.37,37.58L8.94,39.06M16.65,31.35L10.42,29.63M16.65,31.35L18.37,37.58M10.42,29.63L8.94,39.06M10.42,29.63L4.32,32.15M10.42,29.63L2.70,24.00M13.60,24.00L10.42,18.37M13.60,24.00L10.42,29.63M10.42,18.37L2.70,24.00M10.42,18.37L4.32,15.85M10.42,18.37L8.94,8.94M16.65,16.65L18.37,10.42M16.65,16.65L10.42,18.37M18.37,10.42L8.94,8.94M18.37,10.42L15.85,4.32M18.37,10.42L24.00,2.70" stroke="#FFFFFF" stroke-opacity=".38" stroke-width=".45" stroke-linejoin="round"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="none" stroke="#FFFFFF" stroke-width=".95" stroke-opacity=".95" stroke-linejoin="round"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="none" stroke="#000018" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round" transform="translate(.25 .35)"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="url(#gplatSheen)"/><path d="M40.91,25.78L42.74,29.37L37.78,27.44Z" fill="url(#gplatPrism)" fill-opacity=".74"/><path d="M14.47,39.86L10.22,38.77L14.97,35.98Z" fill="#D6E8FF" fill-opacity=".45"/><path d="M11.50,24.00L8.65,26.16L7.81,23.43Z" fill="#FFFFFF" fill-opacity=".9"/><path d="M24.43,32.19L22.93,32.73L23.82,34.60Z" fill="#FFFFFF" fill-opacity=".88"/><path d="M45.00,8.60L40.03,9.23L39.40,14.20L38.77,9.23L33.80,8.60L38.77,7.97L39.40,3.00L40.03,7.97Z" fill="#FFFFFF"/><path d="M12.10,12.40L9.17,12.77L8.80,15.70L8.43,12.77L5.50,12.40L8.43,12.03L8.80,9.10L9.17,12.03Z" fill="#FFFFFF" fill-opacity=".95"/><path d="M43.80,34.60L41.49,34.89L41.20,37.20L40.91,34.89L38.60,34.60L40.91,34.31L41.20,32.00L41.49,34.31Z" fill="#FFFFFF" fill-opacity=".9"/><path d="M41.60,8.60L39.74,8.94L39.40,10.80L39.06,8.94L37.20,8.60L39.06,8.26L39.40,6.40L39.74,8.26Z" fill="#DCE9FF" fill-opacity=".9"/></svg></span>
       <span class="vc-gemstar vc-gemstar-diamond" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><defs><radialGradient id="gdiaSheen" cx="0.30" cy="0.22" r="0.95"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".22" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset=".46" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000018" stop-opacity=".42"/></radialGradient><linearGradient id="gdiaEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset="1" stop-color="#000014" stop-opacity=".55"/></linearGradient><linearGradient id="gdiaTable" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#D6F4FF"/><stop offset="1" stop-color="#7FD0F8"/></linearGradient><radialGradient id="gdiaBase" cx="0.38" cy="0.3" r="0.85"><stop offset="0" stop-color="#7FD4FF"/><stop offset="1" stop-color="#1B62AB"/></radialGradient><linearGradient id="gdiaPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#7DF9FF"/><stop offset=".5" stop-color="#FF8AD8"/><stop offset=".75" stop-color="#FFE680"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="url(#gdiaBase)"/><path d="M29.63,10.42L24.00,2.70L32.15,4.32Z" fill="#FFFFFF"/><path d="M29.63,10.42L32.15,4.32L39.06,8.94Z" fill="#BDEBFF"/><path d="M37.58,18.37L39.06,8.94L43.68,15.85Z" fill="#7FD4FF"/><path d="M37.58,18.37L43.68,15.85L45.30,24.00Z" fill="#2A86D8"/><path d="M37.58,29.63L45.30,24.00L43.68,32.15Z" fill="#2A86D8"/><path d="M37.58,29.63L43.68,32.15L39.06,39.06Z" fill="#0F3F7C"/><path d="M29.63,37.58L39.06,39.06L32.15,43.68Z" fill="#2A86D8"/><path d="M29.63,37.58L32.15,43.68L24.00,45.30Z" fill="#1A5FA8"/><path d="M18.37,37.58L24.00,45.30L15.85,43.68Z" fill="#46B1F2"/><path d="M18.37,37.58L15.85,43.68L8.94,39.06Z" fill="#46B1F2"/><path d="M10.42,29.63L8.94,39.06L4.32,32.15Z" fill="#EAF9FF"/><path d="M10.42,29.63L4.32,32.15L2.70,24.00Z" fill="#BDEBFF"/><path d="M10.42,18.37L2.70,24.00L4.32,15.85Z" fill="#FFFFFF"/><path d="M10.42,18.37L4.32,15.85L8.94,8.94Z" fill="#EAF9FF"/><path d="M18.37,10.42L8.94,8.94L15.85,4.32Z" fill="#FFFFFF"/><path d="M18.37,10.42L15.85,4.32L24.00,2.70Z" fill="#EAF9FF"/><path d="M24.00,13.60L18.37,10.42L24.00,2.70L29.63,10.42Z" fill="#FFFFFF"/><path d="M31.35,16.65L29.63,10.42L39.06,8.94L37.58,18.37Z" fill="#BDEBFF"/><path d="M34.40,24.00L37.58,18.37L45.30,24.00L37.58,29.63Z" fill="#2A86D8"/><path d="M31.35,31.35L37.58,29.63L39.06,39.06L29.63,37.58Z" fill="#0F3F7C"/><path d="M24.00,34.40L29.63,37.58L24.00,45.30L18.37,37.58Z" fill="#2A86D8"/><path d="M16.65,31.35L18.37,37.58L8.94,39.06L10.42,29.63Z" fill="#BDEBFF"/><path d="M13.60,24.00L10.42,29.63L2.70,24.00L10.42,18.37Z" fill="#FFFFFF"/><path d="M16.65,16.65L10.42,18.37L8.94,8.94L18.37,10.42Z" fill="#FFFFFF"/><path d="M24.00,13.60L31.35,16.65L29.63,10.42Z" fill="#EAF9FF"/><path d="M31.35,16.65L34.40,24.00L37.58,18.37Z" fill="#7FD4FF"/><path d="M34.40,24.00L31.35,31.35L37.58,29.63Z" fill="#2A86D8"/><path d="M31.35,31.35L24.00,34.40L29.63,37.58Z" fill="#2A86D8"/><path d="M24.00,34.40L16.65,31.35L18.37,37.58Z" fill="#7FD4FF"/><path d="M16.65,31.35L13.60,24.00L10.42,29.63Z" fill="#EAF9FF"/><path d="M13.60,24.00L16.65,16.65L10.42,18.37Z" fill="#FFFFFF"/><path d="M16.65,16.65L24.00,13.60L18.37,10.42Z" fill="#FFFFFF"/><polygon points="24.00,13.60 31.35,16.65 34.40,24.00 31.35,31.35 24.00,34.40 16.65,31.35 13.60,24.00 16.65,16.65" fill="url(#gdiaTable)"/><polygon points="16.65,31.35 13.60,24.00 16.65,16.65 24.00,13.60" fill="#FFFFFF" fill-opacity=".34"/><polygon points="34.40,24.00 31.35,31.35 24.00,34.40" fill="#000018" fill-opacity=".10"/><path d="M24.00,13.60L29.63,10.42M24.00,13.60L18.37,10.42M29.63,10.42L24.00,2.70M29.63,10.42L32.15,4.32M29.63,10.42L39.06,8.94M31.35,16.65L37.58,18.37M31.35,16.65L29.63,10.42M37.58,18.37L39.06,8.94M37.58,18.37L43.68,15.85M37.58,18.37L45.30,24.00M34.40,24.00L37.58,29.63M34.40,24.00L37.58,18.37M37.58,29.63L45.30,24.00M37.58,29.63L43.68,32.15M37.58,29.63L39.06,39.06M31.35,31.35L29.63,37.58M31.35,31.35L37.58,29.63M29.63,37.58L39.06,39.06M29.63,37.58L32.15,43.68M29.63,37.58L24.00,45.30M24.00,34.40L18.37,37.58M24.00,34.40L29.63,37.58M18.37,37.58L24.00,45.30M18.37,37.58L15.85,43.68M18.37,37.58L8.94,39.06M16.65,31.35L10.42,29.63M16.65,31.35L18.37,37.58M10.42,29.63L8.94,39.06M10.42,29.63L4.32,32.15M10.42,29.63L2.70,24.00M13.60,24.00L10.42,18.37M13.60,24.00L10.42,29.63M10.42,18.37L2.70,24.00M10.42,18.37L4.32,15.85M10.42,18.37L8.94,8.94M16.65,16.65L18.37,10.42M16.65,16.65L10.42,18.37M18.37,10.42L8.94,8.94M18.37,10.42L15.85,4.32M18.37,10.42L24.00,2.70" stroke="#FFFFFF" stroke-opacity=".38" stroke-width=".45" stroke-linejoin="round"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="none" stroke="#EAF9FF" stroke-width=".95" stroke-opacity=".95" stroke-linejoin="round"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="none" stroke="#000018" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round" transform="translate(.25 .35)"/><polygon points="24.00,2.70 32.15,4.32 39.06,8.94 43.68,15.85 45.30,24.00 43.68,32.15 39.06,39.06 32.15,43.68 24.00,45.30 15.85,43.68 8.94,39.06 4.32,32.15 2.70,24.00 4.32,15.85 8.94,8.94 15.85,4.32" fill="url(#gdiaSheen)"/><path d="M40.91,25.78L42.74,29.37L37.78,27.44Z" fill="url(#gdiaPrism)" fill-opacity=".74"/><path d="M14.47,39.86L10.22,38.77L14.97,35.98Z" fill="#FF8AD8" fill-opacity=".45"/><path d="M11.50,24.00L8.65,26.16L7.81,23.43Z" fill="#FFFFFF" fill-opacity=".9"/><path d="M24.43,32.19L22.93,32.73L23.82,34.60Z" fill="#FFFFFF" fill-opacity=".88"/><path d="M45.00,8.60L40.03,9.23L39.40,14.20L38.77,9.23L33.80,8.60L38.77,7.97L39.40,3.00L40.03,7.97Z" fill="#FFFFFF"/><path d="M12.10,12.40L9.17,12.77L8.80,15.70L8.43,12.77L5.50,12.40L8.43,12.03L8.80,9.10L9.17,12.03Z" fill="#FFFFFF" fill-opacity=".95"/><path d="M43.80,34.60L41.49,34.89L41.20,37.20L40.91,34.89L38.60,34.60L40.91,34.31L41.20,32.00L41.49,34.31Z" fill="#FFFFFF" fill-opacity=".9"/><path d="M41.60,8.60L39.74,8.94L39.40,10.80L39.06,8.94L37.20,8.60L39.06,8.26L39.40,6.40L39.74,8.26Z" fill="#9BE4FF" fill-opacity=".9"/></svg></span>
       <div class="vc-titles">
-        <p class="vc-cert">OFFICIAL CERTIFIED</p>
+        <p class="vc-cert">PEGASUS MEMBER</p>
         <p class="vip-kicker vc-kicker" id="vip-kicker">VIP PEGASUS CARD</p>
       </div>
       <button type="button" class="vc-chipbox vc-chipbtn" id="vc-chip-rank" aria-label="順位確認：収支・順位の週間ランキングを見る" aria-controls="panel-rank">
@@ -2677,7 +2671,8 @@ VIP_HTML = '''
     </div>
     <p class="rk-nick-msg" id="vip-nick-msg" role="status" aria-live="polite"></p>
   </form>
-  <p class="vip-note">※PGcoinは完全無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>
+  <p class="vip-note">※PGcoinは無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>
+  <p class="vip-note vip-cash-note">※PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
 </section>
 </div>
 
@@ -2687,7 +2682,7 @@ VIP_HTML = '''
     <span class="vg-badge" aria-hidden="true">@@TICKET@@</span>
     <div>
       <span class="vg-kicker">VIP PEGASUS CARD</span>
-      <h3 class="vg-title" id="vip-guide-title">遊び方・賭け方ガイド</h3>
+      <h3 class="vg-title" id="vip-guide-title">遊び方・バーチャルベットガイド</h3>
     </div>
     <button type="button" class="vg-x" id="vip-guide-close" aria-label="遊び方ガイドを閉じる">@@CLOSE@@</button>
   </div>
@@ -2699,6 +2694,7 @@ VIP_HTML = '''
     <li class="vg-step"><span class="vg-num">5</span><div><b>VIPルームで予想を投稿して的中したら +50,000 ペガコイン(PGcoin)プレゼント</b><p>VIPルーム（ピックアップ6レース）に3連単フォーメーション（12点以内）＋定型タグで予想を投稿。そのレースが確定して的中すると、1投稿につき +50,000 PGcoin を自動でプレゼントします（締切後の投稿は受付終了なので後出しは不可）。</p></div></li><li class="vg-step vg-step-rank"><span class="vg-num">6</span><div><b>毎週月曜0:00リセットの公平バトル＆借金返済RPG級の累計資産、VIPランク3段階</b><p><b>利用可能額</b>は毎週月曜0:00（JST）に全員 <b>1,000,000 PGcoin</b> へ公平リセット。新規も古参も毎週ガチで1位を狙えます。前週までの確定純収支（残高 − 100万）は <b>累計資産</b> へ引き継がれ、借金返済RPGのようにずっと積み上がる通算資産になります（マイナスもそのまま繰り越し。嫌になったらアカウントリセットも可）。週間ランキング <b>1位＝DIAMOND VIP</b>／<b>2〜5位＝PLATINUM VIP</b>（白銀プラチナカード）／<b>6〜10位＝GOLD VIP</b>（ゴールドカード）／11位〜＝VIP。VIPルームでは上位VIPの投稿が優先表示され、収支・順位タブでは <b>週間ランキング ｜ 累計資産ランキング</b> を1タップで切り替えられます。</p></div></li>
   </ol>
   <p class="vg-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
+  <p class="vg-note">※PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
 </div>
 '''
 VC_CHIP = (
@@ -2806,12 +2802,12 @@ t = t.replace(anchor_nav, VIP_HTML + '\n' + PLAT_SHARE_HTML + '\n' + anchor_nav,
 # 9) footer note: 無料シミュレーション（PGcoin）注記を明記
 m_disc = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
 assert m_disc, 'foot-disc not found'
-t = t.replace(m_disc.group(0), '<p class="foot-disc">※無料シミュレーション（PGcoin）および予想表示は実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>')
+t = t.replace(m_disc.group(0), '<p class="foot-disc">※無料シミュレーション（PGcoin）および予想表示は実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。当サイトはデータ閲覧と無料の仮想ゲームのみで、舟券の販売・購入・換金は一切行いません。</p>')
 
 
 # 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）
 BETA_NOTE = '※現在β版のため、正式版リリース時にランキング・累計資産等はリセットされる場合があります。'
-_vip_note_old = '<p class="vip-note">※PGcoinは完全無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>'
+_vip_note_old = '<p class="vip-note">※PGcoinは無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>'
 assert _vip_note_old in t, 'vip-note not found'
 t = t.replace(_vip_note_old, _vip_note_old + '\n  <p class="vip-beta-note">' + BETA_NOTE + '</p>', 1)
 _rk_reset_old = '<p class="rk-reset" id="rank-reset"></p>'
@@ -3104,7 +3100,7 @@ post_css += '''
 .m-panel[data-panel="pick"] > .rr-block{content-visibility:auto;contain-intrinsic-size:auto 1400px}
 '''
 
-# ---------- 🚨 緊急・妙味レース（黒×赤ゴールドの緊急アラート枠・AI期待値200%超を自動検知） ----------
+# ---------- 🚨 緊急・妙味レース（黒×赤ゴールドの緊急アラート枠・独自モデル期待値スコア200%超を自動検知） ----------
 # 無限アニメ・backdrop-filter は使わない（2026-12-26 軽量化の基準を維持）
 post_css += '''
 .evr{position:relative;margin-top:6px;border-radius:14px;border:1px solid rgba(255,96,64,.55);padding:9px 8px 8px;background:radial-gradient(120% 100% at 50% -25%,rgba(255,86,60,.22),rgba(255,86,60,0) 62%),linear-gradient(180deg,rgba(38,12,10,.94),rgba(9,10,14,.98));box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,190,150,.14);overflow:hidden}
@@ -3193,7 +3189,7 @@ post_css += r"""
 @media (min-width:640px){.rc-extbar{max-width:420px}.rc-xlink{min-height:40px;font-size:13px}}
 
 /* ---------- リアルタイム公式オッズ（/api/odds）: バーチャルベットの air パネル・VIPルーム投稿モーダル・確認モーダル ---------- */
-/* 2026-12-26: 大毅さん「ちっさすぎて滅」→ 買い目チップ一覧は1列・13.5px以上、倍率14.5px・見込コイン13px・注記12px以上に拡大 */
+/* 2026-12-26: ユーザー「ちっさすぎて滅」→ 買い目チップ一覧は1列・13.5px以上、倍率14.5px・見込コイン13px・注記12px以上に拡大 */
 .rt-odds{margin-top:7px;border-radius:11px;border:1px solid rgba(245,215,127,.34);padding:8px 9px 9px;background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3);min-width:0}
 .rt-odds[hidden]{display:none}
 .rt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -3230,7 +3226,7 @@ post_css += r"""
 @media (max-width:389.98px){.rt-title{font-size:13px}.rt-refresh{font-size:12px;padding:4px 8px}.rt-oddsv{font-size:20px}.rt-pay{font-size:17px}.rt-li{font-size:13px;padding:5px 6px}.rt-li em{font-size:13px;min-width:76px}}
 
 /* ---------- 6艇比較テーブル（ヒートマップ〜今節成績: 1〜6号艇が縦6行で揃う出走表型の比較表） ---------- */
-/* 2026-12-26: 大毅さん「もじちっさいのあかんぞ」→ スマホ390pxで12px未満を作らない（ラベル・数値は13〜15px以上、サブでも12px以上） */
+/* 2026-12-26: ユーザー「もじちっさいのあかんぞ」→ スマホ390pxで12px未満を作らない（ラベル・数値は13〜15px以上、サブでも12px以上） */
 .cmp6-sec{display:flex;align-items:center;gap:5px;margin:9px 0 2px;font-size:13px;font-weight:700;color:var(--gold-pale);letter-spacing:.03em;line-height:1.35}
 .cmp6-sec::before{content:"";width:5px;height:5px;border-radius:1px;transform:rotate(45deg);background:linear-gradient(135deg,#FFF6D8,#D4AF37);box-shadow:0 0 6px rgba(245,200,90,.6);flex-shrink:0}
 .cmp6-wrap{margin-top:3px;border-radius:11px;border:1px solid rgba(245,215,127,.24);background:linear-gradient(180deg,rgba(18,22,34,.9),rgba(10,12,18,.95));box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px}
@@ -3433,7 +3429,7 @@ html.cf-lock,html.cf-lock body{overflow:hidden}
 """
 
 
-# ---------- 2026-12-26: ヒーロー右上の金箔スタンプ（.hero-seal）とブランド行（BOAT RACE PEGASUS — PREMIUM EDITION）の重なり解消 ----------
+# ---------- 2026-12-26: ヒーロー右上の金箔スタンプ（.hero-seal）とブランド行（PEGASUS DATA BANK — PREMIUM EDITION）の重なり解消 ----------
 post_css += r"""
 /* ヒーロー: 右上の丸い金箔エンブレムスタンプ（56px）と左側の文字列が絶対に重ならないよう、右に十分な余白を確保する */
 .hero .hero-eyebrow{padding-right:64px}
@@ -3781,7 +3777,7 @@ details.mx-acc > summary.mx-acc-sum:focus-visible{outline:2px solid #F5D77F;outl
 }"""
 
 # ---------- 2026-12-26: メインタブ未選択の銀枠（押せるボタンと一目で分かる）＋PGcoin 2段ラベル・コーナー ----------
-#  大毅さん：「まっ黒やと押してないときボタンってわかりにくいから…」「ふとめのシルバーでもええけど、金しつこいし」
+#  ユーザー：「まっ黒やと押してないときボタンってわかりにくいから…」「ふとめのシルバーでもええけど、金しつこいし」
 #  → 未選択は 1.5px のシルバー枠（rgba(203,213,225,.34)）＋ほんのり明るいダーク背景。選択中（金塗り）・緊急妙味R（深紅）とは別物の見た目。
 post_css += r"""
 .mtab:not(.is-active):not([data-maintab="evr"].has-evr-alert){border:1.5px solid rgba(203,213,225,.34);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(203,213,225,.12)}
@@ -3991,7 +3987,7 @@ _new_brand = ('<button type="button" class="brand" id="refresh-brand" role="butt
               + _brand_inner + '\n    </button>')
 t = t.replace(m_topbrand.group(0), _new_brand, 1)
 # (c) ヒーロー右上の金箔スタンプ（.hero-seal）を1タップ更新ボタン化＋「↻ 更新」ラベル
-t = t.replace('<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="BOAT RACE 金箔エンブレムスタンプ">',
+t = t.replace('<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="PEGASUS DATA BANK 金箔エンブレムスタンプ">',
               '<svg class="hero-seal" viewBox="0 0 120 120" role="button" tabindex="0" aria-label="最新データに更新" title="タップで最新データに更新">')
 t = t.replace('</svg>\n    <p class="hero-eyebrow">',
               '</svg>\n    <span class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-hidden="true"><b class="rfr-arr">↻</b>更新</span>\n    <p class="hero-eyebrow">', 1)
@@ -4952,7 +4948,7 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
   .vipcard .vc-rankrow .vc-crown{width:15px;height:15px}
 }
 
-/* ⑫ 2026-12-27 朝⑩: VIPカード上部——「・競艇データバンク ペガサス認定」を削除して「OFFICIAL CERTIFIED」のみに。
+/* ⑫ 2026-12-27 朝⑩: VIPカード上部——「・競艇データバンク ペガサス認定」を削除して「PEGASUS MEMBER」のみに。
    「〇〇 VIP PEGASUS CARD」をカードの主役タイトルとして拡大（宝石SVGも少し大きく）。
    最長の PLATINUM / DIAMOND VIP PEGASUS CARD が 390px・360px で1行・省略なし・🏆順位確認チップと重ならないよう余白と字間を調整。 */
 .vc-head{gap:2px;padding:1px 0 0 0}
@@ -5332,6 +5328,8 @@ post_css += r"""
 .rt-li .rt-o{grid-column:2;justify-self:center;margin-left:0;font-size:15px;font-weight:800;letter-spacing:.01em;line-height:1.15}
 .rt-li em{grid-column:3;justify-self:end;min-width:0;font-family:var(--num);font-size:15.5px;font-weight:800;letter-spacing:.01em;line-height:1.15;color:#FFD766;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 8px rgba(255,205,90,.35)}
 @media (max-width:389.98px){.rt-li{padding:5px 7px 5px 6px;column-gap:5px}.rt-li .rt-o{font-size:14px}.rt-li em{font-size:14.5px}}
+/* ㊴ 2026-12-27 監査対応: 無料予想成績の検証成績注記 */
+.stats-note{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 """
 
 _style_end = t.rfind('</style>')

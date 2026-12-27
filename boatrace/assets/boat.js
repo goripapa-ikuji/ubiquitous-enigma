@@ -212,7 +212,7 @@
     return out;
   }
 
-  // 2026-12-26: 各サブタブ下部の説明文（.mx-note）をデフォルト閉じの折りたたみアコーディオンに包む（大毅さん：決まり手表の下が間延びしないように）
+  // 2026-12-26: 各サブタブ下部の説明文（.mx-note）をデフォルト閉じの折りたたみアコーディオンに包む（ユーザー：決まり手表の下が間延びしないように）
   function mxAcc(html) {
     return '<details class="mx-acc"><summary class="mx-acc-sum"><span class="mx-acc-tri" aria-hidden="true">▼</span><span class="mx-acc-txt">データの算出方法</span></summary><div class="mx-acc-body">' + html + '</div></details>';
   }
@@ -660,7 +660,7 @@
     refreshTileTimes();
   }
 
-  // ---------------------------------------------------------------- おすすめ: ポセイドン式ランキング（鉄板／波乱 TOP20）
+  // ---------------------------------------------------------------- おすすめ: 鉄板・波乱レースランキング（TOP20）
   //  並び替え: 期待度順（既定・data-rank順）｜締切時間順（data-time昇順）
   //  絞り込み: すべて｜鉄板（堅い+やや堅い）｜波乱（中穴ボタンは 2026-12-26 に削除）
   //  確定後: results.json から 的中/不的中 ＋ 3連単配当 を自動表示
@@ -1014,7 +1014,7 @@
     return REC10_PROMISE;
   }
 
-  // ---------------------------------------------------------------- 緊急・妙味レース（AI期待値の歪みを自動検知）
+  // ---------------------------------------------------------------- 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）
   //  GitHub Actions が15分おきに ./data/value_races.json を更新（fetch_value.py）。
   //  中身: {date, updated, threshold, checked, evaluated, races:[{jcd,name,rno,time,ticket,o,p,ev,picks,at,closed}]}
   //  ・オッズ発売前（evaluated==0 やファイル未生成）は「本日のオッズ発売待ち」だけを出す（捏造しない）
@@ -1067,11 +1067,11 @@
       '<div class="evr-main">' +
         '<span class="evr-tklbl">注目買い目</span>' +
         '<span class="evr-tk" aria-label="注目買い目 ' + esc(ticket) + '">' + evrTkHtml(ticket) + '</span>' +
-        '<span class="evr-evb"><em>AI期待値</em><b>' + evrNum(r.ev, 0) + '</b><small>%</small></span>' +
+        '<span class="evr-evb"><em>独自モデル期待値スコア</em><b>' + evrNum(r.ev, 0) + '</b><small>%</small></span>' +
       '</div>' +
       '<div class="evr-meta">' +
         '<span class="evr-od">公式オッズ <b>' + (fmtOdds(r.o) || '—') + '</b><small>倍</small></span>' +
-        '<span class="evr-pr">AI予想確率 <b>' + evrNum(r.p, 1) + '</b><small>%</small></span>' +
+        '<span class="evr-pr">独自モデル算出確率 <b>' + evrNum(r.p, 1) + '</b><small>%</small></span>' +
       '</div>' +
       (extra.length ? '<div class="evr-sub">他に ' + extraTxt + '</div>' : '') +
       '<div class="evr-res" data-evr-res></div>' +
@@ -1147,12 +1147,12 @@
       if (!(Number(v.evaluated) > 0)) {
         body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します');
       } else {
-        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、AI期待値 ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
+        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、独自モデル期待値スコア ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
       }
       if (live) live.setAttribute('hidden', '');
     } else {
       var openList = races.filter(evrIsOpen);
-      // 大毅さん：妙味レース（発生中）は締切時間が近い順に上から並べる。締切が過ぎたら下の履歴へ移る。
+      // ユーザー：妙味レース（発生中）は締切時間が近い順に上から並べる。締切が過ぎたら下の履歴へ移る。
       openList.sort(evrTimeAsc);
       var histList = races.filter(function (r) { return !evrIsOpen(r); });
       histList.sort(evrTimeAsc);
@@ -1160,7 +1160,7 @@
       if (openList.length) {
         h += '<div class="evr-grp evr-grp-open"><div class="evr-grp-h"><span class="evr-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list">' + openList.map(evrCardHtml).join('') + '</ol></div>';
       } else {
-        h += '<p class="evr-none">' + ic('siren') + '<span>現在、締切前のAI期待値 ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
+        h += '<p class="evr-none">' + ic('siren') + '<span>現在、締切前の独自モデル期待値スコア ' + esc(String(v.threshold || 200)) + '%超の妙味レースは検知されていません。<br>15分おきに自動で再チェックします。</span></p>';
       }
       if (histList.length) {
         h += '<div class="evr-grp evr-grp-hist"><div class="evr-grp-h"><span class="evr-hist-ic" aria-hidden="true">' + ic('cal') + '</span>本日の履歴・確定結果<b>' + histList.length + '</b>件</div><ol class="evr-list is-hist">' + histList.map(evrCardHtml).join('') + '</ol></div>';
@@ -1175,7 +1175,7 @@
       if (upd) {
         bits.push('最終チェック ' + upd);
         if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R（オッズ取得 ' + (v.evaluated || 0) + 'R）');
-        bits.push('しきい値 AI期待値 ' + (v.threshold || 200) + '%超');
+        bits.push('しきい値 独自モデル期待値スコア ' + (v.threshold || 200) + '%超');
       }
       foot.textContent = bits.join(' ・ ');
     }
@@ -1411,7 +1411,7 @@
     }).catch(function () { showToast('レースデータを読み込めませんでした'); });
   }
 
-  // ---------------------------------------------------------------- 予算配分シミュレーター
+  // ---------------------------------------------------------------- 配分シミュレーション（参考）
   var SIM_KEY_BUDGET = 'mansyu_br_sim_budget';
   var SIM_KEY_MODE = 'mansyu_br_sim_mode';
   var simState = { budget: 1000, mode: 'even' };
@@ -1493,21 +1493,21 @@
     return '<span class="sim-synth' + cls + '">合成オッズ <b>' + (s != null ? s.toFixed(2) : '—') + '</b><small>倍</small></span>' + oddsBadgeHtml(s);
   }
   function simBodyHtml(alloc, mode, budget) {
-    var h = '<div class="sim-hd" aria-hidden="true"><span></span><span>買い目</span><span>オッズ</span><span>購入</span><span>的中時 払戻目安</span></div><ol class="sim-rows">';
+    var h = '<div class="sim-hd" aria-hidden="true"><span></span><span>買い目</span><span>オッズ</span><span>配分</span><span>払戻見込</span></div><ol class="sim-rows">';
     h += alloc.rows.map(function (r, i) {
       var p = String(r.t).split('-');
       return '<li class="sim-row">' +
         '<span class="sim-i">' + (i + 1) + '</span>' +
         '<span class="sim-tk">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">-</span>') + '</span>' +
         '<span class="sim-od">' + fmtOdds(r.odds) + '<small>倍</small></span>' +
-        '<span class="sim-am' + (r.amt > 0 ? '' : ' is-zero') + '">' + fmtInt(r.amt) + '<small>円</small></span>' +
-        '<span class="sim-pay">' + (r.amt > 0 ? fmtInt(r.payout) + '<small>円</small>' : '—') + '</span>' +
+        '<span class="sim-am' + (r.amt > 0 ? '' : ' is-zero') + '">' + fmtInt(r.amt) + '<small>PGcoin</small></span>' +
+        '<span class="sim-pay">' + (r.amt > 0 ? fmtInt(r.payout) + '<small>PGcoin</small>' : '—') + '</span>' +
         '</li>';
     }).join('') + '</ol>' +
-      '<div class="sim-total"><span>合計 <b>' + fmtInt(alloc.total) + '</b><small>円</small></span>' +
-      (alloc.minPayout !== null ? '<span class="sim-min">最低払戻 <b>' + fmtInt(alloc.minPayout) + '</b><small>円</small></span>' : '') +
+      '<div class="sim-total"><span>合計 <b>' + fmtInt(alloc.total) + '</b><small>PGcoin</small></span>' +
+      (alloc.minPayout !== null ? '<span class="sim-min">最低払戻見込 <b>' + fmtInt(alloc.minPayout) + '</b><small>PGcoin</small></span>' : '') +
       '<span class="sim-mode-tag">' + (mode === 'even' ? '均等払戻（トリガミ防止）' : '均等買い（各同額）') + '</span></div>';
-    if (budget < 500) h += '<p class="sim-note is-warn">※5点買いには500円以上が必要です。予算を増やすか点数を絞ってください。</p>';
+    if (budget < 500) h += '<p class="sim-note is-warn">※5点への配分には500 PGcoin以上が必要です。配分額を増やすか点数を絞ってください。</p>';
     return h;
   }
   function renderSim(simEl) {
@@ -1546,13 +1546,13 @@
     if (simOddsReady(feat, oddsMap)) {
       var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
       alloc.rows.forEach(function (r, i) {
-        lines.push((i + 1) + '. ' + r.t + '　オッズ' + fmtOdds(r.odds) + '倍　' + fmtInt(r.amt) + '円');
+        lines.push((i + 1) + '. ' + r.t + '　オッズ' + fmtOdds(r.odds) + '倍　' + fmtInt(r.amt) + ' PGcoin');
       });
-      lines.push('合計 ' + fmtInt(alloc.total) + '円（' + (simState.mode === 'even' ? '均等払戻' : '均等買い') + '）／合成オッズ ' + (alloc.synth != null ? alloc.synth.toFixed(2) : '—') + '倍');
+      lines.push('合計 ' + fmtInt(alloc.total) + ' PGcoin（' + (simState.mode === 'even' ? '均等払戻' : '均等買い') + '）／合成オッズ ' + (alloc.synth != null ? alloc.synth.toFixed(2) : '—') + '倍');
     } else {
       tickets.forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
     }
-    lines.push('※オッズは購入時点で変動します');
+    lines.push('※オッズは変動します（参考配分の計算です。舟券の購入は行いません）');
     return lines.join('\n');
   }
   function copyText(text) {
@@ -1624,7 +1624,7 @@
   var PG_SITE = 'https://boat-pegasus.pages.dev/';
   // Xでインプが伸びやすい黄金バランスの4タグ（#PGcoin #マンバリ などの内輪タグは使わない）
   var PG_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
-  var PG_LEAD = '完全無料のバーチャルベットバトル参戦中👇';
+  var PG_LEAD = '無料のバーチャルベットバトル参戦中👇';
   // 絵文字はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var PG_EMOJI_TARGET = String.fromCodePoint(0x1F3AF);
   var PG_EMOJI_TROPHY = String.fromCodePoint(0x1F3C6);
@@ -2791,7 +2791,7 @@
     return '<div class="rt-head"><span class="rt-title">' + ic('trend') + ' リアルタイム公式オッズ' + upd + '</span>' +
       '<button type="button" class="rt-refresh' + (dis ? ' is-cool' : '') + '" data-rt-refresh="1" aria-label="最新オッズに更新（60秒経過で再取得可）"' + (dis ? ' disabled' : '') + '>' +
       ic('refresh') + '<span class="rt-refresh-tx">' + esc(lab) + '</span></button></div>' +
-      '<p class="rt-hint">BOAT RACE公式 3連単オッズ・60秒キャッシュ（60秒経過で再取得可）</p>';
+      '<p class="rt-hint">ボートレース公式 3連単オッズ・60秒キャッシュ（60秒経過で再取得可）</p>';
   }
   // ---------------------------------------------------------------- リアルタイム公式オッズ: 上位人気10位（倍率が低い順＝人気順）
   //  初期は1行で閉じたボタン。タップで開閉し、開いた状態は rtPop10Open で再描画後も保持する。
@@ -3363,7 +3363,7 @@
   }
   // ---- プラチナ称号の状態（途中経過 LIVE / 週間確定 FINAL）
   var RK_PLAT_TAGS = '#競艇 #ボートレース #競艇予想 #競艇ペガサス';
-  var RK_PLAT_LEAD = '完全無料のバーチャルベットバトル参戦中👇';
+  var RK_PLAT_LEAD = '無料のバーチャルベットバトル参戦中👇';
   // 王冠絵文字（U+1F451）はテンプレートの絵文字→SVG置換に巻き込まれないようコードポイントから生成する
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
   function rankLiveTop() {
@@ -4021,7 +4021,7 @@
     platDrawEmblem(ctx, 116, 108, 46, img, tier);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = colGold; ctx.font = '800 19px ' + PLAT_FONT_SANS;
-    ctx.fillText('OFFICIAL CERTIFIED', 188, 86);
+    ctx.fillText('PEGASUS MEMBER', 188, 86);
     ctx.fillStyle = dia ? '#F4F9FF' : colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
     ctx.fillText(titleStr, 188, 134);
     // 2026-12-27: タイトル下罫線は本番カードと同じくタイトル文字幅まで（右のICチップ・宝石装飾とかぶらない長さに短く）
@@ -5411,7 +5411,7 @@
     return '<div class="spane-head"><h4>1〜6号艇 出走表（全データ）</h4><span class="mx-tag">OFFICIAL RACELIST</span></div>' +
       '<div class="g6-leg" role="note" aria-label="1〜3位の色"><span class="g6-lg r1"><i class="rk-medal" aria-hidden="true">1</i>1位</span><span class="g6-lg r2"><i class="rk-medal" aria-hidden="true">2</i>2位</span><span class="g6-lg r3"><i class="rk-medal" aria-hidden="true">3</i>3位</span><em>各項目の6艇順位（平均STは小さい方が上位・同率は同順位／4〜6位は無色）</em></div>' +
       buildBg6(E) +
-      mxAcc('<p class="mx-note" style="margin-top:6px">BOAT RACE公式 出走表（' + esc(d.fetched) + '取得）。艇番の背景は公式ボートカラーです。' + gl('期別勝率', '期別勝率', true) + 'は2025/11/01〜2026/04/30の期別成績、' + gl('進入', '進入', true) + 'はこの場の枠番別コース取得率（最近3ヶ月）の最頻コースです。※「—」は公式データなし。今節成績は「' + ic('cal') + ' 今節成績」タブで確認できます。</p>');
+      mxAcc('<p class="mx-note" style="margin-top:6px">ボートレース公式 出走表（' + esc(d.fetched) + '取得）。艇番の背景は公式ボートカラーです。' + gl('期別勝率', '期別勝率', true) + 'は2025/11/01〜2026/04/30の期別成績、' + gl('進入', '進入', true) + 'はこの場の枠番別コース取得率（最近3ヶ月）の最頻コースです。※「—」は公式データなし。今節成績は「' + ic('cal') + ' 今節成績」タブで確認できます。</p>');
   }
 
   // ---------------------------------------------------------------- 6艇比較テーブル（1〜6号艇が縦6行で揃う比較表）
@@ -5769,7 +5769,7 @@
     var toTxt = esc(String(per.to || '').replace(/-/g, '/'));
     return head + h +
       mxAcc('<p class="mx-note" style="margin-top:6px">左列に1〜6号艇、右は直近10走を横並び（上段＝直近1〜5走、下段＝6〜10走、左上が最新）で表示しています。各艇が現在の進入コース（通常は枠番どおり。上の「🔄 進入コース切替」で前付け等をシミュレートできます）に入ったときの走りです。各マスの上部カラーバー＝その走の枠番（1号艇＝白／2号艇＝黒（銀縁）／3号艇＝赤／4号艇＝青／5号艇＝黄／6号艇＝緑）、<b>ST</b>はスタートタイム（1/100秒・小さいほど好スタート）、<b>着順</b>は1着が金・2〜3着が淡金・F／S（フライング・出遅れ）が赤。左列の<b>平均ST</b>はそのコースでの直近10走平均、<b>ST順位</b>は過去1年の全6艇ST順位の平均です。「—」はそのコースのデータがない走です。</p>' +
-      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>');
+      '<p class="mx-note" style="margin-top:4px">ボートレース公式の過去1年分の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '・' + (stt.racers ? fmtInt(stt.racers) + '選手' : '') + '）から、選手×進入コース別に直近10走を集計しています。</p>');
   }
 
   // ---- 進入コース別 1着率・2連対率・3連対率（全国／当地 × 1ヶ月｜3ヶ月｜6ヶ月｜1年）----
@@ -5937,7 +5937,7 @@
         '<p class="mx-note" style="margin-top:4px">各選手が現在の進入コース（基本は枠番どおり。上の「' + ic('refresh') + ' 進入コース切替」で前付け等をシミュレートできます）に入ったときの <b>' + esc(sname) + '・' + esc(plabel) + '</b> 実績です。' +
         '1C進入の艇（通常は1号艇）の行は「逃げ率・差され率・まくられ率・被まく差率」のイン指標。2C進入の艇の行は1列目が「逃し率（その艇が2Cに入ったレースで1C艇が逃げで1着になった割合＝壁の硬さ）」＋「差し率・まくり率・まく差率」、3〜6C進入の艇の行は1列目が「—」で「差し率・まくり率・まく差率」。' +
         '差し・まくり・まく差は2〜6C進入の5艇で順位付け（1〜3位色付き、0.0%は順位・色なし、1C進入の艇は比較対象外）。</p>' +
-      '<p class="mx-note" style="margin-top:4px">BOAT RACE公式の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '）から集計。' +
+      '<p class="mx-note" style="margin-top:4px">ボートレース公式の競走成績（' + fromTxt + '〜' + toTxt + (stt.races ? '・' + fmtInt(stt.races) + 'レース' : '') + '）から集計。' +
         (scope === 'local' ? '<b>当地のみ</b>は開催場「' + esc(kimvVenueLabel(jcd, d)) + '」で行われたレースだけの集計です。' : '<b>全国</b>は全開催場の合計です。') +
         '率は「そのコースでその決まり手の1着 ÷ そのコース進入数」。逃しは「その艇が2Cに入ったレースで1C艇が逃げで1着になった数 ÷ 2C進入数」。差し・まくり・まく差はそのコースから1着を取った決まり手の割合、1Cの差され・まくられ・被まく差は1着を取られた割合です。</p>') +
       '<div class="cmp6-sec cmp6-sec-h"><span>進入コース別 平均ST時間・平均ST順位</span></div>' +
@@ -6027,31 +6027,31 @@
     }).join('') + '</ol>';
   }
 
-  // 買い目5点の下に置く「オッズ＆予算配分シミュレーター」
+  // 買い目5点の下に置く「オッズ＆配分シミュレーション（参考）」
   function simHtml(d, feat) {
     var tickets = simTickets(feat);
     var oddsMap = oddsFor(d, feat.r);
     var ready = simOddsReady(feat, oddsMap);
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + feat.r + '&jcd=' + d.jcd + '&hd=' + HD;
     var upd = oddsUpdated();
-    var head = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆予算配分シミュレーター</span>' +
+    var head = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆配分シミュレーション（参考）</span>' +
       (ready ? '<span class="sim-upd">3連単' + (upd ? ' オッズ' + esc(upd) + '更新' : '') + '</span>' : '') + '</div>';
-    var headNoUpd = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆予算配分シミュレーター</span></div>';
+    var headNoUpd = '<div class="sim-head"><span class="sim-title">' + ic('coin') + ' オッズ＆配分シミュレーション（参考）</span></div>';
     var foot = '<div class="sim-foot"><button type="button" class="sim-copy" aria-label="買い目をコピー">' + ic('list') + ' 買い目をコピー</button></div>';
-    var terms = '<p class="sim-terms"><span class="sim-terms-k">用語</span>' + gl('合成オッズ', '合成オッズ', true) + gl('トリガミ', 'トリガミ', true) + '</p>';
+    var terms = '<p class="sim-terms"><span class="sim-terms-k">用語</span>' + gl('合成オッズ', '合成オッズ', true) + gl('トリガミ', 'トリガミ', true) + '</p>' + '<p class="sim-note">※資金配分の参考計算用シミュレーターです。舟券の購入・販売・換金は行いません。</p>';
     if (!ready) {
       return '<div class="odds-sim is-wait" data-jcd="' + esc(d.jcd) + '" data-rno="' + feat.r + '">' + headNoUpd + terms +
         '<div class="sim-wait">オッズ取得待ち（<a href="' + oddsUrl + '" target="_blank" rel="noopener noreferrer">公式オッズ↗</a>で確認）</div>' +
         foot + '</div>';
     }
     var alloc = simAlloc(tickets, oddsMap, simState.budget, simState.mode);
-    var btn = function (v, label) { return '<button type="button" class="sim-bbtn' + (simState.budget === v ? ' is-active' : '') + '" data-budget="' + v + '" aria-pressed="' + (simState.budget === v ? 'true' : 'false') + '">' + label + '<small>円</small></button>'; };
+    var btn = function (v, label) { return '<button type="button" class="sim-bbtn' + (simState.budget === v ? ' is-active' : '') + '" data-budget="' + v + '" aria-pressed="' + (simState.budget === v ? 'true' : 'false') + '">' + label + '<small>PGcoin</small></button>'; };
     return '<div class="odds-sim" data-jcd="' + esc(d.jcd) + '" data-rno="' + feat.r + '">' + head + terms +
       '<div class="sim-kpi">' + simKpiHtml(alloc) + '</div>' +
       '<div class="sim-ctl">' +
-        '<div class="sim-budget" role="group" aria-label="予算プリセット"><span class="sim-lab">予算</span>' +
+        '<div class="sim-budget" role="group" aria-label="配分額プリセット"><span class="sim-lab">配分額</span>' +
           btn(1000, '1,000') + btn(3000, '3,000') + btn(5000, '5,000') +
-          '<label class="sim-bin-wrap"><span class="sim-sr">予算を自由入力（円）</span><input type="number" class="sim-bin" inputmode="numeric" min="0" step="100" value="' + simState.budget + '" aria-label="予算を自由入力（円）"><small>円</small></label>' +
+          '<label class="sim-bin-wrap"><span class="sim-sr">配分額を自由入力（PGcoin）</span><input type="number" class="sim-bin" inputmode="numeric" min="0" step="100" value="' + simState.budget + '" aria-label="配分額を自由入力（PGcoin）"><small>PGcoin</small></label>' +
         '</div>' +
         '<div class="sim-mode" role="group" aria-label="配分モード"><button type="button" class="sim-mbtn' + (simState.mode === 'even' ? ' is-active' : '') + '" data-mode="even" aria-pressed="' + (simState.mode === 'even' ? 'true' : 'false') + '">均等払戻<small>トリガミ防止</small></button>' +
           '<button type="button" class="sim-mbtn' + (simState.mode === 'flat' ? ' is-active' : '') + '" data-mode="flat" aria-pressed="' + (simState.mode === 'flat' ? 'true' : 'false') + '">均等買い<small>各同額</small></button></div>' +
@@ -6097,7 +6097,7 @@
   }
 
   // ---------------------------------------------------------------- ヒートマップ（厳選10R）
-  //  ※ 旧「勝率・ST」タブを統合（2026-12-26 大毅さん：タブの役割整理）。
+  //  ※ 旧「勝率・ST」タブを統合（2026-12-26 ユーザー：タブの役割整理）。
   //     全国/当地/期別勝率・平均ST ＋ 期別2連・3連・全国2連・当地2連 を視覚比較。
   //     モーター・ボートは「モーター比較」、コース別の決まり手・STは「枠別データ」、今節は「今節成績」へ集約。
   function paneHeat(d, race, E, feat) {
@@ -6245,7 +6245,7 @@
     var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
     var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + rno + '&jcd=' + jcd + '&hd=' + HD;
 
-    // サブタブ並び順（2026-12-26 大毅さん指定・役割整理）: 出走表 → ヒートマップ → 枠別データ → モーター比較 → 今節成績 → スリット隊形 → 公式オッズ（外部リンク・末尾）
+    // サブタブ並び順（2026-12-26 ユーザー指定・役割整理）: 出走表 → ヒートマップ → 枠別データ → モーター比較 → 今節成績 → スリット隊形 → 公式オッズ（外部リンク・末尾）
     // 旧「勝率・ST」タブは中身を「ヒートマップ」へ統合して廃止（重複解消）。
     // バーチャルベットはレースヘッダー（.rc-airbtn）と固定バー（.rcsb-go）のボタンから air ペインを開く（サブタブ列からは外す）。
     var baseTabs = [
@@ -6307,7 +6307,7 @@
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
       ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームで予想を投稿する') + '">' + ic('gem') + ' VIP (予想を投稿) <span aria-hidden="true">→</span></button>'
       : '';
-    // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST 場別直リンク）」／「リプレイを見る」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
+    // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST 場別直リンク）」／「リプレイを見る」＋「展示・直前情報（ボートレース公式 beforeinfo）」
     // BOATCAST は場別の直リンク https://race.boatcast.jp/?jo={jcd}（2桁ゼロ埋め）が公式。中止・非開催の場はBOATCAST側が自動でリプレイ（/replay?jo=XX）へ転送する。
     // 当日中止（results.json の中止・不成立）の場はボタン表記を「リプレイを見る」にして、いま見られるのがリプレイであることを伝える。
     var jcd2 = ('0' + String(jcd)).slice(-2);
@@ -6320,7 +6320,7 @@
       : d.name + ' ' + rno + 'R のライブ配信をBOATCASTで見る（新しいタブで開く）';
     var extBarHtml = '<div class="rc-extbar" aria-label="公式のライブ・展示直前情報リンク">' +
       '<a class="rc-xlink rc-xlive' + (liveReplay ? ' is-replay' : '') + '" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(liveAria) + '" data-boatcast-jo="' + esc(jcd2) + '">' + ic('tv') + '<span>' + liveLabel + '</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
-      '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をBOAT RACE公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
+      '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をボートレース公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '</div>';
     // スリム固定バー（全場データ: レース名＋締切＋バーチャルベット）。.rcard 先頭に置き、スクロール中も mtab-bar の直下に sticky 固定
     var rcRem = remainMinutes(d.date || '', race.t, jstNow());
@@ -6331,7 +6331,7 @@
       '<span class="rcsb-l"><span class="rcsb-jcd">' + esc(jcd) + '</span><b class="rcsb-ven">' + esc(d.name || '') + '</b><span class="rcsb-r">' + rno + 'R</span><span class="rcsb-time">' + esc(race.t || '') + '</span><span class="rcsb-dl">' + esc(rcDlTxt) + '</span></span>' +
       '<button type="button" class="rcsb-go' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '">' + ic('ticket') + ' バーチャルベット</button>' +
       '</div>';
-    // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → 締切予定 → バーチャルベット（右端）の順で並べる（2026-12-26 大毅さん指定で左右入替）
+    // 元の大きいヘッダー（.rc-head）: 1行目に レース名 → 締切予定 → バーチャルベット（右端）の順で並べる（2026-12-26 ユーザー指定で左右入替）
     //   無料予想（.rc-feat）・VIPルーム（.rc-vipgo）は折り返し用の .rc-head-extra へ。入りきらないときだけ2行目に右寄せで並ぶ。
     var airBtnHeadHtml = '<div class="rc-head-acts"><button type="button" class="rc-airbtn' + (tab === 'air' ? ' is-on' : '') + '" data-rc-air="1" aria-pressed="' + (tab === 'air' ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + rno + 'R のバーチャルベットを開く') + '"><span class="rc-air-k" aria-hidden="true">PGcoinで</span><span class="rc-air-b">' + ic('ticket') + '<span>バーチャルベット</span></span></button></div>';
     var featBtnHtml = feat ? ('<button type="button" class="rc-cat rc-feat' + (tab === 'buy' ? ' is-active' : '') + '" data-tab="buy" aria-pressed="' + (tab === 'buy' ? 'true' : 'false') + '" aria-label="無料予想を表示">' + ic('crown') + ' 無料予想</button>') : '';
@@ -6356,7 +6356,7 @@
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
-      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からBOAT RACE公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
+      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からボートレース公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
       '</article>';
     view.card.innerHTML = html;
     rcFitBars(view.card);

@@ -7,7 +7,7 @@
  *   GET  /api/ranking?clientId=...   → 今週・先週のTOP100、累計資産TOP100（cumRanking）、自分の順位（me / cumMe）、先週の週間確定TOP10（prevTop10 / prevMeFinal）
  *   POST /api/ranking                → { clientId, nickname, weekKey, weeklyNet, balance, cumulativeAssets } を保存して順位を返す
  *   GET  /api/visits                   → 来場者カウンター（今日/累計）。メモリに増分を溜め 50件ごと or 1時間ごとにだけ KV put
- *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → BOAT RACE公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
+ *   GET  /api/odds?date=YYYYMMDD&jcd=XX&rno=N → ボートレース公式3連単オッズ（odds3t）を取得して120通りを返す（caches.default 60秒TTL）
  *   GET  /api/viproom?date=&clientId= → VIPルーム（おすすめ6R限定・みんなの予想投稿）の日別6部屋を返す
  *   POST /api/viproom                → action: "post"（1人1レース1投稿・3連単フォーメーション12点以内・定型タグ最大3個）
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
@@ -1416,7 +1416,7 @@ export async function handleVisit(url, env, now) {
 
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
 // GET /api/odds?date=YYYYMMDD&jcd=XX&rno=N
-//   → BOAT RACE公式 odds3t ページを取得して3連単120通りのオッズを返す。
+//   → ボートレース公式 odds3t ページを取得して3連単120通りのオッズを返す。
 //   { ok:true, date:"YYYYMMDD", jcd:"18", rno:"3", status:"open"|"closed"|"presale"|"unavailable",
 //     updated:"10:46", odds:{"1-2-3":14.5, ...}, fetchedAt:ISO }
 //   - 発売中（ページに「オッズ更新時間」あり）→ status:"open" / 更新時刻 updated
