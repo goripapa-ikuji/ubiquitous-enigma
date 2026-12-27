@@ -177,8 +177,8 @@ new_nav = '''<div class="wrap mtab-in" role="tablist" aria-label="メインメ�
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">@@IC_WAVE@@</i>水面データ</button>
   </div>
 </nav>
-  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx"><span class="evr-ban-nm">妙味レース</span> <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
-  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx"><span class="evr-ban-nm">前付けレース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
+  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-tx"><span class="evr-ban-nm">妙味レース</span> <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
+  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-tx"><span class="evr-ban-nm">前付けレース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
 for _k, _ic in (('@@IC_FLAG@@', IC['flag']), ('@@IC_STAR@@', IC['star']), ('@@IC_VIP@@', IC['gem']), ('@@IC_TARGET@@', IC['target']), ('@@IC_WAVE@@', IC['wave']), ('@@IC_TROPHY@@', IC['trophy']), ('@@IC_PATROL@@', IC['patrol'])):
     new_nav = new_nav.replace(_k, _ic)
 t = t.replace(old_nav.group(0), new_nav)
@@ -198,6 +198,7 @@ ALL_SEC = '''  <!-- ================= TAB: ALL ================= -->
     </div>
 
     <div class="race-area" data-view="all" id="all-area">
+      <p class="ended-note" id="all-ended" role="status" hidden><b>本日の開催は終了しました</b><span>確定結果を表示しています（明日の開催は夜に更新）</span></p>
       <div class="rnav" hidden>
         <div class="rnav-top">
           <span class="rnav-jcd"></span>
@@ -255,6 +256,7 @@ FREE_SEC = '''  <!-- ================= TAB: FREE ================= -->
 {{RACE_PILLS}}
     </div>
     <div class="race-area" data-view="free" id="free-area">
+      <p class="ended-note" id="free-ended" role="status" hidden><b>本日の開催は終了しました</b><span>確定結果を表示しています</span></p>
       <div class="rnav" hidden>
         <div class="rnav-top">
           <span class="rnav-jcd"></span>
@@ -5339,20 +5341,23 @@ post_css += r"""
 /* ㊴ 2026-12-27 監査対応: 無料予想成績の検証成績注記 */
 .stats-note{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 
-/* ㊶ 2026-12-27: 緊急バナー2段（赤＝妙味／青＝前付け）の縦軸統一＋「・」を光るパトランプへ
-   並び: [左パトランプ] 緊急 [中パトランプ] レース名 N件発生中 [右パトランプ] [今すぐ見る →]
-   ・「緊急」は両段とも同じ2文字なので、左パトランプ・緊急・中パトランプ・レース名開始位置がそのまま一直線に揃う
-   ・レース名〜件数は flex:1 の tx に収め、右パトランプ＋ボタンは右端固定（両段のボタンは同幅なので右パトランプも一直線）
-   ・gap は 3px 均等（390px で2桁件数でもあふれない余白を確保） */
-.evr-banner{display:flex;align-items:center;justify-content:flex-start;gap:0;column-gap:3px}
-.evr-banner > .evr-banner-siren{flex:0 0 auto}
-.evr-banner > .evr-ban-k{flex:0 0 auto;white-space:nowrap}
-.evr-banner > .evr-banner-tx{flex:1 1 auto;min-width:0;white-space:nowrap}
+/* ㊶ 2026-12-27 夕②: 緊急バナー2段（赤＝妙味／青＝前付け）大毅さん指定レイアウト
+   並び: [左余白16px] 🚨 緊 急 🚨（1つのバッジ塊）　　レース名 N件発生中　　🚨 [今すぐ見る →]（右端固定）
+   ・パトランプと「緊」・「緊」と「急」・「急」と右パトランプの間にそれぞれ均等な数pxの余白
+   ・「緊急」ブロックは左端ベタ付けせず、左にしっかり余白（16px）を取り、右端のボタン余白と釣り合うバランスに
+   ・2段とも同じ構造・同じ余白なので、バッジ塊・右パトランプ・ボタンの縦軸が一直線に揃う */
+.evr-banner{display:flex;align-items:center;justify-content:flex-start;gap:0;column-gap:3px;padding:5px 10px 5px 16px}
+.evr-banner > .evr-ban-badge{flex:0 0 auto;display:inline-flex;align-items:center;column-gap:3px;white-space:nowrap}
+.evr-banner > .evr-ban-badge > .evr-banner-siren{flex:0 0 auto}
+.evr-banner > .evr-ban-badge > .evr-ban-k{flex:0 0 auto;white-space:nowrap;letter-spacing:.3em;margin-right:-.3em;font-weight:800}
+.evr-banner > .evr-banner-tx{flex:1 1 auto;min-width:0;white-space:nowrap;text-align:center;padding:0 2px}
+.evr-banner > .evr-ban-lamp-r{flex:0 0 auto}
 .evr-banner > .evr-banner-go{flex:0 0 auto;margin-left:0;padding:4px 6px}
 /* 320〜339px級の小さいスマホでも折り返し・見切れしないよう一段だけ小さく */
 @media (max-width:339.98px){
-  .evr-banner{column-gap:2px;padding:5px 5px;font-size:11px;letter-spacing:0}
-  .evr-banner > .evr-banner-siren .ic{width:14px;height:14px}
+  .evr-banner{column-gap:2px;padding:5px 6px 5px 11px;font-size:11px;letter-spacing:0}
+  .evr-banner > .evr-ban-badge{column-gap:2px}
+  .evr-banner > .evr-ban-badge > .evr-banner-siren .ic{width:14px;height:14px}
   .evr-banner .evr-banner-tx b{font-size:13px}
   .evr-banner > .evr-banner-go{font-size:11px;padding:4px 5px}
 }
@@ -5421,6 +5426,40 @@ post_css += r"""
 .rc-close.is-closed{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
 .rc-close.is-closed small{color:#AEB4C2}
 .rc-close.is-closed b{color:#D8DCE6}
+
+/* ㊺ 2026-12-27 夕②: 全R終了時の案内（全場データ／無料予想の初期表示） */
+.ended-note{display:flex;flex-direction:column;gap:2px;margin:0 0 9px;padding:9px 12px;border-radius:11px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,rgba(46,38,16,.92),rgba(14,13,10,.96));color:#FFF3C4;text-align:center}
+.ended-note[hidden]{display:none}
+.ended-note b{font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:.04em;color:#FFE9A8}
+.ended-note span{font-size:11.5px;color:#C9BE9C;font-weight:600}
+
+/* ㊻ 2026-12-27 夕②: VIPルーム レースチップの「締切済」小バッジ（受付中の部屋には出さない） */
+.vr-room-closed{margin-left:auto;flex:0 0 auto;align-self:center;padding:1px 3px 1.5px;border-radius:4px;border:1px solid rgba(255,255,255,.28);background:rgba(8,10,16,.72);font-family:var(--sans);font-size:8.5px;font-weight:800;letter-spacing:0;line-height:1.35;color:#D9DEEA;white-space:nowrap}
+.vr-room.is-closed .vr-room-bot{gap:2px}
+.vr-room.is-closed .vr-room-time{color:#9AA1B2}
+.vr-room.is-closed .vr-room-ven{color:#C9CEDB;font-size:14px}
+.vr-room.is-closed .vr-room-r{color:#B9A76A;font-size:12.5px}
+@media (max-width:359.98px){.vr-room-closed{font-size:8px;padding:1px 2px 1.5px}}
+.vr-room.is-closed:not(.is-active){opacity:.86}
+.vr-room.is-closed.is-active .vr-room-closed{color:#FFF3C4;border-color:rgba(245,215,127,.6)}
+
+/* ㊼ 2026-12-27 夕②: 水面データ 本日開催なしの会場表示 */
+.wg-meet-off{color:#C9BE9C;font-weight:700}
+.wg-card.is-notheld .wg-goto{display:none}
+
+/* ㊽ 2026-12-27 夕②: オッズ取得中の補足（初回のみ時間がかかる案内） */
+.rt-msg-note{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--muted)}
+
+/* ㊾ 2026-12-27 夕②: 日付切替ピルが3日分（12/25・12/26・12/27…）になっても390pxで溢れないよう横スクロール許容＋少しコンパクト化 */
+.dayswitch{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dayswitch::-webkit-scrollbar{display:none}
+.ds-pill{flex:1 0 auto;padding:4px 5px;gap:3px}
+.ds-pill .ds-date{font-size:13px}
+.ds-pill .ds-tag{font-size:11px;padding:1px 4px}
+@media (max-width:389.98px){
+  .ds-pill .ds-date{font-size:12px}
+  .ds-pill .ds-tag{font-size:10px;padding:1px 3px}
+}
 
 """
 

@@ -441,9 +441,9 @@ def build_venue_tiles(day):
             continue
         r = featured.get(j)
         dayw = normalize(v.get('day', ''))
-        is_yusho = bool(v.get('yusho')) or dayw == '最終日'
-        if is_yusho:
-            day_html = '<span class="vt-day is-yusho">優勝戦</span>'
+        # 2026-12-27: 最終日を「優勝戦」に置換しない（最終日は最終日のまま表示。優勝戦は12R等のレース側の情報）
+        if dayw == '最終日':
+            day_html = '<span class="vt-day is-yusho">最終日</span>'
         else:
             day_html = f'<span class="vt-day is-day">{esc(dayw)}</span>'
         kind_ic = KIND_ICON.get(v.get('kind', ''), '')
@@ -526,7 +526,15 @@ def build_attack_list(va, key, scale=None):
 
 
 def build_water_cards(va, day):
+    '''水面データタブの会場カード。
+    2026-12-27: 統計値（in1/コース別/攻略）は固定の水面データ（water_base.json）だが、
+    「本日/当日の開催情報」（ミーティング名・日目・開催種別・12R締切時刻）は当日の会場データから差し替える。
+    本日開催なしの会場は「本日開催なし」と表示し、出走表ボタン（data-goto-venue）は出さない。'''
     featured = {r['jcd']: r for r in day['races']}
+    day_venues = day.get('venues') or {}
+    alldata = day.get('alldata') or {}
+    is_cur = bool(day.get('isCurrent'))
+    tw = '本日' if is_cur else '当日'
     cards = []
     for j in sorted(va.keys()):
         x = va[j]
@@ -547,17 +555,36 @@ def build_water_cards(va, day):
                 h = max(3, min(20, v / 70 * 20))
                 cboxes.append(f'<div class="wg-cbox"><em>{v:.1f}</em><div class="wg-cbar"><i style="height:{h:.1f}px"></i></div><small>{c}</small></div>')
         winter = fmt_pct(x['winter1'], 1)
-        r = featured.get(j)
-        if r:
-            goto = f'<br><button type="button" class="wg-goto" data-goto-race="{j}">{IC["target"]} {esc(x["name"])}の無料予想（12R）を見る →</button>'
+        # --- 当日の開催情報（開催中のみ）
+        v = day_venues.get(j)
+        held = bool(v)
+        if held:
+            w_title = normalize(v.get('title', '') or x['title'])
+            w_day = normalize(v.get('day', '') or x['day'])
+            w_kind = v.get('kind', '') or x['kind']
+            w_r12 = ''
+            races = (alldata.get(j) or {}).get('races') or []
+            if len(races) >= 12 and races[11].get('t'):
+                w_r12 = str(races[11].get('t'))
+            if not w_r12:
+                w_r12 = v.get('r12') or x['r12']
+            meet_html = f'<p class="wg-meet">{esc(w_title)} ・ {esc(w_day)}</p>'
+            foot_today = f'{tw}{esc(w_kind)} ・ 12R {esc(w_r12)}'
+            r = featured.get(j)
+            if r:
+                goto = f'<br><button type="button" class="wg-goto" data-goto-race="{j}">{IC["target"]} {esc(x["name"])}の無料予想（12R）を見る →</button>'
+            else:
+                goto = f'<br><button type="button" class="wg-goto" data-goto-venue="{j}">{IC["flag"]} {esc(x["name"])}の全12レース出走表を見る →</button>'
         else:
-            goto = f'<br><button type="button" class="wg-goto" data-goto-venue="{j}">{IC["flag"]} {esc(x["name"])}の全12レース出走表を見る →</button>'
-        cards.append(f'''<article class="wg-card" id="wg-{j}">
+            meet_html = f'<p class="wg-meet wg-meet-off">{tw}開催なし</p>'
+            foot_today = f'{tw}開催なし'
+            goto = ''
+        cards.append(f'''<article class="wg-card{'' if held else ' is-notheld'}" id="wg-{j}">
   <div class="wg-top">
     <span class="wg-no">{j}</span>
     <div class="wg-name-w">
       <h3 class="wg-name">{esc(x["name"])}</h3>
-      <p class="wg-meet">{esc(x["title"])} ・ {esc(normalize(x["day"]))}</p>
+      {meet_html}
       <p class="wg-loc">{esc(x["loc"])} ・ {esc(x["water"])} ・ 干満差{esc(x["tide"])} ・ モーター{esc(x["motor"])}</p>
     </div>
     <span class="wg-lv {x["lv_cls"]}">{esc(x["level"])}</span>
@@ -565,7 +592,7 @@ def build_water_cards(va, day):
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>{c1:.1f}<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:{w_in:.1f}%"></i></div>
-    <div class="wg-in-foot"><span>15場中 {x["rank"]}位 ・ 本日{esc(x["kind"])} ・ 12R {esc(x["r12"])}</span><span>冬季 {winter}</span></div>
+    <div class="wg-in-foot"><span>15場中 {x["rank"]}位 ・ {foot_today}</span><span>冬季 {winter}</span></div>
   </div>
   <div class="wg-tech">
     {tech}
@@ -962,7 +989,12 @@ def render_page(day, days, water_va, today):
     out = out.replace('{{FETCHED}}', day.get('fetched', ''))
 
     # テンプレート内の固定表記（15場180レース・日付）を、その日の実際の値に置き換える
+    #  ※ 既に {{DATE_LABEL}} 等から入った「2026年12月25日（金）」に再適用して曜日が二重（（金）（金））になる
+    #    バグがあったため、dateLabel は一時的に退避（センチネル）してから固定リテラルだけを置換する。
+    _DL_SENT = '\x00PEGASUS_DATE_LABEL\x00'
+    out = out.replace(day['dateLabel'], _DL_SENT)
     out = out.replace('2026年12月25日', day['dateLabel'])
+    out = out.replace(_DL_SENT, day['dateLabel'])
     out = out.replace('全15場180レース', f'全{nv}場{nr}レース')
     out = out.replace('全15場180R', f'全{nv}場{nr}R')
     out = out.replace('全15場・1R〜12R＝180レース', f'全{nv}場・1R〜12R＝{nr}レース')
@@ -975,6 +1007,23 @@ def render_page(day, days, water_va, today):
     # 優勝戦0の日は hero チップを「準優勝戦」に
     if n_yusho == 0:
         out = out.replace(f'<li><b>0</b>優勝戦</li>', f'<li><b>{n_semi}</b>準優勝戦</li>')
+    # 過去日アーカイブの title / og:title / og:url / canonical（「本日の」を外してその日の日付に）
+    _lab_canon = day['dateLabel']
+    _dd = day_short(day['date'])[0]   # 例: 12/26(土)
+    _canon_base = 'https://boat-pegasus.pages.dev/'
+    _canon = _canon_base if day.get('isCurrent') else (_canon_base + day['date'])
+    if not day.get('isCurrent'):
+        out = re.sub(r'<title>.*?</title>',
+                     f'<title>競艇データバンク ペガサス｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想</title>',
+                     out, count=1, flags=re.S)
+        out = re.sub(r'<meta property="og:title" content="[^"]*">',
+                     f'<meta property="og:title" content="競艇データバンク ペガサス｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想">',
+                     out, count=1)
+        out = re.sub(r'<meta name="twitter:title" content="[^"]*">',
+                     f'<meta name="twitter:title" content="競艇データバンク ペガサス｜{esc(_dd)}の競艇予想・結果 全{nv}場{nr}レース">',
+                     out, count=1)
+    out = out.replace('<meta property="og:url" content="https://boat-pegasus.pages.dev/">',
+                      f'<meta property="og:url" content="{_canon}">\n<link rel="canonical" href="{_canon}">', 1)
     out = externalize_assets(out)
     return out
 
@@ -1222,25 +1271,37 @@ def main():
 
     cur = load_current_day()
     archives = load_archive_days()
-    prev = [a for a in archives if a['date'] < cur['date']]
-    prev = sorted(prev, key=lambda a: a['date'])[-1:]  # 直近の前日だけ切替ピルに出す
+    archs = sorted([a for a in archives if a['date'] < cur['date']], key=lambda a: a['date'])
+    # 2026-12-27: 日付切替ピルは過去日アーカイブ全部（12/27 ↔ 12/26 ↔ 12/25 …）を相互リンクする。
+    #             過去日アーカイブの HTML も毎回この現行テンプレートで作り直す（旧テンプレート残留の解消）。
+    all_days = [{'date': a['date'], 'isCurrent': False} for a in archs] + [{'date': cur['date'], 'isCurrent': True}]
 
     # 1) 当日 index.html
-    days_for_cur = ([{'date': prev[0]['date'], 'isCurrent': False}] if prev else []) + [{'date': cur['date'], 'isCurrent': True}]
-    out_cur = render_page(cur, days_for_cur, water_va, today)
+    out_cur = render_page(cur, all_days, water_va, today)
     dest = f'{HUB}/index.html'
     open(dest, 'w', encoding='utf-8').write(out_cur)
     print('wrote', dest, len(out_cur), 'bytes', '| date', cur['date'], '| venues', len(cur['venues']), '| scores', len(cur['scores']))
     print('unreplaced placeholders (index):', re.findall(r'\{\{[A-Z_]+\}\}', out_cur))
 
-    # 2) 前日アーカイブ {date}.html
-    for a in prev:
-        days_for_arc = [{'date': a['date'], 'isCurrent': False}, {'date': cur['date'], 'isCurrent': True}]
-        out_arc = render_page(a, days_for_arc, water_va, today)
+    # 2) 過去日アーカイブ {date}.html（全アーカイブ日を現行テンプレートで再生成）
+    for a in archs:
+        out_arc = render_page(a, all_days, water_va, today)
         adest = f'{HUB}/{a["date"]}.html'
         open(adest, 'w', encoding='utf-8').write(out_arc)
         print('wrote', adest, len(out_arc), 'bytes', '| archive date', a['date'], '| venues', len(a['venues']), '| scores', len(a['scores']))
         print('unreplaced placeholders (archive):', re.findall(r'\{\{[A-Z_]+\}\}', out_arc))
+
+    # 2.5) sitemap.xml（トップ＋全アーカイブ日）
+    try:
+        sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        sm.append(f'  <url><loc>https://boat-pegasus.pages.dev/</loc><lastmod>{cur["date"]}</lastmod></url>')
+        for a in sorted(archs, key=lambda x: x['date'], reverse=True):
+            sm.append(f'  <url><loc>https://boat-pegasus.pages.dev/{a["date"]}</loc><lastmod>{a["date"]}</lastmod></url>')
+        sm.append('</urlset>')
+        open(f'{HUB}/sitemap.xml', 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+        print('wrote', f'{HUB}/sitemap.xml', 'urls', 1 + len(archs))
+    except Exception as e:
+        print('sitemap write failed', repr(e))
 
     # 3) results.json: 前日以前のままなら当日用の空ファイルにリセット（当日分はそのまま保持）。
     res_path = f'{HUB}/data/results.json'

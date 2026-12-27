@@ -1417,23 +1417,28 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 
 
 // ================================================================ 来場者カウンター（GET /api/visits）
-//  PV ごとに KV put すると無料枠（1日1,000 put）を圧迫するため、Isolate メモリに増分を溜め、
-//   ・未保存の増分が 50 以上に達したとき
-//   ・未保存分があり、最後の保存から 1時間以上経過してアクセスされたとき
-//  のどちらかだけ、まとめて KV put する（未保存が0の夜間などは一切 put しない）。
-//  画面表示用の数値はメモリ上で 1 ずつ増やして即返す。
+//  ■ 表示値は必ず「全 isolate 共有」の場所から返す（2026-12-27 修正）
+//    従来は isolate ローカルのメモリ（__visit の base+pend）をそのまま画面値にしていたため、新しい isolate が
+//    KV の未反映値 0 を読むと「今日 1／累計 1」に化ける分裂バグが起きていた（実測で12回中9回が 1/1）。
+//    ・共有スナップショット: caches.default に key = <origin>/api/visits?__snapshot=1 で { day, today, total } を 30秒 TTL 保存
+//    ・キャッシュミス時は KV（visits:d:YYYY-MM-DD / visits:total）から読み、値をスナップショットへ保存
+//    ・KV が未作成（累計0）の初回だけ旧・外部カウンター（Abacus）から引き継ぐ。それでも取れない時は
+//      today/total を null で返し、1 などの嘘の数字を作らない（フロントは「—」表示のまま）
+//    ・来場カウントの加算は従来どおり isolate メモリに溜め、20件ごと or 5分経過したアクセスでまとめて KV に反映。
+//      反映後にスナップショットも更新するので、全 isolate が同じ値を返す（KV put は 1日1,000回の無料枠内）。
 //  KV: visits:total = 累計 / visits:d:YYYY-MM-DD = 今日（JST日付・TTL 3日）
-//  初回（KV 未作成）だけ、これまでの外部カウンター（Abacus）の値を引き継ぐ（best-effort）。
-const VISIT_FLUSH_COUNT = 50;
-const VISIT_FLUSH_MS = 60 * 60 * 1000;
+const VISIT_FLUSH_COUNT = 20;
+const VISIT_FLUSH_MS = 5 * 60 * 1000;
 const VISIT_TODAY_TTL = 3 * 24 * 60 * 60;
+const VISIT_SNAP_TTL = 30;   // 共有スナップショットの TTL（秒）
 // 同一IPからの短時間連打（連続リロード・bot）で水増しされないよう、1 IP につき一定時間に1回だけ加算する。
 //  Isolate メモリの Map だけで判定（KV 読み書きなし＝KV put 枠も消費しない）。
 const VISIT_IP_COOLDOWN_MS = 5 * 60 * 1000;   // 5分
 const VISIT_IP_MAX = 5000;                    // Map の最大保持件数（超えたら古いものから掃除）
 let __visitIpHits = new Map();
 const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
-let __visit = { kv: null, day: '', baseToday: 0, baseTotal: 0, pendToday: 0, pendTotal: 0, lastSaveAt: 0, seeded: false };
+// isolate ローカルの「未反映カウンタ」（表示には使わない。KV へ flush する時だけ使う）
+let __visit = { day: '', pend: 0, lastSaveAt: 0 };
 
 export function visitDayKey(now) {
   return new Date(now + JST_OFFSET_MS).toISOString().slice(0, 10);
@@ -1452,29 +1457,65 @@ async function visitFetchAbacus(path) {
   } catch (e) { return 0; }
 }
 
-async function visitFlush(st, now) {
-  const kv = st.kv;
-  if (!kv || (st.pendToday <= 0 && st.pendTotal <= 0)) return false;
-  const day = st.day;
-  const addT = st.pendToday, addA = st.pendTotal;
+function visitCacheApi() {
+  try { if (typeof caches !== 'undefined' && caches && caches.default) return caches.default; } catch (e) { /* ignore */ }
+  return null;
+}
+function visitSnapRequest(origin) {
+  return new Request(String(origin || 'https://boat-pegasus.pages.dev') + '/api/visits?__snapshot=1', { method: 'GET' });
+}
+async function visitSnapGet(cache, origin, day) {
+  if (!cache) return null;
+  try {
+    const hit = await cache.match(visitSnapRequest(origin));
+    if (!hit) return null;
+    const j = await hit.json();
+    if (!j || j.day !== day) return null;
+    const t = Number(j.today), a = Number(j.total);
+    if (j.today == null || j.total == null || !isFinite(t) || !isFinite(a) || a <= 0) return null;
+    return { day: day, today: t, total: a };
+  } catch (e) { return null; }
+}
+async function visitSnapPut(cache, origin, snap) {
+  if (!cache || !snap) return;
+  try {
+    await cache.put(visitSnapRequest(origin), new Response(JSON.stringify(snap), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + VISIT_SNAP_TTL }
+    }));
+  } catch (e) { /* ignore */ }
+}
+
+/** isolate に溜めた未反映分を KV へまとめて反映し、共有スナップショットも更新する。 */
+async function visitFlush(st, kv, day, now, origin) {
+  if (!kv || !st || st.pend <= 0) return null;
+  const add = st.pend;
   try {
     const [curD, curA] = await Promise.all([
       kv.get('visits:d:' + day).catch(() => null),
       kv.get('visits:total').catch(() => null)
     ]);
-    const newD = (parseInt(curD, 10) || 0) + addT;
-    const newA = (parseInt(curA, 10) || 0) + addA;
-    await kv.put('visits:d:' + day, String(newD), { expirationTtl: VISIT_TODAY_TTL });
-    await kv.put('visits:total', String(newA));
-    st.pendToday = Math.max(0, st.pendToday - addT);
-    st.pendTotal = Math.max(0, st.pendTotal - addA);
-    st.baseToday = Math.max(st.baseToday, newD - st.pendToday);
-    st.baseTotal = Math.max(st.baseTotal, newA - st.pendTotal);
+    let curToday = parseInt(curD, 10); if (!isFinite(curToday) || curToday < 0) curToday = 0;
+    let curTotal = parseInt(curA, 10); if (!isFinite(curTotal) || curTotal < 0) curTotal = 0;
+    if (curTotal <= 0) {
+      // KV がまだ無い初回だけ旧・外部カウンターから引き継ぐ（取れなければ書き込まない＝1に化けさせない）
+      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
+      if (bt > 0) curTotal = bt;
+      if (bday > 0) curToday = bday;
+      if (curTotal <= 0) return null;
+    }
+    const newToday = curToday + add;
+    const newTotal = curTotal + add;
+    await kv.put('visits:d:' + day, String(newToday), { expirationTtl: VISIT_TODAY_TTL });
+    await kv.put('visits:total', String(newTotal));
+    st.pend = Math.max(0, st.pend - add);
     st.lastSaveAt = now;
-    return true;
+    const snap = { day: day, today: newToday, total: newTotal };
+    await visitSnapPut(visitCacheApi(), origin, snap);
+    return snap;
   } catch (e) {
     console.error('visit flush failed', e && e.message ? e.message : String(e));
-    return false;
+    return null;
   }
 }
 
@@ -1482,29 +1523,13 @@ export async function handleVisit(url, env, now, request) {
   now = typeof now === 'number' ? now : Date.now();
   const kv = env && env.RANKING_KV;
   if (!kv) {
-    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', today: 0, total: 0 }, 503);
+    return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', today: null, total: null }, 503);
   }
   const day = visitDayKey(now);
-  let st = __visit;
-  // 日付が変わったら、前日の未保存分を先にまとめて保存してから新しい日に切り替える
-  if (st.kv === kv && st.day && st.day !== day && (st.pendToday > 0 || st.pendTotal > 0)) {
-    await visitFlush(st, now);
-  }
-  if (st.kv !== kv || st.day !== day) {
-    let bd = 0, ba = 0;
-    try {
-      const [d0, a0] = await Promise.all([kv.get('visits:d:' + day), kv.get('visits:total')]);
-      bd = parseInt(d0, 10) || 0; ba = parseInt(a0, 10) || 0;
-    } catch (e) { /* ignore */ }
-    st = __visit = { kv: kv, day: day, baseToday: bd, baseTotal: ba, pendToday: 0, pendTotal: 0, lastSaveAt: now, seeded: false };
-    // 初回（KV にまだ累計が無い）だけ、旧・外部カウンターの数値を引き継ぐ
-    if (ba === 0 && bd === 0) {
-      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
-      if (bt > 0) { st.baseTotal = bt; st.seeded = true; }
-      if (bday > 0) { st.baseToday = bday; st.seeded = true; }
-    }
-  }
-  // 同一IPの短時間連打ガード: 5分以内の再アクセスは数えない（画面表示用の数値はそのまま返す）
+  const origin = (url && url.origin) || 'https://boat-pegasus.pages.dev';
+  const cache = visitCacheApi();
+
+  // --- 来場カウント（isolate メモリに溜めてまとめて flush）
   let countThisVisit = true;
   const visitIp = clientIpOf(request);
   if (visitIp) {
@@ -1524,20 +1549,37 @@ export async function handleVisit(url, env, now, request) {
     }
   }
   if (countThisVisit) {
-    st.pendToday += 1;
-    st.pendTotal += 1;
-    const pending = Math.max(st.pendToday, st.pendTotal);
-    const dueCount = pending >= VISIT_FLUSH_COUNT;
-    const dueTime = pending > 0 && st.lastSaveAt > 0 && (now - st.lastSaveAt >= VISIT_FLUSH_MS);
-    if (dueCount || dueTime) {
-      await visitFlush(st, now);
+    if (!__visit || __visit.day !== day) __visit = { day: day, pend: 0, lastSaveAt: 0 };
+    __visit.pend += 1;
+    const dueTime = __visit.lastSaveAt > 0 && (now - __visit.lastSaveAt >= VISIT_FLUSH_MS);
+    if (__visit.pend >= VISIT_FLUSH_COUNT || dueTime) {
+      await visitFlush(__visit, kv, day, now, origin);
     }
+  }
+
+  // --- 表示値は全 isolate 共有のスナップショット（caches.default → KV）から返す。
+  //     この isolate の未反映分（__visit.pend）は足さない（isolate ごとに値が割れる原因になるため）。
+  let snap = await visitSnapGet(cache, origin, day);
+  if (!snap) {
+    let bd = null, ba = null;
+    try {
+      const [d0, a0] = await Promise.all([kv.get('visits:d:' + day), kv.get('visits:total')]);
+      bd = parseInt(d0, 10); ba = parseInt(a0, 10);
+    } catch (e) { /* ignore */ }
+    if (isFinite(ba) && ba > 0) {
+      snap = { day: day, today: (isFinite(bd) && bd > 0 ? bd : 0), total: ba };
+    } else {
+      // KV 未作成: 旧カウンターから引き継ぎを試す（失敗したら null のまま＝1 に化けさせない）
+      const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
+      if (bt > 0) snap = { day: day, today: (bday > 0 ? bday : 0), total: bt };
+    }
+    if (snap) await visitSnapPut(cache, origin, snap);
   }
   return jsonResponse({
     ok: true, ready: true, date: day,
-    today: st.baseToday + st.pendToday,
-    total: st.baseTotal + st.pendTotal,
-    pending: st.pendToday
+    today: snap ? snap.today : null,
+    total: snap ? snap.total : null,
+    pending: (__visit && __visit.day === day) ? __visit.pend : 0
   });
 }
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
@@ -1550,6 +1592,8 @@ export async function handleVisit(url, env, now, request) {
 //   - 発売前（ページにデータなし・開催日が未来）→ status:"presale" / 中止・未開催・過去日 → "unavailable"（odds は {}・捏造しない）
 //   - caches.default に 60秒 TTL でキャッシュ（date/jcd/rno で正規化したキー）。
 const ODDS_TTL_SEC = 60;
+const ODDS_STALE_TTL_SEC = 600;        // 古い値でも即返す用の長期キャッシュ（10分）
+const ODDS_UPSTREAM_TIMEOUT_MS = 12000; // 公式 odds3t 取得のタイムアウト
 const ODDS_DATE_RE = /^\d{8}$/;
 const ODDS_REQ_HEADERS = {
   'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36',
@@ -1690,9 +1734,12 @@ export async function handleOdds(url, env, opts) {
   const jcd = pad2(jcdN);
   const rno = String(rnoN);
   // キャッシュキーは date/jcd/rno を正規化した同一オリジンURL（t などの余計なクエリで割れないように）
-  const keyUrl = (opts.origin || url.origin) + '/api/odds?date=' + date + '&jcd=' + jcd + '&rno=' + rno;
+  const origin = opts.origin || url.origin;
+  const keyUrl = origin + '/api/odds?date=' + date + '&jcd=' + jcd + '&rno=' + rno;
+  const staleKeyUrl = origin + '/api/odds?date=' + date + '&jcd=' + jcd + '&rno=' + rno + '&__stale=1';
   const cache = (opts.cache !== undefined) ? opts.cache : oddsCacheApi();
   const keyReq = new Request(keyUrl, { method: 'GET' });
+  const staleReq = new Request(staleKeyUrl, { method: 'GET' });
   if (cache && typeof cache.match === 'function') {
     try {
       const hit = await cache.match(keyReq);
@@ -1703,18 +1750,76 @@ export async function handleOdds(url, env, opts) {
       }
     } catch (e) { /* ignore cache errors */ }
   }
+
+  // 上流（ボートレース公式 odds3t）取得。公式側の応答が8〜10秒かかるため、
+  //   ・タイムアウト 12秒（AbortController）で無限待ちを防止
+  //   ・古いキャッシュ（__stale・10分保持）があれば、まずそれを即返して裏で最新化（stale-while-revalidate）
+  let staleBody = null;
+  if (cache && typeof cache.match === 'function') {
+    try {
+      const sh = await cache.match(staleReq);
+      if (sh) {
+        const sj = await sh.json().catch(() => null);
+        if (sj && sj.ok && sj.odds && typeof sj.odds === 'object' && Object.keys(sj.odds).length) {
+          staleBody = sj;
+          const h = new Headers(sh.headers);
+          h.set('x-odds-cache', 'STALE');
+          h.set('cache-control', 'no-store');
+          if (typeof opts.waitUntil === 'function') {
+            opts.waitUntil(oddsRefreshAndCache(origin, cache, keyReq, staleReq, date, jcd, rno, now).catch(() => {}));
+            return new Response(JSON.stringify(sj), { status: 200, headers: h });
+          }
+        }
+      }
+    } catch (e) { /* ignore cache errors */ }
+  }
+
+  const fresh = await oddsFetchUpstream(date, jcd, rno, now);
+  if (!fresh.ok) return fresh.response;
+  const body = fresh.body;
+  if (cache && typeof cache.put === 'function') {
+    const putBoth = (async () => {
+      try {
+        await cache.put(keyReq, new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_TTL_SEC }
+        }));
+        await cache.put(staleReq, new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_STALE_TTL_SEC }
+        }));
+      } catch (e) { /* ignore cache errors */ }
+    })();
+    if (typeof opts.waitUntil === 'function') opts.waitUntil(putBoth);
+    else await putBoth;
+  }
+  return oddsJson(body, 200, ODDS_TTL_SEC, 'MISS');
+}
+
+/** 上流 odds3t を1回だけ取得してパースする（タイムアウト 12秒）。 */
+async function oddsFetchUpstream(date, jcd, rno, now) {
   const upstream = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + rno + '&jcd=' + jcd + '&hd=' + date;
   let page = '';
   let upStatus = 0;
+  let timedOut = false;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ODDS_UPSTREAM_TIMEOUT_MS) : null;
   try {
-    const res = await fetch(upstream, { headers: ODDS_REQ_HEADERS });
+    const fetchOpts = { headers: ODDS_REQ_HEADERS };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+    const res = await fetch(upstream, fetchOpts);
     upStatus = res.status;
     if (res.ok) page = await res.text();
   } catch (e) {
-    return jsonResponse({ ok: false, error: 'upstream_error', message: '公式オッズに接続できませんでした。時間をおいてお試しください' }, 502);
+    timedOut = !!(e && (e.name === 'AbortError' || String(e).indexOf('abort') >= 0));
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   if (!page) {
-    return jsonResponse({ ok: false, error: 'upstream_error', upstreamStatus: upStatus, message: '公式オッズを取得できませんでした。時間をおいてお試しください' }, 502);
+    const msg = timedOut
+      ? '公式オッズの取得に時間がかかっています。少し待って再度お試しください'
+      : '公式オッズを取得できませんでした。時間をおいてお試しください';
+    return { ok: false, response: jsonResponse({ ok: false, error: timedOut ? 'upstream_timeout' : 'upstream_error', upstreamStatus: upStatus, message: msg }, timedOut ? 504 : 502) };
   }
   const parsed = parseOddsPage(page);
   let status = parsed.status;
@@ -1729,16 +1834,23 @@ export async function handleOdds(url, env, opts) {
     odds: parsed.odds || {},
     fetchedAt: new Date(now).toISOString()
   };
-  if (cache && typeof cache.put === 'function') {
-    try {
-      const storeRes = new Response(JSON.stringify(body), {
-        status: 200,
-        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_TTL_SEC }
-      });
-      await cache.put(keyReq, storeRes);
-    } catch (e) { /* ignore cache errors */ }
-  }
-  return oddsJson(body, 200, ODDS_TTL_SEC, 'MISS');
+  return { ok: true, body };
+}
+
+/** STALE 応答を返したあと、裏で最新オッズを取り直してキャッシュを更新する。 */
+async function oddsRefreshAndCache(origin, cache, keyReq, staleReq, date, jcd, rno, now) {
+  const fresh = await oddsFetchUpstream(date, jcd, rno, now);
+  if (!fresh.ok) return;
+  try {
+    await cache.put(keyReq, new Response(JSON.stringify(fresh.body), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_TTL_SEC }
+    }));
+    await cache.put(staleReq, new Response(JSON.stringify(fresh.body), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_STALE_TTL_SEC }
+    }));
+  } catch (e) { /* ignore */ }
 }
 
 async function injectHtmlMarker(res, request) {
@@ -1951,6 +2063,59 @@ function isInternalPath(pathname) {
   return false;
 }
 
+// ---------------------------------------------------------------- セキュリティヘッダ（全レスポンス共通）
+// CSP は既存のスクリプト（外部化した ./assets/boat.js・インライン初期化スクリプト）・インラインstyle・
+// Google Fonts・同一オリジン API・Canvas シェア（data:/blob: 画像）を壊さない範囲で設定。
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+};
+
+function withSecurityHeaders(res) {
+  let out;
+  try {
+    const h = new Headers(res.headers);
+    // Pages が付与する全許可 CORS は不要（同一オリジン構成のため）なので外す
+    h.delete('access-control-allow-origin');
+    for (const k in SECURITY_HEADERS) h.set(k, SECURITY_HEADERS[k]);
+    out = new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  } catch (e) {
+    return res;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- ソフト404対策（2026-12-27）
+//  Pages は未存在パスにも 200 text/html で index.html を返す（SPAフォールバック）。
+//  ・404.html を置いたので静的アセット側は 404 になる想定だが、Worker 側でも
+//    「拡張子付きファイル（.json/.txt/.xml/.png 等）なのに text/html が返った」場合を 404 に矯正する。
+function isAssetExtPath(pathname) {
+  return /\.(json|map|txt|xml|png|jpe?g|gif|webp|svg|ico|css|js|mjs|woff2?|ttf|otf)$/i.test(String(pathname || ''));
+}
+function notFoundJsonResponse() {
+  return new Response(JSON.stringify({ ok: false, error: 'not_found' }), {
+    status: 404,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }
+  });
+}
+function notFoundPlainResponse() {
+  return new Response('404 Not Found', {
+    status: 404,
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }
+  });
+}
+function softNotFoundFix(res, path) {
+  if (!res || res.status !== 200) return null;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (!isAssetExtPath(path)) return null;
+  if (!ct.includes('text/html')) return null;
+  return /\.json$/i.test(path) ? notFoundJsonResponse() : notFoundPlainResponse();
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const at = new Date((event && event.scheduledTime) || Date.now());
@@ -1960,78 +2125,98 @@ export default {
       console.error('boatrace dispatch error', e && e.message ? e.message : String(e));
     }
   },
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-
-    // 内部ファイル（Worker ソース・設定・ビルドスクリプト等）への直接アクセスは 404 で隠す（env.ASSETS に渡さない）
-    if (isInternalPath(path)) return legacyNotFoundResponse();
-
-    if (path === '/api/ranking' || path === '/api/ranking/') {
-      if (request.method === 'GET') return handleGet(url, env || {});
-      if (request.method === 'POST') return handlePost(request, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+  async fetch(request, env, ctx) {
+    let res;
+    try {
+      res = await handleRequest(request, env || {}, ctx || {});
+    } catch (e) {
+      console.error('boatrace fetch error', e && e.message ? e.message : String(e));
+      res = jsonResponse({ ok: false, error: 'internal_error' }, 500);
     }
-    if (path === '/api/odds' || path === '/api/odds/') {
-      if (request.method === 'GET') return handleOdds(url, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
-    }
-    if (path === '/api/visits' || path === '/api/visits/') {
-      if (request.method === 'GET') return handleVisit(url, env || {}, undefined, request);
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
-    }
-    if (path === '/api/viproom' || path === '/api/viproom/') {
-      if (request.method === 'GET') return handleVipGet(url, env || {});
-      if (request.method === 'POST') return handleVipPost(request, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
-    }
-    if (path === '/api/feedback' || path === '/api/feedback/') {
-      if (request.method === 'POST') return handleFeedback(request, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
-    }
-    if (path === '/api/transfer/create' || path === '/api/transfer/create/') {
-      if (request.method === 'POST') return handleTransferCreate(request, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
-    }
-    if (path === '/api/transfer/restore' || path === '/api/transfer/restore/') {
-      if (request.method === 'POST') return handleTransferRestore(request, env || {});
-      if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
-      }
-      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
-    }
-    if (path === '/api' || path.startsWith('/api/')) {
-      return jsonResponse({ ok: false, error: 'not_found', message: 'APIが見つかりません' }, 404);
-    }
-
-    // 旧URL（mansyu Worker 等）はサイト表示をここで 404 に閉じる（/api/* は上で処理済みのまま生きている）
-    if (!isPagesSiteHost(url.hostname)) {
-      return legacyNotFoundResponse();
-    }
-
-    if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
-      const res = await env.ASSETS.fetch(request);
-      if (request.method === 'GET') return withAssetCache(await injectHtmlMarker(res, request), path);
-      return res;
-    }
-    return jsonResponse({ ok: false, error: 'not_found' }, 404);
+    return withSecurityHeaders(res);
   }
 };
+
+async function handleRequest(request, env, ctx) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  // 内部ファイル（Worker ソース・設定・ビルドスクリプト等）への直接アクセスは 404 で隠す（env.ASSETS に渡さない）
+  if (isInternalPath(path)) return legacyNotFoundResponse();
+
+  if (path === '/api/ranking' || path === '/api/ranking/') {
+    if (request.method === 'GET') return handleGet(url, env || {});
+    if (request.method === 'POST') return handlePost(request, env || {});
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+  }
+  if (path === '/api/odds' || path === '/api/odds/') {
+    if (request.method === 'GET') {
+      const waitUntil = (ctx && typeof ctx.waitUntil === 'function') ? (p) => ctx.waitUntil(p) : undefined;
+      return handleOdds(url, env || {}, { origin: url.origin, waitUntil: waitUntil });
+    }
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
+  }
+  if (path === '/api/visits' || path === '/api/visits/') {
+    if (request.method === 'GET') return handleVisit(url, env || {}, undefined, request);
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
+  }
+  if (path === '/api/viproom' || path === '/api/viproom/') {
+    if (request.method === 'GET') return handleVipGet(url, env || {});
+    if (request.method === 'POST') return handleVipPost(request, env || {});
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+  }
+  if (path === '/api/feedback' || path === '/api/feedback/') {
+    if (request.method === 'POST') return handleFeedback(request, env || {});
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
+  }
+  if (path === '/api/transfer/create' || path === '/api/transfer/create/') {
+    if (request.method === 'POST') return handleTransferCreate(request, env || {});
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
+  }
+  if (path === '/api/transfer/restore' || path === '/api/transfer/restore/') {
+    if (request.method === 'POST') return handleTransferRestore(request, env || {});
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
+  }
+  if (path === '/api' || path.startsWith('/api/')) {
+    return jsonResponse({ ok: false, error: 'not_found', message: 'APIが見つかりません' }, 404);
+  }
+
+  // 旧URL（mansyu Worker 等）はサイト表示をここで 404 に閉じる（/api/* は上で処理済みのまま生きている）
+  if (!isPagesSiteHost(url.hostname)) {
+    return legacyNotFoundResponse();
+  }
+
+  if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+    const res = await env.ASSETS.fetch(request);
+    if (request.method === 'GET') {
+      const sf = softNotFoundFix(res, path);
+      if (sf) return sf;
+      // 静的 404（404.html）はそのまま 404 で返す（marker 注入・200化しない）
+      if (res.status === 404) return res;
+      return withAssetCache(await injectHtmlMarker(res, request), path);
+    }
+    return res;
+  }
+  return jsonResponse({ ok: false, error: 'not_found' }, 404);
+}

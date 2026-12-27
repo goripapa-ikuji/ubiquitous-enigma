@@ -1170,10 +1170,16 @@
       updateEvrCountdowns();
     }
     if (foot) {
+      // 2026-12-27: 「監視 7R（オッズ取得 0R）」と表示中の発生件数が矛盾して見える問題を修正。
+      //   監視R数・オッズ取得数（0のときは出さない）・いま発生中の件数をそのまま組み合わせる。
       var bits = [];
+      var openCnt = 0;
+      if (Array.isArray(v.races)) v.races.forEach(function (r) { if (evrIsOpen(r)) openCnt++; });
       if (upd) {
         bits.push('最終チェック ' + upd);
-        if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R（オッズ取得 ' + (v.evaluated || 0) + 'R）');
+        if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R');
+        if (Number(v.evaluated) > 0) bits.push('オッズ取得 ' + v.evaluated + 'R');
+        if (openCnt > 0) bits.push('発生中 ' + openCnt + '件');
         bits.push('しきい値 独自モデル期待値スコア ' + (v.threshold || 200) + '%超');
       }
       foot.textContent = bits.join(' ・ ');
@@ -2945,7 +2951,7 @@
     showToast((st.mode === 'box' ? 'ボックスに追加しました' : '買い目に追加しました') + '（有効 ' + pgCombos(st).length + ' 点）');
   }
   function rtOddsBodyHtml(st, combos, amt, isRef, popOpts) {
-    if (!st || (st.loading && !st.status)) return '<p class="rt-msg">公式オッズを取得中…</p>';
+    if (!st || (st.loading && !st.status)) return '<p class="rt-msg">公式オッズを取得中…<small class="rt-msg-note">（初回のみ10秒ほどかかる場合があります）</small></p>';
     if (st.noapi) return '<p class="rt-msg">最新オッズはサーバー接続時に表示されます</p>';
     if (st.status === 'error' || st.error) return '<p class="rt-msg is-err">' + ic('warn') + ' オッズを取得できませんでした。少し時間をおいて再度お試しください</p>';
     var odds = st.odds || {};
@@ -5282,6 +5288,39 @@
   function tileNearest(t, now) {
     return nearestRace(t.getAttribute('data-date') || '', tileTimes(t) || [], now);
   }
+  // 本日開催中の全会場から「現在のJST時刻より後に締切がある最も近いレース」を持つ会場・Rを返す。
+  // 無ければ null（=全場・全R終了）。初期表示の自動選択に使う（2026-12-27: 徳山固定の解消）。
+  function nearestUpcomingVenue(now) {
+    now = now || jstNow();
+    var best = null;
+    tiles.forEach(function (t) {
+      if (t.classList.contains('is-off') || t.classList.contains('is-canceled')) return;
+      var jcd = t.getAttribute('data-jcd');
+      if (!jcd) return;
+      var times = tileTimes(t) || [];
+      if (!times.length) return;
+      var date = t.getAttribute('data-date') || '';
+      if (date && now.date && date < now.date) return;           // 過去日: 終了
+      for (var i = 0; i < times.length; i++) {
+        var m = raceMinutes(times[i]);
+        if (m === null) continue;
+        var abs = m;
+        if (date && now.date && date > now.date) abs = m + 1440;   // 未来日
+        if (abs > now.mins) {
+          if (!best || abs < best.mins || (abs === best.mins && jcd < best.jcd)) {
+            best = { jcd: jcd, rno: i + 1, mins: abs };
+          }
+          break;
+        }
+      }
+    });
+    return best;
+  }
+  function setEndedNote(id, on) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+  }
   // 24場グリッドの時刻表示を「タップで開くレース（直近締切）」に合わせて更新
   //＋締切までの残り分数に応じた2段階強調（9〜15分前=dl-warn / 0〜8分前=dl-urgent）
   function remainMinutes(date, hhmm, now) {
@@ -5366,6 +5405,47 @@
     pgUpdateClosings();
     updateEvrAlert();
     updateEvrCountdowns();
+    syncPickVipButtons();
+  }
+  // ピックアップ6R／ランキング上位行の「VIP (予想を投稿) →」は受付中のレースだけに出す。
+  // 締切済みは「みんなの予想を見る →」、結果確定済みは「結果を見る →」へ文言を切り替える（2026-12-27）。
+  function syncPickVipButtons() {
+    var now = jstNow();
+    Array.prototype.forEach.call(document.querySelectorAll('.pk-vipgo[data-goto-vip-room], .rr-vip[data-goto-vip-room]'), function (btn) {
+      var key = String(btn.getAttribute('data-goto-vip-room') || '');
+      var parts = key.split('-');
+      var jcd = parts[0] || '', rno = parseInt(parts[1], 10) || 0;
+      if (!jcd || !rno) return;
+      var item = btn.closest ? btn.closest('[data-pick-jcd]') : null;
+      var timeStr = '';
+      if (item) {
+        var tEl = item.querySelector('.pk-t, .rr-t');
+        timeStr = tEl ? tEl.textContent : '';
+        if (!timeStr) timeStr = item.getAttribute('data-time') || '';
+      }
+      var closed = false;
+      if (DAY.isCurrent === false) closed = true;
+      var m = raceMinutes(timeStr);
+      if (m !== null && now.date === String(DAY.date || '') && now.mins >= m) closed = true;
+      if (DAY.date && now.date > String(DAY.date)) closed = true;
+      var res = null;
+      try { res = evrResultFor(jcd, rno); } catch (e) { res = null; }
+      var settled = !!(res && (res.o && res.o.length >= 3));
+      var label = 'VIP (予想を投稿)';
+      var ariaTail = 'のVIPルームで予想を投稿する';
+      var mode = 'open';
+      if (closed || settled) {
+        if (settled) { label = '結果を見る'; ariaTail = 'の結果を見る'; mode = 'res'; }
+        else { label = 'みんなの予想を見る'; ariaTail = 'のVIPルームでみんなの予想を見る'; mode = 'watch'; }
+      }
+      if (btn.getAttribute('data-vip-mode') === mode) return;
+      btn.setAttribute('data-vip-mode', mode);
+      btn.classList.toggle('is-watch', mode !== 'open');
+      var venEl = item ? item.querySelector('.pk-ven, .rr-ven') : null;
+      var ven = venEl ? venEl.textContent : '';
+      btn.setAttribute('aria-label', esc(ven + ' ' + rno + 'R ' + ariaTail));
+      btn.innerHTML = label + ' <span aria-hidden="true">→</span>';
+    });
   }
 
   function barH() { return bar ? bar.offsetHeight : 0; }
@@ -5413,13 +5493,22 @@
   }
 
   // ---------------------------------------------------------------- data
+  function noDataError(msg) {
+    var e = new Error(msg || 'no_data');
+    e.code = 'no_data';
+    return e;
+  }
   function loadVenue(jcd) {
     if (cache[jcd]) return Promise.resolve(cache[jcd]);
     return fetch(DATA_BASE + jcd + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+      if (res.status === 404) throw noDataError('not_found');
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct && ct.indexOf('json') < 0) throw noDataError('not_json');
+      return res.json().catch(function () { throw noDataError('bad_json'); });
     }).then(function (d) {
-      if (!d || !d.races || d.races.length !== 12) throw new Error('bad data');
+      if (!d || !d.races || d.races.length !== 12) throw noDataError('bad data');
+      if (DAY.date && d.date && String(d.date) !== String(DAY.date)) throw noDataError('date_mismatch');
       cache[jcd] = d;
       return d;
     });
@@ -5429,8 +5518,22 @@
     if (view.loading) { if (on) view.loading.removeAttribute('hidden'); else view.loading.setAttribute('hidden', ''); }
     if (on && view.error) view.error.setAttribute('hidden', '');
   }
-  function showError(view, on) {
-    if (view.error) { if (on) view.error.removeAttribute('hidden'); else view.error.setAttribute('hidden', ''); }
+  function showError(view, on, code) {
+    if (!view.error) return;
+    if (on) {
+      var isNoData = (code === 'no_data');
+      var b = view.error.querySelector('b');
+      var p = view.error.querySelector('p');
+      var btn = view.error.querySelector('.rretry');
+      if (b) b.textContent = isNoData ? '本日のデータはありません' : 'データを読み込めませんでした';
+      if (p) p.textContent = isNoData
+        ? 'この会場は本日開催がないか、レースデータがまだ配信されていません。'
+        : '通信環境をご確認のうえ、もう一度お試しください。';
+      if (btn) { if (isNoData) btn.setAttribute('hidden', ''); else btn.removeAttribute('hidden'); }
+      view.error.removeAttribute('hidden');
+    } else {
+      view.error.setAttribute('hidden', '');
+    }
   }
 
   // ---------------------------------------------------------------- helpers for entries
@@ -6576,9 +6679,9 @@
       loadVenue(jcd).then(function (d) {
         showLoading(view, false);
         selectRace(view, jcd, rno, opts);
-      }).catch(function () {
+      }).catch(function (err) {
         showLoading(view, false);
-        showError(view, true);
+        showError(view, true, (err && err.code) || '');
         if (view.rnav) view.rnav.setAttribute('hidden', '');
         view.card.innerHTML = '';
       });
@@ -6819,13 +6922,37 @@
     return VR.rooms.filter(function (r) { return r.key === key; })[0] || null;
   }
   function vrCurRoom() { return vrRoomByKey(VR.cur); }
+  // 初期選択: 「受付中（締切前）」の部屋を優先し、締切が最も近い受付中の部屋を開く。全終了時のみ先頭の部屋。
+  function vrPickDefaultRoom() {
+    if (!VR.rooms.length) return '';
+    var now = jstNow();
+    var open = [];
+    VR.rooms.forEach(function (r) {
+      var m = raceMinutes(vrChaseTime(r));
+      if (m === null) { open.push(r); return; }
+      if (now.date > VR.date) return;
+      if (now.date === VR.date && now.mins >= m) return;
+      open.push(r);
+    });
+    if (open.length) {
+      open.sort(function (a, b) {
+        var ma = raceMinutes(vrChaseTime(a)), mb = raceMinutes(vrChaseTime(b));
+        if (ma === mb) return 0;
+        if (ma === null) return 1;
+        if (mb === null) return -1;
+        return ma - mb;
+      });
+      return open[0].key;
+    }
+    return VR.rooms[0].key;
+  }
   function vrInit() {
     if (VR.inited) return;
     VR.inited = true;
     VR.date = vrDateFromHD();
     VR.available = rankApiOn();
     VR.rooms = vrBuildRooms();
-    VR.cur = VR.rooms.length ? VR.rooms[0].key : '';
+    VR.cur = vrPickDefaultRoom();
     // 会場データの date が優先（HD とずれていたら合わせて再取得）
     var r0 = vrCurRoom();
     if (r0) {
@@ -6977,9 +7104,11 @@
     box.innerHTML = VR.rooms.map(function (r) {
       var on = r.key === VR.cur;
       var haran = r.kind === 'haran';
-      return '<button type="button" class="vr-room' + (on ? ' is-active' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vr-room="' + esc(r.key) + '" aria-label="' + esc(r.ven + ' ' + r.rno + 'R ' + r.time + ' ' + (haran ? '荒れ3選' : '堅い3選') + ' のVIPルームを開く') + '">' +
+      var st = vrRaceState(r);
+      var closed = !st.open;
+      return '<button type="button" class="vr-room' + (on ? ' is-active' : '') + (closed ? ' is-closed' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vr-room="' + esc(r.key) + '" aria-label="' + esc(r.ven + ' ' + r.rno + 'R ' + r.time + ' ' + (haran ? '荒れ3選' : '堅い3選') + (closed ? ' 締切済' : ' 受付中') + ' のVIPルームを開く') + '">' +
         '<span class="vr-room-top"><span class="vr-kind' + (haran ? ' is-haran' : '') + '">' + (haran ? '荒れ' : '堅い') + '</span><span class="vr-room-time">' + esc(r.time) + '</span></span>' +
-        '<span class="vr-room-bot"><b class="vr-room-ven">' + esc(r.ven) + '</b><span class="vr-room-r">' + r.rno + 'R</span></span>' +
+        '<span class="vr-room-bot"><b class="vr-room-ven">' + esc(r.ven) + '</b><span class="vr-room-r">' + r.rno + 'R</span>' + (closed ? '<span class="vr-room-closed">締切済</span>' : '') + '</span>' +
         '</button>';
     }).join('');
   }
@@ -7682,12 +7811,49 @@
   }
 
   // ---------------------------------------------------------------- main tab control
+  // 厳選10R（rpill）のうち「現在時刻より後に締切がある最も近いレース」の会場を返す。無ければ null。
+  function pillCloseInfo(p, now) {
+    var jcd = p.getAttribute('data-jcd');
+    if (!jcd) return null;
+    var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
+    var tEl = p.querySelector('.rp-time');
+    var m = raceMinutes(tEl ? tEl.textContent : '');
+    if (m === null) return null;
+    var date = p.getAttribute('data-date') || '';
+    if (date && now.date) {
+      if (date < now.date) return null;
+      if (date > now.date) m += 1440;
+    }
+    if (m <= now.mins) return null;
+    return { jcd: jcd, rno: fr, mins: m };
+  }
+  function nearestFreePill(now) {
+    now = now || jstNow();
+    var best = null;
+    pills.forEach(function (p) {
+      var info = pillCloseInfo(p, now);
+      if (!info) return;
+      if (!best || info.mins < best.mins) best = info;
+    });
+    return best;
+  }
   function firstFreeJcd() {
+    var b = nearestFreePill();
+    if (b) return b.jcd;
     var p = pills.filter(function (x) { return x.getAttribute('data-jcd'); })[0];
     return p ? p.getAttribute('data-jcd') : DEFAULT_JCD;
   }
   function ensureAll() {
-    if (views.all && !views.all.jcd) selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+    if (views.all && !views.all.jcd) {
+      var nd = nearestUpcomingVenue();
+      if (nd) {
+        setEndedNote('all-ended', false);
+        selectRace(views.all, nd.jcd, nd.rno, { scroll: false, hash: false });
+      } else {
+        setEndedNote('all-ended', DAY.isCurrent !== false);
+        selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+      }
+    }
   }
   // 会場タイル／会場リンクからの遷移：直近締切レースへ自動ジャンプ
   function selectVenueNearest(view, jcd, opts) {
@@ -7704,7 +7870,11 @@
     });
   }
   function ensureFree() {
-    if (views.free && !views.free.jcd) selectRace(views.free, firstFreeJcd(), 12, { tab: 'buy', scroll: false });
+    if (views.free && !views.free.jcd) {
+      var nb = nearestFreePill();
+      setEndedNote('free-ended', !nb && DAY.isCurrent !== false);
+      selectRace(views.free, nb ? nb.jcd : firstFreeJcd(), 12, { tab: 'buy', scroll: false });
+    }
   }
   function activateMain(name, opts) {
     opts = opts || {};
@@ -8714,8 +8884,9 @@
     if (!applyHash()) {
       setMain('all');
       currentMain = 'all';
-      // 初期表示も12R固定にせず、現在のJST直後に締め切るレースで開く
-      selectVenueNearest(views.all, DEFAULT_JCD, { scroll: false, hash: false });
+      // 初期表示は徳山固定にせず、現在のJSTより後に締切がある最も近いレースの会場・Rで開く。
+      // 全場・全R終了後は従来どおり確定結果（DEFAULT_JCD）＋「本日の開催は終了しました」の案内。
+      ensureAll();
     }
   }
   // 日付切替ピルはタブバーの下に追従（sticky）させるため、タブバーの高さをCSS変数へ
@@ -8727,6 +8898,15 @@
     syncMtabH();
     window.addEventListener('resize', syncMtabH);
     setTimeout(syncMtabH, 300);
+    // 日付切替ピルが3日分以上で横スクロールになっても、選択中（is-active）の日付が見える位置へ寄せる
+    (function centerDaySwitch() {
+      var ds = document.getElementById('day-switch');
+      if (!ds) return;
+      var act = ds.querySelector('.ds-pill.is-active');
+      if (!act || ds.scrollWidth <= ds.clientWidth + 1) return;
+      var dr = ds.getBoundingClientRect(), ar = act.getBoundingClientRect();
+      ds.scrollLeft += (ar.left - dr.left) - (ds.clientWidth - ar.width) / 2;
+    })();
   })();
   window.addEventListener('hashchange', applyHash);
 
@@ -8747,6 +8927,7 @@
   rrApply();
   pkSubSet('all');
   updateEvrAlert();
+  syncPickVipButtons();
   topbarNickUpdate();
   setInterval(loadResults, 180000);
   setInterval(loadOdds, 300000);
@@ -8806,9 +8987,15 @@
     .then(function (r) { if (!r.ok) throw new Error('visits ' + r.status); return r.json(); })
     .then(function (j) {
       if (!j || !j.ok) throw new Error('visits bad');
-      var v1 = Number(j.today), v2 = Number(j.total);
-      if (isFinite(v1) && v1 >= 0) show(todayEl, v1);
-      if (isFinite(v2) && v2 >= 0) show(totalEl, v2);
+      // 未取得（null）のときは数字を出さず「—」のまま（1 などの嘘の初期値を表示しない）
+      if (j.today !== null && j.today !== undefined && j.today !== '') {
+        var v1 = Number(j.today);
+        if (isFinite(v1) && v1 >= 0) show(todayEl, v1);
+      }
+      if (j.total !== null && j.total !== undefined && j.total !== '') {
+        var v2 = Number(j.total);
+        if (isFinite(v2) && v2 >= 0) show(totalEl, v2);
+      }
     })
     .catch(function () { /* 取得できない時は「—」のまま（レイアウトは保持） */ });
 })();
