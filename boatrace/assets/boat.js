@@ -905,6 +905,7 @@
         if (j && typeof j === 'object' && j.venues && typeof j.venues === 'object') {
           RESULTS = j;
           pgReconcile();
+          vrLogReconcile();
           applyResults();
           applyValueResults();
           pgRenderAll();
@@ -1822,6 +1823,7 @@
     if (typeof base.seq !== 'number') base.seq = 0;
     if (typeof base.bonusDate !== 'string') base.bonusDate = '';
     if (!base.vrBonus || typeof base.vrBonus !== 'object') base.vrBonus = {};
+    if (!Array.isArray(base.vrLog)) base.vrLog = [];
     // 累計資産・週次リセット（2026-12-26）: 毎週月曜0:00 JSTに利用可能額を100万へ戻し、前週までの確定純収支を累計資産へ
     if (typeof base.cumulative !== 'number' || !isFinite(base.cumulative)) base.cumulative = 0;
     if (!Array.isArray(base.weekHistory)) base.weekHistory = [];
@@ -1906,13 +1908,8 @@
       st.payout += a;
       if (r.date === today) st.todayPayout += a;
     });
-    // VIPルーム的中ボーナス（+50,000 PGcoin/1レース1回）も払戻・今日の収支に含める
-    Object.keys(pg.vrBonus || {}).forEach(function (k) {
-      var b = pg.vrBonus[k];
-      var ba = Number(b && b.amt) || 0;
-      st.payout += ba;
-      if (b && b.date === today) st.todayPayout += ba;
-    });
+    // 2026-12-28: VIPルーム的中ボーナスは4つ目のサブタブ「<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg> VIPルーム収支」へ独立。
+    //   ここ（収支成績・MY RECORD）は通常のバーチャルベット分のみで集計する。
     st.todayPl = st.todayPayout - st.todayStake;
     st.pl = st.payout - st.stake;
     st.hitRate = st.settled > 0 ? (st.hits / st.settled * 100) : null;
@@ -2142,6 +2139,7 @@
     if (tb) tb.setAttribute('aria-label', '残高 ' + fmtInt(pg.balance) + ' PGcoin ・ VIP PEGASUS CARDへ移動');
     // 無料チャレンジバーの合計・全ツッパ額・残高不足判定も現在残高に追従させる
     Array.prototype.forEach.call(document.querySelectorAll('.chbar'), pgChalSync);
+    rkRenderVip();
     rankWalletChanged();
   }
   function pgRefreshCards() {
@@ -4776,7 +4774,7 @@
 
   // サブピル切替（週間ランキング＝初期表示／収支成績／ベット履歴）
   function rankSetSub(sub) {
-    RANK.sub = (sub === 'my' || sub === 'tickets') ? sub : 'rank';
+    RANK.sub = (sub === 'my' || sub === 'tickets' || sub === 'vip') ? sub : 'rank';
     Array.prototype.forEach.call(document.querySelectorAll('.rk-subtab[data-rk-view]'), function (b) {
       var on = b.getAttribute('data-rk-view') === RANK.sub;
       b.classList.toggle('is-active', on);
@@ -4784,12 +4782,20 @@
     });
     var my = document.getElementById('rank-view-my');
     var tk = document.getElementById('rank-view-tickets');
+    var vp = document.getElementById('rank-view-vip');
     var bd = document.getElementById('rank-view-board');
     if (my) { if (RANK.sub === 'my') my.removeAttribute('hidden'); else my.setAttribute('hidden', ''); }
     if (tk) { if (RANK.sub === 'tickets') tk.removeAttribute('hidden'); else tk.setAttribute('hidden', ''); }
+    if (vp) { if (RANK.sub === 'vip') vp.removeAttribute('hidden'); else vp.setAttribute('hidden', ''); }
     if (bd) { if (RANK.sub === 'rank') bd.removeAttribute('hidden'); else bd.setAttribute('hidden', ''); }
     rkWeekSegSync();
     if (RANK.sub === 'tickets') rankRenderBets();
+    if (RANK.sub === 'vip') {
+      rkRenderVip();
+      // VIPルームの今日（またはアーカイブ日）の投稿データを取得して、自分の投稿を履歴へ同期
+      vrInit();
+      if (VR.available) vrFetch(false);
+    }
     if (RANK.sub === 'rank' && RANK.available && !RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
   }
 
@@ -7512,10 +7518,13 @@
   }
   function vrOnResults() {
     if (!VR.inited) return;
+    vrLogSyncFromVR();
+    vrLogReconcile();
     vrBonusAward();
     vrRenderRoomHead();
     vrRenderList();
     vrRenderActions();
+    rkRenderVip();
   }
   // VIPルーム 的中ボーナス: 自分の投稿が確定結果で的中したら 1レース（1投稿）につき1回だけ +50,000 PGcoin
   var VR_HIT_BONUS = 50000;
@@ -7549,6 +7558,309 @@
       showToast('VIPルーム的中ボーナス +' + fmtInt(VR_HIT_BONUS) + ' PGcoin' + (rr0 ? '（' + rr0.ven + ' ' + rr0.rno + 'R）' : ''));
     }
     return gained.length;
+  }
+
+  // ---------------------------------------------------------------- VIPルーム収支（4つ目のサブタブ・VIP分を独立表示）
+  //   VIPルームへの予想投稿は無料。的中で1レース1回 +50,000 PGcoin の的中ボーナス（はずれ・中止は ±0）。
+  //   自分のVIP投稿は投稿時に端末（pg.vrLog）へ保存し、確定結果が届いたら的中判定・ボーナス表示を行う。
+  //   サーバーのVIPルーム（/api/viproom）からも isMine の投稿を同期する。
+  function vrLogInit() {
+    if (!pg) return;
+    if (!Array.isArray(pg.vrLog)) pg.vrLog = [];
+    if (!pg.vrBonus || typeof pg.vrBonus !== 'object') pg.vrBonus = {};
+  }
+  function vrLogKeyOf(date, jcd, rno) { return String(date || '') + ':' + String(jcd || '') + '-' + (parseInt(rno, 10) || 0); }
+  function rkVenueName(jcd) {
+    jcd = String(jcd || '');
+    if (!jcd) return '';
+    try {
+      var el = document.querySelector('.vtile[data-jcd="' + jcd + '"] .vt-name');
+      if (el && el.textContent.trim()) return el.textContent.trim();
+    } catch (e) {}
+    var d = cache[jcd];
+    if (d && d.name) return d.name;
+    var r = (VR.rooms || []).filter(function (x) { return String(x.jcd) === jcd; })[0];
+    if (r && r.ven) return r.ven;
+    return '会場' + jcd;
+  }
+  function vrLogFind(key) {
+    vrLogInit();
+    for (var i = 0; i < pg.vrLog.length; i++) if (pg.vrLog[i] && pg.vrLog[i].key === key) return pg.vrLog[i];
+    return null;
+  }
+  function vrLogUpsert(o) {
+    if (!pg || !o || !o.date || !o.jcd || !o.rno) return null;
+    vrLogInit();
+    var key = vrLogKeyOf(o.date, o.jcd, o.rno);
+    var e = vrLogFind(key);
+    if (!e) {
+      e = { key: key, date: String(o.date), jcd: String(o.jcd), rno: parseInt(o.rno, 10) || 0, id: '', venue: '', close: '', combos: [], form: null, tags: [], createdAt: '', odds: null, oddsAt: 0, status: 'open', hit: false, canceled: false, bonus: 0, result: null };
+      pg.vrLog.push(e);
+    }
+    if (o.id && !e.id) e.id = o.id;
+    if (o.venue && !e.venue) e.venue = o.venue;
+    if (o.close && !e.close) e.close = o.close;
+    if (o.createdAt && !e.createdAt) e.createdAt = o.createdAt;
+    if (o.combos && o.combos.length) e.combos = o.combos.slice();
+    if (o.form) e.form = o.form;
+    if (o.tags && o.tags.length) e.tags = o.tags.slice();
+    if (o.odds && Object.keys(o.odds).length) { e.odds = o.odds; e.oddsAt = o.oddsAt || Date.now(); }
+    if (!e.venue) e.venue = rkVenueName(e.jcd);
+    return e;
+  }
+  // 投稿時点のリアルタイムオッズ（3連単・倍）を買い目ごとに控える
+  function vrOddsSnapshot(jcd, rno, combos) {
+    var d = cache[String(jcd)];
+    if (!d || !combos || !combos.length) return null;
+    var st = rtOddsState(d, rno);
+    if (!st || !st.odds) return null;
+    var out = {}, any = false;
+    combos.forEach(function (c) { var v = num(st.odds[c]); if (v != null && v > 0) { out[c] = v; any = true; } });
+    return any ? out : null;
+  }
+  function vrLogRecordPost(date, jcd, rno, post, odds) {
+    if (!pg || !post) return null;
+    jcd = String(jcd); rno = parseInt(rno, 10) || 0;
+    var room = vrRoomByKey(jcd + '-' + rno);
+    var d = cache[jcd];
+    var close = room ? room.time : ((d && d.races && d.races[rno - 1] && d.races[rno - 1].t) || '');
+    var venue = (room && room.ven) || (d && d.name) || '';
+    return vrLogUpsert({
+      id: post.id || '', date: date || VR.date, jcd: jcd, rno: rno, venue: venue, close: close,
+      combos: post.combos || [], form: post.form || null, tags: post.tags || [],
+      createdAt: post.createdAt || new Date().toISOString(),
+      odds: odds || null, oddsAt: odds ? Date.now() : 0
+    });
+  }
+  function vrLogSyncFromVR() {
+    if (!pg || !VR.date || !VR.data) return;
+    vrLogInit();
+    var before = JSON.stringify(pg.vrLog);
+    Object.keys(VR.data).forEach(function (key) {
+      var m = /^(\d{2})-(\d{1,2})$/.exec(key);
+      if (!m) return;
+      var jcd = m[1], rno = parseInt(m[2], 10) || 0;
+      var d = VR.data[key];
+      var posts = (d && Array.isArray(d.posts)) ? d.posts : [];
+      posts.forEach(function (p) {
+        if (!p || !p.isMine) return;
+        vrLogRecordPost(VR.date, jcd, rno, p, null);
+      });
+    });
+    vrLogBootstrapFromBonus();
+    if (JSON.stringify(pg.vrLog) !== before) pgSave();
+  }
+  // 旧データ（pg.vrBonus だけに記録された的中ボーナス）も履歴に取り込む
+  function vrLogBootstrapFromBonus() {
+    if (!pg) return;
+    vrLogInit();
+    Object.keys(pg.vrBonus || {}).forEach(function (k) {
+      var m = /^(\d{4}-\d{2}-\d{2}):(\d{2})-(\d{1,2})$/.exec(k);
+      if (!m) return;
+      var date = m[1], jcd = m[2], rno = parseInt(m[3], 10) || 0;
+      var b = pg.vrBonus[k] || {};
+      var key = vrLogKeyOf(date, jcd, rno);
+      var e = vrLogFind(key);
+      if (!e) {
+        e = vrLogUpsert({ date: date, jcd: jcd, rno: rno, venue: rkVenueName(jcd), combos: [], form: null, tags: [] });
+        e.bootstrap = true;
+      }
+      if (!e.result && (!e.status || e.status === 'open')) {
+        e.status = 'settled'; e.hit = true; e.bonus = Number(b.amt) || VR_HIT_BONUS;
+      }
+    });
+  }
+  // 確定結果（RESULTS）と突き合わせて的中判定・ボーナス加算（1レース1回・pg.vrBonus で二重加算防止）
+  function vrLogReconcile() {
+    if (!pg) return 0;
+    vrLogInit();
+    vrLogBootstrapFromBonus();
+    if (!RESULTS || !RESULTS.venues) return 0;
+    var gained = 0, changed = false, gainedFirst = null;
+    pg.vrLog.forEach(function (e) {
+      if (!e || !e.date || !e.jcd || !e.rno) return;
+      if (RESULTS.date && String(RESULTS.date) !== String(e.date)) return;
+      if (e.status === 'settled' && e.result) return;
+      var v = RESULTS.venues[String(e.jcd)];
+      var r = v && v[String(e.rno)];
+      if (!r) return;
+      if (r.status === 'canceled' || r.status === 'void') {
+        e.status = 'settled'; e.hit = false; e.canceled = true; e.bonus = 0;
+        e.result = { status: r.status, o: null, p: null };
+        e.settledAt = e.settledAt || Date.now();
+        changed = true;
+        return;
+      }
+      if (!r.o || r.o.length < 3) return;
+      var o = r.o.slice(0, 3);
+      var ord = o.join('-');
+      var bk = e.date + ':' + e.jcd + '-' + e.rno;
+      var bonusRec = (pg.vrBonus || {})[bk];
+      var hit = ((e.combos || []).indexOf(ord) >= 0) || !!bonusRec;
+      var p = Number(r.p);
+      var hasP = r.p !== null && r.p !== undefined && r.p !== '' && isFinite(p) && p > 0;
+      e.status = 'settled'; e.hit = hit; e.canceled = false;
+      e.result = { o: o, p: hasP ? p : null };
+      e.settledAt = e.settledAt || Date.now();
+      if (hit) {
+        if (!bonusRec) {
+          pg.vrBonus[bk] = { amt: VR_HIT_BONUS, date: e.date, jcd: e.jcd, rno: e.rno, at: Date.now() };
+          pg.balance += VR_HIT_BONUS;
+          e.bonus = VR_HIT_BONUS;
+          gained++;
+          if (!gainedFirst) gainedFirst = e;
+        } else {
+          e.bonus = Number(bonusRec.amt) || VR_HIT_BONUS;
+        }
+      } else {
+        e.bonus = 0;
+      }
+      changed = true;
+    });
+    if (changed) pgSave();
+    if (gained) {
+      pgRenderAll();
+      try { rankWalletChanged(); } catch (err) {}
+      showToast('VIPルーム的中ボーナス +' + fmtInt(VR_HIT_BONUS) + ' PGcoin' + (gainedFirst ? '（' + (gainedFirst.venue || '') + ' ' + gainedFirst.rno + 'R）' : ''));
+    }
+    return gained;
+  }
+  function rkVipStats() {
+    if (!pg) return { posts: 0, settled: 0, hits: 0, bonus: 0, hitRate: null };
+    vrLogInit();
+    var st = { posts: 0, settled: 0, hits: 0, bonus: 0, hitRate: null };
+    (pg.vrLog || []).forEach(function (e) {
+      if (!e) return;
+      st.posts++;
+      if (e.status === 'settled') {
+        if (e.canceled) return;   // 中止・不成立は確定数・的中率の分母から除外（バーチャルベットと同じ扱い）
+        st.settled++;
+        if (e.hit) { st.hits++; st.bonus += Number(e.bonus) || 0; }
+      }
+    });
+    st.hitRate = st.settled > 0 ? (st.hits / st.settled * 100) : null;
+    return st;
+  }
+  function rkVipHitShareUrl(e) {
+    var em = String.fromCodePoint(0x1F48E);
+    var ord = (e && e.result && e.result.o && e.result.o.length >= 3) ? e.result.o.slice(0, 3).join('-') : ((e && e.combos && e.combos.length === 1) ? e.combos[0] : '');
+    var head = '【競艇データバンク ペガサス ' + em + ' VIPルーム的中！】';
+    var raceLine = (e.venue || '') + ' ' + e.rno + 'R' + (ord ? ' 3連単 ' + ord : '') + ' を的中！';
+    var payLine = '的中ボーナス：+' + fmtInt((e && e.bonus) || VR_HIT_BONUS) + ' ' + PG_EMOJI_COIN + 'PGcoin';
+    var txt = head + '\n' + raceLine + '\n' + payLine + '\n\n' + PG_LEAD + '\n' + PG_SITE + '\n' + pgTagsWithRace(e.venue, e.rno);
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
+  }
+  function rkVipShareUrl() {
+    var em = String.fromCodePoint(0x1F48E);
+    var st = rkVipStats();
+    var txt = '【競艇データバンク ペガサス ' + em + ' VIPルーム戦績】\n' +
+      '投稿：' + st.posts + '件 ／ 的中：' + st.hits + '件' + (st.hitRate != null ? '（的中率 ' + st.hitRate.toFixed(1) + '%）' : '') + '\n' +
+      '獲得ボーナス：' + (st.bonus > 0 ? '+' + fmtInt(st.bonus) : '±0') + ' ' + PG_EMOJI_COIN + 'PGcoin\n\n' +
+      PG_LEAD + '\n' + PG_SITE + '\n' + PG_TAGS;
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
+  }
+  function rkVipComboChipsHtml(e) {
+    var combos = (e && e.combos) || [];
+    if (!combos.length) return '<span class="rb-bet-form">買い目情報なし（過去の的中ボーナス記録）</span>';
+    var winOrd = (e.result && e.result.o && e.result.o.length >= 3) ? e.result.o.slice(0, 3).join('-') : '';
+    var showOdds = !e.result && e.odds && typeof e.odds === 'object';
+    return combos.map(function (c) {
+      var parts = String(c).split('-');
+      var od = (showOdds && e.odds[c] != null) ? '<em>' + esc(fmtOdds(e.odds[c])) + '倍</em>' : '';
+      return '<span class="rb-bet' + (winOrd && c === winOrd ? ' is-win' : '') + '">' +
+        parts.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<span class="t-dash">-</span>') + od + '</span>';
+    }).join('');
+  }
+  function rkVipResBoxHtml(e) {
+    var r = (e && e.result) || {};
+    var oArr = (r.o && r.o.length >= 3) ? r.o.slice(0, 3) : null;
+    if (!oArr) return '';
+    var ord = oArr.join('-');
+    var pNum = (r.p != null && r.p !== '') ? Number(r.p) : null;
+    var hasP = pNum !== null && isFinite(pNum) && pNum > 0;
+    var oChips = oArr.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i class="t-dash">-</i>');
+    return '<div class="rb-resbox' + (e.hit ? ' is-hitres' : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (hasP ? ' 確定オッズ ' + esc(fmtOdds(pNum / 100)) + '倍' : '') + '">' +
+      '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span></div>' +
+      (hasP ? '<div class="rb-res-r"><span class="rb-res-k">確定オッズ</span><span class="rb-res-ov"><b>' + esc(fmtOdds(pNum / 100)) + '</b><small>倍</small></span><span class="rb-res-sl" aria-hidden="true">/</span><span class="rb-res-ov rb-res-yen"><b>' + fmtInt(pNum) + '</b><small>円</small></span></div>' : '') +
+      '</div>';
+  }
+  function rkRenderVip() {
+    if (!pg) return;
+    vrLogInit();
+    var st = rkVipStats();
+    var nick = document.getElementById('viprk-nick');
+    if (nick) {
+      var set = rankNickIsSet();
+      nick.textContent = set ? rankNick() : RK_UNSET_LABEL;
+      nick.classList.toggle('is-unset', !set);
+    }
+    var tot = document.getElementById('viprk-total');
+    if (tot) {
+      tot.innerHTML = (st.bonus > 0 ? '+' + fmtInt(st.bonus) : '±0') + '<small>PGcoin</small>';
+      tot.className = 'viprk-total-v ' + (st.bonus > 0 ? 'is-plus' : (st.bonus < 0 ? 'is-minus' : 'is-zero'));
+    }
+    var pe = document.getElementById('viprk-posts'); if (pe) pe.innerHTML = st.posts + '<small>件</small>';
+    var se = document.getElementById('viprk-settled'); if (se) se.innerHTML = st.settled + '<small>件</small>';
+    var he = document.getElementById('viprk-hits'); if (he) he.innerHTML = st.hits + '<small>的中</small>';
+    var hr = document.getElementById('viprk-hitrate');
+    if (hr) { hr.innerHTML = st.hitRate == null ? '—' : st.hitRate.toFixed(1) + '<small>%</small>'; hr.setAttribute('title', '的中 ' + st.hits + ' / 確定 ' + st.settled + '件'); }
+    var sh = document.getElementById('viprk-share');
+    if (sh) sh.href = rkVipShareUrl();
+    var openList = document.getElementById('viprk-open-list');
+    var setList = document.getElementById('viprk-settled-list');
+    if (!openList || !setList) return;
+    var list = (pg.vrLog || []).slice().sort(function (a, b) {
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return db.localeCompare(da);
+      var ta = Date.parse(a.createdAt || '') || 0, tb = Date.parse(b.createdAt || '') || 0;
+      if (ta !== tb) return tb - ta;
+      return String(b.key || '').localeCompare(String(a.key || ''));
+    });
+    var open = list.filter(function (e) { return e.status !== 'settled'; });
+    var settled = list.filter(function (e) { return e.status === 'settled'; });
+    var oe = document.getElementById('viprk-open-empty'); if (oe) { if (open.length) oe.setAttribute('hidden', ''); else oe.removeAttribute('hidden'); }
+    var se2 = document.getElementById('viprk-settled-empty'); if (se2) { if (settled.length) se2.setAttribute('hidden', ''); else se2.removeAttribute('hidden'); }
+    openList.innerHTML = open.map(function (e) {
+      var n = (e.combos || []).length;
+      var kindEm = n ? ('VIP予想 ・ 3連単 ' + n + '点') : 'VIP予想';
+      return '<li class="rb-item rb-open" data-vrid="' + esc(e.key) + '">' +
+        '<div class="rb-head"><span class="rb-race"><b>' + esc(e.venue || '会場') + ' ' + e.rno + 'R</b><em>' + kindEm + '</em></span>' +
+        '<span class="rb-tag is-wait">結果待ち</span></div>' +
+        '<div class="rb-bets">' + rkVipComboChipsHtml(e) + '</div>' +
+        '<div class="rb-fin"><span class="rb-fin-tx">的中で +50,000 PGcoin（投稿無料・はずれ ±0）</span></div>' +
+        '<div class="rb-foot"><span class="rb-date">' + esc(e.date || '') + (e.close ? ' ・ 締切 ' + esc(e.close) : '') + (e.createdAt ? ' ・ 投稿 ' + esc(vrTimeLabel(e.createdAt)) : '') + '</span></div>' +
+        '</li>';
+    }).join('');
+    setList.innerHTML = settled.map(function (e) {
+      var n = (e.combos || []).length;
+      var venue = esc(e.venue || '会場');
+      var head = '<div class="rb-head"><span class="rb-race"><b>' + venue + ' ' + e.rno + 'R</b><em>' + (n ? ('VIP予想 ・ 3連単 ' + n + '点') : 'VIP予想') + '</em></span>';
+      if (e.canceled) {
+        return '<li class="rb-item rb-refund" data-vrid="' + esc(e.key) + '" data-net="0">' +
+          head + '<span class="rb-pl is-zero">±0 PGcoin</span></div>' +
+          '<div class="rb-bets">' + rkVipComboChipsHtml(e) + '</div>' +
+          '<div class="rb-fin"><span class="rb-fin-tx">中止・不成立のため的中判定なし（±0 PGcoin）</span><span class="rb-tag is-refund">中止・返還</span></div>' +
+          '<div class="rb-foot"><span class="rb-date">' + esc(e.date || '') + ' ・ VIPルーム予想</span></div></li>';
+      }
+      if (e.hit) {
+        var bonus = Number(e.bonus) || VR_HIT_BONUS;
+        return '<li class="rb-item rb-hit rb-hitlux" data-vrid="' + esc(e.key) + '" data-hit="1" data-net="' + bonus + '">' +
+          '<div class="viprk-hitbar"><span class="viprk-hit-tag">' + ic('crown') + ' 的中！</span>' +
+          '<b class="viprk-hit-amt is-plus">+' + fmtInt(bonus) + '<small>PGcoin</small></b></div>' +
+          head + '</div>' +
+          '<div class="rb-bets">' + rkVipComboChipsHtml(e) + '</div>' +
+          rkVipResBoxHtml(e) +
+          '<div class="rb-fin"><span class="rb-fin-tx">VIP的中ボーナス +' + fmtInt(bonus) + ' PGcoin</span>' +
+          '<a class="vip-hist-x viprk-x" href="' + esc(rkVipHitShareUrl(e)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc((e.venue || '') + ' ' + e.rno + 'R のVIP的中をXでシェア') + '">𝕏</a></div>' +
+          '<div class="rb-foot"><span class="rb-date">' + esc(e.date || '') + ' ・ VIPルーム予想</span></div></li>';
+      }
+      return '<li class="rb-item rb-miss" data-vrid="' + esc(e.key) + '" data-hit="0" data-net="0">' +
+        head + '<span class="rb-pl is-zero">±0 PGcoin</span></div>' +
+        '<div class="rb-bets">' + rkVipComboChipsHtml(e) + '</div>' +
+        rkVipResBoxHtml(e) +
+        '<div class="rb-fin"><span class="rb-fin-tx">的中ボーナスなし（±0 PGcoin）</span><span class="rb-tag is-miss">はずれ</span></div>' +
+        '<div class="rb-foot"><span class="rb-date">' + esc(e.date || '') + ' ・ VIPルーム予想</span></div></li>';
+    }).join('');
   }
   function vrSelectRoom(key) {
     if (!vrRoomByKey(key)) return;
@@ -7882,6 +8194,21 @@
           if (done) done();
           return;
         }
+        // 自分のVIP投稿を端末の履歴（pg.vrLog）へ記録（投稿時点のオッズも控える）
+        try {
+          var myPost = j.post || {};
+          var comboList = (myPost.combos && myPost.combos.length) ? myPost.combos : vrComboList(c);
+          var snap = vrOddsSnapshot(c.jcd, c.rno, comboList);
+          vrLogRecordPost(VR.date, c.jcd, c.rno, {
+            id: myPost.id || '', combos: comboList,
+            form: myPost.form || (c.mode === 'box' ? null : { mode: 'form', first: c.first.slice(), second: c.second.slice(), third: c.third.slice() }),
+            tags: (myPost.tags || c.tags || []).slice(),
+            createdAt: myPost.createdAt || new Date().toISOString()
+          }, snap);
+          vrLogReconcile();
+          pgSave();
+          rkRenderVip();
+        } catch (eRec) {}
         VR.comp = null;
         vrCloseComposer();
         showToast('予想を投稿しました');
@@ -9101,6 +9428,7 @@
       return true;
     }
     if (h === 'rank-bets') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'tickets'; rankOnShow(); return true; }
+    if (h === 'rank-vip') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'vip'; rankOnShow(); return true; }
     if (h === 'rank-board') { setMain('rank'); currentMain = 'rank'; RANK.sub = 'rank'; rankOnShow(); return true; }
     if (h === 'tab-note') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
     return false;

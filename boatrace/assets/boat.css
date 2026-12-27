@@ -1526,7 +1526,7 @@ input,select,textarea{font-size:16px !important}
 .vipcard.is-platinum .vip-go-bets .vip-go-arrow{color:#1f1802}
 
 /* ---------- 収支・順位: サブピル（マイ戦績／投票照会／週間ランキング） ---------- */
-.rk-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94))}
+.rk-subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94))}
 .rk-subtab{height:36px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;min-width:0;padding:0 3px;cursor:pointer}
 .rk-subtab .ic{width:1.05em;height:1.05em;flex-shrink:0}
 .rk-subtab.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 3px 12px rgba(212,175,55,.26),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -1880,6 +1880,25 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .hit-badge::after,.rb-tag.is-hit::after,.rc-result.is-hit{animation:none}
 }
+
+/* ---------- VIPルーム収支（2026-12-28: 収支・順位の4つ目のサブタブ・VIP分を完全独立） ---------- */
+.viprk-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;padding:8px 11px;border-radius:12px;border:1.5px solid transparent;background:linear-gradient(120deg,rgba(72,55,18,.92),rgba(20,16,8,.96)) padding-box,linear-gradient(120deg,#FFF6D8,#D4AF37 40%,#F9E7AD 70%,#B88A20 100%) border-box;box-shadow:0 0 16px rgba(245,200,90,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+.viprk-total-k{font-size:13px;font-weight:700;color:#FFE9A8;letter-spacing:.04em;white-space:nowrap}
+.viprk-total-v{font-family:var(--num);font-size:24px;font-weight:900;line-height:1.1;color:#FFE9A8;white-space:nowrap;letter-spacing:.01em;text-shadow:0 0 12px rgba(245,200,90,.35)}
+.viprk-total-v small{font-family:var(--sans);font-size:12.5px;font-weight:700;color:#F5D77F;margin-left:3px}
+.viprk-total-v.is-zero{color:#EDEAE2;text-shadow:none}
+.viprk-total-v.is-zero small{color:var(--muted)}
+.viprk-note{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
+.viprk-note b{color:var(--gold-pale)}
+.rb-tag.is-wait{color:#FFF0B8;border:1px solid rgba(245,215,127,.5);background:rgba(245,215,127,.1)}
+.viprk-hitbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-1px -1px 8px;padding:8px 10px;border-radius:10px;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 38%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 4px 14px rgba(245,200,90,.38)}
+.viprk-hitbar .viprk-hit-tag{display:inline-flex;align-items:center;gap:3px;font-family:var(--serif);font-size:16px;font-weight:800;letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+.viprk-hitbar .viprk-hit-tag .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0}
+.viprk-hitbar .viprk-hit-amt{font-family:var(--num);font-size:21px;font-weight:900;line-height:1.05;white-space:nowrap;letter-spacing:.01em;color:#1b1404;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.viprk-hitbar .viprk-hit-amt small{font-family:var(--sans);font-size:12.5px;font-weight:800;margin-left:2px}
+.rb-bet.is-win{border-color:rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(212,175,55,.25),rgba(212,175,55,.08))}
+.viprk-x{width:34px;height:34px;margin-left:auto}
+@media (max-width:389.98px){.viprk-hitbar .viprk-hit-tag{font-size:15.5px}.viprk-hitbar .viprk-hit-amt{font-size:19px}.viprk-total-v{font-size:22px}}
 
 /* ---------- VIPルーム（おすすめ6レース限定・みんなの予想投稿・試作版） ---------- */
 .pk-vipcta{margin-top:9px}
@@ -2573,10 +2592,12 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .sgrid{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
 .sgrid::-webkit-scrollbar{display:none}
 .sgrid .sbtn{flex:0 0 auto;min-width:max-content;padding:0 12px;white-space:nowrap;scroll-snap-align:start}
-/* 週間ランキングのサブピル・切替も横スクロール可能に */
-.rk-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.rk-subtabs::-webkit-scrollbar{display:none}
-.rk-subtab{flex:0 0 auto;min-width:max-content;padding:0 12px}
+/* 週間ランキングのサブピル・切替: 4つ（週間ランキング／収支成績／ベット履歴／<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg>VIPルーム収支）を
+   スマホ 390px・360px でも綺麗に収める 2×2 グリッド（横スクロール不要・はみ出しゼロ） */
+@media (max-width:639.98px){
+  .rk-subtabs{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .rk-subtab{min-width:0;padding:0 4px}
+}
 @media (max-width:639.98px){
   .rk-me-pos{font-size:24px}
   .rk-name{font-size:14px}
@@ -5473,6 +5494,13 @@ html.is-archive .scard-today{border-color:rgba(186,213,248,.5);background:linear
 html.is-archive .sc-badge{font-size:12px;font-weight:700;line-height:1.55;padding:0 6px;border-radius:999px;color:#060E19;background:linear-gradient(135deg,#D3E4FB,#93B5E1);white-space:nowrap;font-family:var(--num)}
 html.is-archive .sc-big{font-family:var(--num);font-size:24px;font-weight:700;color:var(--gold-pale);letter-spacing:.01em;white-space:nowrap;text-shadow:0 2px 12px rgba(147,183,229,.25)}
 html.is-archive .sc-note b.is-zero{color:#EFF2F5}
+html.is-archive .viprk-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;padding:8px 11px;border-radius:12px;border:1.5px solid transparent;background:linear-gradient(120deg,rgba(21,42,69,.92),rgba(8,13,20,.96)) padding-box,linear-gradient(120deg,#EBF3FE,#93B7E5 40%,#D3E4FB 70%,#78A7E4 100%) border-box;box-shadow:0 0 16px rgba(166,201,247,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+html.is-archive .viprk-total-k{font-size:13px;font-weight:700;color:#D2E4FD;letter-spacing:.04em;white-space:nowrap}
+html.is-archive .viprk-total-v{font-family:var(--num);font-size:24px;font-weight:900;line-height:1.1;color:#D2E4FD;white-space:nowrap;letter-spacing:.01em;text-shadow:0 0 12px rgba(166,201,247,.35)}
+html.is-archive .viprk-total-v small{font-family:var(--sans);font-size:12.5px;font-weight:700;color:#BAD5F8;margin-left:3px}
+html.is-archive .viprk-total-v.is-zero{color:#EFF2F5;text-shadow:none}
+html.is-archive .rb-tag.is-wait{color:#DAE9FD;border:1px solid rgba(186,213,248,.5);background:rgba(186,213,248,.1)}
+html.is-archive .rb-bet.is-win{border-color:rgba(186,213,248,.7);background:linear-gradient(180deg,rgba(147,183,229,.25),rgba(147,183,229,.08))}
 html.is-archive .pk-vipbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;padding:8px 12px;border-radius:12px;font-size:14.5px;font-weight:700;letter-spacing:.02em;color:#060E19;background:linear-gradient(135deg,#D3E4FB 0%,#ADCAEF 40%,#93B5E1 75%,#B6D1F5 100%);box-shadow:0 6px 18px rgba(147,183,229,.28),inset 0 1px 0 rgba(255,255,255,.6);touch-action:manipulation}
 html.is-archive .pk-vipbtn em{font-style:normal;font-weight:700;font-size:13px;color:#132A47;background:rgba(0,0,0,.12);border-radius:999px;padding:1px 8px;white-space:nowrap}
 html.is-archive .vr-lead{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:9px 11px 9px 13px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(13,24,39,.72),rgba(14,16,24,.94));position:relative;overflow:hidden}

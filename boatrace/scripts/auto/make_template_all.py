@@ -310,13 +310,14 @@ t = t.replace(old_free.group(0), ALL_SEC + '\n' + PICK_SEC + '\n' + EVR_SEC + '\
 RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
   <section class="m-panel" data-panel="rank" id="panel-rank" role="tabpanel" aria-label="週間PGcoinランキング" hidden>
     <div class="blk-head">
-      <h2 class="blk-title">@@RK_TROPHY@@ 収支・順位<small>週間 ｜ 累計資産ランキング・収支成績・ベット履歴</small></h2>
+      <h2 class="blk-title">@@RK_TROPHY@@ 収支・順位<small>週間 ｜ 累計資産ランキング・収支成績・ベット履歴・VIPルーム収支</small></h2>
       <p class="blk-sub">毎週月曜100万リセットの公平バトル！ 週間ランキングと累計資産ランキングは1タップ切替</p>
     </div>
     <div class="rk-subtabs" role="tablist" aria-label="収支・順位の切替">
       <button type="button" class="rk-subtab is-active" data-rk-view="rank" role="tab" aria-selected="true">@@RK_TROPHY@@ 週間ランキング</button>
       <button type="button" class="rk-subtab" data-rk-view="my" role="tab" aria-selected="false">@@RK_LIST@@ 収支成績</button>
       <button type="button" class="rk-subtab" data-rk-view="tickets" role="tab" aria-selected="false">@@RK_TICKET@@ ベット履歴</button>
+      <button type="button" class="rk-subtab" data-rk-view="vip" role="tab" aria-selected="false">💎 VIPルーム収支</button>
     </div>
 
     <!-- ---------- サブピル: 週間ランキング（初期表示） ---------- -->
@@ -385,10 +386,11 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
         </div>
       </section>
       <div class="vip-hist" id="pg-hist">
-        <div class="vip-hist-head"><span class="vip-hist-title">@@TARGET@@ バーチャルベット 的中履歴</span><span class="vip-hist-sub">タップで X に自慢シェア</span></div>
+        <div class="vip-hist-head"><span class="vip-hist-title">@@TARGET@@ バーチャルベット 結果履歴</span><span class="vip-hist-sub">的中は 𝕏 で自慢シェア</span></div>
         <ul class="vip-hist-list" id="pg-hist-list"></ul>
         <p class="rb-empty" id="pg-hist-empty">精算済みの投票はまだありません。</p>
       </div>
+      <p class="rk-note viprk-sep-note">※ここには通常のバーチャルベット分のみを表示しています（VIPルームへの予想投稿分は「💎 VIPルーム収支」タブへ独立表示）。</p>
       <p class="rk-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
     </div>
 
@@ -409,14 +411,46 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
         <ul class="rb-list" id="rb-settled-list" aria-label="精算済みの投票"></ul>
         <p class="rb-empty" id="rb-settled-empty" hidden>精算済みの投票はまだありません。</p>
       </div>
-      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたバーチャルベットの控えを新しい順に表示しています。実際のお金・公営投票とは無関係です。</p>
+      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたバーチャルベットの控えを新しい順に表示しています（VIPルームへの予想投稿分は「💎 VIPルーム収支」タブに表示）。実際のお金・公営投票とは無関係です。</p>
+    </div>
+
+    <!-- ---------- サブピル: VIPルーム収支（2026-12-28 新設・VIP分を完全独立） ---------- -->
+    <div class="rk-view" id="rank-view-vip" hidden>
+      <section class="my-card viprk-card" aria-label="VIPルーム収支サマリー">
+        <p class="my-head"><span class="my-head-k">VIP ROOM RECORD</span><span class="my-head-nick is-unset" id="viprk-nick">未設定（要登録）</span></p>
+        <div class="viprk-total" aria-label="獲得ボーナス合計">
+          <span class="viprk-total-k">獲得ボーナス合計</span>
+          <b class="viprk-total-v is-zero" id="viprk-total">±0<small>PGcoin</small></b>
+        </div>
+        <dl class="vip-stats my-stats viprk-stats">
+          <div class="vip-stat"><dt>投稿数</dt><dd id="viprk-posts">0<small>件</small></dd></div>
+          <div class="vip-stat"><dt>確定数</dt><dd id="viprk-settled">0<small>件</small></dd></div>
+          <div class="vip-stat"><dt>的中数</dt><dd id="viprk-hits">0<small>的中</small></dd></div>
+          <div class="vip-stat"><dt>的中率</dt><dd id="viprk-hitrate">—</dd></div>
+        </dl>
+        <div class="vip-acts my-acts">
+          <a class="vip-x" id="viprk-share" href="https://twitter.com/intent/tweet?text=%E7%AB%B6%E8%89%87%E3%83%9A%E3%82%AC%E3%82%B5%E3%82%B9" target="_blank" rel="noopener noreferrer"><span class="vip-xg" aria-hidden="true">𝕏</span>VIP戦績を自慢シェア</a>
+        </div>
+        <p class="viprk-note">※VIPルームへの予想投稿は無料。的中で1レース1回 <b>+50,000 PGcoin</b> の的中ボーナスが自動加算されます（はずれ・中止・不成立は ±0 PGcoin）。</p>
+      </section>
+      <div class="rb-block">
+        <h3 class="rb-h">@@RK_HOURGLASS@@ 結果待ちのVIP予想</h3>
+        <ul class="rb-list" id="viprk-open-list" aria-label="結果待ちのVIPルーム投稿"></ul>
+        <p class="rb-empty" id="viprk-open-empty" hidden>結果待ちのVIP予想はありません。</p>
+      </div>
+      <div class="rb-block">
+        <h3 class="rb-h">@@RK_LIST@@ 確定済みのVIP予想</h3>
+        <ul class="rb-list" id="viprk-settled-list" aria-label="確定済みのVIPルーム投稿"></ul>
+        <p class="rb-empty" id="viprk-settled-empty" hidden>確定済みのVIP予想はまだありません。</p>
+      </div>
+      <p class="rk-note">※VIPルームへの予想投稿（3連単フォーメーション／ボックス・12点以内）の戦績をこの端末（localStorage）に保存して表示しています。実際のお金・公営投票とは無関係の独自コンテンツです。</p>
     </div>
   </section>
 
 '''
 RANK_SEC = (RANK_SEC.replace('@@RK_TROPHY@@', IC['trophy']).replace('@@RK_CAL@@', IC['cal']).replace('@@RK_TICKET@@', IC['ticket'])
                     .replace('@@RK_LIST@@', IC['list']).replace('@@RK_CROWN@@', IC['crown'])
-                    .replace('@@REFRESH@@', IC['refresh']).replace('@@TARGET@@', IC['target']))
+                    .replace('@@REFRESH@@', IC['refresh']).replace('@@TARGET@@', IC['target']).replace('@@RK_HOURGLASS@@', IC['hourglass']))
 rank_anchor = '\n</main>'
 assert rank_anchor in t, 'main end anchor not found'
 t = t.replace(rank_anchor, '\n' + RANK_SEC + '</main>', 1)
@@ -1569,7 +1603,7 @@ rank_css = '''
 .vipcard.is-platinum .vip-go-bets .vip-go-arrow{color:#1f1802}
 
 /* ---------- 収支・順位: サブピル（マイ戦績／投票照会／週間ランキング） ---------- */
-.rk-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94))}
+.rk-subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:4px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(22,26,39,.9),rgba(11,13,20,.94))}
 .rk-subtab{height:36px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-size:11px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;min-width:0;padding:0 3px;cursor:pointer}
 .rk-subtab .ic{width:1.05em;height:1.05em;flex-shrink:0}
 .rk-subtab.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 3px 12px rgba(212,175,55,.26),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -1929,6 +1963,25 @@ free_css = '''
 @media (prefers-reduced-motion:reduce){
   .hit-badge::after,.rb-tag.is-hit::after,.rc-result.is-hit{animation:none}
 }
+
+/* ---------- VIPルーム収支（2026-12-28: 収支・順位の4つ目のサブタブ・VIP分を完全独立） ---------- */
+.viprk-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;padding:8px 11px;border-radius:12px;border:1.5px solid transparent;background:linear-gradient(120deg,rgba(72,55,18,.92),rgba(20,16,8,.96)) padding-box,linear-gradient(120deg,#FFF6D8,#D4AF37 40%,#F9E7AD 70%,#B88A20 100%) border-box;box-shadow:0 0 16px rgba(245,200,90,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+.viprk-total-k{font-size:11.5px;font-weight:700;color:#FFE9A8;letter-spacing:.04em;white-space:nowrap}
+.viprk-total-v{font-family:var(--num);font-size:24px;font-weight:900;line-height:1.1;color:#FFE9A8;white-space:nowrap;letter-spacing:.01em;text-shadow:0 0 12px rgba(245,200,90,.35)}
+.viprk-total-v small{font-family:var(--sans);font-size:10.5px;font-weight:700;color:#F5D77F;margin-left:3px}
+.viprk-total-v.is-zero{color:#EDEAE2;text-shadow:none}
+.viprk-total-v.is-zero small{color:var(--muted)}
+.viprk-note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.viprk-note b{color:var(--gold-pale)}
+.rb-tag.is-wait{color:#FFF0B8;border:1px solid rgba(245,215,127,.5);background:rgba(245,215,127,.1)}
+.viprk-hitbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-1px -1px 8px;padding:8px 10px;border-radius:10px;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 38%,#D4AF37 72%,#F9E9B8 100%);box-shadow:0 4px 14px rgba(245,200,90,.38)}
+.viprk-hitbar .viprk-hit-tag{display:inline-flex;align-items:center;gap:3px;font-family:var(--serif);font-size:16px;font-weight:800;letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+.viprk-hitbar .viprk-hit-tag .ic{width:1.15em;height:1.15em;display:block;flex-shrink:0}
+.viprk-hitbar .viprk-hit-amt{font-family:var(--num);font-size:21px;font-weight:900;line-height:1.05;white-space:nowrap;letter-spacing:.01em;color:#1b1404;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.viprk-hitbar .viprk-hit-amt small{font-family:var(--sans);font-size:10.5px;font-weight:800;margin-left:2px}
+.rb-bet.is-win{border-color:rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(212,175,55,.25),rgba(212,175,55,.08))}
+.viprk-x{width:34px;height:34px;margin-left:auto}
+@media (max-width:389.98px){.viprk-hitbar .viprk-hit-tag{font-size:15px}.viprk-hitbar .viprk-hit-amt{font-size:19px}.viprk-total-v{font-size:22px}}
 '''
 
 rank_mobile_css = '''
@@ -1943,10 +1996,12 @@ rank_mobile_css = '''
 .sgrid{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
 .sgrid::-webkit-scrollbar{display:none}
 .sgrid .sbtn{flex:0 0 auto;min-width:max-content;padding:0 12px;white-space:nowrap;scroll-snap-align:start}
-/* 週間ランキングのサブピル・切替も横スクロール可能に */
-.rk-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.rk-subtabs::-webkit-scrollbar{display:none}
-.rk-subtab{flex:0 0 auto;min-width:max-content;padding:0 12px}
+/* 週間ランキングのサブピル・切替: 4つ（週間ランキング／収支成績／ベット履歴／💎VIPルーム収支）を
+   スマホ 390px・360px でも綺麗に収める 2×2 グリッド（横スクロール不要・はみ出しゼロ） */
+@media (max-width:639.98px){
+  .rk-subtabs{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .rk-subtab{min-width:0;padding:0 4px}
+}
 @media (max-width:639.98px){
   .rk-me-pos{font-size:24px}
   .rk-name{font-size:12.5px}
