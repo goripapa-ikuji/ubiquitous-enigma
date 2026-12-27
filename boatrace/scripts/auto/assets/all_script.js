@@ -3195,7 +3195,7 @@
     cum: [], cumMe: null, cumTotal: 0, board: 'week',
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
     view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
-    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false
+    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false, meOpt: false
   };
   var rankSyncTimer = null;
 
@@ -3324,10 +3324,13 @@
   function rankBuildPreview() {
     var cid = rankCid();
     var net = pgWeeklyNet();
+    // 未参加（名前未登録＆ベット履歴なし）の初見ユーザーは、プレビューでも自分行を足さず架空の順位を出さない
+    var joined = rankNickIsSet() || pgWeekActive() || !!(pg && (pg.tickets || []).length);
+    RANK.meOpt = false;
     var rows = RK_SAMPLE.map(function (s, i) {
       return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], weeklyNet: s[1], sample: true, isMe: false, updatedAt: '' };
     });
-    rows.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), weeklyNet: net, me: true, isMe: true, updatedAt: '' });
+    if (joined) rows.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), weeklyNet: net, me: true, isMe: true, updatedAt: '' });
     rows.sort(function (a, b) {
       if (b.weeklyNet !== a.weeklyNet) return b.weeklyNet - a.weeklyNet;
       if (a.sample === b.sample) return 0;
@@ -3336,12 +3339,12 @@
     rows.forEach(function (r, i) { r.rank = i + 1; });
     RANK.current = rows;
     RANK.total = rows.length;
-    RANK.me = rows.filter(function (r) { return r.clientId === cid; })[0] || null;
+    RANK.me = joined ? (rows.filter(function (r) { return r.clientId === cid; })[0] || null) : null;
     // 累計資産ランキングのプレビュー
     var cum = RK_SAMPLE_CUM.map(function (s, i) {
       return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], cumulativeAssets: s[1], sample: true, isMe: false, updatedAt: '' };
     });
-    cum.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), cumulativeAssets: pgCumulative(), me: true, isMe: true, updatedAt: '' });
+    if (joined) cum.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), cumulativeAssets: pgCumulative(), me: true, isMe: true, updatedAt: '' });
     cum.sort(function (a, b) {
       if (b.cumulativeAssets !== a.cumulativeAssets) return b.cumulativeAssets - a.cumulativeAssets;
       if (a.sample === b.sample) return 0;
@@ -3350,7 +3353,7 @@
     cum.forEach(function (r, i) { r.rank = i + 1; });
     RANK.cum = cum;
     RANK.cumTotal = cum.length;
-    RANK.cumMe = cum.filter(function (r) { return r.clientId === cid; })[0] || null;
+    RANK.cumMe = joined ? (cum.filter(function (r) { return r.clientId === cid; })[0] || null) : null;
     if (RANK.source !== 'api') { RANK.prev = []; RANK.prevMe = null; RANK.prevTop10 = null; RANK.prevMeFinal = null; RANK.prevFinal = null; }
     if (RANK.cumMe) RANK.cumMe.inTop100 = true;
   }
@@ -3446,7 +3449,7 @@
     if (tierLbl) tierLbl.textContent = dia ? 'DIAMOND' : (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'));
     var lr = document.getElementById('vip-live-rank');
     if (lr) {
-      lr.textContent = st.rank ? ((st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
+      lr.textContent = st.rank ? ((st.mode === 'live' ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'LIVE RANK —';
       lr.className = 'vc-rank' + (dia ? ' is-diam' : (plat ? ' is-plat' : (gold ? ' is-gold' : '')));
     }
     var nickSet = rankNickIsSet();
@@ -4081,7 +4084,7 @@
     var gain = pgSigned(pgWeeklyNet());
     var cum = pgSigned(pgCumulative());
     var avail = fmtInt(pg ? pg.balance : 0);
-    var rankStr = st.rank ? ((live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'VIP RANK —';
+    var rankStr = st.rank ? ((live ? 'LIVE RANK #' : 'FINAL RANK #') + st.rank) : 'LIVE RANK —';
     var subStr = st.rank ? (live ? '（今週の途中経過）' : '（先週・週間確定）') : '（週間1位 DIAMOND・2〜5位 PLATINUM・6〜10位 GOLD VIP）';
     var titleStr = dia ? 'DIAMOND VIP PEGASUS CARD' : (plat ? 'PLATINUM VIP PEGASUS CARD' : (gold ? 'GOLD VIP PEGASUS CARD' : 'VIP PEGASUS CARD'));
     var tierLbl = dia ? 'DIAMOND' : (plat ? 'PLATINUM' : (gold ? 'GOLD' : 'VIP'));
@@ -4483,7 +4486,7 @@
       return pm.rank <= 10 ? '先週GOLD VIP入賞（週間確定 FINAL #' + pm.rank + '）！ ゴールドカード保持中' : '先週は ' + pm.rank + ' 位でした';
     }
     var me = RANK.me;
-    if (!me) return 'バーチャルベットをするとランキングに参加できます';
+    if (!me) return '名前の登録・バーチャルベットでランキング参加できます';
     if (me.rank === 1) return 'DIAMOND VIP（LIVE #1）！ ダイヤモンドカード解放中';
     if (me.rank <= 5) return 'PLATINUM VIP（LIVE #' + me.rank + '）！ プラチナカード解放中';
     if (me.rank <= 10) return 'GOLD VIP（LIVE #' + me.rank + '）！ ゴールドカード解放中';
@@ -4585,7 +4588,13 @@
       }
     }
     var up = document.getElementById('rank-updated');
-    if (up) up.textContent = RANK.source === 'api' ? ((isCum ? (RANK.cumTotal || 0) : (RANK.total || 0)) ? (isCum ? (RANK.cumTotal || 0) : (RANK.total || 0)) + '人参加' : '') : 'プレビュー';
+    if (up) {
+      if (RANK.source !== 'api') up.textContent = 'プレビュー';
+      else {
+        var nUp = isCum ? (RANK.cumTotal || 0) : (isPrev ? (RANK.prev || []).length : (RANK.total || 0));
+        up.textContent = nUp ? nUp + '人参加' : '';
+      }
+    }
     rankApplyPlatinum();
     rankRenderReset();
     rankRenderBets();
@@ -4832,6 +4841,15 @@
     pgNickGate.proceed = (opts && opts.proceed) || null;
     pgNickGate.returnEl = (opts && opts.returnEl) || document.activeElement;
     pgNickGate.label = (opts && opts.submitLabel) || '登録してバーチャルベットする';
+    var isPost = !!(opts && opts.kind === 'post');
+    var gTitle = document.getElementById('nick-gate-title');
+    var gLead = document.getElementById('nick-gate-lead');
+    var gCancel = document.getElementById('nick-gate-cancel');
+    if (gTitle) gTitle.textContent = isPost ? 'カード名義を登録して投稿' : 'カード名義を登録して発券';
+    if (gLead) gLead.innerHTML = isPost
+      ? 'VIPルームへの予想投稿には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま投稿の入力に進みます。'
+      : 'バーチャルベットの発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。';
+    if (gCancel) gCancel.textContent = isPost ? 'キャンセル（投稿しない）' : 'キャンセル（ベットしない）';
     var pend = document.getElementById('nick-gate-pend');
     if (pend) {
       if (opts && opts.detail) { pend.textContent = opts.detail; pend.removeAttribute('hidden'); }
@@ -4921,9 +4939,9 @@
         RANK.cumMe = j.cumMe || null;
         RANK.cumTotal = Number(j.cumTotal) || RANK.cum.length;
         var localNet = pgWeeklyNet();
-        if (j.me) RANK.me = j.me;
-        else if (RANK.me && RANK.me.weeklyNet === localNet) { /* 書き込み直後の結果整合は楽観表示を維持 */ }
-        else RANK.me = null;
+        if (j.me) { RANK.me = j.me; RANK.meOpt = false; }
+        else if (RANK.meOpt && RANK.me && RANK.me.weeklyNet === localNet) { /* 書き込み直後の結果整合は楽観表示を維持（POST直後だけ） */ }
+        else { RANK.me = null; RANK.meOpt = false; }
         RANK.prevMe = j.prevMe || null;
         RANK.updatedAt = j.updatedAt || '';
         RANK.lastFetch = Date.now();
@@ -4938,6 +4956,14 @@
     var cid = rankCid();
     var net = pgWeeklyNet();
     var nick = rankNick();
+    RANK.meOpt = false;
+    if (!(rankNickIsSet() || pgWeekActive() || !!(pg && (pg.tickets || []).length))) {
+      // 未参加の初見ユーザーは順位なし（API取得失敗時に架空の1位を出さない）
+      RANK.current = []; RANK.total = 0; RANK.me = null;
+      RANK.cum = []; RANK.cumTotal = 0; RANK.cumMe = null;
+      RANK.prev = []; RANK.prevMe = null; RANK.prevTop10 = null; RANK.prevMeFinal = null; RANK.prevFinal = null;
+      return;
+    }
     var row = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), weeklyNet: net, me: true, isMe: true, updatedAt: '', rank: 1 };
     RANK.current = [row];
     RANK.total = 1;
@@ -4996,6 +5022,7 @@
           total: j.total, inTop100: j.inTop100, top10: j.top10,
           tier: j.tier || rankTierOfRank(j.rank)
         };
+        RANK.meOpt = true;
         RANK.total = Number(j.total) || RANK.total;
         rankRenderAll();
         rankFetch(true);
@@ -6472,9 +6499,12 @@
     var meetTitle = d.title || '';
     // 中止・不成立（返還）のレースはカウントダウンを止め（data-close を付けない）、ヘッダーも中止表示に
     var cxlHead = resRefund(d, rno);
+    var closedHead = !cxlHead && pgPanelState(jcd, rno, d.date || '', race.t) !== 'open';
     var closeHtml = cxlHead
       ? '<span class="rc-close is-canceled"><small>' + (cxlHead.status === 'void' ? '不成立（返還）' : '中止（返還）') + '</small><b>' + esc(race.t) + '</b></span>'
-      : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>';
+      : (closedHead
+        ? '<span class="rc-close is-closed"><small>締切済</small><b>' + esc(race.t) + '</b></span>'
+        : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>');
     // 本日のピックアップ6R（鉄板TOP3＋波乱TOP3＝VIPルーム対象）のレースカードには VIPルーム → ボタンを付ける
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
       ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームで予想を投稿する') + '">' + ic('gem') + ' VIP (予想を投稿) <span aria-hidden="true">→</span></button>'
@@ -7323,6 +7353,7 @@
     if (!VR.available) { showToast('現在はプレビュー表示のため投稿できません'); return; }
     if (!rankNickIsSet()) {
       pgNickGateOpen({
+        kind: 'post',
         detail: r.ven + ' ' + r.rno + 'R への予想投稿には カード名義（ニックネーム）の登録が必要です',
         submitLabel: '登録して投稿する',
         proceed: function () { vrOpenComposer(); }

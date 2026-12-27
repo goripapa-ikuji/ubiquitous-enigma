@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 /* ---------- compact hero ---------- */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:13px 0 11px;min-height:126px;display:flex;align-items:flex-end}
-.hero-bg{position:absolute;inset:0;z-index:-1;background:#05060a url("../img/hero-boat.jpg?v=20261225d") 72% 58%/cover no-repeat}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:#05060a url("../img/hero-boat.jpg?v=20261227a") 72% 58%/cover no-repeat}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,11,16,.96) 0%,rgba(9,11,16,.84) 38%,rgba(9,11,16,.34) 72%,rgba(9,11,16,.5) 100%),linear-gradient(180deg,rgba(9,11,16,.55) 0%,rgba(9,11,16,.12) 40%,rgba(9,11,16,.82) 100%)}
 .hero-in{position:relative;width:min(100% - 20px,var(--wrap));margin-inline:auto}
 .hero-eyebrow{display:flex;align-items:center;gap:7px;font-family:var(--num);font-size:12px;letter-spacing:.18em;color:var(--gold-hi);text-transform:uppercase}
@@ -4941,3 +4941,69 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
   .evr-banner .evr-banner-tx b{font-size:13px}
   .evr-banner > .evr-banner-go{font-size:11px;padding:4px 5px}
 }
+
+/* ㊷ 2026-12-27 夕: ヒーロー刷新 —— 副文（バーチャルベット統一・太字）＋「本日開催」見出しラベル＋カウンター右上＆更新ボタン下移動 */
+.hero .hero-topr{position:absolute;right:0;top:52px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hero .hero-topr .pv-counter{flex:0 0 auto;padding:2px 10px 3px 9px}
+.hero .hero-topr .pv-ic{margin-right:6px}
+.hero .hero-topr .pv-ic svg{width:12px;height:12px}
+.hero .hero-topr .pv-cell{min-width:48px}
+.hero .hero-topr .pv-k{font-size:7px;margin-bottom:1px;letter-spacing:.1em}
+.hero .hero-topr .pv-v{font-size:15px}
+.hero .hero-topr .pv-bar{margin:2px 6px}
+.hero .hero-topr .rfr-tag-hero{position:static;right:auto;top:auto;min-height:26px;padding:2px 11px 2px 9px;border-radius:999px;font-size:10.5px;gap:3px;color:#FFEFC0;display:inline-flex;align-items:center;justify-content:center}
+.hero .hero-topr .rfr-tag-hero .rfr-arr{font-size:13px}
+.hero .hero-title-row h1{max-width:calc(100% - 160px)}
+.hero-sub{margin-top:14px;font-weight:700;color:#EFE4C6}
+.hero-sub .hs-seg{display:block;white-space:normal;overflow-wrap:anywhere}
+.hero-sub .hs-seg + .hs-seg{margin-left:0}
+.hero-sub b{font-weight:800;color:#FFE9A8}
+.hero .hero-chips li.hc-label{display:inline-flex;align-items:center;justify-content:center;padding:1px 10px;border-radius:8px;border:2px solid #F5D77F;background:linear-gradient(180deg,rgba(58,46,16,.96) 0%,rgba(20,16,8,.98) 100%);font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1.55;color:#FFE9A8;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 8px rgba(245,205,90,.35);box-shadow:0 0 0 1px rgba(90,62,8,.85),0 4px 12px rgba(0,0,0,.5),0 0 12px rgba(245,205,90,.22),inset 0 1px 0 rgba(255,240,184,.35);white-space:nowrap}
+.hero .hero-chips li.hc-label::before{display:none}
+.hero-bg::after{background:linear-gradient(90deg,rgba(7,8,12,.92) 0%,rgba(8,10,15,.60) 42%,rgba(9,11,16,.10) 100%),linear-gradient(180deg,rgba(6,7,11,.40) 0%,rgba(7,8,12,0) 30%,rgba(7,8,12,.58) 100%)}
+@media (max-width:479.98px){
+  .hero .hero-chips{margin-top:8px;gap:4px 4px}
+  .hero .hero-chips li{padding:2px 6px;font-size:11.5px;letter-spacing:.02em;gap:2px}
+  .hero .hero-chips li.hc-label{padding:1px 6px;font-size:11px;letter-spacing:.04em;border-width:2px}
+  .hero .hero-chips b{font-size:13px}
+}
+@media (max-width:389.98px){
+  .hero .hero-topr .pv-counter{padding:2px 8px 2px 7px}
+  .hero .hero-topr .pv-cell{min-width:42px}
+  .hero .hero-topr .pv-v{font-size:14px}
+  .hero .hero-topr .rfr-tag-hero{padding:2px 10px 2px 8px;font-size:10px}
+  .hero-sub{font-size:12px;letter-spacing:.03em}
+  .hero .hero-chips{gap:3px 3px}
+  .hero .hero-chips li{padding:2px 5px;font-size:11px}
+  .hero .hero-chips li.hc-label{padding:1px 5px;font-size:10.5px}
+  .hero .hero-chips b{font-size:12.5px}
+}
+
+/* ㊸ 2026-12-27 夕: VIPカード 全4ランク タイトルサイズ統一（大きく迫力あるサイズ）＋下端の注意書きが枠・宝石に隠れないよう余白調整 */
+.vipcard:not(.is-compact) .vc-kicker{font-size:19px;letter-spacing:-.035em;line-height:1.08}
+.vipcard .vc-gemstar{width:22px;height:22px}
+.vipcard .vc-head{gap:2px;padding-left:0;padding-right:0}
+.vipcard .vc-chipbox{padding:2px 1px 3px;margin-right:2px}
+.vipcard .vc-chip-lbl{font-size:8px;gap:1px}
+.vipcard{padding-bottom:22px}
+.vipcard.vipfx-jewel{padding-bottom:40px}
+.vipcard.vipfx-jewel .vc-jwl .jq-c{width:32px;height:32px}
+@media (max-width:639.98px){
+  .vipcard.vipfx-jewel{padding-left:8px;padding-right:8px}
+}
+@media (max-width:389.98px){
+  .vipcard:not(.is-compact) .vc-kicker{font-size:17.5px;letter-spacing:-.04em}
+  .vipcard .vc-gemstar{width:20px;height:20px}
+  .vipcard.vipfx-jewel{padding-left:7px;padding-right:7px}
+}
+@media (min-width:430px){ .vipcard:not(.is-compact) .vc-kicker{font-size:21px;letter-spacing:-.03em} }
+@media (min-width:640px){
+  .vipcard:not(.is-compact) .vc-kicker{font-size:25px;letter-spacing:-.02em}
+  .vipcard .vc-gemstar{width:26px;height:26px}
+}
+
+/* ㊹ 2026-12-27 夕: 終了済みレースのヘッダーチップ「締切済 HH:MM」 */
+.rc-close.is-closed{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.rc-close.is-closed small{color:#AEB4C2}
+.rc-close.is-closed b{color:#D8DCE6}
+

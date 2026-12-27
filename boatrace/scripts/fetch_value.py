@@ -69,7 +69,7 @@ ODDS_URL = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno={rno}&jcd={jcd}&hd={
 THRESHOLD = 200.0     # AI期待値(%) これ以上を「妙味」とみなす
 WINDOW_MIN = 30       # 締切の何分前からチェックするか
 MAX_FETCH = 24        # 1回の実行で取得する最大レース数（1ページ約10秒かかる時があるため15分タイムアウト内に収まる上限）
-TOP_N = 5             # value_races.json に残す最大レース数
+TOP_N = 50            # value_races.json に残す最大レース数（1日分を実質全件残す・履歴押し出し防止）
 MIN_PROB = 0.10       # 候補にする買い目の予想確率の下限（10%未満の極端な大穴は除外）
 MAX_ODDS = 40.0       # 候補にする公式オッズの上限（倍）
 PICKS_PER_RACE = 2    # 1レースあたり残す買い目数

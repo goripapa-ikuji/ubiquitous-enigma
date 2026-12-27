@@ -969,6 +969,8 @@ def render_page(day, days, water_va, today):
     out = out.replace('全15場・1R〜12R（全180レース）', f'全{nv}場・1R〜12R（全{nr}レース）')
     out = out.replace('<li><b>15</b>場開催</li>', f'<li><b>{nv}</b>場開催</li>')
     out = out.replace('<li><b>180</b>レース</li>', f'<li><b>{nr}</b>レース</li>')
+    # ヒーロー先頭の見出しラベル: 当日は「本日開催」／過去日アーカイブは「確定結果」
+    out = out.replace('{{HC_LABEL}}', '本日開催' if day.get('isCurrent') else '確定結果')
     out = out.replace('年末開催 ・ 全15場', f'年末開催 ・ 全{nv}場')
     # 優勝戦0の日は hero チップを「準優勝戦」に
     if n_yusho == 0:

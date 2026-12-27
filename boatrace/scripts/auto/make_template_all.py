@@ -87,20 +87,20 @@ t = t.replace(old_desc, '<meta name="description" content="2026年12月25日開�
 # 1.5) hero heading / subcopy (PREMIUM EDITION ヒーロー, AI 表記なし) + hero image cache-bust
 old_h1 = re.search(r'<h1>本日の無料競艇予想.*?</h1>', t, re.S)
 assert old_h1, 'hero h1 not found'
-new_h1 = '''<p class="hero-brand"><span class="hb-main">PEGASUS DATA BANK</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
-    <div class="hero-title-row">
-      <h1><span class="h1-seg">競艇データ ×</span><span class="h1-seg">バーチャルベット</span></h1>
-      <div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
+PV_COUNTER_HTML = '''<div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
         <span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.6 5.2 12 5.2 22.2 12 22.2 12 18.4 18.8 12 18.8 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></span>
         <span class="pv-cell"><span class="pv-k">今日</span><span class="pv-v" id="pv-today">—</span></span>
         <span class="pv-bar" aria-hidden="true"></span>
         <span class="pv-cell"><span class="pv-k">累計</span><span class="pv-v" id="pv-total">—</span></span>
-      </div>
+      </div>'''
+new_h1 = '''<p class="hero-brand"><span class="hb-main">PEGASUS DATA BANK</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
+    <div class="hero-title-row">
+      <h1><span class="h1-seg">競艇データ ×</span><span class="h1-seg">バーチャルベット</span></h1>
     </div>
-    <p class="hero-sub"><span class="hs-seg">全場データ × 無料予想 × 100万コインで仮想ベット！</span><span class="hs-seg">無料の仮想ゲームでレースを分析して、ランキング1位を目指そう。</span></p>'''
+    <p class="hero-sub"><span class="hs-seg">全場データ × 無料予想 × 100万コインで<b>バーチャルベット</b>！</span><span class="hs-seg">高密度データで分析して、ランキング1位を目指せ。</span></p>'''
 t = t.replace(old_h1.group(0), new_h1)
-t = t.replace('url("./img/hero-boat.jpg")', 'url("./img/hero-boat.jpg?v=20261225d")')
-t = t.replace('aria-label="漆黒のナイター水面を黄金の水しぶきと共に走る競艇ボート"', 'aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"')
+t = t.replace('url("./img/hero-boat.jpg")', 'url("./img/hero-boat.jpg?v=20261227a")')
+t = t.replace('aria-label="漆黒のナイター水面を黄金の水しぶきと共に走る競艇ボート"', 'aria-label="漆黒のシルクに純金箔の光の波紋が走るラグジュアリーなVIP背景"')
 
 # 1.6) hero watermark（100%自作インラインSVGラインアート透かし）＋金箔押し風エンブレムスタンプ
 HERO_WM_BOAT = """<svg class="hero-wm-svg" viewBox="0 0 360 200" preserveAspectRatio="xMaxYMid meet" fill="none" aria-hidden="true" focusable="false">
@@ -153,14 +153,15 @@ HERO_SEAL_BOAT = """<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria
   <path d="M27 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
   <path d="M86 60 l3.4 -3.4 l3.4 3.4 l-3.4 3.4 z" fill="url(#hsGradBoat)"/>
 </svg>"""
-_wm_anchor = '<div class="hero-bg" role="img" aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"></div>\n  <div class="hero-in">'
+_wm_anchor = '<div class="hero-bg" role="img" aria-label="漆黒のシルクに純金箔の光の波紋が走るラグジュアリーなVIP背景"></div>\n  <div class="hero-in">'
 assert _wm_anchor in t, 'hero wm anchor not found'
-t = t.replace(_wm_anchor, '<div class="hero-bg" role="img" aria-label="漆黒のマットブラックにシャンパンゴールドの曲線が走るラグジュアリーな背景"></div>\n  <div class="hero-wm" aria-hidden="true">' + HERO_WM_BOAT + '</div>\n  <div class="hero-in">\n    ' + HERO_SEAL_BOAT, 1)
+t = t.replace(_wm_anchor, '<div class="hero-bg" role="img" aria-label="漆黒のシルクに純金箔の光の波紋が走るラグジュアリーなVIP背景"></div>\n  <div class="hero-wm" aria-hidden="true">' + HERO_WM_BOAT + '</div>\n  <div class="hero-in">\n    ' + HERO_SEAL_BOAT, 1)
 
 # 2) hero chips（高級バッジ4個: 場開催 / レース / 優勝戦 / 無料予想）
 t = t.replace('      <li><b>15</b>場開催</li>\n      <li><b>{{N_YUSHO}}</b>優勝戦</li>',
               '      <li><b>15</b>場開催</li>\n      <li><b>180</b>レース</li>\n      <li><b>{{N_YUSHO}}</b>優勝戦</li>')
 t = t.replace('      <li><b>10</b>R無料予想</li>\n      <li><b>15</b>場水面データ</li>', '      <li><b>10</b>R無料予想</li>')
+t = t.replace('    <ul class="hero-chips">\n      <li><b>15</b>場開催</li>', '    <ul class="hero-chips">\n      <li class="hc-label">{{HC_LABEL}}</li>\n      <li><b>15</b>場開催</li>', 1)
 
 # 3) main tab bar -> 4 tabs (default: ALL / 全場データ)
 old_nav = re.search(r'<div class="wrap mtab-in" role="tablist">.*?\n  </div>\n</nav>', t, re.S)
@@ -2512,7 +2513,7 @@ NICKGATE_HTML = '''
     </div>
     <button type="button" class="nk-x" id="nick-gate-close" aria-label="ニックネーム登録を閉じる">@@CLOSE@@</button>
   </div>
-  <p class="nk-lead">バーチャルベットの発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。</p>
+  <p class="nk-lead" id="nick-gate-lead">バーチャルベットの発券には<b>カード名義（ニックネーム）</b>の登録が必要です。登録すると、そのまま発券が完了します。</p>
   <p class="nk-safe" role="note">※ 無料の仮想コイン（PGcoin）専用です。課金・個人情報の入力は一切ありませんので安心してお楽しみください。</p>
   <p class="nk-pend" id="nick-gate-pend" hidden></p>
   <form class="nk-form" id="nick-gate-form" autocomplete="off" novalidate>
@@ -3997,7 +3998,7 @@ t = t.replace(m_topbrand.group(0), _new_brand, 1)
 t = t.replace('<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="PEGASUS DATA BANK 金箔エンブレムスタンプ">',
               '<svg class="hero-seal" viewBox="0 0 120 120" role="button" tabindex="0" aria-label="最新データに更新" title="タップで最新データに更新">')
 t = t.replace('</svg>\n    <p class="hero-eyebrow">',
-              '</svg>\n    <span class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-hidden="true"><b class="rfr-arr">↻</b>更新</span>\n    <p class="hero-eyebrow">', 1)
+              '</svg>\n    <div class="hero-topr" id="hero-topr">\n      ' + PV_COUNTER_HTML + '\n      <span class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-hidden="true"><b class="rfr-arr">↻</b>更新</span>\n    </div>\n    <p class="hero-eyebrow">', 1)
 # (d) メインタブ表記: ピックアップR／緊急妙味R
 # 2026-12-26 夜: 8タブ化に伴いラベルは new_nav 側で確定（ピックアップはRを外す／緊急妙味R・緊急前付R）
 
@@ -5355,6 +5356,72 @@ post_css += r"""
   .evr-banner .evr-banner-tx b{font-size:13px}
   .evr-banner > .evr-banner-go{font-size:11px;padding:4px 5px}
 }
+
+/* ㊷ 2026-12-27 夕: ヒーロー刷新 —— 副文（バーチャルベット統一・太字）＋「本日開催」見出しラベル＋カウンター右上＆更新ボタン下移動 */
+.hero .hero-topr{position:absolute;right:0;top:52px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hero .hero-topr .pv-counter{flex:0 0 auto;padding:2px 10px 3px 9px}
+.hero .hero-topr .pv-ic{margin-right:6px}
+.hero .hero-topr .pv-ic svg{width:12px;height:12px}
+.hero .hero-topr .pv-cell{min-width:48px}
+.hero .hero-topr .pv-k{font-size:7px;margin-bottom:1px;letter-spacing:.1em}
+.hero .hero-topr .pv-v{font-size:15px}
+.hero .hero-topr .pv-bar{margin:2px 6px}
+.hero .hero-topr .rfr-tag-hero{position:static;right:auto;top:auto;min-height:26px;padding:2px 11px 2px 9px;border-radius:999px;font-size:10.5px;gap:3px;color:#FFEFC0;display:inline-flex;align-items:center;justify-content:center}
+.hero .hero-topr .rfr-tag-hero .rfr-arr{font-size:13px}
+.hero .hero-title-row h1{max-width:calc(100% - 160px)}
+.hero-sub{margin-top:14px;font-weight:700;color:#EFE4C6}
+.hero-sub .hs-seg{display:block;white-space:normal;overflow-wrap:anywhere}
+.hero-sub .hs-seg + .hs-seg{margin-left:0}
+.hero-sub b{font-weight:800;color:#FFE9A8}
+.hero .hero-chips li.hc-label{display:inline-flex;align-items:center;justify-content:center;padding:1px 10px;border-radius:8px;border:2px solid #F5D77F;background:linear-gradient(180deg,rgba(58,46,16,.96) 0%,rgba(20,16,8,.98) 100%);font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1.55;color:#FFE9A8;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 8px rgba(245,205,90,.35);box-shadow:0 0 0 1px rgba(90,62,8,.85),0 4px 12px rgba(0,0,0,.5),0 0 12px rgba(245,205,90,.22),inset 0 1px 0 rgba(255,240,184,.35);white-space:nowrap}
+.hero .hero-chips li.hc-label::before{display:none}
+.hero-bg::after{background:linear-gradient(90deg,rgba(7,8,12,.92) 0%,rgba(8,10,15,.60) 42%,rgba(9,11,16,.10) 100%),linear-gradient(180deg,rgba(6,7,11,.40) 0%,rgba(7,8,12,0) 30%,rgba(7,8,12,.58) 100%)}
+@media (max-width:479.98px){
+  .hero .hero-chips{margin-top:8px;gap:4px 4px}
+  .hero .hero-chips li{padding:2px 6px;font-size:11.5px;letter-spacing:.02em;gap:2px}
+  .hero .hero-chips li.hc-label{padding:1px 6px;font-size:11px;letter-spacing:.04em;border-width:2px}
+  .hero .hero-chips b{font-size:13px}
+}
+@media (max-width:389.98px){
+  .hero .hero-topr .pv-counter{padding:2px 8px 2px 7px}
+  .hero .hero-topr .pv-cell{min-width:42px}
+  .hero .hero-topr .pv-v{font-size:14px}
+  .hero .hero-topr .rfr-tag-hero{padding:2px 10px 2px 8px;font-size:10px}
+  .hero-sub{font-size:12px;letter-spacing:.03em}
+  .hero .hero-chips{gap:3px 3px}
+  .hero .hero-chips li{padding:2px 5px;font-size:11px}
+  .hero .hero-chips li.hc-label{padding:1px 5px;font-size:10.5px}
+  .hero .hero-chips b{font-size:12.5px}
+}
+
+/* ㊸ 2026-12-27 夕: VIPカード 全4ランク タイトルサイズ統一（大きく迫力あるサイズ）＋下端の注意書きが枠・宝石に隠れないよう余白調整 */
+.vipcard:not(.is-compact) .vc-kicker{font-size:19px;letter-spacing:-.035em;line-height:1.08}
+.vipcard .vc-gemstar{width:22px;height:22px}
+.vipcard .vc-head{gap:2px;padding-left:0;padding-right:0}
+.vipcard .vc-chipbox{padding:2px 1px 3px;margin-right:2px}
+.vipcard .vc-chip-lbl{font-size:8px;gap:1px}
+.vipcard{padding-bottom:22px}
+.vipcard.vipfx-jewel{padding-bottom:40px}
+.vipcard.vipfx-jewel .vc-jwl .jq-c{width:32px;height:32px}
+@media (max-width:639.98px){
+  .vipcard.vipfx-jewel{padding-left:8px;padding-right:8px}
+}
+@media (max-width:389.98px){
+  .vipcard:not(.is-compact) .vc-kicker{font-size:17.5px;letter-spacing:-.04em}
+  .vipcard .vc-gemstar{width:20px;height:20px}
+  .vipcard.vipfx-jewel{padding-left:7px;padding-right:7px}
+}
+@media (min-width:430px){ .vipcard:not(.is-compact) .vc-kicker{font-size:21px;letter-spacing:-.03em} }
+@media (min-width:640px){
+  .vipcard:not(.is-compact) .vc-kicker{font-size:25px;letter-spacing:-.02em}
+  .vipcard .vc-gemstar{width:26px;height:26px}
+}
+
+/* ㊹ 2026-12-27 夕: 終了済みレースのヘッダーチップ「締切済 HH:MM」 */
+.rc-close.is-closed{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.rc-close.is-closed small{color:#AEB4C2}
+.rc-close.is-closed b{color:#D8DCE6}
+
 """
 
 _style_end = t.rfind('</style>')
