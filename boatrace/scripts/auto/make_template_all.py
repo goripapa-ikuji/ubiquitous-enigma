@@ -5314,6 +5314,12 @@ post_css += r"""
 .vipcard .vip-note{margin-top:4px;line-height:1.42}
 .vipcard .vip-note + .vip-beta-note{margin-top:1px;font-size:11.5px;line-height:1.45}
 
+
+/* ㊲ 2026-12-27 昼: VIPカード右上「順位確認」ICチップのランク文字余白改善
+   （PLATINUM/DIAMOND等の文字がチップ左右端スレスレ→チップ幅を少し広げ、枠内に左右余白を追加。右上の宝石装飾・タイトルとは非重複のまま） */
+.vipcard .vc-chipbox{padding:2px 4px 3px}
+.vipcard .vc-chip,.vipcard.vipfx-jewel .vc-chip{width:38px;height:28px}
+.vipcard .vc-tier{letter-spacing:.05em;line-height:1.25}
 """
 
 _style_end = t.rfind('</style>')
