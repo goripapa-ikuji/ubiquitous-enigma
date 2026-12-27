@@ -872,6 +872,10 @@ def build_day_switch(day, days, today):
     for d in archives:
         lab, _, _ = day_short(d['date'])
         tag, kind = day_tag(d['date'], today)
+        # 2026-12-27 夜: 過去の結果パネルは確定結果のみを並べる。夜の回で当日(12/27)をアーカイブした直後も
+        # 「本日開催」ではなく「確定結果」と表示する（翌日以降も表記が古びないように）。
+        if d['date'] <= today:
+            tag, kind = '確定結果', 'result'
         if d['date'] == day['date']:
             opts.append(f'<li><span class="ds-opt is-active" data-date="{d["date"]}" aria-current="page">'
                         f'<span class="ds-opt-date">{lab}</span><span class="ds-opt-tag ds-{kind}">{tag}</span>'

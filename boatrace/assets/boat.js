@@ -5473,7 +5473,11 @@
     var el = document.getElementById('hero-date');
     if (!el) return;
     var n = jstNow();
-    var p = String(n.date || '').split('-');
+    // 2026-12-27 夜: 夜の回で翌日分をビルドした直後（0:00前）は開催日(DAY.date=翌日)を優先する。
+    // これが無いと 22:30〜0:00 の間、ヒーローだけ前日の日付（例 2026.12.27 SUN）のままになる。
+    var dstr = String(n.date || '');
+    if (DAY && DAY.date && String(DAY.date) > dstr) dstr = String(DAY.date);
+    var p = dstr.split('-');
     if (p.length !== 3) return;
     var y = +p[0], m = +p[1], d = +p[2];
     var wd = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
@@ -5486,6 +5490,10 @@
       var dt = pill.getAttribute('data-date');
       if (pill.getAttribute('data-kind') === 'today' && dt && dt !== n.date) {
         tag.textContent = '開催';
+      }
+      // 夜ビルド直後の「明日」ピルも、0:00を過ぎて当日になったら「本日開催」に切り替える
+      if (pill.getAttribute('data-kind') === 'tomorrow' && dt && dt === n.date) {
+        tag.textContent = '本日開催';
       }
     });
   }
