@@ -297,7 +297,7 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
       <summary class="mx-acc-sum rk-rule-sum"><span class="mx-acc-tri" aria-hidden="true">▼</span><span class="mx-acc-txt">ランキングのルール・VIP特典</span><span class="rk-rule-sum-reset" id="rank-reset-sum"><span class="rr-rs-pre">リセットまで </span>あと —</span></summary>
       <div class="mx-acc-body rk-rule-body" aria-label="週間ランキングのルール">
       <ul class="rk-rule-list">
-        <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>毎週月曜 0:00（JST）全員1,000,000 PGcoin へ公平リセット！</b><em>今週の獲得PGcoin（今週の純増／稼ぎ）で1位を争う公平バトル。新規も先週負けた人も毎週対等にスタート</em></span></li>
+        <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>毎週月曜 0:00（JST）全員1,000,000 PGcoin へ公平リセット！</b><em>今週の獲得PGcoin（今週の純増）で1位を争う公平バトル。新規も先週負けた人も毎週対等にスタート</em></span></li>
         <li class="rk-rule-item"><span class="rk-rule-ic" aria-hidden="true">@@RK_LIST@@</span><span class="rk-rule-tx"><b>勝ちも負けもすべて「累計資産」へ刻み、大富豪を目指せ！</b><em>毎週の純収支はプラスもマイナスもそのまま累計資産へ繰り越し。狙うは頂点の大富豪——もし大きくマイナスになっても、そこからは逆転の「借金返済RPG」が開幕！1タップで「週間／累計資産ランキング」を切替可能。</em></span></li>
         <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true">@@RK_CROWN@@</span><span class="rk-rule-tx"><b>4段階VIPランク：1位 DIAMOND／2〜5位 PLATINUM／6〜10位 GOLD／11位〜 VIP</b><em>1位＝ダイヤモンドカード、2〜5位＝白銀プラチナカード、6〜10位＝ゴールドカード、11位〜＝黒×金VIPカード。VIPルームでは上位VIPの投稿が優先表示される特典つき</em></span></li>
         <li class="rk-rule-item rk-rule-vip"><span class="rk-rule-ic" aria-hidden="true">@@RK_CAL@@</span><span class="rk-rule-tx"><b>「途中経過 LIVE」と「週間確定 FINAL」を分けて表示</b><em>今週の順位は途中経過（LIVE RANK）。日曜24:00〆の最終TOP10は翌週も確定称号（FINAL RANK）としてカードに残ります</em></span></li>
@@ -2803,6 +2803,13 @@ t = t.replace(anchor_nav, VIP_HTML + '\n' + PLAT_SHARE_HTML + '\n' + anchor_nav,
 m_disc = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
 assert m_disc, 'foot-disc not found'
 t = t.replace(m_disc.group(0), '<p class="foot-disc">※無料シミュレーション（PGcoin）および予想表示は実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。当サイトはデータ閲覧と無料の仮想ゲームのみで、舟券の販売・購入・換金は一切行いません。</p>')
+
+# 9.0) 非提携（商標）ディスクレーマーを1行追加（BOAT RACE公式・主催者等との関係を否定。権利者目線の定番）
+NON_AFFIL = '※当サイトはBOAT RACE公式・主催者等とは一切関係のない非公式の独自サイトです。'
+m_disc1 = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
+assert m_disc1, 'foot-disc not found (non-affiliation)'
+if NON_AFFIL not in t:
+    t = t.replace(m_disc1.group(0), m_disc1.group(0) + '\n    <p class="foot-disc foot-nonaffil">' + NON_AFFIL + '</p>', 1)
 
 
 # 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）

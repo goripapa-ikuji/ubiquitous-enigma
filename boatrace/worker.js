@@ -70,6 +70,23 @@ const CLIENT_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const WEEK_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 // ニックネームに使えない文字（HTML/タグ・制御系の混入を弾く。表示側は常にエスケープ）
 const NICK_BAD_RE = /[<>"'`\\&]/;
+// ニックネームの簡易NGチェック（2026-12-27）: 記号・絵文字だけの名前／明らかなNG語を弾く。
+//   ・文字・数字（ひらがな・カタカナ・漢字・英数字）を1文字も含まない名前は不可
+//   ・明らかなNG語（暴言・侮辱・性的語・差別語・英俗語）は部分一致で不可（10文字上限の名前で誤爆しない最小限のリスト）
+const NICK_WORD_CHARS_RE = /[0-9A-Za-z\u3041-\u3096\u30A1-\u30FA\u30FC\u4E00-\u9FFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9F]/;
+const NICK_NG_WORDS = [
+  '死ね', 'しね', 'シネ', '殺す', 'ころす', 'コロス', 'くたばれ', '消えろ', '爆破予告',
+  'うんこ', 'うんち', 'ちんこ', 'ちんぽ', 'まんこ', 'せっくす', 'セックス', 'ポルノ', 'エロ画像',
+  'バカ', 'ばか', 'アホ', 'あほ', 'クソ', 'くそ', 'カス', 'ブス', 'デブ', 'ハゲ', 'きもい', 'キモい', 'うざい', 'ウザい',
+  'ガイジ', 'キチガイ', 'きちがい', '基地外',
+  'fuck', 'fck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'nigger', 'nigga', 'porn', 'sex'
+];
+function nickHasNgWord(low) {
+  for (let i = 0; i < NICK_NG_WORDS.length; i++) {
+    if (low.indexOf(NICK_NG_WORDS[i].toLowerCase()) >= 0) return true;
+  }
+  return false;
+}
 
 function jsonResponse(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
@@ -101,6 +118,39 @@ async function kvPutStrict(kv, key, value, opts) {
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
+
+// ---------------------------------------------------------------- 簡易レート制限（同一IP・同一クライアントの短時間連打対策）
+//  Cloudflare が付与する cf-connecting-ip をキーに、KV の短命カウンタ（専用プレフィックス rl:）で制限する。
+//  既存の trfrl:（引き継ぎ復元）・fbrl:（ご意見）と同じ方式。
+//  ※ランキング等の既存 KV データ（entry:/cum:/idx:/nick: 等）には一切触れず、rl: 配下のキーだけを使う。
+//  ※キーには IP を含むが TTL（最大10分）で自動消滅し、サイトの「IPを制御キーとして最大1時間保持」の範囲内。
+const RL_PREFIX = 'rl:';
+function clientIpOf(request) {
+  try {
+    const h = request && request.headers;
+    const v = h && typeof h.get === 'function' ? h.get('cf-connecting-ip') : '';
+    return String(v || '').trim().slice(0, 64);
+  } catch (e) { return ''; }
+}
+/** 上限超過なら true。カウンタは呼ぶたびに1つ加算（最大 max 回まで）。 */
+async function rateLimitExceeded(kv, bucket, id, max, ttlSec) {
+  if (!kv || !id) return false;
+  const key = RL_PREFIX + bucket + ':' + id;
+  try {
+    const cnt = parseInt((await kv.get(key)) || '0', 10) || 0;
+    if (cnt >= max) return true;
+    try { await kv.put(key, String(cnt + 1), { expirationTtl: ttlSec }); } catch (e) { /* 書き込み上限時はここでは弾かず本文側の 503 に任せる */ }
+    return false;
+  } catch (e) { return false; }
+}
+function rateLimitedResponse() {
+  return jsonResponse({ ok: false, error: 'rate_limited', message: '短時間に操作が集中しています。少し時間をおいてから再度お試しください' }, 429);
+}
+
+// スコアと残高の整合（正常時: 今週の純増 = 残高 − 開始額 1,000,000）
+const PG_START_AMOUNT = 1000000;
+const SCORE_DRIFT_TOL = 10000;          // 端数・旧データの小さなズレだけ許容
+const SCORE_ABSURD_DIFF = 50000000;     // 残高と純増の食い違いがこれを超えたら明らかな不正値として弾く（5,000万）
 
 /** 現在時刻(ms)が属する週の月曜日（JST基準）を YYYY-MM-DD で返す。週は月曜 0:00 JST リセット。 */
 export function weekKeyAt(ms) {
@@ -139,6 +189,8 @@ export function validateNickname(raw) {
   if (!v) return { ok: false, error: 'invalid_nickname', message: 'ニックネームを入力してください（1〜10文字）' };
   if (NICK_BAD_RE.test(v)) return { ok: false, error: 'invalid_nickname', message: 'ニックネームに使用できない文字が含まれています' };
   if (Array.from(v).length > NICK_MAX) return { ok: false, error: 'invalid_nickname', message: 'ニックネームは10文字以内で入力してください' };
+  if (!NICK_WORD_CHARS_RE.test(v)) return { ok: false, error: 'invalid_nickname', message: 'ニックネームは文字・数字を含めて入力してください（記号や絵文字だけは使えません）' };
+  if (nickHasNgWord(v.toLowerCase())) return { ok: false, error: 'ng_word', message: 'そのニックネームは使用できません。別の名前にしてください' };
   if (RESERVED_NICKS.indexOf(v.toLowerCase()) >= 0) return { ok: false, error: 'reserved_nickname', message: 'そのニックネームは使用できません。別の名前にしてください' };
   return { ok: true, value: v };
 }
@@ -199,13 +251,14 @@ function rankCum(list) {
   return arr;
 }
 
-function publicCum(e) {
+// 公開用（clientId は絶対に返さない。リクエスト元本人の行だけ isMe:true）。
+function publicCum(e, clientId) {
   return {
     rank: e.rank,
-    clientId: e.clientId,
     nickname: e.nickname || '',
     displayNickname: e.nickname || DEFAULT_NICK,
     cumulativeAssets: e.cumulativeAssets,
+    isMe: !!clientId && e.clientId === clientId,
     updatedAt: e.updatedAt || ''
   };
 }
@@ -406,17 +459,30 @@ function rankEntries(entries) {
   return arr;
 }
 
-function publicEntry(e) {
+// 公開用（clientId は絶対に返さない。リクエスト元本人の行だけ isMe:true）。
+function publicEntry(e, clientId) {
   return {
     rank: e.rank,
-    clientId: e.clientId,
     nickname: e.nickname || '',
     displayNickname: e.nickname || DEFAULT_NICK,
     weeklyNet: e.weeklyNet,
     cumulativeAssets: e.cumulativeAssets || 0,
     tier: tierOfRank(e.rank),
+    isMe: !!clientId && e.clientId === clientId,
     updatedAt: e.updatedAt || ''
   };
+}
+
+/** 先週の確定TOP10 も clientId を伏せて公開用に変換する。 */
+function publicFinalTop10(snap, clientId) {
+  const arr = (snap && Array.isArray(snap.top10)) ? snap.top10 : [];
+  return arr.slice(0, FINAL_TOP_N).map((e) => ({
+    rank: e.rank,
+    nickname: e.nickname || '',
+    displayNickname: e.nickname || DEFAULT_NICK,
+    weeklyNet: e.weeklyNet,
+    isMe: !!clientId && e.clientId === clientId
+  }));
 }
 
 function meOf(list, clientId) {
@@ -518,7 +584,8 @@ export async function handleGet(url, env, now) {
   const cumList = snap.cum || [];
   // 週替わり後の最初の GET で先週 TOP10 を確定スナップショットとして保存（翌週の FINAL RANK 用）
   const prevSnap = snap.prevSnap || null;
-  const prevTop10 = prevSnap ? prevSnap.top10 : [];
+  // prevTop10 も含め、応答のリスト要素には他人の clientId を一切含めない（なりすまし防止・2026-12-27）
+  const prevTop10 = publicFinalTop10(prevSnap, clientId);
   const prevMeFinal = snapshotRankOf(prevSnap, clientId);
   let prevMe = meOf(prev, clientId);
   if (prevMeFinal) {
@@ -530,10 +597,10 @@ export async function handleGet(url, env, now) {
   return jsonResponse(Object.assign({
     ok: true, ready: true,
     total: cur.length,
-    ranking: cur.slice(0, 100).map(publicEntry),
-    prevRanking: prev.slice(0, 100).map(publicEntry),
+    ranking: cur.slice(0, 100).map((e) => publicEntry(e, clientId)),
+    prevRanking: prev.slice(0, 100).map((e) => publicEntry(e, clientId)),
     cumTotal: cumList.length,
-    cumRanking: cumList.slice(0, 100).map(publicCum),
+    cumRanking: cumList.slice(0, 100).map((e) => publicCum(e, clientId)),
     cumMe: cumMeOf(cumList, clientId),
     prevTop10,
     prevFinal: prevSnap ? { weekKey: prevSnap.weekKey, finalizedAt: prevSnap.finalizedAt } : null,
@@ -567,6 +634,9 @@ export async function handlePost(request, env, now) {
   if (!CLIENT_ID_RE.test(clientId)) {
     return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
   }
+  // 連打対策（同一IP 30回/分・同一clientId 15回/分 を超えたら 429）
+  if (await rateLimitExceeded(kv, 'rank_ip', clientIpOf(request), 30, 60)) return rateLimitedResponse();
+  if (await rateLimitExceeded(kv, 'rank_cid', clientId, 15, 60)) return rateLimitedResponse();
   // weekKey（形式のみ検証。保存先はサーバー時刻の現在週を正とする）
   if (body.weekKey !== undefined && body.weekKey !== null && (typeof body.weekKey !== 'string' || !WEEK_KEY_RE.test(body.weekKey))) {
     return jsonResponse({ ok: false, error: 'invalid_week_key', message: '週キーが不正です' }, 400);
@@ -584,6 +654,13 @@ export async function handlePost(request, env, now) {
     return jsonResponse({ ok: false, error: 'invalid_balance', message: '残高が不正です' }, 400);
   }
   const balance = Math.round(body.balance);
+  // 明らかな不正値ガード: 今週の純増（weeklyNet）は残高 − 開始額（1,000,000）と一致するのが正常。
+  //  ・残高の裏付けを超える純増（残高−1,000,000 より +10,000 超）→ 弾く
+  //  ・残高と純増の食い違いが極端（±5,000万超）→ 弾く
+  const backedNet = balance - PG_START_AMOUNT;
+  if (weeklyNet - backedNet > SCORE_DRIFT_TOL || Math.abs(weeklyNet - backedNet) > SCORE_ABSURD_DIFF) {
+    return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアと残高が一致しないため保存できませんでした。画面を再読み込みしてお試しください' }, 400);
+  }
   // 累計資産（通算）: 省略時は既存の累計値を維持（0で上書きしない）
   let cumulativeAssets = null;
   if (body.cumulativeAssets !== undefined && body.cumulativeAssets !== null) {
@@ -596,6 +673,15 @@ export async function handlePost(request, env, now) {
   // 現在の保存済みエントリ（今週）
   const eKey = entryKeyOf(base.weekKey, clientId);
   const existing = parseEntry(await kv.get(eKey));
+  // 明らかな不正値ガード: 累計資産 − 今週の純増（= 過去週の確定分）は同じ週の間ずっと一定。
+  //  ここが極端に動く申告（累計資産だけを差し替える等、±5,000万超）は 400 で弾く。
+  if (existing && cumulativeAssets !== null) {
+    const prevPast = Math.round(existing.cumulativeAssets || 0) - Math.round(existing.weeklyNet || 0);
+    const newPast = cumulativeAssets - weeklyNet;
+    if (Math.abs(newPast - prevPast) > SCORE_ABSURD_DIFF) {
+      return jsonResponse({ ok: false, error: 'invalid_cumulative', message: '累計資産の整合性が確認できませんでした。画面を再読み込みしてお試しください' }, 400);
+    }
+  }
   // 現在のニックネーム（cnick → 無ければ既存エントリの名前）
   let prevNormRaw = await kv.get('cnick:' + clientId);
   let prevNorm = typeof prevNormRaw === 'string' ? prevNormRaw : (existing && existing.nickname ? existing.nickname.toLowerCase() : '');
@@ -761,16 +847,28 @@ export async function handleTransferCreate(request, env, now) {
   if (!CLIENT_ID_RE.test(clientId)) {
     return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
   }
+  // 連打対策（引き継ぎコード発行: 同一IP 10回/10分・同一clientId 5回/10分 を超えたら 429）
+  if (await rateLimitExceeded(kv, 'trfc_ip', clientIpOf(request), 10, 600)) return rateLimitedResponse();
+  if (await rateLimitExceeded(kv, 'trfc_cid', clientId, 5, 600)) return rateLimitedResponse();
   if (typeof body.balance !== 'number' || !Number.isFinite(body.balance) || body.balance < 0 || body.balance > MAX_BALANCE) {
     return jsonResponse({ ok: false, error: 'invalid_balance', message: '残高が不正です' }, 400);
   }
   const balance = Math.round(body.balance);
   let weeklyNet = 0;
+  let weeklyNetGiven = false;
   if (body.weeklyNet !== undefined && body.weeklyNet !== null) {
     if (typeof body.weeklyNet !== 'number' || !Number.isFinite(body.weeklyNet) || Math.abs(body.weeklyNet) > MAX_WEEKLY_NET) {
       return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアが不正です' }, 400);
     }
     weeklyNet = Math.round(body.weeklyNet);
+    weeklyNetGiven = true;
+  }
+  // 明らかな不正値ガード: weeklyNet を申告する場合は 残高 − 開始額（1,000,000）と一致するのが正常
+  if (weeklyNetGiven) {
+    const backedNet = balance - PG_START_AMOUNT;
+    if (weeklyNet - backedNet > SCORE_DRIFT_TOL || Math.abs(weeklyNet - backedNet) > SCORE_ABSURD_DIFF) {
+      return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアと残高が一致しないため保存できませんでした。画面を再読み込みしてお試しください' }, 400);
+    }
   }
   let nickname = '';
   if (body.nickname !== undefined && body.nickname !== null) {
@@ -1153,6 +1251,9 @@ export async function handleVipPost(request, env, now) {
   if (!CLIENT_ID_RE.test(clientId)) {
     return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
   }
+  // 連打対策（VIPルーム投稿・リアクション・削除: 同一IP 60回/分・同一clientId 30回/分 を超えたら 429）
+  if (await rateLimitExceeded(kv, 'vip_ip', clientIpOf(request), 60, 60)) return rateLimitedResponse();
+  if (await rateLimitExceeded(kv, 'vip_cid', clientId, 30, 60)) return rateLimitedResponse();
   const action = (typeof body.action === 'string' && body.action) ? body.action : 'post';
   if (action !== 'post' && action !== 'react' && action !== 'delete') {
     return jsonResponse({ ok: false, error: 'invalid_action', message: '操作が不正です' }, 400);
@@ -1326,6 +1427,11 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 const VISIT_FLUSH_COUNT = 50;
 const VISIT_FLUSH_MS = 60 * 60 * 1000;
 const VISIT_TODAY_TTL = 3 * 24 * 60 * 60;
+// 同一IPからの短時間連打（連続リロード・bot）で水増しされないよう、1 IP につき一定時間に1回だけ加算する。
+//  Isolate メモリの Map だけで判定（KV 読み書きなし＝KV put 枠も消費しない）。
+const VISIT_IP_COOLDOWN_MS = 5 * 60 * 1000;   // 5分
+const VISIT_IP_MAX = 5000;                    // Map の最大保持件数（超えたら古いものから掃除）
+let __visitIpHits = new Map();
 const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
 let __visit = { kv: null, day: '', baseToday: 0, baseTotal: 0, pendToday: 0, pendTotal: 0, lastSaveAt: 0, seeded: false };
 
@@ -1372,7 +1478,7 @@ async function visitFlush(st, now) {
   }
 }
 
-export async function handleVisit(url, env, now) {
+export async function handleVisit(url, env, now, request) {
   now = typeof now === 'number' ? now : Date.now();
   const kv = env && env.RANKING_KV;
   if (!kv) {
@@ -1398,13 +1504,34 @@ export async function handleVisit(url, env, now) {
       if (bday > 0) { st.baseToday = bday; st.seeded = true; }
     }
   }
-  st.pendToday += 1;
-  st.pendTotal += 1;
-  const pending = Math.max(st.pendToday, st.pendTotal);
-  const dueCount = pending >= VISIT_FLUSH_COUNT;
-  const dueTime = pending > 0 && st.lastSaveAt > 0 && (now - st.lastSaveAt >= VISIT_FLUSH_MS);
-  if (dueCount || dueTime) {
-    await visitFlush(st, now);
+  // 同一IPの短時間連打ガード: 5分以内の再アクセスは数えない（画面表示用の数値はそのまま返す）
+  let countThisVisit = true;
+  const visitIp = clientIpOf(request);
+  if (visitIp) {
+    const last = __visitIpHits.get(visitIp);
+    if (last !== undefined && last <= now && (now - last) < VISIT_IP_COOLDOWN_MS) {
+      countThisVisit = false;
+    } else {
+      __visitIpHits.set(visitIp, now);
+      if (__visitIpHits.size > VISIT_IP_MAX) {
+        const cutoff = now - VISIT_IP_COOLDOWN_MS;
+        for (const [k, t] of __visitIpHits) {
+          if (t < cutoff) __visitIpHits.delete(k);
+          if (__visitIpHits.size <= VISIT_IP_MAX / 2) break;
+        }
+        if (__visitIpHits.size > VISIT_IP_MAX) __visitIpHits = new Map();
+      }
+    }
+  }
+  if (countThisVisit) {
+    st.pendToday += 1;
+    st.pendTotal += 1;
+    const pending = Math.max(st.pendToday, st.pendTotal);
+    const dueCount = pending >= VISIT_FLUSH_COUNT;
+    const dueTime = pending > 0 && st.lastSaveAt > 0 && (now - st.lastSaveAt >= VISIT_FLUSH_MS);
+    if (dueCount || dueTime) {
+      await visitFlush(st, now);
+    }
   }
   return jsonResponse({
     ok: true, ready: true, date: day,
@@ -1413,7 +1540,6 @@ export async function handleVisit(url, env, now) {
     pending: st.pendToday
   });
 }
-
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
 // GET /api/odds?date=YYYYMMDD&jcd=XX&rno=N
 //   → ボートレース公式 odds3t ページを取得して3連単120通りのオッズを返す。
@@ -1807,6 +1933,24 @@ function legacyNotFoundResponse() {
   });
 }
 
+// ---------------------------------------------------------------- 本番URLからの裏ファイル 404 ブロック（2026-12-27）
+//  Pages の Advanced mode では .assetsignore が効かず、env.ASSETS.fetch に渡すと /worker.js・/wrangler.jsonc・
+//  /scripts/* 等がそのまま配信されてしまう（実際に本番で 200 だった）。ここで先に弾いて常に 404 を返す。
+function isInternalPath(pathname) {
+  let p = String(pathname || '');
+  try { p = decodeURIComponent(p); } catch (e) { /* 生のまま判定 */ }
+  p = p.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase();
+  p = p.replace(/\/+$/, '') || '/';
+  if (p === '/worker.js' || p === '/worker' || p === '/worker.js.txt' || p === '/_worker.js' || p === '/_worker') return true;
+  if (p === '/wrangler.jsonc' || p === '/wrangler.json' || p === '/wrangler.toml') return true;
+  if (p === '/.assetsignore' || p === '/_headers' || p === '/_redirects') return true;
+  if (p === '/readme.md' || p === '/readme' || p === '/readme_all.md') return true;
+  if (p === '/scripts' || p.startsWith('/scripts/')) return true;
+  if (p === '/workflows' || p.startsWith('/workflows/')) return true;
+  if (p === '/.git' || p.startsWith('/.git/') || p === '/.github' || p.startsWith('/.github/')) return true;
+  return false;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const at = new Date((event && event.scheduledTime) || Date.now());
@@ -1819,6 +1963,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    // 内部ファイル（Worker ソース・設定・ビルドスクリプト等）への直接アクセスは 404 で隠す（env.ASSETS に渡さない）
+    if (isInternalPath(path)) return legacyNotFoundResponse();
 
     if (path === '/api/ranking' || path === '/api/ranking/') {
       if (request.method === 'GET') return handleGet(url, env || {});
@@ -1836,7 +1983,7 @@ export default {
       return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
     }
     if (path === '/api/visits' || path === '/api/visits/') {
-      if (request.method === 'GET') return handleVisit(url, env || {});
+      if (request.method === 'GET') return handleVisit(url, env || {}, undefined, request);
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
       }

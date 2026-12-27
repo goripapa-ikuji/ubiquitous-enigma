@@ -3326,9 +3326,9 @@
     var cid = rankCid();
     var net = pgWeeklyNet();
     var rows = RK_SAMPLE.map(function (s, i) {
-      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], weeklyNet: s[1], sample: true, updatedAt: '' };
+      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], weeklyNet: s[1], sample: true, isMe: false, updatedAt: '' };
     });
-    rows.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), weeklyNet: net, me: true, updatedAt: '' });
+    rows.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), weeklyNet: net, me: true, isMe: true, updatedAt: '' });
     rows.sort(function (a, b) {
       if (b.weeklyNet !== a.weeklyNet) return b.weeklyNet - a.weeklyNet;
       if (a.sample === b.sample) return 0;
@@ -3340,9 +3340,9 @@
     RANK.me = rows.filter(function (r) { return r.clientId === cid; })[0] || null;
     // 累計資産ランキングのプレビュー
     var cum = RK_SAMPLE_CUM.map(function (s, i) {
-      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], cumulativeAssets: s[1], sample: true, updatedAt: '' };
+      return { clientId: 'sample-' + i, nickname: s[0], displayNickname: s[0], cumulativeAssets: s[1], sample: true, isMe: false, updatedAt: '' };
     });
-    cum.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), cumulativeAssets: pgCumulative(), me: true, updatedAt: '' });
+    cum.push({ clientId: cid, nickname: rankNick(), displayNickname: rankDisplayNick(rankNick()), cumulativeAssets: pgCumulative(), me: true, isMe: true, updatedAt: '' });
     cum.sort(function (a, b) {
       if (b.cumulativeAssets !== a.cumulativeAssets) return b.cumulativeAssets - a.cumulativeAssets;
       if (a.sample === b.sample) return 0;
@@ -3380,7 +3380,7 @@
     }
     if (RANK.prevTop10 && RANK.prevTop10.length) {
       var hit = null;
-      RANK.prevTop10.forEach(function (e) { if (!hit && e && e.clientId === cid && e.rank <= 10) hit = e; });
+      RANK.prevTop10.forEach(function (e) { if (!hit && e && e.isMe && e.rank <= 10) hit = e; });
       return hit ? { rank: hit.rank, weeklyNet: Number(hit.weeklyNet) || 0, tier: rankTierOfRank(hit.rank) } : null;
     }
     var pm = RANK.prevMe;
@@ -4344,7 +4344,7 @@
     if (!arr || !arr.length) return '';
     return arr.slice(0, 100).map(function (e) {
       var r = e.rank;
-      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r === 1 ? ' rk-diam' : (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : ''))) + (e.clientId === cid ? ' is-me' : '');
+      var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r === 1 ? ' rk-diam' : (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : ''))) + (e.isMe ? ' is-me' : '');
       var badge = r <= 3
         ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
         : '<span class="rk-no" aria-label="' + r + '位">' + r + '</span>';
@@ -4358,7 +4358,7 @@
         : (r <= 10 ? '<span class="rk-vip-tag rk-vip-gold">' + ic('crown') + 'GOLD</span>' : ''));
       return '<li class="' + cls + '" data-rank="' + r + '">' + badge + tag +
         '<span class="rk-name"><b>' + nm + '</b></span>' +
-        (e.clientId === cid ? '<em class="rk-you">あなた</em>' : '') +
+        (e.isMe ? '<em class="rk-you">あなた</em>' : '') +
         '<span class="rk-net' + netCls + '">' + pgSigned(net) + '<small>PGcoin</small></span></li>';
     }).join('');
   }
@@ -4570,6 +4570,7 @@
   function rankNickErrorMsg(err) {
     if (err === 'duplicate_nickname') return 'このニックネームはすでに使われています。別の名前にしてください';
     if (err === 'reserved_nickname') return 'その名前は使えません。別の名前にしてください';
+    if (err === 'ng_word') return 'そのニックネームは使用できません。別の名前にしてください';
     if (err === 'kv_write_limit') return 'ただいまアクセス集中のため登録・投稿が一時混み合っています。しばらくしてからお試しください';
     return '';
   }
@@ -4579,6 +4580,16 @@
     el.textContent = text || '';
     el.className = 'rk-nick-msg' + (kind ? ' is-' + kind : '');
   }
+  // ニックネームの簡易NG（サーバー worker.js 側と同じ基準）: 記号・絵文字だけの名前／明らかなNG語
+  var RK_NG_WORDS = ['死ね', 'しね', 'シネ', '殺す', 'ころす', 'コロス', 'くたばれ', '消えろ', '爆破予告', 'うんこ', 'うんち', 'ちんこ', 'ちんぽ', 'まんこ', 'せっくす', 'セックス', 'ポルノ', 'エロ画像', 'バカ', 'ばか', 'アホ', 'あほ', 'クソ', 'くそ', 'カス', 'ブス', 'デブ', 'ハゲ', 'きもい', 'キモい', 'うざい', 'ウザい', 'ガイジ', 'キチガイ', 'きちがい', '基地外', 'fuck', 'fck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'nigger', 'nigga', 'porn', 'sex'];
+  var RK_NICK_WORD_RE = /[0-9A-Za-z\u3041-\u3096\u30A1-\u30FA\u30FC\u4E00-\u9FFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9F]/;
+  function rankNickHasNg(raw) {
+    var low = String(raw || '').toLowerCase();
+    for (var i = 0; i < RK_NG_WORDS.length; i++) {
+      if (low.indexOf(RK_NG_WORDS[i].toLowerCase()) >= 0) return true;
+    }
+    return false;
+  }
   function rankValidateNick(raw) {
     var v = String(raw == null ? '' : raw);
     try { v = v.normalize('NFKC'); } catch (e) {}
@@ -4586,6 +4597,8 @@
     if (!v) return { ok: false, msg: 'ニックネームを入力してください（1〜10文字）' };
     if (/[<>"'`\\&]/.test(v)) return { ok: false, msg: '使用できない文字が含まれています（< > " \' など）' };
     if (Array.from(v).length > 10) return { ok: false, msg: 'ニックネームは10文字以内で入力してください' };
+    if (!RK_NICK_WORD_RE.test(v)) return { ok: false, msg: 'ニックネームは文字・数字を含めて入力してください（記号や絵文字だけは使えません）' };
+    if (rankNickHasNg(v)) return { ok: false, msg: 'そのニックネームは使用できません。別の名前にしてください' };
     if (v.toLowerCase() === RK_DEFAULT_NICK.toLowerCase()) return { ok: false, msg: 'その名前は使えません。別の名前にしてください' };
     return { ok: true, value: v };
   }
@@ -4771,11 +4784,11 @@
     var cid = rankCid();
     var net = pgWeeklyNet();
     var nick = rankNick();
-    var row = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), weeklyNet: net, me: true, updatedAt: '', rank: 1 };
+    var row = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), weeklyNet: net, me: true, isMe: true, updatedAt: '', rank: 1 };
     RANK.current = [row];
     RANK.total = 1;
     RANK.me = row;
-    var cumRow = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), cumulativeAssets: pgCumulative(), me: true, updatedAt: '', rank: 1, inTop100: true };
+    var cumRow = { clientId: cid, nickname: nick, displayNickname: rankDisplayNick(nick), cumulativeAssets: pgCumulative(), me: true, isMe: true, updatedAt: '', rank: 1, inTop100: true };
     RANK.cum = [cumRow];
     RANK.cumTotal = 1;
     RANK.cumMe = cumRow;
@@ -4811,6 +4824,11 @@
         if (!res.ok || j.ok === false) {
           RANK.lastSig = '';
           if (j.error === 'kv_not_bound') { RANK.ready = false; rankFallback(); }
+          // 旧ルールで登録された名前（絵文字だけ・NG語など）がサーバーに拒否された場合は一度だけ案内する
+          if ((j.error === 'invalid_nickname' || j.error === 'ng_word') && !RANK.nickNgWarned) {
+            RANK.nickNgWarned = true;
+            showToast('現在のカード名義は使用できない名前のため保存できません。収支・順位タブで名義を変更してください');
+          }
           return { ok: false, error: j.error || ('http_' + res.status), message: j.message || '' };
         }
         RANK.ready = true;
