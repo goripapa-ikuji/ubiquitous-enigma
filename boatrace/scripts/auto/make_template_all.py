@@ -2240,7 +2240,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .rr-vip:active{transform:scale(.96)}
 .rr-empty{margin:6px 0 0;font-size:13px;color:var(--muted)}
 .rr-note{margin:9px 0 0;font-size:12px;color:var(--muted-2);line-height:1.6}
-.pk-vipgo{grid-column:2 / -1;grid-row:3;justify-self:stretch;justify-content:center;align-self:center;display:inline-flex;align-items:center;gap:3px;min-height:32px;margin-top:2px;padding:0 12px;border-radius:999px;border:1px solid #F5D77F;background:linear-gradient(180deg,rgba(70,56,22,.95),rgba(24,19,9,.98));color:#FFE9A8;font-size:12px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.pk-vipgo{grid-column:2 / -1;grid-row:3;justify-self:end;align-self:center;display:inline-flex;align-items:center;gap:2px;min-height:28px;margin-top:2px;padding:0 11px;border-radius:999px;border:1px solid #D4AF37;background:linear-gradient(180deg,rgba(22,18,10,.98),rgba(7,7,6,.99));color:#F5D77F;font-size:11px;font-weight:800;white-space:nowrap;touch-action:manipulation}
 .pk-item .pk-why{grid-column:2 / -1;grid-row:2}
 .rc-vipgo{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0 9px;border-radius:999px;border:1px solid #F5D77F;background:linear-gradient(180deg,rgba(70,56,22,.95),rgba(24,19,9,.98));color:#FFE9A8;font-size:12.5px;font-weight:800;white-space:nowrap;touch-action:manipulation}
 .rc-vipgo .ic{width:1.05em;height:1.05em;color:#FFD766}
@@ -4027,8 +4027,8 @@ post_css += r"""
 .pk-catch-k{flex-shrink:0;font-family:var(--num);font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 40%,#D4AF37 100%);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .pk-catch b{font-family:var(--serif);font-size:15px;font-weight:800;letter-spacing:.05em;line-height:1.3;background:linear-gradient(180deg,#FFF8E0 0%,#FFD75E 52%,#D4AF37 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
 .pk-catch-go{margin-left:auto;font-family:var(--num);font-size:15px;font-weight:800;color:#FFD75E;line-height:1}
-/* 2026-12-28: ピックアップ行ボタンを「VIPルームへ行く（予想を投稿）→」に変更。文言が長いのでボタンは3行目（全幅・中央寄せ・1行）に置き、サブテキストは2行目全幅に */
-.pk-vipgo{font-size:12px;padding:0 12px;gap:3px}
+/* 2026-12-28 02:55: ピックアップ行ボタンは3行目・右詰めの文字幅ぴったりなコンパクトピルへ（全幅のべた塗りをやめ、黒×金枠。左右は文字1字ぶん程度の余白） */
+.pk-vipgo{font-size:11px;padding:0 11px;gap:2px}
 .pk-vipgo .pk-vipgo-v{font-weight:700;opacity:.9}
 .rr-vip{font-size:11.5px;padding:0 6px;gap:0}
 .rr-vip .rr-vip-v{font-weight:700;opacity:.9}
@@ -4037,7 +4037,7 @@ post_css += r"""
 @media (max-width:389.98px){
   .pk-catch{padding:5px 8px;gap:5px}
   .pk-catch b{font-size:14px;letter-spacing:.03em}
-  .pk-vipgo{font-size:11.5px;padding:0 10px}
+  .pk-vipgo{font-size:11px;padding:0 10px}
   .rr-vip{font-size:11.5px;padding:0 5px}
   .pk-vipbtn span{font-size:13.5px}
 }
