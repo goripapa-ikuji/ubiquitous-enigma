@@ -68,7 +68,7 @@ t = t.replace(m_brand.group(0), '<span class="brand-mark brand-logo-wrap" aria-h
 # 0.65) header brand: 上に小さく「競艇データバンク」／下に大きく金文字「ペガサス」＋「β版」バッジ
 _bs_old = '<span class="brand-name">競艇データバンク ペガサス</span>'
 assert _bs_old in t, 'brand-name stack anchor not found'
-_bs_new = '<span class="brand-stack"><span class="brand-top">競艇データバンク</span><span class="brand-bot"><span class="brand-name">PEGASUS</span><span class="brand-beta" aria-label="β版">β版</span></span></span>'
+_bs_new = '<span class="brand-stack"><span class="brand-top">競艇データバンク</span><span class="brand-bot"><span class="brand-name">PEGASUS</span><span class="brand-beta" aria-label="β版">β版</span></span><span class="brand-clock" id="topbar-clock" aria-label="現在の日付と時刻"><span class="bc-date" id="topbar-clock-date">—</span><span class="bc-time" id="topbar-clock-time">--:--</span></span></span>'
 t = t.replace(_bs_old, _bs_new, 1)
 
 # 0.7) sticky topbar: 残高ピル（data-pg-bal で pgRenderAll がリアルタイム更新）
@@ -5171,6 +5171,65 @@ post_css += r"""
 .fb-note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
 .fb-lock{overflow:hidden}
 @media (max-width:389.98px){ .fb-type-b{font-size:12px} .fb-title{font-size:17px} .fb-type{grid-template-columns:1fr 1.2fr .9fr} }
+
+/* ================================================================ 2026-12-27 v3.1 */
+
+/* ㉓ 固定ヘッダー: 日付＋リアルタイム時刻（ブランド左列の3段目）／ヘッダー少し太く */
+:root{--topbar-h:82px}
+.topbar-in{height:var(--topbar-h)}
+.topbar .brand-clock{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-family:var(--num);font-size:11.5px;font-weight:800;letter-spacing:.04em;line-height:1.05;white-space:nowrap;color:#FFE9A8;text-shadow:0 1px 2px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+.topbar .brand-clock .bc-date{color:#FFD766}
+.topbar .brand-clock .bc-time{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid rgba(245,215,127,.5);background:linear-gradient(180deg,rgba(54,45,20,.92),rgba(18,16,10,.94));color:#FFF6D8;letter-spacing:.06em}
+@media (max-width:389.98px){
+  :root{--topbar-h:78px}
+  .topbar .brand-clock{font-size:10.5px;gap:3px}
+  .topbar .brand-clock .bc-time{padding:0 4px}
+}
+@media (min-width:760px){
+  :root{--topbar-h:84px}
+  .topbar .brand-clock{font-size:12.5px}
+}
+
+/* ㉔ メインタブ件数バッジ: 緊急妙味R／緊急前付R とも右上角の通知バッジに統一（文字は中央） */
+.mtab-bar .mtab{overflow:visible}
+.mtab-bar .mtab.has-evr-badge::after,
+.mtab-bar .mtab.has-mae-badge::after{position:absolute;top:-5px;right:-5px;left:auto;bottom:auto;min-width:18px;height:18px;margin:0;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--num);font-size:10.5px;font-weight:800;line-height:1;text-align:center;border-radius:999px;box-sizing:border-box;pointer-events:none}
+.mtab-bar .mtab.has-evr-badge::after{content:attr(data-evr-count);color:#fff;background:linear-gradient(135deg,#FF6B78,#C81E33);border:1px solid #FFD0D5;box-shadow:0 0 6px rgba(255,70,90,.55)}
+.mtab-bar .mtab.has-mae-badge::after{content:attr(data-mae-count);color:#fff;background:linear-gradient(135deg,#3FB6FF,#1565E0);border:1px solid #BFE6FF;box-shadow:0 0 6px rgba(50,150,255,.6)}
+
+/* ㉕ 艇番ボタン（バーチャルベット・VIPルーム投稿モーダル共通）
+   未選択: 各艇色の枠線（1白・2黒→視認用シルバー縁・3赤・4青・5黄・6緑）＋落ち着いたグレーの数字
+   選択時: 金枠＋ゴールドのソフト発光＋数字が対応するネオン艇色で発光 */
+.ab-b.b1,.ab-b.b2,.ab-b.b3,.ab-b.b4,.ab-b.b5,.ab-b.b6,
+.vr-tb.b1,.vr-tb.b2,.vr-tb.b3,.vr-tb.b4,.vr-tb.b5,.vr-tb.b6{
+  border:1.5px solid var(--bb-bd);background:var(--bb-bg);color:var(--bb-tc);
+  font-weight:800;text-shadow:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 1px 3px rgba(0,0,0,.45);
+  transition:transform .1s,box-shadow .14s,border-color .14s,color .14s,background .14s;
+}
+.ab-b.b1,.vr-tb.b1{--bb-bd:#eef1f6;--bb-bg:linear-gradient(180deg,#1b202b 0%,#0c0f16 100%);--bb-tc:#8b95a8;--bb-neon:#ffffff;--bb-glow:rgba(255,255,255,.95)}
+.ab-b.b2,.vr-tb.b2{--bb-bd:#c9d3e0;--bb-bg:linear-gradient(180deg,#13161e 0%,#07090d 100%);--bb-tc:#8b95a8;--bb-neon:#a9ecff;--bb-glow:rgba(130,225,255,.95)}
+.ab-b.b3,.vr-tb.b3{--bb-bd:#e8524a;--bb-bg:linear-gradient(180deg,#1f1114 0%,#0d0708 100%);--bb-tc:#8b95a8;--bb-neon:#ff5c7c;--bb-glow:rgba(255,80,115,.95)}
+.ab-b.b4,.vr-tb.b4{--bb-bd:#3c80e8;--bb-bg:linear-gradient(180deg,#0f1724 0%,#070b12 100%);--bb-tc:#8b95a8;--bb-neon:#4da6ff;--bb-glow:rgba(70,160,255,.95)}
+.ab-b.b5,.vr-tb.b5{--bb-bd:#e6be2a;--bb-bg:linear-gradient(180deg,#1e1a0c 0%,#0d0a05 100%);--bb-tc:#8b95a8;--bb-neon:#ffe44d;--bb-glow:rgba(255,220,60,.95)}
+.ab-b.b6,.vr-tb.b6{--bb-bd:#2fa96d;--bb-bg:linear-gradient(180deg,#0c1d15 0%,#050f0a 100%);--bb-tc:#8b95a8;--bb-neon:#3dff9c;--bb-glow:rgba(60,255,150,.95)}
+.ab-b.is-on,.vr-tb.is-on{
+  background:linear-gradient(180deg,rgba(52,44,20,.96) 0%,rgba(14,13,15,.98) 100%) !important;
+  border-color:#F5D77F !important;color:var(--bb-neon) !important;
+  text-shadow:0 0 4px var(--bb-glow),0 0 10px var(--bb-glow),0 0 16px rgba(245,215,127,.35);
+  box-shadow:0 0 0 1px rgba(245,215,127,.95),0 0 10px rgba(245,215,127,.55),0 0 18px rgba(245,215,127,.28),inset 0 1px 0 rgba(255,255,255,.28) !important;
+  transform:translateY(-1px);font-weight:800;
+}
+
+/* ㉖ VIPルーム投稿モーダル フォーメーション: 列別 [全] ボタン（1着/2着/3着の下） */
+.vr-allrow > .vr-trow-all{flex:1 1 100%;width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,38px);align-items:center;gap:4px;margin-top:1px;padding-top:6px;border-top:1px solid rgba(245,215,127,.2)}
+.vr-all-lbl{grid-column:1 / span 2;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;min-width:0;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--gold-pale);white-space:nowrap;line-height:1.25}
+.vr-all-lbl small{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0}
+.vr-allb{width:100%;height:38px;border-radius:9px;border:1px solid rgba(245,215,127,.55);background:linear-gradient(180deg,#3d4760 0%,#232b3c 100%);color:#FFE9A8;font-family:var(--serif);font-weight:800;font-size:14px;line-height:1;letter-spacing:.02em;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.45);transition:transform .1s,box-shadow .12s,background .12s,color .12s}
+.vr-allb.is-on{color:#171204;border-color:#F5D77F;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 0 0 1px rgba(245,215,127,.95),0 0 12px rgba(245,215,127,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+.vr-allb:active{transform:scale(.94)}
+@media (max-width:389.98px){ .vr-all-lbl small{font-size:9.5px} .vr-allb{height:36px;font-size:13px} }
+
 """
 
 _style_end = t.rfind('</style>')

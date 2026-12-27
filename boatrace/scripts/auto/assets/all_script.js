@@ -6989,7 +6989,11 @@
     }
     var boxMode = VR.comp.mode === 'box';
     var head = document.getElementById('vr-pop-thead');
-    if (head) head.innerHTML = '<span>艇</span><span>選手</span>' + (boxMode ? '<span class="vr-box-th">BOX①</span><span class="vr-box-th">BOX②</span>' : '<span>1着</span><span>2着</span><span>3着</span>');
+    // 2026-12-27 v3.1: ヘッダー行にも is-box を付けて BOX①/BOX② の見出しを真下のボタン列（46px×2列）にぴったり揃える
+    if (head) {
+      head.classList.toggle('is-box', boxMode);
+      head.innerHTML = '<span>艇</span><span>選手</span>' + (boxMode ? '<span class="vr-box-th">BOX①</span><span class="vr-box-th">BOX②</span>' : '<span>1着</span><span>2着</span><span>3着</span>');
+    }
     var tblEl = document.getElementById('vr-pop-tbl');
     if (tblEl) tblEl.setAttribute('aria-label', boxMode ? '3連単ボックス（BOX①・BOX②） 艇番選択' : '3連単フォーメーション 艇番選択');
     var posLabel = { first: '1着', second: '2着', third: '3着', box: 'ボックス' };
@@ -7055,9 +7059,22 @@
       var wantMode = boxMode ? 'box' : 'form';
       if (allrow.getAttribute('data-mode') !== wantMode) {
         allrow.setAttribute('data-mode', wantMode);
+        // 2026-12-27 v3.1: フォーメーションはバーチャルベットと同じ列別 [全] ボタン（1着/2着/3着の下）
         allrow.innerHTML = boxMode
           ? '<button type="button" class="vr-allbtn" data-vr-clearbox="0">BOX①をクリア</button><button type="button" class="vr-allbtn" data-vr-clearbox="1">BOX②をクリア</button><span class="vr-all-hint">各BOXは最大3艇（6点）・合計12点まで</span>'
-          : '<button type="button" class="vr-allbtn" id="vr-select-all">全選択（全・全・全）</button><span class="vr-all-hint">12点を超える場合は投稿不可</span>';
+          : '<div class="vr-trow-all"><span class="vr-all-lbl">全選択<small>12点を超える場合は投稿不可</small></span>' +
+            ['first', 'second', 'third'].map(function (pos, i) {
+              return '<button type="button" class="vr-allb" data-vr-all="' + pos + '" aria-pressed="false" aria-label="' + (i + 1) + '着 全選択">全</button>';
+            }).join('') + '</div>';
+      }
+      if (!boxMode) {
+        ['first', 'second', 'third'].forEach(function (pos) {
+          var b = allrow.querySelector('.vr-allb[data-vr-all="' + pos + '"]');
+          if (!b) return;
+          var on = (VR.comp[pos] || []).length >= 6;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       }
     }
     Array.prototype.forEach.call(document.querySelectorAll('.vr-mode-b'), function (b) {
@@ -7077,13 +7094,13 @@
     vrRenderComposerRows(cache[VR.comp.jcd] || null);
     vrUpdateComposer();
   }
-  // 全選択（全・全・全）: 3列すべての艇を選択（もう一度押すと全解除）。12点超は警告表示＋投稿不可。
-  //   2026-12-27: ボックスは BOX①/BOX② の2セット（各BOX最大3艇）に整理したため、全選択はフォーメーション専用。
-  function vrCompSelectAll() {
+  // 列別 [全]（バーチャルベットと同じ）: 1着／2着／3着の列ごとに1〜6号艇を全選択（もう一度押すとその列を全解除）。
+  //   3列すべて押すと120点→警告＋投稿不可。12点超は警告表示＋投稿不可。
+  function vrToggleAllCol(pos) {
     if (!VR.comp || VR.comp.mode === 'box') return;
-    var allForm = VR.comp.first.length >= 6 && VR.comp.second.length >= 6 && VR.comp.third.length >= 6;
-    var all = allForm ? [] : [1, 2, 3, 4, 5, 6];
-    VR.comp.first = all.slice(); VR.comp.second = all.slice(); VR.comp.third = all.slice();
+    if (pos !== 'first' && pos !== 'second' && pos !== 'third') return;
+    var allOn = (VR.comp[pos] || []).length >= 6;
+    VR.comp[pos] = allOn ? [] : [1, 2, 3, 4, 5, 6];
     vrCompMsg('', '');
     vrRenderComposerRows(cache[VR.comp.jcd] || null);
     vrUpdateComposer();
@@ -7879,7 +7896,8 @@
     // ---- VIPルーム予想投稿: 買い方切替・全選択（全・全・全）
     var vrModeBtn = e.target.closest ? e.target.closest('.vr-mode-b[data-vr-mode]') : null;
     if (vrModeBtn) { e.preventDefault(); vrSwitchMode(vrModeBtn); return; }
-    if (e.target.closest && e.target.closest('#vr-select-all')) { e.preventDefault(); vrCompSelectAll(); return; }
+    var vrAllCol = e.target.closest ? e.target.closest('.vr-allb[data-vr-all]') : null;
+    if (vrAllCol) { e.preventDefault(); vrToggleAllCol(vrAllCol.getAttribute('data-vr-all')); return; }
     var vrClearB = e.target.closest ? e.target.closest('[data-vr-clearbox]') : null;
     if (vrClearB) { e.preventDefault(); vrClearBox(parseInt(vrClearB.getAttribute('data-vr-clearbox'), 10) || 0); return; }
     // ---- リアルタイム公式オッズ: 上位人気10位の開閉／買い目に追加
@@ -8563,4 +8581,27 @@
       if (isFinite(v2) && v2 >= 0) show(totalEl, v2);
     })
     .catch(function () { /* 取得できない時は「—」のまま（レイアウトは保持） */ });
+})();
+
+/* ---------- 固定ヘッダーの日付・リアルタイム時刻（JST・12/27(日) 11:08） ---------- */
+(function () {
+  var dateEl = document.getElementById('topbar-clock-date');
+  var timeEl = document.getElementById('topbar-clock-time');
+  if (!dateEl && !timeEl) return;
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  function tick() {
+    try {
+      var f = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      var p = {};
+      f.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      var h = parseInt(p.hour, 10); if (h === 24) h = 0;
+      var mo = parseInt(p.month, 10), dy = parseInt(p.day, 10);
+      var wd = WD[new Date(Date.UTC(parseInt(p.year, 10), mo - 1, dy)).getUTCDay()];
+      if (dateEl) dateEl.textContent = mo + '/' + dy + '(' + wd + ')';
+      if (timeEl) timeEl.textContent = (h < 10 ? '0' : '') + h + ':' + p.minute;
+    } catch (e) { /* ignore */ }
+  }
+  tick();
+  setInterval(tick, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 })();
