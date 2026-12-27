@@ -2112,7 +2112,7 @@
     h += '<div class="ab-plate" role="heading" aria-level="3">' +
       '<span class="ab-plate-ic" aria-hidden="true">' + ic('ticket') + '</span>' +
       '<span class="ab-plate-tx"><span class="ab-plate-main">バーチャルベット</span><span class="ab-plate-sub">PGcoinで舟券を購入</span></span>' +
-      '<span class="ab-plate-edge" aria-hidden="true">SILVER</span></div>';
+      '</div>';
     if (locked) {
       var res = resFor(d, rno);
       var cxlMsg = pgLockCancelMsg(d, rno);
@@ -4013,16 +4013,7 @@
       ctx.restore();
     }
     if (theme === 'c') platDrawGuilloche(ctx, W, H, guilCol);
-    // 3.6) くっきりペガサス透かし（pegasus_wm_crisp.png・本番JEWELと同じ右上寄りの大きな透かし）
-    if (wm) {
-      try {
-        var tinted = platTintWm(wm, wmCol);
-        ctx.save();
-        ctx.globalAlpha = wmAlpha;
-        ctx.drawImage(tinted, W - 880, -110, 980, 980);
-        ctx.restore();
-      } catch (e) { /* ignore */ }
-    }
+    // 3.6) 2026-12-27: ペガサス透かしは本番カードと同じく削除（文字やボックスに隠れて見えないため）
     // 4) JEWEL枠: 二重ゴールド額縁＋四隅ダイヤカット宝石＆唐草＋枠キラ✦＋宝石スタッズ
     platJewelFrame(ctx, W, H, tier);
 
@@ -4033,12 +4024,15 @@
     ctx.fillText('OFFICIAL CERTIFIED', 188, 86);
     ctx.fillStyle = dia ? '#F4F9FF' : colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
     ctx.fillText(titleStr, 188, 134);
-    var lg = ctx.createLinearGradient(188, 0, 820, 0);
+    // 2026-12-27: タイトル下罫線は本番カードと同じくタイトル文字幅まで（右のICチップ・宝石装飾とかぶらない長さに短く）
+    var ulW = Math.min(620, Math.round(ctx.measureText(titleStr).width));
+    var lg = ctx.createLinearGradient(188, 0, 188 + ulW, 0);
     lg.addColorStop(0, (plat || gold || dia) ? 'rgba(184,140,36,.9)' : 'rgba(245,215,127,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
-    ctx.fillStyle = lg; ctx.fillRect(188, 148, 620, 3);
-    platDrawChip(ctx, 1010, 62, 100, 72);
+    ctx.fillStyle = lg; ctx.fillRect(188, 148, ulW, 3);
+    // ICチップは右上の宝飾ダイヤ装飾と重ならないよう少し左・上へ（本番カードと同じ）
+    platDrawChip(ctx, 930, 56, 100, 72);
     ctx.fillStyle = colGold; ctx.font = '700 14px ' + PLAT_FONT_NUM; ctx.textAlign = 'center';
-    ctx.fillText(tierLbl, 1060, 158);
+    ctx.fillText(tierLbl, 980, 152);
     ctx.textAlign = 'left';
     var dv = ctx.createLinearGradient(60, 0, 1140, 0);
     dv.addColorStop(0, 'rgba(168,130,40,0)'); dv.addColorStop(.5, (plat || gold || dia) ? 'rgba(168,130,40,.75)' : 'rgba(245,215,127,.55)'); dv.addColorStop(1, 'rgba(168,130,40,0)');
@@ -4066,29 +4060,41 @@
     ctx.fillStyle = pst.lbl; ctx.font = '700 17px ' + PLAT_FONT_SANS;
     ctx.fillText('カード名義', tx0, ply + 44);
     ctx.fillStyle = pst.name;
-    platFitFont(ctx, nick, plw - 68, function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_SERIF; }, 40, 22);
-    ctx.fillText(nick, tx0, ply + 92);
+    platFitFont(ctx, nick, plw - 52, function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_SERIF; }, 46, 22);
+    ctx.fillText(nick, tx0, ply + 94);
     ctx.strokeStyle = pst.line; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(tx0, ply + 110); ctx.lineTo(plx + plw - 32, ply + 110); ctx.stroke();
     ctx.fillStyle = pst.lbl; ctx.font = '700 17px ' + PLAT_FONT_SANS;
     ctx.fillText('カード番号', tx0, ply + 144);
-    ctx.fillStyle = pst.cno; ctx.font = '700 28px ' + PLAT_FONT_NUM;
+    ctx.fillStyle = pst.cno; ctx.font = '700 24px ' + PLAT_FONT_NUM;
     ctx.fillText(cno, tx0, ply + 184);
     ctx.fillStyle = pst.since; ctx.font = '700 16px ' + PLAT_FONT_NUM;
     ctx.fillText('MEMBER SINCE ' + since, tx0, ply + 222);
 
     // 7) 右パネル: 利用可能額（主役・ゴールド文字） / 今週収支 / 累計資産（PGcoin 右寄せ）
+    // 2026-12-27: 本番カードと同じ色味に統一（PLATINUM=暗メタリック/ガンメタのパネル＋明るい純金の利用可能額、収支は±緑/赤/白）
+    var panLabel = colSub, panInk = colInk, panLine = colLine, panUnit = colGold, panMainUnit = colGold;
+    if (plat) { panLabel = '#F2F6FC'; panInk = '#F4F7FC'; panLine = 'rgba(214,226,242,.42)'; panUnit = '#DCE4F0'; panMainUnit = '#FFE9A8'; }
+    var plusCol = gold ? '#0b5a2e' : '#4ADE80', minusCol = gold ? '#b3261e' : '#FF6B7A', zeroCol = gold ? '#2a1f02' : (dia ? '#EAF3FF' : '#EDEAE2');
     var px = 654, py = 198, pw2 = 480, ph = 402;
     platRoundRect(ctx, px, py, pw2, ph, 18);
-    ctx.fillStyle = colPanel; ctx.fill();
+    if (plat) {
+      var pg2 = ctx.createLinearGradient(px, py, px + pw2, py + ph);
+      pg2.addColorStop(0, 'rgba(66,76,94,.97)'); pg2.addColorStop(.28, 'rgba(36,44,58,.98)'); pg2.addColorStop(.52, 'rgba(22,28,38,.98)'); pg2.addColorStop(.74, 'rgba(48,58,74,.97)'); pg2.addColorStop(1, 'rgba(24,30,40,.98)');
+      ctx.fillStyle = pg2; ctx.fill();
+      ctx.save(); platRoundRect(ctx, px, py, pw2, ph, 18); ctx.clip();
+      for (var hy = py; hy < py + ph; hy += 6) { ctx.fillStyle = 'rgba(255,255,255,.055)'; ctx.fillRect(px, hy, pw2, 1); }
+      ctx.restore();
+      platRoundRect(ctx, px, py, pw2, ph, 18);
+    } else { ctx.fillStyle = colPanel; ctx.fill(); }
     ctx.strokeStyle = colPanelStroke; ctx.lineWidth = 2; ctx.stroke();
     platRoundRect(ctx, px + 4, py + 4, pw2 - 8, ph - 8, 14);
-    ctx.strokeStyle = (plat || gold) ? 'rgba(255,255,255,.55)' : 'rgba(255,248,220,.18)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = gold ? 'rgba(255,255,255,.55)' : (plat ? 'rgba(255,255,255,.28)' : 'rgba(255,248,220,.18)'); ctx.lineWidth = 1; ctx.stroke();
     var ix = px + 24, ir = px + pw2 - 24;
     var row = function (y, label, value, big) {
       ctx.save();
       ctx.textAlign = 'left';
-      ctx.fillStyle = colSub; ctx.font = '700 ' + (big ? 22 : 18) + 'px ' + PLAT_FONT_SANS;
+      ctx.fillStyle = panLabel; ctx.font = '700 ' + (big ? 22 : 18) + 'px ' + PLAT_FONT_SANS;
       ctx.fillText(label, ix, y);
       var fontFn = function (sz) { return '800 ' + sz + 'px ' + PLAT_FONT_NUM; };
       var sz = big ? 44 : 34;
@@ -4096,15 +4102,16 @@
       var val = String(value);
       ctx.textAlign = 'right';
       ctx.font = '700 ' + (big ? 22 : 17) + 'px ' + PLAT_FONT_SANS;
-      ctx.fillStyle = colGold;
+      ctx.fillStyle = big ? panMainUnit : panUnit;
       ctx.fillText('PGcoin', ir, y);
       if (big) {
-        platGoldTextShadow(ctx, tier);
-        ctx.fillStyle = platGoldGradient(ctx, y - sz * .78, y + 4, tier);
+        var gt = plat ? 'diamond' : tier;
+        platGoldTextShadow(ctx, gt);
+        ctx.fillStyle = platGoldGradient(ctx, y - sz * .78, y + 4, gt);
         platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, big ? 22 : 18);
         ctx.fillText(val, ir - unitW, y);
       } else {
-        ctx.fillStyle = colInk;
+        ctx.fillStyle = val.charAt(0) === '+' ? plusCol : (val.charAt(0) === '-' ? minusCol : zeroCol);
         platFitFont(ctx, val, (ir - ix) - unitW - 10, fontFn, sz, 18);
         ctx.fillText(val, ir - unitW, y);
       }
@@ -4112,14 +4119,14 @@
       ctx.textAlign = 'left';
     };
     row(py + 78, '利用可能額', avail, true);
-    ctx.strokeStyle = colLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, py + 106); ctx.lineTo(ir, py + 106); ctx.stroke();
+    ctx.strokeStyle = panLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, py + 106); ctx.lineTo(ir, py + 106); ctx.stroke();
     row(py + 172, '今週収支', gain, false);
     ctx.beginPath(); ctx.moveTo(ix, py + 200); ctx.lineTo(ir, py + 200); ctx.stroke();
     row(py + 262, '累計資産', cum, false);
     ctx.beginPath(); ctx.moveTo(ix, py + 290); ctx.lineTo(ir, py + 290); ctx.stroke();
     // パネル内の案内（右端で切れないよう fit-to-width）
     var info = function (txt, y) {
-      ctx.fillStyle = colSub;
+      ctx.fillStyle = panLabel;
       platFitFont(ctx, txt, pw2 - 48, function (sz) { return '700 ' + sz + 'px ' + PLAT_FONT_SANS; }, 13, 9);
       ctx.fillText(txt, ix, y);
     };

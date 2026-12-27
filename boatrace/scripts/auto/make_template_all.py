@@ -169,17 +169,17 @@ assert old_nav, 'mtab-in not found'
 new_nav = '''<div class="wrap mtab-in" role="tablist" aria-label="メインメニュー">
     <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true">@@IC_FLAG@@</i>全場データ</button>
     <button type="button" class="mtab" data-maintab="pick" role="tab" aria-selected="false" aria-controls="panel-pick"><i class="mtab-ic" aria-hidden="true">@@IC_STAR@@</i>ピックアップ</button>
-    <button type="button" class="mtab mtab-evr" data-maintab="evr" role="tab" aria-selected="false" aria-controls="panel-evr"><i class="mtab-ic" aria-hidden="true">@@IC_SIREN@@</i>緊急妙味R</button>
-    <button type="button" class="mtab mtab-mae" data-maintab="mae" role="tab" aria-selected="false" aria-controls="panel-mae"><i class="mtab-ic" aria-hidden="true">@@IC_FLAME@@</i>緊急前付R</button>
+    <button type="button" class="mtab mtab-evr" data-maintab="evr" role="tab" aria-selected="false" aria-controls="panel-evr"><i class="mtab-ic mtab-ic-l" aria-hidden="true">@@IC_PATROL@@</i>緊急妙味R<i class="mtab-ic mtab-ic-r" aria-hidden="true">@@IC_PATROL@@</i></button>
+    <button type="button" class="mtab mtab-mae" data-maintab="mae" role="tab" aria-selected="false" aria-controls="panel-mae"><i class="mtab-ic mtab-ic-l" aria-hidden="true">@@IC_PATROL@@</i>緊急前付R<i class="mtab-ic mtab-ic-r" aria-hidden="true">@@IC_PATROL@@</i></button>
     <button type="button" class="mtab" data-maintab="free" role="tab" aria-selected="false" aria-controls="panel-free"><i class="mtab-ic" aria-hidden="true">@@IC_TARGET@@</i>無料予想</button>
     <button type="button" class="mtab mtab-pgcoin" data-maintab="vip" role="tab" aria-selected="false" aria-controls="panel-vip" aria-label="PGcoin VIPルーム"><i class="mtab-ic" aria-hidden="true">@@IC_VIP@@</i><span class="mtab-2l"><span class="mtab-2l-top">PGcoin</span><span class="mtab-2l-bot">VIPルーム</span></span></button>
     <button type="button" class="mtab mtab-pgrank mtab-pgcoin" data-maintab="rank" role="tab" aria-selected="false" aria-controls="panel-rank" aria-label="PGcoin 収支・順位"><i class="mtab-ic" aria-hidden="true">@@IC_TROPHY@@</i><span class="mtab-2l"><span class="mtab-2l-top">PGcoin</span><span class="mtab-2l-bot">収支・順位</span></span></button>
     <button type="button" class="mtab" data-maintab="water" role="tab" aria-selected="false"><i class="mtab-ic" aria-hidden="true">@@IC_WAVE@@</i>水面データ</button>
   </div>
 </nav>
-  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_SIREN@@</span><span class="evr-banner-tx">緊急・妙味レース <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_SIREN@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
-  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_FLAME@@</span><span class="evr-banner-tx">緊急・前付けレース <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_FLAME@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
-for _k, _ic in (('@@IC_FLAG@@', IC['flag']), ('@@IC_STAR@@', IC['star']), ('@@IC_VIP@@', IC['gem']), ('@@IC_TARGET@@', IC['target']), ('@@IC_WAVE@@', IC['wave']), ('@@IC_TROPHY@@', IC['trophy']), ('@@IC_SIREN@@', IC['siren']), ('@@IC_FLAME@@', IC['flame'])):
+  <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx">緊急・妙味レース <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
+  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-banner-main"><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-tx">緊急・前付けレース <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
+for _k, _ic in (('@@IC_FLAG@@', IC['flag']), ('@@IC_STAR@@', IC['star']), ('@@IC_VIP@@', IC['gem']), ('@@IC_TARGET@@', IC['target']), ('@@IC_WAVE@@', IC['wave']), ('@@IC_TROPHY@@', IC['trophy']), ('@@IC_PATROL@@', IC['patrol'])):
     new_nav = new_nav.replace(_k, _ic)
 t = t.replace(old_nav.group(0), new_nav)
 
@@ -5269,6 +5269,51 @@ post_css += r"""
 .vipcard.is-platinum .vip-beta-note{color:#1e293b;font-weight:800}
 .vipcard.is-gold .vip-beta-note{color:#3f2d05}
 .vipcard.is-diamond .vip-note{color:#c3d3ea}
+
+/* ㉜ メインナビ「緊急前付R」タブ: アラート発生中（1件以上）は、隣の「緊急妙味R」の赤グラデ＋赤枠＋赤バッジと対になる青系グラデーション背景＋青枠＋青通知バッジで目立たせる（選択時はさらに強調） */
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert{border:1.5px solid #3FA9FF;background:linear-gradient(180deg,#0f4f96 0%,#082f5c 52%,#05182f 100%);color:#E6F4FF;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(90,180,255,.4),0 0 12px rgba(30,120,230,.45),inset 0 1px 0 rgba(190,225,255,.3)}
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert .mtab-ic{color:#9BD8FF}
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert.is-active{border-color:#9BD8FF;background:linear-gradient(135deg,#2E8BFF 0%,#1560C8 48%,#0A3A7E 100%);color:#FFFFFF;box-shadow:0 0 0 1px rgba(150,210,255,.5),0 3px 14px rgba(20,90,200,.6),inset 0 1px 0 rgba(220,240,255,.35);text-shadow:0 1px 2px rgba(0,20,60,.6)}
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert.is-active .mtab-ic{color:#FFFFFF}
+
+
+/* ㉝ パトランプ（回転灯）SVG＋CSSアニメ: 光りながら回転・点滅（妙味＝赤発光／前付け＝青発光）。タブは文字の前後、バナーは左右に統一配置 */
+@keyframes plSpin{to{transform:rotate(360deg)}}
+@keyframes plBlink{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes plGlowRed{0%,100%{filter:drop-shadow(0 0 1px rgba(255,80,90,.7))}50%{filter:drop-shadow(0 0 3px rgba(255,95,105,.95)) drop-shadow(0 0 7px rgba(255,120,130,.7))}}
+@keyframes plGlowBlue{0%,100%{filter:drop-shadow(0 0 1px rgba(60,150,255,.7))}50%{filter:drop-shadow(0 0 3px rgba(70,160,255,.95)) drop-shadow(0 0 7px rgba(140,210,255,.7))}}
+.pl-ic .pl-beam{transform-origin:12px 14.6px;animation:plSpin 1.4s linear infinite}
+.pl-ic .pl-dome{animation:plBlink .8s ease-in-out infinite}
+.mtab-bar .mtab[data-maintab="evr"].has-evr-alert .pl-ic{animation:plGlowRed 1.3s ease-in-out infinite}
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert .pl-ic{animation:plGlowBlue 1.3s ease-in-out infinite}
+.mtab-bar .mtab[data-maintab="evr"].has-evr-alert:not(.is-active) .mtab-ic{color:#FF7A86}
+.mtab-bar .mtab[data-maintab="mae"].has-mae-alert:not(.is-active) .mtab-ic{color:#7CC8FF}
+.mtab-bar .mtab-evr .mtab-ic,.mtab-bar .mtab-mae .mtab-ic{font-size:.92em}
+.evr-banner:not(.mae-banner) .evr-banner-siren{color:#FF6B78}
+.evr-banner:not(.mae-banner) .pl-ic{animation:plGlowRed 1.3s ease-in-out infinite}
+.mae-banner .evr-banner-siren{color:#6CC4FF}
+.mae-banner .pl-ic{animation:plGlowBlue 1.3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pl-ic,.pl-ic .pl-beam,.pl-ic .pl-dome{animation:none!important}}
+
+/* ㉞ 緊急・妙味レース(赤)バナーと緊急・前付けレース(青)バナーが2つ同時に出るとき、外枠の発光が重ならないよう間に9pxの余白 */
+#mae-banner{margin-top:9px}
+
+
+/* ㊱ VIPカード 4ランク共通の仕上げ: ペガサス透かし削除／順位確認チップを少し左・上へ（宝石装飾と非重複）／タイトル下罫線をタイトル幅に短く／縦幅を少しコンパクト */
+.vipcard .vc-wm{display:none !important}
+.vipcard .vc-titles{flex:0 1 auto;width:fit-content;max-width:100%}
+.vipcard .vc-head{padding-bottom:8px}
+.vipcard.vipfx-jewel .vc-head{padding-bottom:8px}
+.vipcard .vc-chipbox{top:6px;margin-right:10px;padding:2px 0}
+.vipcard .vc-chip-lbl{font-size:9px;gap:1px}
+.vipcard .vc-chip-tf{width:9px;height:9px}
+.vipcard.vipfx-jewel{padding:9px 11px 8px}
+.vipcard .vc-body{margin-top:3px}
+.vipcard .vc-acts{margin-top:4px}
+.vipcard .vc-acts .vip-act{min-height:32px}
+.vipcard .vip-note{margin-top:4px;line-height:1.42}
+.vipcard .vip-note + .vip-beta-note{margin-top:1px;font-size:11.5px;line-height:1.45}
+
 """
 
 _style_end = t.rfind('</style>')

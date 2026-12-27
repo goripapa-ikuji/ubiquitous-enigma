@@ -40,6 +40,8 @@ IC = {
     'send': svg('<path d="M21.2 3.4 2.8 10.6l6.4 2.6 2.6 6.4 9.4-16.2z"/><path d="M9.2 13.2 21.2 3.4"/>'),
     # 🚨 緊急・妙味レース: パトランプ（siren）／オッズ発売待ち（hourglass）
     'siren': svg('<path d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z"/><path d="M12 3.4v2.8M4.2 7.6l1.9 1.9M19.8 7.6l-1.9 1.9"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/>'),
+    # 🚨 パトランプ（回転灯）: 現行sirenドーム＋台座をベースに、回転する光条(.pl-beam)＋点滅ドーム(.pl-dome)を追加（CSSアニメ plSpin / plBlink / plGlowRed・plGlowBlue）
+    'patrol': svg('<g class="pl-beam"><path d="M12 14.6V3.4"/></g><path class="pl-dome" d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z" fill="currentColor" fill-opacity=".26"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/>', cls='ic pl-ic'),
     'hourglass': svg('<path d="M6.2 3.8h11.6M6.2 20.2h11.6"/><path d="M7.8 3.8v3.6l4.2 4.4 4.2-4.4V3.8M7.8 20.2v-3.6l4.2-4.4 4.2 4.4v3.6"/>'),
 }
 
