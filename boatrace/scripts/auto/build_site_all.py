@@ -658,7 +658,7 @@ def _pk_item(it, rank, haran):
             f'  <span class="rbg-lv">{esc(sc["lv"])}</span>\n'
             f'  <span class="pk-val">{val}<small>%</small></span>\n'
             f'  <span class="pk-why">{esc(sc["w"])}</span>\n'
-            f'  <button type="button" class="pk-vipgo" data-goto-vip-room="{it["j"]}-{it["r"]}" aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">VIP (予想を投稿) <span aria-hidden="true">→</span></button>\n'
+            f'  <button type="button" class="pk-vipgo" data-goto-vip-room="{it["j"]}-{it["r"]}" aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">VIPルームへ行く（予想を投稿） <span aria-hidden="true">→</span></button>\n'
             f'</div>')
 
 
@@ -767,7 +767,7 @@ def build_pick_panel(day):
 {pk_h}
     </div>
   </div>
-  <p class="pk-foot">※この6レースが本日の「予想投稿コーナー（VIPルーム）」の対象レースです（皆様の予想を閲覧・投稿できます）。各行の「VIP (予想を投稿) →」でそのレースの部屋へ直行。</p>
+  <p class="pk-foot">※この6レースが本日の「予想投稿コーナー（VIPルーム）」の対象レースです（皆様の予想を閲覧・投稿できます）。各行の「VIPルームへ行く（予想を投稿）→」でそのレースの部屋へ直行。</p>
 </section>
 
 <section class="rrwrap" id="rrwrap" aria-label="鉄板・波乱レースランキング TOP20">

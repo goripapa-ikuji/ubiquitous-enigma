@@ -5632,7 +5632,7 @@
     updateEvrCountdowns();
     syncPickVipButtons();
   }
-  // ピックアップ6R／ランキング上位行の「VIP (予想を投稿) →」は受付中のレースだけに出す。
+  // ピックアップ6Rの「VIPルームへ行く（予想を投稿） →」／ランキング上位行の「VIP (予想を投稿) →」は受付中のレースだけに出す。
   // 締切済みは「みんなの予想を見る →」、結果確定済みは「結果を見る →」へ文言を切り替える（2026-12-27）。
   function syncPickVipButtons() {
     var now = jstNow();
@@ -5656,7 +5656,8 @@
       var res = null;
       try { res = evrResultFor(jcd, rno); } catch (e) { res = null; }
       var settled = !!(res && (res.o && res.o.length >= 3));
-      var label = 'VIP (予想を投稿)';
+      // 2026-12-28: ピックアップ各Rのボタンは「VIPルームへ行く（予想を投稿）→」へ（ランキング上位行は従来どおり）
+      var label = (btn.classList && btn.classList.contains('pk-vipgo')) ? 'VIPルームへ行く（予想を投稿）' : 'VIP (予想を投稿)';
       var ariaTail = 'のVIPルームで予想を投稿する';
       var mode = 'open';
       if (closed || settled) {
