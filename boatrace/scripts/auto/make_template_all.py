@@ -18,7 +18,7 @@ JS = _os.environ.get('PEGASUS_JS_SRC', _os.path.join(_A, 'assets', 'all_script.j
 t = open(SRC, encoding='utf-8').read()
 # 2026-12-26: ヒーロー最上部の日付を動的化（JSで現在JST日付に更新）＋場数プレースホルダ／main直下に日付切替ピル
 t = t.replace('<p class="hero-eyebrow"><b>{{DATE_DOT}} FRI</b><i></i><span>年末開催 ・ 全15場</span></p>', '<p class="hero-eyebrow"><b id="hero-date">{{DATE_DOT_EN}}</b></p>')
-t = t.replace('<main class="wrap main" id="main">', '<main class="wrap main" id="main">\n{{DAY_SWITCH}}')
+# 2026-12-27 深夜: 日付切替バーは「8タブの上」へ移動（{{DAY_SWITCH}} は anchor_nav 直前に挿入。main直下は廃止）
 js = open(JS, encoding='utf-8').read()
 
 # 0) brand: {{BRAND}} プレースホルダを 競艇データバンク ペガサス に解決＋ 100%オリジナル SVGアイコン定義
@@ -452,8 +452,8 @@ VIP_SEC = (VIP_SEC.replace('@@IC_VIP@@', IC['gem']).replace('@@IC_SEND@@', IC['s
 assert '\n</main>' in t, 'main end anchor not found'
 t = t.replace('\n</main>', '\n' + VIP_SEC + '\n</main>', 1)
 
-# 4.7) 各タブ（m-panel）の先頭に開催日バッジ {{DAY_BADGE}}
-t = re.sub(r'(<section class="m-panel"[^>]*>)', r'\1\n{{DAY_BADGE}}', t)
+# 4.7) 2026-12-27 深夜: 各タブ先頭の開催日バッジ {{DAY_BADGE}} は廃止（8タブ上の日付切替バーへ1本化）
+#      （以前: t = re.sub(r'(<section class="m-panel"[^>]*>)', r'\1\n{{DAY_BADGE}}', t) ）
 
 # 5) footer source line
 old_src = re.search(r'    <p class="foot-src">.*?</p>', t, re.S).group(0)
@@ -1336,7 +1336,7 @@ vip_css = '''
 
 /* ---------- sticky topbar（ペガサス紋章42px＋ブランド名21〜23px）＋残高ピル ---------- */
 :root{--topbar-h:68px}
-html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
+html{scroll-padding-top:calc(var(--topbar-h) + var(--archbar-h, 0px) + var(--mtabbar-h, 56px) + 4px)}
 .topbar{position:sticky;top:0;z-index:70;height:var(--topbar-h);background:#090B10;border-bottom:1px solid rgba(212,175,55,.45);box-shadow:0 4px 16px rgba(0,0,0,.42)}
 .topbar-in{height:var(--topbar-h);min-height:0;display:flex;align-items:center;gap:6px}
 .topbar .brand{flex:0 1 auto;gap:7px;min-width:0}
@@ -1348,7 +1348,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + 4px)}
 .topbar-bal b{font-size:13.5px;font-weight:700;color:#FFF0B8;letter-spacing:.01em}
 .topbar-bal small{font-size:8px;color:var(--gold-hi)}
 .topbar-bal:active{transform:scale(.97)}
-.mtab-bar{top:var(--topbar-h)}
+.mtab-bar{top:calc(var(--topbar-h) + var(--archbar-h, 0px))}
 @media (min-width:390px){
   .topbar-in{gap:8px}
   .topbar .brand{gap:8px}
@@ -2106,7 +2106,7 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .ds-pill.is-active .ds-tag{background:linear-gradient(135deg,#F9E7AD,#D4AF37);color:#1b1404;border-color:#FFF3C4}
 .ds-pill.is-active .ds-tag.ds-result{background:linear-gradient(135deg,#E8ECF2,#9AA3B1);color:#141820;border-color:#fff}
 /* ---------- レースカード先頭のスリム固定バー（レース名＋締切＋バーチャルベット）: mtab-bar 直下に sticky ---------- */
-.rc-stickybar{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin:0 0 7px;padding:4px 5px 4px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(26,22,12,.985),rgba(10,12,18,.992));box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.18)}
+.rc-stickybar{position:sticky;top:calc(var(--topbar-h) + var(--archbar-h, 0px) + var(--mtabbar-h, 56px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin:0 0 7px;padding:4px 5px 4px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(26,22,12,.985),rgba(10,12,18,.992));box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.18)}
 .rc-stickybar .rcsb-l{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcsb-jcd{flex-shrink:0;font-family:var(--num);font-size:12px;font-weight:700;color:var(--gold-hi);border:1px solid rgba(245,215,127,.5);border-radius:4px;padding:0 3px;line-height:1.3;align-self:center}
 .rcsb-ven{font-family:var(--serif);font-size:14px;font-weight:700;color:#FFF6D8;letter-spacing:.01em;line-height:1.25;flex-shrink:0}
@@ -2829,7 +2829,8 @@ PLAT_SHARE_HTML = (PLAT_SHARE_HTML.replace('@@CROWN@@', IC['crown'])
                                     .replace('@@CLOSE@@', _svg('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>')))
 anchor_nav = '<nav class="mtab-bar" aria-label="メインメニュー">'
 assert anchor_nav in t, 'main tab bar not found'
-t = t.replace(anchor_nav, VIP_HTML + '\n' + PLAT_SHARE_HTML + '\n' + anchor_nav, 1)
+# 2026-12-27 深夜: 8タブの直上に「過去日シルバーブルー追従ヘッダー用 {{ARCH_BAR}}」→「日付切替バー {{DAY_SWITCH}}」→ 8タブ の順で並べる
+t = t.replace(anchor_nav, VIP_HTML + '\n' + PLAT_SHARE_HTML + '\n' + '{{ARCH_BAR}}\n{{DAY_SWITCH}}\n' + anchor_nav, 1)
 
 # 9) footer note: 無料シミュレーション（PGcoin）注記を明記
 m_disc = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
@@ -3865,9 +3866,9 @@ post_css += r"""/* ---------- 2026-12-26: 丸いペガサスバッジで1タッ�
   .rc-head > .rc-meet{font-size:13.5px;line-height:1.5;color:#c8cdd8}
 }
 .rc-stickybar:not(.is-stuck){display:none}
-.rc-stickybar.is-stuck{display:flex;position:fixed;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px));z-index:50;margin:0}
+.rc-stickybar.is-stuck{display:flex;position:fixed;top:calc(var(--topbar-h) + var(--archbar-h, 0px) + var(--mtabbar-h, 56px));z-index:50;margin:0}
 /* ---------- 2026-12-26: 全場データのサブタブ（.sgrid）をスリム固定バーの直下に sticky 追従 ---------- */
-.rcard[data-view="all"] .sgrid{position:sticky;top:calc(var(--topbar-h) + var(--mtabbar-h, 56px) + var(--rcsb-h, 42px) + 2px);z-index:49;background:#0b0d14;border-radius:10px}
+.rcard[data-view="all"] .sgrid{position:sticky;top:calc(var(--topbar-h) + var(--archbar-h, 0px) + var(--mtabbar-h, 56px) + var(--rcsb-h, 42px) + 2px);z-index:49;background:#0b0d14;border-radius:10px}
 .rcard[data-view="all"] .sgrid.is-stuck{box-shadow:0 0 0 1px rgba(245,215,127,.55),0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,184,.14);background:linear-gradient(180deg,rgba(22,20,13,.992),rgba(10,12,18,.994))}
 
 
@@ -4124,11 +4125,12 @@ _brand_inner = m_topbrand.group(1).rstrip()
 _new_brand = ('<button type="button" class="brand" id="refresh-brand" role="button" aria-label="最新データに更新" title="タップで最新データに更新">'
               + _brand_inner + '\n    </button>')
 t = t.replace(m_topbrand.group(0), _new_brand, 1)
-# (c) ヒーロー右上の金箔スタンプ（.hero-seal）を1タップ更新ボタン化＋「↻ 更新」ラベル
+# (c) ヒーロー右上の金箔スタンプ（.hero-seal）を1タップ更新ボタン化＋真下に密着する「↻ 更新」ラベル（同じ更新ボタンの1セット）
+#     2026-12-28 深夜: 「↻ 更新」はエンブレム直下に密着する専用ラベル（button）へ。👁 今日｜累計 カウンターは別位置（下段右）へ分離。
 t = t.replace('<svg class="hero-seal" viewBox="0 0 120 120" role="img" aria-label="PEGASUS DATA BANK 金箔エンブレムスタンプ">',
               '<svg class="hero-seal" viewBox="0 0 120 120" role="button" tabindex="0" aria-label="最新データに更新" title="タップで最新データに更新">')
 t = t.replace('</svg>\n    <p class="hero-eyebrow">',
-              '</svg>\n    <div class="hero-topr" id="hero-topr">\n      ' + PV_COUNTER_HTML + '\n      <span class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-hidden="true"><b class="rfr-arr">↻</b>更新</span>\n    </div>\n    <p class="hero-eyebrow">', 1)
+              '</svg>\n    <div class="hero-topr" id="hero-topr">\n      ' + PV_COUNTER_HTML + '\n      <button type="button" class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-label="最新データに更新" title="タップで最新データに更新"><b class="rfr-arr" aria-hidden="true">↻</b>更新</button>\n    </div>\n    <p class="hero-eyebrow">', 1)
 # (d) メインタブ表記: ピックアップR／緊急妙味R
 # 2026-12-26 夜: 8タブ化に伴いラベルは new_nav 側で確定（ピックアップはRを外す／緊急妙味R・緊急前付R）
 
@@ -5643,9 +5645,243 @@ button.ds-past[aria-expanded="true"] .ds-caret{transform:rotate(180deg)}
 
 """
 
+# ---------------------------------------------------------------------
+# 51) 2026-12-27 深夜: UI4点改善（日付バーを8タブ上へ・過去日シルバーブルー追従・前付R折りたたみ・境目くっきり・妙味R VBet強化）
+# ---------------------------------------------------------------------
+post_css += r"""
+/* ===== 51-a) 日付切替バーを8タブの上へ（1本化）＋過去日アーカイブのシルバーブルー追従ヘッダー ===== */
+html{--archbar-h:0px}
+html.is-archive{--archbar-h:48px}
+.daybar{position:relative;padding-top:2px}
+.daybar .dayswitch{margin:0 -4px 0;padding:6px 4px 8px;border-radius:12px 12px 0 0;border-top:1px solid rgba(245,215,127,.35);border-bottom:1px solid rgba(212,175,55,.42)}
+.daybar .ds-panel{margin:0 0 6px}
+.archbar{position:sticky;top:var(--topbar-h);z-index:66;width:100%;height:48px;box-sizing:border-box;background:linear-gradient(180deg,#F4F8FC 0%,#D2DEEC 36%,#A3BBD6 100%);border-top:1px solid #FFFFFF;border-bottom:2px solid #4E6E93;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 #FFFFFF;color:#12263F}
+.archbar-in{display:flex;align-items:center;gap:6px;height:100%;padding:0 4px;min-width:0}
+.archbar-ic{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(160deg,#3F6A9C,#1B3A5C);color:#F2F8FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.3)}
+.archbar-ic .ic{width:16px;height:16px}
+.archbar-tx{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;line-height:1.15;white-space:nowrap;overflow:hidden}
+.archbar-date{font-family:var(--num);font-size:15px;font-weight:800;color:#0C2138;letter-spacing:.01em;flex-shrink:0}
+.archbar-k{font-size:12.5px;font-weight:800;color:#1C3A5E;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.archbar-back{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:34px;padding:3px 9px;border-radius:999px;border:1.5px solid #F4F9FF;background:linear-gradient(180deg,#35608F 0%,#173A60 100%);color:#fff;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.2;white-space:nowrap;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+.archbar-back:active{transform:scale(.97)}
+@media (max-width:359.98px){.archbar-k{font-size:11.5px}.archbar-date{font-size:14px}.archbar-back{font-size:11px;padding:3px 7px}}
+
+/* ===== 51-b) 緊急・前付R の確定済み折りたたみ（青アクセントの 📂 本日の履歴・確定結果） ===== */
+#panel-mae .evr-hist-btn{border-color:rgba(63,169,255,.5);background:linear-gradient(180deg,rgba(14,36,66,.94),rgba(10,12,18,.97));color:#DDF0FF}
+#panel-mae .evr-hist-btn .evr-hist-ic .ic{color:#8FD3FF}
+#panel-mae .evr-hist-btn .evr-hist-t b{color:#9BD8FF}
+#panel-mae .evr-hist-tri{color:#8FD3FF}
+#panel-mae .evr-hist-btn.is-open{border-color:rgba(140,205,255,.8);background:linear-gradient(180deg,rgba(20,52,94,.96),rgba(10,14,22,.98))}
+
+/* ===== 51-c) 妙味R・前付R: レースとレースの境目をくっきり（明瞭な外枠＋余白＋背景コントラスト＋影） ===== */
+.evr-list{gap:14px}
+.evr-grp + .evr-grp{margin-top:16px}
+.evr-card{padding:9px 9px 10px;border-width:2px;border-color:rgba(255,124,88,.9);background:linear-gradient(180deg,rgba(68,24,17,.96),rgba(13,12,16,.99));box-shadow:0 10px 22px rgba(0,0,0,.55),0 0 0 1px rgba(255,156,116,.25),inset 0 1px 0 rgba(255,222,194,.16)}
+.evr-card.is-closed{border-color:rgba(230,194,98,.78);background:linear-gradient(180deg,rgba(42,34,18,.96),rgba(10,11,15,.99));box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(245,215,127,.18),inset 0 1px 0 rgba(255,236,190,.14)}
+.evr-list.is-hist .evr-card{border-color:rgba(230,194,98,.74)}
+#mae .evr-card,#panel-mae .evr-card{border-width:2px;border-color:rgba(72,178,255,.9);background:linear-gradient(180deg,rgba(13,36,68,.96),rgba(10,12,18,.99));box-shadow:0 10px 22px rgba(0,0,0,.55),0 0 0 1px rgba(124,204,255,.25),inset 0 1px 0 rgba(184,226,255,.16)}
+#mae .evr-card.is-closed,#panel-mae .evr-card.is-closed{border-color:rgba(156,186,220,.62);background:linear-gradient(180deg,rgba(22,31,46,.96),rgba(10,11,15,.99));box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(172,202,238,.16),inset 0 1px 0 rgba(214,232,252,.12)}
+#panel-mae .evr-list.is-hist .evr-card{border-color:rgba(156,186,220,.58)}
+/* 前付Rのカード（.mae-card）は従来カード外枠が無く境目が分かりにくかった → 妙味Rと同じ明瞭なカードに */
+.mae-card{position:relative;border-radius:12px;border:2px solid rgba(72,178,255,.9);background:linear-gradient(180deg,rgba(13,36,68,.96),rgba(10,12,18,.99));padding:9px 9px 10px;box-shadow:0 10px 22px rgba(0,0,0,.55),0 0 0 1px rgba(124,204,255,.25),inset 0 1px 0 rgba(184,226,255,.16)}
+.mae-card.is-closed{border-color:rgba(156,186,220,.62);background:linear-gradient(180deg,rgba(22,31,46,.96),rgba(10,11,15,.99));box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(172,202,238,.16),inset 0 1px 0 rgba(214,232,252,.12)}
+#mae .evr-list.is-hist .mae-card{border-color:rgba(156,186,220,.58)}
+
+/* ===== 51-d) 妙味R: 買い目タップで即バーチャルベット＋カード下部のVBet導線を強化 ===== */
+button.evr-hon-i,button.evr-tkt-miyo[data-evr-bet]{border-color:transparent;box-shadow:0 0 0 1px rgba(255,224,138,.42),0 3px 10px rgba(0,0,0,.35);cursor:pointer}
+button.evr-hon-i:active,button.evr-tkt-miyo[data-evr-bet]:active{transform:scale(.985)}
+button.evr-hon-i.is-disabled,button.evr-hon-i[disabled],button.evr-tkt-miyo.is-disabled,button.evr-tkt-miyo[disabled]{box-shadow:none;opacity:.92;cursor:default}
+.evr-betmini{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;padding:2px 5px 2px 4px;border-radius:6px;border:1px solid #FFF3C4;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 45%,#D4AF37 100%);color:#1B1204;font-family:var(--num);font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 6px rgba(212,175,55,.35)}
+.evr-betmini .ic{width:11px;height:11px}
+.evr-btns .evr-betmain{order:-1;min-height:54px;padding:6px 10px;gap:8px;border-radius:12px;border:1.5px solid #FFF6D8;background:linear-gradient(115deg,#FFF6D8 0%,#F9DE8A 24%,#E3BB4E 50%,#FFF0BC 70%,#D4AF37 100%);color:#1B1204;box-shadow:0 5px 18px rgba(212,175,55,.55),0 0 0 1px rgba(255,240,184,.5),inset 0 1px 0 #FFFFFF}
+.evr-betmain .ic{width:20px;height:20px;flex-shrink:0}
+.evr-betmain-tx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;line-height:1.2;text-align:left}
+.evr-betmain-l{font-size:14.5px;font-weight:800;letter-spacing:.03em}
+.evr-betmain-s{font-size:10.5px;font-weight:700;color:#4A3508;letter-spacing:.01em}
+.evr-btns .evr-gobtn{min-height:42px}
+@media (min-width:640px){.evr-btns .evr-betmain{grid-column:1 / -1}}
+"""
+
 _style_end = t.rfind('</style>')
 assert _style_end > 0, 'style end not found'
 t = t[:_style_end] + post_css + t[_style_end:]
+
+# ---------------------------------------------------------------------
+# 53) 2026-12-28 深夜: ヒーロー右上の更新ボタンセットと 👁 今日｜累計 カウンターの分離配置（全ページ共通）
+#   - 丸い金箔エンブレム（.hero-seal）＝1タップ更新ボタン（refreshNow 維持）。
+#   - その真下に「↻ 更新」ラベル（#refresh-hero-tag）を -6px 程度重ねて密着＋中央揃え＝1つの更新ボタンセットに見せる。
+#   - 👁 今日｜累計 カウンター（#pv-counter）はその下段（右寄せ）へ独立配置し、エンブレム/更新ラベルと重ならない。
+# ---------------------------------------------------------------------
+hero_fix_css = r"""
+/* ===== 53) ヒーロー右上: 金箔エンブレム（.hero-seal＝更新ボタン）＋真下に密着する「↻ 更新」ラベルを1セットに。
+   👁 今日｜累計 カウンターはその下段（右寄せ）へ独立配置して、エンブレム／更新ラベルと重ならないようにする
+   ※ html.is-archive 版も併記（52の自動リカラーが同セレクタへ出したルールより後に置いて上書きする） ===== */
+.hero .hero-topr,html.is-archive .hero .hero-topr{top:66px;align-items:flex-end;gap:0}
+.hero .hero-topr .pv-counter,html.is-archive .hero .hero-topr .pv-counter{flex:0 0 auto}
+.hero .hero-topr .rfr-tag-hero,html.is-archive .hero .hero-topr .rfr-tag-hero{position:absolute;right:-2px;top:-23px;width:60px;height:22px;min-height:0;padding:0;box-sizing:border-box;border-radius:999px;font-size:10.5px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;appearance:none;-webkit-appearance:none;z-index:4}
+.hero .hero-topr .rfr-tag-hero:active,html.is-archive .hero .hero-topr .rfr-tag-hero:active{transform:scale(.96)}
+.hero .hero-topr .rfr-tag-hero:focus-visible,html.is-archive .hero .hero-topr .rfr-tag-hero:focus-visible{outline:2px solid #FFE08A;outline-offset:2px}
+@media (max-width:389.98px){.hero .hero-topr .rfr-tag-hero,html.is-archive .hero .hero-topr .rfr-tag-hero{width:58px;top:-22px;font-size:10px}}
+"""
+_style_end = t.rfind('</style>')
+t = t[:_style_end] + t[_style_end:]
+
+# ---------------------------------------------------------------------
+# 52) 2026-12-28 深夜: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一
+#   - ここまでの全CSS（post_css 含む）から金系アクセント色（#D4AF37 / rgba(212,175,55,..) 等）を含むルールを走査し、
+#     色をアイスブルー系へ変換した html.is-archive スコープのオーバーライドを末尾へ自動生成して追加する。
+#   - 当日 index.html（html にクラスなし）は黒×金のまま。過去日ページ（<html class="is-archive">）だけが
+#     背景・カード・会場タイル・レースボタン・タブ・バッジまで青みがかった銀青になる。
+#   - 変換しないもの: 1〜6号艇の公式ボートカラー（.b1〜.b6 / .boat / .tb）、的中・不的中・万舟・トリガミの判定色
+#     （is-hit / is-manbari / hitlux 等）、VIPカード JEWEL とランク色（#vip-card / .vipcard / .vc- / .vip- /
+#     .vg- / .pl- / .nk- / .rbg- / .rk-vip-tag / .vr-badge 等）。
+# ---------------------------------------------------------------------
+def _sb_conv(r, g, b):
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
+    hd = h * 360.0
+    if hd < 18.0 or hd > 76.0 or s < 0.10:
+        return None
+    if l < 0.20:      # 金色の上に載る濃い茶文字・濃い暖色背景 → 深いネイビー
+        nl, ns = l, min(0.62, s * 0.80 + 0.06)
+    else:             # 金・シャンパンゴールド → シルバーブルー／アイスブルー
+        nl, ns = min(0.975, l + (1.0 - l) * 0.45), min(0.90, s * 0.95)
+    rr, gg, bb = colorsys.hls_to_rgb(214.0 / 360.0, nl, ns)
+    return round(rr * 255), round(gg * 255), round(bb * 255)
+
+_SB_HEX = re.compile(r'#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])')
+_SB_RGB = re.compile(r'(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})')
+_SB_NOT = re.compile(r':not\([^()]*\)')
+# 2026-12-28 0:20: 固定ヘッダー（.topbar ／ .brand* ／ .tb-k ／ .tbn-p ／ .bc-*）は過去日でも黒×金のまま
+#   維持する（大毅さん最終指示「本ヘッダーはそのままでええんちゃうの？」）。自動リカラーの対象から除外する。
+_SB_EXCL = re.compile(r'\.b[1-6](?![\w-])|\.boat(?![\w-])|\.tb(?![\w-])|\.topbar|\.brand(?![A-Za-z0-9_])|\.tbn-|\.tb-|\.bc-|#vip-card|\.vipcard|\.vc-|\.vip-|\.vg-|\.pl-|\.nk-|\.rk-vip-tag|\.vr-badge|\.vipfx|\.vc(?![\w-])')
+_SB_SEM = re.compile(r'is-hit|is-manbari|is-hitres|rb-hit|hitbar|hit-badge|hitlux|rr-hit|is-trigami|\.hit(?![\w-])')
+
+
+def _sb_xform(body):
+    def hrep(m):
+        hx = m.group(0)[1:]
+        if len(hx) == 3:
+            hx = ''.join(ch * 2 for ch in hx)
+        if len(hx) == 8:
+            hx = hx[:6]
+        c = _sb_conv(int(hx[:2], 16), int(hx[2:4], 16), int(hx[4:6], 16))
+        return ('#%02X%02X%02X' % c) if c else m.group(0)
+    out = _SB_HEX.sub(hrep, body)
+
+    def rrep(m):
+        c = _sb_conv(int(m.group(2)), int(m.group(4)), int(m.group(6)))
+        if not c:
+            return m.group(0)
+        return '%s%d%s%d%s%d' % (m.group(1), c[0], m.group(3), c[1], m.group(5), c[2])
+    return _SB_RGB.sub(rrep, out)
+
+
+def _sb_split_sel(sel):
+    parts, depth, cur = [], 0, ''
+    for ch in sel:
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    parts.append(cur)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _sb_ok(p):
+    if p.startswith(':root') or p.startswith('html') or '@' in p:
+        return False
+    q = _SB_NOT.sub('', p)
+    if _SB_EXCL.search(q) or _SB_SEM.search(q):
+        return False
+    return True
+
+
+def _sb_build(css):
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    out = []
+    i, n = 0, len(css)
+    while i < n:
+        c = css[i]
+        if c in ' \t\r\n':
+            i += 1
+            continue
+        if c == '@':
+            b = css.find('{', i)
+            if b < 0:
+                break
+            d, j = 1, b + 1
+            while j < n and d:
+                if css[j] == '{':
+                    d += 1
+                elif css[j] == '}':
+                    d -= 1
+                j += 1
+            if css.startswith('@media', i):
+                head = css[i:b].strip()
+                items = []
+                for m in re.finditer(r'([^{}]+)\{([^{}]*)\}', css[b + 1:j - 1]):
+                    body = m.group(2).strip()
+                    nb = _sb_xform(body)
+                    if nb == body:
+                        continue
+                    ps = [p for p in _sb_split_sel(m.group(1).strip()) if _sb_ok(p)]
+                    if ps:
+                        items.append(','.join('html.is-archive ' + p for p in ps) + '{' + nb + '}')
+                if items:
+                    out.append(head + '{' + ''.join(items) + '}')
+            i = j
+            continue
+        b = css.find('{', i)
+        if b < 0:
+            break
+        e = css.find('}', b)
+        sel, body = css[i:b].strip(), css[b + 1:e].strip()
+        i = e + 1
+        nb = _sb_xform(body)
+        if nb == body:
+            continue
+        ps = [p for p in _sb_split_sel(sel) if _sb_ok(p)]
+        if ps:
+            out.append(','.join('html.is-archive ' + p for p in ps) + '{' + nb + '}')
+    return '\n'.join(out)
+
+
+_sb_st = t.find('<style')
+_sb_body = t.find('>', _sb_st) + 1
+_sb_end = t.rfind('</style>')
+_arch_auto = _sb_build(t[_sb_body:_sb_end])
+_arch_manual = r"""
+/* ===== 52-a) html.is-archive: 過去日アーカイブ全体のシルバーブルー基調（パレット変数・背景・ヒーロー） ===== */
+html.is-archive{--bg:#070d18;--bg-2:#0a1322;--panel:#0e1726;--panel-2:#122033;--panel-3:#172a42;--gold:#8ab4f8;--gold-hi:#b8d0f0;--gold-pale:#dce9fb;--gold-lo:#6b96d6;--gold-deep:#3e5c86;--ink:#eef4fb;--ink-2:#cfdcec;--muted:#9db2ca;--muted-2:#7e94ad;--line:rgba(138,180,248,.30);--line-2:rgba(138,180,248,.52);--hair:rgba(190,214,245,.10)}
+html.is-archive body{background:var(--bg);color:var(--ink)}
+html.is-archive body::before{background:radial-gradient(900px 480px at 50% -12%,rgba(110,160,230,.17),transparent 62%),radial-gradient(620px 380px at 100% 10%,rgba(110,160,230,.08),transparent 60%),linear-gradient(180deg,#070d18 0%,#0a1322 42%,#070d18 100%)}
+/* 固定ヘッダー（.topbar）は当日ページと同じ黒×金のまま。html.is-archive で上書きされたパレット変数を
+   .topbar の中だけ元の金系へ戻す（文字・残高ピル・ニックネーム・時計・ロゴ枠がすべて金×黒に戻る）。 */
+html.is-archive .topbar{--bg:#090B10;--bg-2:#0B0E15;--panel:#11141E;--panel-2:#151925;--panel-3:#1A1F2D;--gold:#D4AF37;--gold-hi:#F5D77F;--gold-pale:#F9E9B8;--gold-lo:#A8862B;--gold-deep:#6B5418;--ink:#F3F0E8;--ink-2:#D6D2C6;--muted:#9A9DA8;--muted-2:#7B7F8E;--line:rgba(212,175,55,.26);--line-2:rgba(212,175,55,.48);--hair:rgba(255,255,255,.07)}
+html.is-archive .mtab-bar{background:#081120}
+html.is-archive .hero-bg{filter:hue-rotate(178deg) saturate(.55) brightness(.84)}
+html.is-archive .hero-bg::after{background:linear-gradient(90deg,rgba(7,13,24,.94) 0%,rgba(8,16,30,.72) 46%,rgba(9,18,34,.30) 100%),linear-gradient(180deg,rgba(7,13,24,.44) 0%,rgba(7,13,24,0) 40%,rgba(7,13,24,.88) 100%)}
+html.is-archive .hero-seal{filter:drop-shadow(0 2px 5px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(150,190,240,.35)) hue-rotate(178deg) saturate(.62)}
+html.is-archive .rcard{background:linear-gradient(180deg,rgba(15,26,44,.97) 0%,rgba(8,16,29,.985) 100%)}
+html.is-archive .rnav,html.is-archive .wg-panel,html.is-archive .wg-card{background:linear-gradient(180deg,rgba(16,29,48,.94),rgba(8,17,30,.97))}
+html.is-archive .vtile{background:linear-gradient(180deg,rgba(18,32,52,.9),rgba(8,16,28,.94))}
+html.is-archive .vtile.is-done{background:linear-gradient(180deg,rgba(17,32,54,.9),rgba(8,16,28,.95))}
+html.is-archive .stats-box{background:linear-gradient(180deg,rgba(14,26,44,.78),rgba(8,15,26,.96))}
+html.is-archive .pickpanel{background:linear-gradient(180deg,rgba(13,25,42,.86),rgba(8,15,26,.97))}
+html.is-archive .rr-item,html.is-archive .pk-item{background:linear-gradient(180deg,rgba(17,31,51,.88),rgba(8,16,28,.93))}
+html.is-archive .sns-foot{background:linear-gradient(180deg,rgba(10,19,32,.88),rgba(7,13,24,.94))}
+html.is-archive .fb-open{background:linear-gradient(180deg,rgba(14,28,47,.96),rgba(8,14,24,.97))}
+html.is-archive .rr-ctrl{background:rgba(9,16,27,.72)}
+html.is-archive .rcard[data-view="all"] .sgrid{background:#0a1524}
+html.is-archive .rcard[data-view="all"] .sgrid.is-stuck{background:linear-gradient(180deg,rgba(16,28,46,.992),rgba(8,16,28,.994))}
+"""
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

@@ -897,8 +897,30 @@ def build_day_switch(day, days, today):
              '<button type="button" class="ds-panel-x" id="ds-past-close" aria-label="過去の結果一覧を閉じる">×</button>'
              '</div>' + body + '</div>')
 
-    return ('<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（最新の開催日 ｜ 過去の結果）">'
-            + left + right + '</nav>\n' + panel)
+    # 2026-12-27 深夜: 8タブの直上に置くため .wrap で包む（旧: main.wrap の中に置いていた）
+    return ('<div class="wrap daybar" id="daybar">\n'
+            + '<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（最新の開催日 ｜ 過去の結果）">'
+            + left + right + '</nav>\n' + panel + '\n</div>')
+
+
+def build_archive_bar(day, days=None):
+    """過去日アーカイブ閲覧中のシルバーブルー追従ヘッダー（index.html では空）。
+    例: 📜 12/27(日) 過去のデータを閲覧中 ｜ [当日に戻る →]"""
+    if day.get('isCurrent'):
+        return ''
+    lab, _, _ = day_short(day['date'])
+    latest = ''
+    if days:
+        ds = sorted(days, key=lambda x: x['date'])
+        if ds:
+            latest = ds[-1]['date']
+    scroll_ic = IC.get('scroll') or IC.get('list', '')
+    return (f'<div class="archbar" id="archbar" role="status" aria-label="過去のデータを閲覧中">'
+            f'<div class="wrap archbar-in">'
+            f'<span class="archbar-ic" aria-hidden="true">{scroll_ic}</span>'
+            f'<span class="archbar-tx"><b class="archbar-date">{lab}</b><span class="archbar-k">過去のデータを閲覧中</span></span>'
+            f'<a class="archbar-back" href="./index.html" data-date="{latest}" data-arch-back="1">当日に戻る <span aria-hidden="true">→</span></a>'
+            f'</div></div>')
 
 
 def build_day_badge(day, today):
@@ -1032,7 +1054,11 @@ def render_page(day, days, water_va, today):
     out = out.replace('{{DATE_DOT_EN}}', _dot_en)
     out = out.replace('{{DATE_DOT}}', day['dateDot'])
     out = out.replace('{{DATE_LABEL}}', day['dateLabel'])
-    out = out.replace('{{DAY_BADGE}}', build_day_badge(day, today_iso))
+    # 2026-12-27 深夜: タブ内の {{DAY_BADGE}}（開催日バッジ）は廃止して、8タブ上の日付切替バーに1本化。
+    # 過去日アーカイブにはシルバーブルー追従ヘッダー（{{ARCH_BAR}}）を出す。
+    out = out.replace('{{ARCH_BAR}}', build_archive_bar(day, days))
+    if not day.get('isCurrent'):
+        out = out.replace('<html lang="ja">', '<html lang="ja" class="is-archive">', 1)
     out = out.replace('{{DAY_SWITCH}}', build_day_switch(day, days, today_iso))
     out = out.replace('{{DAY_JSON}}', day_json)
     out = out.replace('{{FETCHED_RAW}}', day.get('fetchedRaw', ''))
@@ -1051,8 +1077,15 @@ def render_page(day, days, water_va, today):
     out = out.replace('全15場・1R〜12R（全180レース）', f'全{nv}場・1R〜12R（全{nr}レース）')
     out = out.replace('<li><b>15</b>場開催</li>', f'<li><b>{nv}</b>場開催</li>')
     out = out.replace('<li><b>180</b>レース</li>', f'<li><b>{nr}</b>レース</li>')
-    # ヒーロー先頭の見出しラベル: 当日は「本日開催」／過去日アーカイブは「確定結果」
-    out = out.replace('{{HC_LABEL}}', '本日開催' if day.get('isCurrent') else '確定結果')
+    # ヒーロー先頭の見出しラベル: 当日は「本日開催」／前日夜の翌日分ビルドは「明日開催」／過去日アーカイブは「確定結果」
+    #  （表示時は all_script.js の updateDateLabels() が JST 今日と比較して再判定する＝0:00跨ぎ対策）
+    _hc = '確定結果'
+    if day.get('isCurrent'):
+        if str(day.get('date')) == str(today_iso):
+            _hc = '本日開催'
+        elif str(day.get('date')) > str(today_iso):
+            _hc = '明日開催'
+    out = out.replace('{{HC_LABEL}}', _hc)
     out = out.replace('年末開催 ・ 全15場', f'年末開催 ・ 全{nv}場')
     # 優勝戦0の日は hero チップを「準優勝戦」に
     if n_yusho == 0:

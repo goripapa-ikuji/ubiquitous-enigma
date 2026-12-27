@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="./assets/boat.css?v=c51f727734">
+<link rel="stylesheet" href="./assets/boat.css?v=528bd25c24">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#090B10">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -105,7 +105,7 @@
         <span class="pv-bar" aria-hidden="true"></span>
         <span class="pv-cell"><span class="pv-k">累計</span><span class="pv-v" id="pv-total">—</span></span>
       </div>
-      <span class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-hidden="true"><b class="rfr-arr">↻</b>更新</span>
+      <button type="button" class="rfr-tag rfr-tag-hero" id="refresh-hero-tag" aria-label="最新データに更新" title="タップで最新データに更新"><b class="rfr-arr" aria-hidden="true">↻</b>更新</button>
     </div>
     <p class="hero-eyebrow"><b id="hero-date">2026.12.28 MON</b></p>
     <p class="hero-brand"><span class="hb-main">PEGASUS DATA BANK</span><span class="hb-dash" aria-hidden="true">—</span><span class="hb-ed">PREMIUM EDITION</span></p>
@@ -235,6 +235,11 @@
   <p class="pl-hint" id="plat-hint">iPhoneは共有シートから𝕏を選ぶと、カード画像＋文面がそのまま投稿画面に入ります。PCは「画像付きで𝕏にシェア」で画像を保存し投稿画面を開きます。</p>
 </div>
 
+
+<div class="wrap daybar" id="daybar">
+<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（最新の開催日 ｜ 過去の結果）"><span class="ds-pill ds-cur is-active" data-date="2026-12-28" data-kind="today" aria-current="page"><span class="ds-date">12/28(月)</span><span class="ds-tag ds-today">本日開催</span></span><button type="button" class="ds-pill ds-past" id="ds-past-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ds-past-panel"><span class="ds-past-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 6.9a2 2 0 0 1 2-2h4.1l2.1 2.3h6.9a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6.9z"/><path d="M3.6 10.2h16.8"/></svg></span><span class="ds-past-t">過去の結果を見る</span><span class="ds-past-n">全3日</span><span class="ds-caret" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6.2 9.2 5.8 5.8 5.8-5.8"/></svg></span></button></nav>
+<div class="ds-panel" id="ds-past-panel" hidden><div class="ds-panel-hd"><span class="ds-panel-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 6.9a2 2 0 0 1 2-2h4.1l2.1 2.3h6.9a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6.9z"/><path d="M3.6 10.2h16.8"/></svg></span><span class="ds-panel-ttl">過去の結果を見る</span><span class="ds-panel-n">全3日</span><button type="button" class="ds-panel-x" id="ds-past-close" aria-label="過去の結果一覧を閉じる">×</button></div><ul class="ds-opts" role="list"><li><a class="ds-opt" href="./2026-12-27.html" data-date="2026-12-27"><span class="ds-opt-date">12/27(日)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li><li><a class="ds-opt" href="./2026-12-26.html" data-date="2026-12-26"><span class="ds-opt-date">12/26(土)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li><li><a class="ds-opt" href="./2026-12-25.html" data-date="2026-12-25"><span class="ds-opt-date">12/25(金)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li></ul></div>
+</div>
 <nav class="mtab-bar" aria-label="メインメニュー">
   <div class="wrap mtab-in" role="tablist" aria-label="メインメニュー">
     <button type="button" class="mtab is-active" data-maintab="all" role="tab" aria-selected="true"><i class="mtab-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg></i>全場データ</button>
@@ -251,12 +256,9 @@
   <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付レースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true"><svg class="ic pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pl-beam"><path d="M12 14.6V3.4"/></g><path class="pl-dome" d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z" fill="currentColor" fill-opacity=".26"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/></svg></span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true"><svg class="ic pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pl-beam"><path d="M12 14.6V3.4"/></g><path class="pl-dome" d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z" fill="currentColor" fill-opacity=".26"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/></svg></span></span><span class="evr-banner-tx"><span class="evr-ban-nm">前付レース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true"><svg class="ic pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pl-beam"><path d="M12 14.6V3.4"/></g><path class="pl-dome" d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z" fill="currentColor" fill-opacity=".26"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/></svg></span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
 
 <main class="wrap main" id="main">
-<nav class="dayswitch" id="day-switch" aria-label="開催日の切替（最新の開催日 ｜ 過去の結果）"><span class="ds-pill ds-cur is-active" data-date="2026-12-28" data-kind="tomorrow" aria-current="page"><span class="ds-date">12/28(月)</span><span class="ds-tag ds-tomorrow">明日</span></span><button type="button" class="ds-pill ds-past" id="ds-past-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ds-past-panel"><span class="ds-past-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 6.9a2 2 0 0 1 2-2h4.1l2.1 2.3h6.9a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6.9z"/><path d="M3.6 10.2h16.8"/></svg></span><span class="ds-past-t">過去の結果を見る</span><span class="ds-past-n">全3日</span><span class="ds-caret" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6.2 9.2 5.8 5.8 5.8-5.8"/></svg></span></button></nav>
-<div class="ds-panel" id="ds-past-panel" hidden><div class="ds-panel-hd"><span class="ds-panel-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 6.9a2 2 0 0 1 2-2h4.1l2.1 2.3h6.9a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6.9z"/><path d="M3.6 10.2h16.8"/></svg></span><span class="ds-panel-ttl">過去の結果を見る</span><span class="ds-panel-n">全3日</span><button type="button" class="ds-panel-x" id="ds-past-close" aria-label="過去の結果一覧を閉じる">×</button></div><ul class="ds-opts" role="list"><li><a class="ds-opt" href="./2026-12-27.html" data-date="2026-12-27"><span class="ds-opt-date">12/27(日)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li><li><a class="ds-opt" href="./2026-12-26.html" data-date="2026-12-26"><span class="ds-opt-date">12/26(土)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li><li><a class="ds-opt" href="./2026-12-25.html" data-date="2026-12-25"><span class="ds-opt-date">12/25(金)</span><span class="ds-opt-tag ds-result">確定結果</span><span class="ds-opt-go" aria-hidden="true">→</span></a></li></ul></div>
 
   <!-- ================= TAB: ALL ================= -->
   <section class="m-panel" data-panel="all" role="tabpanel" aria-label="全場データ 全15場180レース">
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
     <div class="blk-head">
       <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 開催場から選ぶ<small>全24場</small></h2>
       <p class="blk-sub">タップで直近のレースへ</p>
@@ -428,7 +430,6 @@
 
   <!-- ================= TAB: PICK（ピックアップ） ================= -->
   <section class="m-panel" data-panel="pick" id="panel-pick" role="tabpanel" aria-label="ピックアップ（鉄板・波乱レースランキング TOP20）" data-pksub="all" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
     <div class="pksub" id="pksub" role="tablist" aria-label="ピックアップの表示切替">
       <button type="button" class="pksub-btn is-active" data-pksub="all" role="tab" aria-selected="true">すべて</button>
       <button type="button" class="pksub-btn" data-pksub="katai" role="tab" aria-selected="false">鉄板</button>
@@ -902,7 +903,6 @@
 
   <!-- ================= TAB: EVR（緊急・妙味） ================= -->
   <section class="m-panel" data-panel="evr" id="panel-evr" role="tabpanel" aria-label="緊急・妙味レース（独自モデル期待値スコアの高いレースを自動検知）" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
 <section class="evr" id="evr" aria-label="緊急・妙味レース（独自モデル期待値スコアの高いレースを自動検知）">
   <div class="evr-head">
     <span class="evr-siren" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.6 16.2a6.4 6.4 0 0 1 12.8 0z"/><path d="M12 3.4v2.8M4.2 7.6l1.9 1.9M19.8 7.6l-1.9 1.9"/><path d="M3.4 19.6h17.2"/><path d="M9.4 16.2h5.2"/></svg></span>
@@ -924,7 +924,6 @@
 
   <!-- ================= TAB: MAE（緊急・前付） ================= -->
   <section class="m-panel" data-panel="mae" id="panel-mae" role="tabpanel" aria-label="緊急・前付レース（展示進入が枠なりからズレたレースを自動検知）" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
 <section class="evr mae" id="mae" aria-label="緊急・前付レース（展示進入が枠なりからズレたレースを自動検知）">
   <div class="evr-head mae-head">
     <span class="evr-siren mae-siren" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg></span>
@@ -946,7 +945,6 @@
 
   <!-- ================= TAB: FREE ================= -->
   <section class="m-panel" data-panel="free" id="panel-free" role="tabpanel" aria-label="無料予想10R" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
 <section class="stats-box" id="stats-box" role="region" aria-label="無料予想 今日の結果・累計成績・日別の結果一覧">
   <div class="stats-top"><span class="stats-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 17.2 9 11.4l4 3.6 7.4-8"/><path d="M15.4 7h5v5"/></svg> 無料予想 成績</span><span class="stats-tag">厳選5点・1点100円 平買い</span></div>
   <p class="stats-note" id="stats-note">※予想の検証成績です。実際に舟券を購入したものではありません（1点100円換算）。</p>
@@ -1069,7 +1067,6 @@
 
   <!-- ================= TAB: WATER ================= -->
   <section class="m-panel" data-panel="water" role="tabpanel" aria-label="15場 水面データ" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
     <div class="blk-head">
       <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 13c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M2.5 17.4c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0"/></svg> 15場 水面データ<small>イン逃げ力・決まり手・コース別</small></h2>
       <p class="blk-sub">最近3ヶ月</p>
@@ -1091,100 +1088,100 @@
 </li>
 <li class="wg-rank-row is-top3">
   <span class="wg-rank-no">2</span>
+  <span class="wg-rank-name">下関</span>
+  <span class="wg-rank-bar"><i style="width:63.9%"></i></span>
+  <span class="wg-rank-val">63.9<small>%</small></span>
+  <span class="wg-rank-lv lv-strong">強い</span>
+</li>
+<li class="wg-rank-row is-top3">
+  <span class="wg-rank-no">3</span>
   <span class="wg-rank-name">蒲郡</span>
   <span class="wg-rank-bar"><i style="width:61.8%"></i></span>
   <span class="wg-rank-val">61.8<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
-<li class="wg-rank-row is-top3">
-  <span class="wg-rank-no">3</span>
+<li class="wg-rank-row">
+  <span class="wg-rank-no">4</span>
+  <span class="wg-rank-name">常滑</span>
+  <span class="wg-rank-bar"><i style="width:61.7%"></i></span>
+  <span class="wg-rank-val">61.7<small>%</small></span>
+  <span class="wg-rank-lv lv-strong">強い</span>
+</li>
+<li class="wg-rank-row">
+  <span class="wg-rank-no">5</span>
+  <span class="wg-rank-name">唐津</span>
+  <span class="wg-rank-bar"><i style="width:60.4%"></i></span>
+  <span class="wg-rank-val">60.4<small>%</small></span>
+  <span class="wg-rank-lv lv-strong">強い</span>
+</li>
+<li class="wg-rank-row">
+  <span class="wg-rank-no">6</span>
   <span class="wg-rank-name">宮島</span>
   <span class="wg-rank-bar"><i style="width:60.2%"></i></span>
   <span class="wg-rank-val">60.2<small>%</small></span>
   <span class="wg-rank-lv lv-strong">強い</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">4</span>
+  <span class="wg-rank-no">7</span>
   <span class="wg-rank-name">福岡</span>
   <span class="wg-rank-bar"><i style="width:59.7%"></i></span>
   <span class="wg-rank-val">59.7<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">5</span>
+  <span class="wg-rank-no">8</span>
+  <span class="wg-rank-name">津</span>
+  <span class="wg-rank-bar"><i style="width:59.6%"></i></span>
+  <span class="wg-rank-val">59.6<small>%</small></span>
+  <span class="wg-rank-lv ">やや強い</span>
+</li>
+<li class="wg-rank-row">
+  <span class="wg-rank-no">9</span>
   <span class="wg-rank-name">徳山</span>
   <span class="wg-rank-bar"><i style="width:59.5%"></i></span>
   <span class="wg-rank-val">59.5<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">6</span>
-  <span class="wg-rank-name">若松</span>
-  <span class="wg-rank-bar"><i style="width:57.6%"></i></span>
-  <span class="wg-rank-val">57.6<small>%</small></span>
+  <span class="wg-rank-no">10</span>
+  <span class="wg-rank-name">尼崎</span>
+  <span class="wg-rank-bar"><i style="width:58.6%"></i></span>
+  <span class="wg-rank-val">58.6<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">7</span>
-  <span class="wg-rank-name">住之江</span>
-  <span class="wg-rank-bar"><i style="width:57.4%"></i></span>
-  <span class="wg-rank-val">57.4<small>%</small></span>
+  <span class="wg-rank-no">11</span>
+  <span class="wg-rank-name">びわこ</span>
+  <span class="wg-rank-bar"><i style="width:58.3%"></i></span>
+  <span class="wg-rank-val">58.3<small>%</small></span>
   <span class="wg-rank-lv ">やや強い</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">8</span>
-  <span class="wg-rank-name">多摩川</span>
-  <span class="wg-rank-bar"><i style="width:53.2%"></i></span>
-  <span class="wg-rank-val">53.2<small>%</small></span>
+  <span class="wg-rank-no">12</span>
+  <span class="wg-rank-name">丸亀</span>
+  <span class="wg-rank-bar"><i style="width:55.3%"></i></span>
+  <span class="wg-rank-val">55.3<small>%</small></span>
   <span class="wg-rank-lv lv-mid">標準</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">9</span>
+  <span class="wg-rank-no">13</span>
+  <span class="wg-rank-name">浜名湖</span>
+  <span class="wg-rank-bar"><i style="width:54.6%"></i></span>
+  <span class="wg-rank-val">54.6<small>%</small></span>
+  <span class="wg-rank-lv lv-mid">標準</span>
+</li>
+<li class="wg-rank-row">
+  <span class="wg-rank-no">14</span>
   <span class="wg-rank-name">三国</span>
   <span class="wg-rank-bar"><i style="width:53.0%"></i></span>
   <span class="wg-rank-val">53.0<small>%</small></span>
   <span class="wg-rank-lv lv-mid">標準</span>
 </li>
 <li class="wg-rank-row">
-  <span class="wg-rank-no">10</span>
-  <span class="wg-rank-name">鳴門</span>
-  <span class="wg-rank-bar"><i style="width:49.1%"></i></span>
-  <span class="wg-rank-val">49.1<small>%</small></span>
-  <span class="wg-rank-lv lv-weak">やや弱い</span>
-</li>
-<li class="wg-rank-row">
-  <span class="wg-rank-no">11</span>
-  <span class="wg-rank-name">児島</span>
-  <span class="wg-rank-bar"><i style="width:49.1%"></i></span>
-  <span class="wg-rank-val">49.1<small>%</small></span>
-  <span class="wg-rank-lv lv-weak">やや弱い</span>
-</li>
-<li class="wg-rank-row">
-  <span class="wg-rank-no">12</span>
-  <span class="wg-rank-name">桐生</span>
-  <span class="wg-rank-bar"><i style="width:48.2%"></i></span>
-  <span class="wg-rank-val">48.2<small>%</small></span>
-  <span class="wg-rank-lv lv-weak">やや弱い</span>
-</li>
-<li class="wg-rank-row">
-  <span class="wg-rank-no">13</span>
+  <span class="wg-rank-no">15</span>
   <span class="wg-rank-name">江戸川</span>
   <span class="wg-rank-bar"><i style="width:47.0%"></i></span>
   <span class="wg-rank-val">47.0<small>%</small></span>
-  <span class="wg-rank-lv lv-weak">やや弱い</span>
-</li>
-<li class="wg-rank-row">
-  <span class="wg-rank-no">14</span>
-  <span class="wg-rank-name">平和島</span>
-  <span class="wg-rank-bar"><i style="width:46.6%"></i></span>
-  <span class="wg-rank-val">46.6<small>%</small></span>
-  <span class="wg-rank-lv lv-weak">やや弱い</span>
-</li>
-<li class="wg-rank-row">
-  <span class="wg-rank-no">15</span>
-  <span class="wg-rank-name">戸田</span>
-  <span class="wg-rank-bar"><i style="width:43.4%"></i></span>
-  <span class="wg-rank-val">43.4<small>%</small></span>
   <span class="wg-rank-lv lv-weak">やや弱い</span>
 </li>
         </ol>
@@ -1197,21 +1194,21 @@
         <div class="wg-attack-block">
           <div class="wg-attack-title"><i class="gd"></i>まくり率TOP5（捲り＋捲り差し）</div>
           <div class="wg-attack-rows">
-<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>戸田</b><span class="wg-prog gd wg-attack-bar"><i style="width:36.3%"></i></span><span class="wg-attack-val">36.3%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>平和島</b><span class="wg-prog gd wg-attack-bar"><i style="width:34.2%"></i></span><span class="wg-attack-val">34.2%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>桐生</b><span class="wg-prog gd wg-attack-bar"><i style="width:34.1%"></i></span><span class="wg-attack-val">34.1%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>江戸川</b><span class="wg-prog gd wg-attack-bar"><i style="width:34.0%"></i></span><span class="wg-attack-val">34.0%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>児島</b><span class="wg-prog gd wg-attack-bar"><i style="width:33.7%"></i></span><span class="wg-attack-val">33.7%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog gd wg-attack-bar"><i style="width:34.0%"></i></span><span class="wg-attack-val">34.0%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>三国</b><span class="wg-prog gd wg-attack-bar"><i style="width:29.3%"></i></span><span class="wg-attack-val">29.3%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>浜名湖</b><span class="wg-prog gd wg-attack-bar"><i style="width:28.9%"></i></span><span class="wg-attack-val">28.9%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>蒲郡</b><span class="wg-prog gd wg-attack-bar"><i style="width:27.5%"></i></span><span class="wg-attack-val">27.5%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>丸亀</b><span class="wg-prog gd wg-attack-bar"><i style="width:26.6%"></i></span><span class="wg-attack-val">26.6%</span></div>
           </div>
         </div>
         <div class="wg-attack-block">
           <div class="wg-attack-title"><i class="em"></i>差し率TOP5（差し＋抜き）</div>
           <div class="wg-attack-rows">
-<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>戸田</b><span class="wg-prog em wg-attack-bar"><i style="width:22.3%"></i></span><span class="wg-attack-val">22.3%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>江戸川</b><span class="wg-prog em wg-attack-bar"><i style="width:22.2%"></i></span><span class="wg-attack-val">22.2%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>徳山</b><span class="wg-prog em wg-attack-bar"><i style="width:21.5%"></i></span><span class="wg-attack-val">21.5%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>三国</b><span class="wg-prog em wg-attack-bar"><i style="width:21.1%"></i></span><span class="wg-attack-val">21.1%</span></div>
-<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>平和島</b><span class="wg-prog em wg-attack-bar"><i style="width:21.0%"></i></span><span class="wg-attack-val">21.0%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">1</span><b>江戸川</b><span class="wg-prog em wg-attack-bar"><i style="width:22.2%"></i></span><span class="wg-attack-val">22.2%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">2</span><b>徳山</b><span class="wg-prog em wg-attack-bar"><i style="width:21.5%"></i></span><span class="wg-attack-val">21.5%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">3</span><b>三国</b><span class="wg-prog em wg-attack-bar"><i style="width:21.1%"></i></span><span class="wg-attack-val">21.1%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">4</span><b>福岡</b><span class="wg-prog em wg-attack-bar"><i style="width:20.4%"></i></span><span class="wg-attack-val">20.4%</span></div>
+<div class="wg-attack-row"><span class="wg-attack-rank">5</span><b>びわこ</b><span class="wg-prog em wg-attack-bar"><i style="width:19.2%"></i></span><span class="wg-attack-val">19.2%</span></div>
           </div>
         </div>
         <p class="wg-attack-note">※公式のコース別決まり手（最近3ヶ月）をコース別1着率で加重した独自集計（恵まれを除く）。</p>
@@ -1219,54 +1216,6 @@
     </div>
 
     <div class="wg-grid">
-<article class="wg-card" id="wg-01">
-  <div class="wg-top">
-    <span class="wg-no">01</span>
-    <div class="wg-name-w">
-      <h3 class="wg-name">桐生</h3>
-      <p class="wg-meet">第5回ドラキリュウナイトカップ ・ 2日目</p>
-      <p class="wg-loc">群馬県 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
-    </div>
-    <span class="wg-lv lv-weak">やや弱い</span>
-  </div>
-  <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>48.2<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:48.2%"></i></div>
-    <div class="wg-in-foot"><span>15場中 12位 ・ 本日ナイター ・ 12R 20:35</span><span>冬季 50.3%</span></div>
-  </div>
-  <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:46.8%"></i></div><b>46.8%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:34.1%"></i></div><b>34.1%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.8%"></i></div><b>18.8%</b></div>
-  </div>
-  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
-  <div class="wg-courses">
-    <div class="wg-cbox"><em>48.2</em><div class="wg-cbar"><i style="height:13.8px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.1</em><div class="wg-cbar"><i style="height:4.3px"></i></div><small>2</small></div><div class="wg-cbox"><em>14.2</em><div class="wg-cbar"><i style="height:4.1px"></i></div><small>3</small></div><div class="wg-cbox"><em>12.2</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>4</small></div><div class="wg-cbox"><em>8.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
-  </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-race="01"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 桐生の無料予想（12R）を見る →</button>
-</article>
-<article class="wg-card" id="wg-02">
-  <div class="wg-top">
-    <span class="wg-no">02</span>
-    <div class="wg-name-w">
-      <h3 class="wg-name">戸田</h3>
-      <p class="wg-meet">第45回ゴールドカップ・デイリースポーツ杯 ・ 2日目</p>
-      <p class="wg-loc">埼玉県 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
-    </div>
-    <span class="wg-lv lv-weak">やや弱い</span>
-  </div>
-  <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>43.4<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:43.4%"></i></div>
-    <div class="wg-in-foot"><span>15場中 15位 ・ 本日デイ ・ 12R 15:55</span><span>冬季 44.2%</span></div>
-  </div>
-  <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:40.2%"></i></div><b>40.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:36.3%"></i></div><b>36.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:22.3%"></i></div><b>22.3%</b></div>
-  </div>
-  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
-  <div class="wg-courses">
-    <div class="wg-cbox"><em>43.4</em><div class="wg-cbar"><i style="height:12.4px"></i></div><small>1</small></div><div class="wg-cbox"><em>19.6</em><div class="wg-cbar"><i style="height:5.6px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.0</em><div class="wg-cbar"><i style="height:4.3px"></i></div><small>3</small></div><div class="wg-cbox"><em>13.6</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>4</small></div><div class="wg-cbox"><em>8.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
-  </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-venue="02"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 戸田の全12レース出走表を見る →</button>
-</article>
 <article class="wg-card" id="wg-03">
   <div class="wg-top">
     <span class="wg-no">03</span>
@@ -1280,7 +1229,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>47.0<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:47.0%"></i></div>
-    <div class="wg-in-foot"><span>15場中 13位 ・ 本日デイ ・ 12R 16:00</span><span>冬季 47.9%</span></div>
+    <div class="wg-in-foot"><span>15場中 15位 ・ 本日デイ ・ 12R 16:00</span><span>冬季 47.9%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:42.1%"></i></div><b>42.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:34.0%"></i></div><b>34.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:22.2%"></i></div><b>22.2%</b></div>
@@ -1291,53 +1240,29 @@
   </div>
   <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-race="03"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 江戸川の無料予想（12R）を見る →</button>
 </article>
-<article class="wg-card" id="wg-04">
+<article class="wg-card is-notheld" id="wg-06">
   <div class="wg-top">
-    <span class="wg-no">04</span>
+    <span class="wg-no">06</span>
     <div class="wg-name-w">
-      <h3 class="wg-name">平和島</h3>
-      <p class="wg-meet">BTS横浜開設19周年記念 ・ 3日目</p>
-      <p class="wg-loc">東京都 ・ 海水 ・ 干満差あり ・ モーター減音</p>
-    </div>
-    <span class="wg-lv lv-weak">やや弱い</span>
-  </div>
-  <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>46.6<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:46.6%"></i></div>
-    <div class="wg-in-foot"><span>15場中 14位 ・ 本日デイ ・ 12R 16:06</span><span>冬季 45.1%</span></div>
-  </div>
-  <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:43.7%"></i></div><b>43.7%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:34.2%"></i></div><b>34.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:21.0%"></i></div><b>21.0%</b></div>
-  </div>
-  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
-  <div class="wg-courses">
-    <div class="wg-cbox"><em>46.6</em><div class="wg-cbar"><i style="height:13.3px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.2</em><div class="wg-cbar"><i style="height:4.3px"></i></div><small>2</small></div><div class="wg-cbox"><em>18.1</em><div class="wg-cbar"><i style="height:5.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>12.1</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
-  </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-race="04"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 平和島の無料予想（12R）を見る →</button>
-</article>
-<article class="wg-card" id="wg-05">
-  <div class="wg-top">
-    <span class="wg-no">05</span>
-    <div class="wg-name-w">
-      <h3 class="wg-name">多摩川</h3>
-      <p class="wg-meet">第41回多摩川カップ ・ 3日目</p>
-      <p class="wg-loc">東京都 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
+      <h3 class="wg-name">浜名湖</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">静岡県 ・ 汽水 ・ 干満差あり ・ モーター減音</p>
     </div>
     <span class="wg-lv lv-mid">標準</span>
   </div>
   <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>53.2<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:53.2%"></i></div>
-    <div class="wg-in-foot"><span>15場中 8位 ・ 本日デイ ・ 12R 15:45</span><span>冬季 56.2%</span></div>
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>54.6<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:54.6%"></i></div>
+    <div class="wg-in-foot"><span>15場中 13位 ・ 本日開催なし</span><span>冬季 55.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:50.7%"></i></div><b>50.7%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:30.7%"></i></div><b>30.7%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:17.5%"></i></div><b>17.5%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:51.1%"></i></div><b>51.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:28.9%"></i></div><b>28.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.7%"></i></div><b>18.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
-    <div class="wg-cbox"><em>53.2</em><div class="wg-cbar"><i style="height:15.2px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.1</em><div class="wg-cbar"><i style="height:4.3px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.7</em><div class="wg-cbar"><i style="height:4.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+    <div class="wg-cbox"><em>54.6</em><div class="wg-cbar"><i style="height:15.6px"></i></div><small>1</small></div><div class="wg-cbox"><em>13.2</em><div class="wg-cbar"><i style="height:3.8px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.8</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="05"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 多摩川の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p>
 </article>
 <article class="wg-card" id="wg-07">
   <div class="wg-top">
@@ -1352,7 +1277,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>61.8<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:61.8%"></i></div>
-    <div class="wg-in-foot"><span>15場中 2位 ・ 本日ナイター ・ 12R 20:30</span><span>冬季 58.3%</span></div>
+    <div class="wg-in-foot"><span>15場中 3位 ・ 本日ナイター ・ 12R 20:30</span><span>冬季 58.3%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.9%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:27.5%"></i></div><b>27.5%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:11.7%"></i></div><b>11.7%</b></div>
@@ -1362,6 +1287,54 @@
     <div class="wg-cbox"><em>61.8</em><div class="wg-cbar"><i style="height:17.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.5</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
   <p class="wg-advice"><b>攻略</b>イン信頼度が高い水面。1コースを軸にした堅実な組み立てが有効。</p><br><button type="button" class="wg-goto" data-goto-venue="07"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 蒲郡の全12レース出走表を見る →</button>
+</article>
+<article class="wg-card is-notheld" id="wg-08">
+  <div class="wg-top">
+    <span class="wg-no">08</span>
+    <div class="wg-name-w">
+      <h3 class="wg-name">常滑</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">愛知県 ・ 海水 ・ 干満差なし ・ モーター減音</p>
+    </div>
+    <span class="wg-lv lv-strong">強い</span>
+  </div>
+  <div class="wg-in">
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>61.7<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:61.7%"></i></div>
+    <div class="wg-in-foot"><span>15場中 4位 ・ 本日開催なし</span><span>冬季 58.4%</span></div>
+  </div>
+  <div class="wg-tech">
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.1%"></i></div><b>59.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:25.3%"></i></div><b>25.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:13.8%"></i></div><b>13.8%</b></div>
+  </div>
+  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
+  <div class="wg-courses">
+    <div class="wg-cbox"><em>61.7</em><div class="wg-cbar"><i style="height:17.6px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>9.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>3</small></div><div class="wg-cbox"><em>11.7</em><div class="wg-cbar"><i style="height:3.3px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+  </div>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
+</article>
+<article class="wg-card is-notheld" id="wg-09">
+  <div class="wg-top">
+    <span class="wg-no">09</span>
+    <div class="wg-name-w">
+      <h3 class="wg-name">津</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">三重県 ・ 汽水 ・ 干満差なし ・ モーター減音</p>
+    </div>
+    <span class="wg-lv ">やや強い</span>
+  </div>
+  <div class="wg-in">
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.6<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:59.6%"></i></div>
+    <div class="wg-in-foot"><span>15場中 8位 ・ 本日開催なし</span><span>冬季 62.1%</span></div>
+  </div>
+  <div class="wg-tech">
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.2%"></i></div><b>57.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:24.3%"></i></div><b>24.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:17.9%"></i></div><b>17.9%</b></div>
+  </div>
+  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
+  <div class="wg-courses">
+    <div class="wg-cbox"><em>59.6</em><div class="wg-cbar"><i style="height:17.0px"></i></div><small>1</small></div><div class="wg-cbox"><em>13.2</em><div class="wg-cbar"><i style="height:3.8px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.1</em><div class="wg-cbar"><i style="height:3.7px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+  </div>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
 <article class="wg-card" id="wg-10">
   <div class="wg-top">
@@ -1376,7 +1349,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>53.0<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:53.0%"></i></div>
-    <div class="wg-in-foot"><span>15場中 9位 ・ 本日モーニング ・ 12R 14:28</span><span>冬季 54.4%</span></div>
+    <div class="wg-in-foot"><span>15場中 14位 ・ 本日モーニング ・ 12R 14:28</span><span>冬季 54.4%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:49.5%"></i></div><b>49.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:29.3%"></i></div><b>29.3%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:21.1%"></i></div><b>21.1%</b></div>
@@ -1387,77 +1360,77 @@
   </div>
   <p class="wg-advice"><b>攻略</b>まくり比率が高め。2〜4コースの攻め上がりを警戒。</p><br><button type="button" class="wg-goto" data-goto-race="10"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 三国の無料予想（12R）を見る →</button>
 </article>
-<article class="wg-card" id="wg-12">
+<article class="wg-card is-notheld" id="wg-11">
   <div class="wg-top">
-    <span class="wg-no">12</span>
+    <span class="wg-no">11</span>
     <div class="wg-name-w">
-      <h3 class="wg-name">住之江</h3>
-      <p class="wg-meet">第15回クイーンズクライマックス／G3QCシリーズ ・ 3日目</p>
-      <p class="wg-loc">大阪府 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
+      <h3 class="wg-name">びわこ</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">滋賀県 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
     </div>
     <span class="wg-lv ">やや強い</span>
   </div>
   <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>57.4<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:57.4%"></i></div>
-    <div class="wg-in-foot"><span>15場中 7位 ・ 本日デイ ・ 12R 17:40</span><span>冬季 62.5%</span></div>
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>58.3<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:58.3%"></i></div>
+    <div class="wg-in-foot"><span>15場中 11位 ・ 本日開催なし</span><span>冬季 54.3%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:55.8%"></i></div><b>55.8%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:24.4%"></i></div><b>24.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:19.7%"></i></div><b>19.7%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:54.5%"></i></div><b>54.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:25.6%"></i></div><b>25.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:19.2%"></i></div><b>19.2%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
-    <div class="wg-cbox"><em>57.4</em><div class="wg-cbar"><i style="height:16.4px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.8</em><div class="wg-cbar"><i style="height:4.2px"></i></div><small>2</small></div><div class="wg-cbox"><em>12.4</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>8.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>5.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+    <div class="wg-cbox"><em>58.3</em><div class="wg-cbar"><i style="height:16.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.1</em><div class="wg-cbar"><i style="height:4.0px"></i></div><small>2</small></div><div class="wg-cbox"><em>10.9</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="12"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 住之江の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
-<article class="wg-card" id="wg-14">
+<article class="wg-card is-notheld" id="wg-13">
   <div class="wg-top">
-    <span class="wg-no">14</span>
+    <span class="wg-no">13</span>
     <div class="wg-name-w">
-      <h3 class="wg-name">鳴門</h3>
-      <p class="wg-meet">第50回松竹杯競走 ・ 初日</p>
-      <p class="wg-loc">徳島県 ・ 海水 ・ 干満差あり ・ モーター減音</p>
+      <h3 class="wg-name">尼崎</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">兵庫県 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
     </div>
-    <span class="wg-lv lv-weak">やや弱い</span>
+    <span class="wg-lv ">やや強い</span>
   </div>
   <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>49.1<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:49.1%"></i></div>
-    <div class="wg-in-foot"><span>15場中 10位 ・ 本日モーニング ・ 12R 14:08</span><span>冬季 48.6%</span></div>
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>58.6<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:58.6%"></i></div>
+    <div class="wg-in-foot"><span>15場中 10位 ・ 本日開催なし</span><span>冬季 61.8%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:45.1%"></i></div><b>45.1%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:32.8%"></i></div><b>32.8%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:20.9%"></i></div><b>20.9%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.0%"></i></div><b>57.0%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:24.4%"></i></div><b>24.4%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.1%"></i></div><b>18.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
-    <div class="wg-cbox"><em>49.1</em><div class="wg-cbar"><i style="height:14.0px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.1</em><div class="wg-cbar"><i style="height:4.3px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.5</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>3</small></div><div class="wg-cbox"><em>12.2</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>4</small></div><div class="wg-cbox"><em>8.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+    <div class="wg-cbox"><em>58.6</em><div class="wg-cbar"><i style="height:16.7px"></i></div><small>1</small></div><div class="wg-cbox"><em>12.7</em><div class="wg-cbar"><i style="height:3.6px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.6</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>0.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-venue="14"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 鳴門の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
-<article class="wg-card" id="wg-16">
+<article class="wg-card is-notheld" id="wg-15">
   <div class="wg-top">
-    <span class="wg-no">16</span>
+    <span class="wg-no">15</span>
     <div class="wg-name-w">
-      <h3 class="wg-name">児島</h3>
-      <p class="wg-meet">第53回岡山県モーターボート選手権大会 ・ 初日</p>
-      <p class="wg-loc">岡山県 ・ 海水 ・ 干満差あり ・ モーター減音</p>
+      <h3 class="wg-name">丸亀</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">香川県 ・ 海水 ・ 干満差あり ・ モーター減音</p>
     </div>
-    <span class="wg-lv lv-weak">やや弱い</span>
+    <span class="wg-lv lv-mid">標準</span>
   </div>
   <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>49.1<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:49.1%"></i></div>
-    <div class="wg-in-foot"><span>15場中 10位 ・ 本日デイ ・ 12R 16:19</span><span>冬季 54.7%</span></div>
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>55.3<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:55.3%"></i></div>
+    <div class="wg-in-foot"><span>15場中 12位 ・ 本日開催なし</span><span>冬季 53.6%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:45.2%"></i></div><b>45.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:33.7%"></i></div><b>33.7%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:20.6%"></i></div><b>20.6%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:53.2%"></i></div><b>53.2%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:26.6%"></i></div><b>26.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.7%"></i></div><b>18.7%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
-    <div class="wg-cbox"><em>49.1</em><div class="wg-cbar"><i style="height:14.0px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.6</em><div class="wg-cbar"><i style="height:4.2px"></i></div><small>2</small></div><div class="wg-cbox"><em>15.3</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>3</small></div><div class="wg-cbox"><em>12.5</em><div class="wg-cbar"><i style="height:3.6px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.5</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>3.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+    <div class="wg-cbox"><em>55.3</em><div class="wg-cbar"><i style="height:15.8px"></i></div><small>1</small></div><div class="wg-cbox"><em>14.6</em><div class="wg-cbar"><i style="height:4.2px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.1</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>11.3</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>4</small></div><div class="wg-cbox"><em>7.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>イン受難水面。外枠のまくり・差しの一撃を狙うならチャンス。</p><br><button type="button" class="wg-goto" data-goto-venue="16"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 21.4V3.1"/><path d="M5.2 3.9h13.6v9.2H5.2z"/><path d="M5.2 3.9h3.4v3.1H5.2zM12 3.9h3.4v3.1H12zM8.6 7h3.4v3.1H8.6zM15.4 7h3.4v3.1h-3.4zM5.2 10.1h3.4V13H5.2zM12 10.1h3.4V13H12z" fill="currentColor" stroke="none"/></svg> 児島の全12レース出走表を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
 <article class="wg-card" id="wg-17">
   <div class="wg-top">
@@ -1472,7 +1445,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>60.2<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:60.2%"></i></div>
-    <div class="wg-in-foot"><span>15場中 3位 ・ 本日デイ ・ 12R 15:32</span><span>冬季 57.9%</span></div>
+    <div class="wg-in-foot"><span>15場中 6位 ・ 本日デイ ・ 12R 15:32</span><span>冬季 57.9%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:56.9%"></i></div><b>56.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:26.0%"></i></div><b>26.0%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:16.1%"></i></div><b>16.1%</b></div>
@@ -1496,7 +1469,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.5<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:59.5%"></i></div>
-    <div class="wg-in-foot"><span>15場中 5位 ・ 本日モーニング ・ 12R 14:18</span><span>冬季 62.0%</span></div>
+    <div class="wg-in-foot"><span>15場中 9位 ・ 本日モーニング ・ 12R 14:18</span><span>冬季 62.0%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:56.5%"></i></div><b>56.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:21.6%"></i></div><b>21.6%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:21.5%"></i></div><b>21.5%</b></div>
@@ -1507,29 +1480,29 @@
   </div>
   <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="18"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 徳山の無料予想（12R）を見る →</button>
 </article>
-<article class="wg-card" id="wg-20">
+<article class="wg-card is-notheld" id="wg-19">
   <div class="wg-top">
-    <span class="wg-no">20</span>
+    <span class="wg-no">19</span>
     <div class="wg-name-w">
-      <h3 class="wg-name">若松</h3>
-      <p class="wg-meet">スポーツ報知杯年またぎ特選競走 ・ 2日目</p>
-      <p class="wg-loc">福岡県 ・ 海水 ・ 干満差あり ・ モーター減音</p>
+      <h3 class="wg-name">下関</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">山口県 ・ 海水 ・ 干満差あり ・ モーター減音</p>
     </div>
-    <span class="wg-lv ">やや強い</span>
+    <span class="wg-lv lv-strong">強い</span>
   </div>
   <div class="wg-in">
-    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>57.6<small>%</small></strong></div>
-    <div class="wg-prog gd"><i style="width:57.6%"></i></div>
-    <div class="wg-in-foot"><span>15場中 6位 ・ 本日ナイター ・ 12R 20:45</span><span>冬季 64.0%</span></div>
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>63.9<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:63.9%"></i></div>
+    <div class="wg-in-foot"><span>15場中 2位 ・ 本日開催なし</span><span>冬季 60.1%</span></div>
   </div>
   <div class="wg-tech">
-    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:52.8%"></i></div><b>52.8%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:25.2%"></i></div><b>25.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:20.9%"></i></div><b>20.9%</b></div>
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:59.9%"></i></div><b>59.9%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:21.2%"></i></div><b>21.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:18.1%"></i></div><b>18.1%</b></div>
   </div>
   <div class="wg-courses-title">コース別1着率（1→6コース）</div>
   <div class="wg-courses">
-    <div class="wg-cbox"><em>57.6</em><div class="wg-cbar"><i style="height:16.5px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.3</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>2</small></div><div class="wg-cbox"><em>10.8</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>3</small></div><div class="wg-cbox"><em>10.6</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.9</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>2.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+    <div class="wg-cbox"><em>63.9</em><div class="wg-cbar"><i style="height:18.3px"></i></div><small>1</small></div><div class="wg-cbox"><em>10.8</em><div class="wg-cbar"><i style="height:3.1px"></i></div><small>2</small></div><div class="wg-cbox"><em>11.1</em><div class="wg-cbar"><i style="height:3.2px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.8</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.1</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>3.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
-  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="20"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 若松の無料予想（12R）を見る →</button>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
 <article class="wg-card" id="wg-22">
   <div class="wg-top">
@@ -1544,7 +1517,7 @@
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>59.7<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:59.7%"></i></div>
-    <div class="wg-in-foot"><span>15場中 4位 ・ 本日デイ ・ 12R 16:30</span><span>冬季 58.1%</span></div>
+    <div class="wg-in-foot"><span>15場中 7位 ・ 本日デイ ・ 12R 16:30</span><span>冬季 58.1%</span></div>
   </div>
   <div class="wg-tech">
     <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:55.4%"></i></div><b>55.4%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:23.2%"></i></div><b>23.2%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:20.4%"></i></div><b>20.4%</b></div>
@@ -1554,6 +1527,30 @@
     <div class="wg-cbox"><em>59.7</em><div class="wg-cbar"><i style="height:17.1px"></i></div><small>1</small></div><div class="wg-cbox"><em>15.5</em><div class="wg-cbar"><i style="height:4.4px"></i></div><small>2</small></div><div class="wg-cbox"><em>13.8</em><div class="wg-cbar"><i style="height:3.9px"></i></div><small>3</small></div><div class="wg-cbox"><em>7.7</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>4.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>0.3</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
   </div>
   <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p><br><button type="button" class="wg-goto" data-goto-race="22"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> 福岡の無料予想（12R）を見る →</button>
+</article>
+<article class="wg-card is-notheld" id="wg-23">
+  <div class="wg-top">
+    <span class="wg-no">23</span>
+    <div class="wg-name-w">
+      <h3 class="wg-name">唐津</h3>
+      <p class="wg-meet wg-meet-off">本日開催なし</p>
+      <p class="wg-loc">佐賀県 ・ 淡水 ・ 干満差なし ・ モーター減音</p>
+    </div>
+    <span class="wg-lv lv-strong">強い</span>
+  </div>
+  <div class="wg-in">
+    <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>60.4<small>%</small></strong></div>
+    <div class="wg-prog gd"><i style="width:60.4%"></i></div>
+    <div class="wg-in-foot"><span>15場中 5位 ・ 本日開催なし</span><span>冬季 57.3%</span></div>
+  </div>
+  <div class="wg-tech">
+    <div class="wg-tech-row"><span>逃げ</span><div class="wg-prog em"><i style="width:57.5%"></i></div><b>57.5%</b></div><div class="wg-tech-row"><span>まくり</span><div class="wg-prog gd"><i style="width:23.9%"></i></div><b>23.9%</b></div><div class="wg-tech-row"><span>差し・抜き</span><div class="wg-prog mt"><i style="width:17.7%"></i></div><b>17.7%</b></div>
+  </div>
+  <div class="wg-courses-title">コース別1着率（1→6コース）</div>
+  <div class="wg-courses">
+    <div class="wg-cbox"><em>60.4</em><div class="wg-cbar"><i style="height:17.3px"></i></div><small>1</small></div><div class="wg-cbox"><em>12.1</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>2</small></div><div class="wg-cbox"><em>12.1</em><div class="wg-cbar"><i style="height:3.5px"></i></div><small>3</small></div><div class="wg-cbox"><em>9.2</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>4</small></div><div class="wg-cbox"><em>6.0</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>5</small></div><div class="wg-cbox"><em>1.4</em><div class="wg-cbar"><i style="height:3.0px"></i></div><small>6</small></div>
+  </div>
+  <p class="wg-advice"><b>攻略</b>差しが決まりやすい水面。2〜3コースの差し込みに注意。</p>
 </article>
 <article class="wg-card" id="wg-24">
   <div class="wg-top">
@@ -1586,7 +1583,6 @@
 
   <!-- ================= TAB: RANK ================= -->
   <section class="m-panel" data-panel="rank" id="panel-rank" role="tabpanel" aria-label="週間PGcoinランキング" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
     <div class="blk-head">
       <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.4 4.2h9.2v2.6a4.6 4.6 0 0 1-9.2 0V4.2z"/><path d="M7.4 5.2H4.6v1.6a2.8 2.8 0 0 0 2.8 2.8M16.6 5.2h2.8v1.6a2.8 2.8 0 0 1-2.8 2.8"/><path d="M12 11.4v3.4M8.6 18.8h6.8l-1-4H9.6l-1 4z"/><path d="M7.2 20.6h9.6"/></svg> 収支・順位<small>週間 ｜ 累計資産ランキング・収支成績・ベット履歴</small></h2>
       <p class="blk-sub">毎週月曜100万リセットの公平バトル！ 週間ランキングと累計資産ランキングは1タップ切替</p>
@@ -1720,7 +1716,6 @@
 
   <!-- ================= TAB: VIP ROOM ================= -->
   <section class="m-panel" data-panel="vip" id="panel-vip" role="tabpanel" aria-label="VIPルーム（ピックアップ6レース・みんなの予想投稿）" hidden>
-<p class="daybadge" data-day="2026-12-28" role="note" aria-label="開催日 12/28(月) 明日"><span class="db-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.2h16.8M8 3.2v4M16 3.2v4"/></svg></span><span class="db-k">開催日</span><b class="db-date">12/28(月)</b><span class="db-tag db-tomorrow">明日</span></p>
     <div class="blk-head">
       <h2 class="blk-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.2 4.2h9.6L21 9.6 12 20.8 3 9.6l4.2-5.4z"/><path d="M3 9.6h18M9.4 4.2 8 9.6 12 20.8l4-11.2-1.4-5.4"/></svg> VIPルーム<small>ピックアップ6レース限定・みんなの予想</small></h2>
       <p class="blk-sub">3連単フォーメーション12点以内・自由文なし</p>
@@ -1895,6 +1890,6 @@
 
 <script type="application/json" id="pg-score-json">{"01-1":{"s":39,"sf":39.21,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率3.93・外枠4号A2 6.33"},"01-2":{"s":23,"sf":23.14,"h":77,"lv":"波乱期待","cls":"haran","w":"1号勝率3.81・2号A2 6.50"},"01-3":{"s":22,"sf":21.55,"h":78,"lv":"波乱期待","cls":"haran","w":"1号勝率4.00・外枠6号A1 6.06"},"01-4":{"s":30,"sf":29.76,"h":70,"lv":"波乱期待","cls":"haran","w":"1号勝率4.36・外枠6号A1 6.15"},"01-5":{"s":48,"sf":47.63,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.22・外枠5号A1 6.37"},"01-6":{"s":47,"sf":47.25,"h":53,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.66・2号B2 3.81"},"01-7":{"s":46,"sf":45.95,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.24・2号B1 4.19"},"01-8":{"s":59,"sf":59.26,"h":41,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率48.2%"},"01-9":{"s":29,"sf":29.02,"h":71,"lv":"波乱期待","cls":"haran","w":"1号勝率4.89・外枠6号A2 6.39"},"01-10":{"s":46,"sf":45.89,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.33・3号A2 6.50"},"01-11":{"s":48,"sf":47.51,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.77・2号A2 5.36"},"01-12":{"s":75,"sf":75.09,"h":25,"lv":"鉄板期待","cls":"katai","w":"1号ST0.16・1C1着率77.8%"},"02-1":{"s":38,"sf":38.05,"h":62,"lv":"波乱期待","cls":"haran","w":"1号勝率3.55・2号B1 4.64"},"02-2":{"s":16,"sf":16.44,"h":84,"lv":"波乱期待","cls":"haran","w":"1号勝率4.94・3号A1 6.93"},"02-3":{"s":28,"sf":27.78,"h":72,"lv":"波乱期待","cls":"haran","w":"1号勝率5.42・外枠4号A1 6.55"},"02-4":{"s":13,"sf":13.27,"h":87,"lv":"波乱期待","cls":"haran","w":"1号勝率3.33・2号A1 7.19"},"02-5":{"s":37,"sf":36.63,"h":63,"lv":"波乱期待","cls":"haran","w":"1号勝率5.65・外枠4号A1 7.64"},"02-6":{"s":17,"sf":17.0,"h":83,"lv":"波乱期待","cls":"haran","w":"1号勝率5.03・外枠6号A1 6.93"},"02-7":{"s":43,"sf":43.14,"h":57,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.41・2号B1 5.61"},"02-8":{"s":25,"sf":24.99,"h":75,"lv":"波乱期待","cls":"haran","w":"1号勝率4.59・外枠6号A1 6.55"},"02-9":{"s":12,"sf":12.34,"h":88,"lv":"波乱期待","cls":"haran","w":"1号勝率3.65・外枠6号A1 6.39"},"02-10":{"s":36,"sf":36.27,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率5.70・外枠5号A1 7.19"},"02-11":{"s":46,"sf":45.57,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.86・2号A1 6.41"},"02-12":{"s":57,"sf":57.0,"h":43,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率43.4%"},"03-1":{"s":36,"sf":36.23,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率4.78・2号B1 5.97"},"03-2":{"s":32,"sf":31.87,"h":68,"lv":"波乱期待","cls":"haran","w":"1号勝率4.65・3号A2 5.52"},"03-3":{"s":24,"sf":24.29,"h":76,"lv":"波乱期待","cls":"haran","w":"1号勝率4.72・外枠4号A2 6.60"},"03-4":{"s":19,"sf":18.59,"h":81,"lv":"波乱期待","cls":"haran","w":"1号勝率4.38・2号A1 6.98"},"03-5":{"s":11,"sf":11.3,"h":89,"lv":"波乱期待","cls":"haran","w":"1号勝率3.37・3号A1 6.70"},"03-6":{"s":24,"sf":24.02,"h":76,"lv":"波乱期待","cls":"haran","w":"1号勝率4.85・3号A1 6.86"},"03-7":{"s":39,"sf":39.24,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率5.54・外枠6号A2 6.34"},"03-8":{"s":44,"sf":43.92,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.99・3号A1 6.93"},"03-9":{"s":50,"sf":50.47,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.23・2号A2 5.07"},"03-10":{"s":47,"sf":47.14,"h":53,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.79・2号A1 5.91"},"03-11":{"s":53,"sf":52.65,"h":47,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.91・2号B1 5.70"},"03-12":{"s":51,"sf":51.07,"h":49,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.98・外枠5号A2 6.34"},"04-1":{"s":36,"sf":35.63,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率5.00・外枠5号A1 5.54"},"04-2":{"s":15,"sf":14.88,"h":85,"lv":"波乱期待","cls":"haran","w":"1号勝率4.40・外枠4号A2 5.69"},"04-3":{"s":41,"sf":41.27,"h":59,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.70・外枠6号A2 6.36"},"04-4":{"s":35,"sf":34.89,"h":65,"lv":"波乱期待","cls":"haran","w":"1号勝率4.86・外枠5号B1 6.22"},"04-5":{"s":48,"sf":48.27,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率7.30・2号B1 5.35"},"04-6":{"s":23,"sf":23.22,"h":77,"lv":"波乱期待","cls":"haran","w":"1号勝率4.46・外枠6号A1 5.54"},"04-7":{"s":38,"sf":37.84,"h":62,"lv":"波乱期待","cls":"haran","w":"1号勝率4.93・2号A1 6.33"},"04-8":{"s":44,"sf":43.95,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.45・2号B1 5.55"},"04-9":{"s":24,"sf":24.39,"h":76,"lv":"波乱期待","cls":"haran","w":"1号勝率4.85・外枠4号A1 6.72"},"04-10":{"s":49,"sf":48.73,"h":51,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.69・2号A1 6.06"},"04-11":{"s":48,"sf":47.67,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.89・外枠5号A1 7.30"},"04-12":{"s":47,"sf":47.41,"h":53,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.00・3号B1 6.22"},"05-1":{"s":36,"sf":35.7,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率4.66・外枠5号A2 5.33"},"05-2":{"s":31,"sf":31.24,"h":69,"lv":"波乱期待","cls":"haran","w":"1号勝率5.05・外枠6号A1 6.43"},"05-3":{"s":28,"sf":27.92,"h":72,"lv":"波乱期待","cls":"haran","w":"1号勝率4.72・外枠6号A1 6.86"},"05-4":{"s":23,"sf":23.18,"h":77,"lv":"波乱期待","cls":"haran","w":"1号勝率4.11・2号A1 6.85"},"05-5":{"s":39,"sf":38.65,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率4.39・外枠4号A2 5.85"},"05-6":{"s":48,"sf":48.1,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.71・外枠4号B1 6.05"},"05-7":{"s":48,"sf":48.16,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.20・3号A1 6.55"},"05-8":{"s":53,"sf":53.43,"h":47,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.06・2号B1 5.05"},"05-9":{"s":41,"sf":41.38,"h":59,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.33・2号A1 6.86"},"05-10":{"s":50,"sf":49.84,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.58・外枠4号A2 6.57"},"05-11":{"s":51,"sf":50.62,"h":49,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.66・外枠4号A1 6.85"},"05-12":{"s":64,"sf":64.16,"h":36,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率64.5%"},"07-1":{"s":34,"sf":34.08,"h":66,"lv":"波乱期待","cls":"haran","w":"1号勝率3.43・3号A2 4.90"},"07-2":{"s":36,"sf":35.94,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率4.12・3号B1 6.18"},"07-3":{"s":25,"sf":25.1,"h":75,"lv":"波乱期待","cls":"haran","w":"1号勝率3.87・外枠6号A1 7.55"},"07-4":{"s":30,"sf":29.55,"h":70,"lv":"波乱期待","cls":"haran","w":"1号勝率3.88・外枠4号A2 5.97"},"07-5":{"s":61,"sf":60.8,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率61.8%"},"07-6":{"s":20,"sf":20.28,"h":80,"lv":"波乱期待","cls":"haran","w":"1号勝率3.13・外枠5号A1 8.22"},"07-7":{"s":60,"sf":59.7,"h":40,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"07-8":{"s":31,"sf":30.67,"h":69,"lv":"波乱期待","cls":"haran","w":"1号勝率3.65・3号A1 6.68"},"07-9":{"s":66,"sf":66.48,"h":34,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率61.8%"},"07-10":{"s":52,"sf":51.69,"h":48,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.00・外枠5号A1 6.69"},"07-11":{"s":52,"sf":51.9,"h":48,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.61・2号A1 8.22"},"07-12":{"s":63,"sf":63.44,"h":37,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率61.8%"},"10-1":{"s":57,"sf":56.9,"h":43,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率53%"},"10-2":{"s":57,"sf":56.62,"h":43,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.18・1C1着率53%"},"10-3":{"s":54,"sf":53.76,"h":46,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.65・3号A1 6.49"},"10-4":{"s":48,"sf":48.11,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.16・外枠5号A2 6.54"},"10-5":{"s":20,"sf":20.11,"h":80,"lv":"波乱期待","cls":"haran","w":"1号勝率3.90・外枠5号A1 7.06"},"10-6":{"s":25,"sf":25.14,"h":75,"lv":"波乱期待","cls":"haran","w":"1号勝率5.04・2号B1 6.61"},"10-7":{"s":58,"sf":58.14,"h":42,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率53%"},"10-8":{"s":45,"sf":45.18,"h":55,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.03・外枠4号A2 6.16"},"10-9":{"s":46,"sf":45.85,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.30・3号A1 5.58"},"10-10":{"s":51,"sf":50.96,"h":49,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.54・2号A1 6.49"},"10-11":{"s":54,"sf":54.31,"h":46,"lv":"中穴期待","cls":"chuana","w":"1号勝率7.06・2号B1 5.30"},"10-12":{"s":62,"sf":61.52,"h":38,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率60%"},"12-1":{"s":37,"sf":36.99,"h":63,"lv":"波乱期待","cls":"haran","w":"1号勝率5.24・外枠4号A1 6.28"},"12-2":{"s":44,"sf":44.0,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.37・外枠6号A1 7.28"},"12-3":{"s":41,"sf":40.54,"h":59,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.60・外枠4号A2 6.66"},"12-4":{"s":39,"sf":39.47,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率5.42・外枠5号A1 7.14"},"12-5":{"s":44,"sf":43.81,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.62・外枠6号A2 6.89"},"12-6":{"s":48,"sf":48.13,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.94・外枠4号A1 7.28"},"12-7":{"s":41,"sf":41.49,"h":59,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.27・2号A2 6.66"},"12-8":{"s":57,"sf":56.88,"h":43,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率57.4%"},"12-9":{"s":54,"sf":53.7,"h":46,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.49・2号A1 7.14"},"12-10":{"s":40,"sf":39.66,"h":60,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.94・3号A2 6.92"},"12-11":{"s":45,"sf":45.27,"h":55,"lv":"中穴期待","cls":"chuana","w":"1号勝率7.08・外枠4号A1 7.03"},"12-12":{"s":50,"sf":50.17,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率7.01・2号A1 7.46"},"14-1":{"s":50,"sf":50.31,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.01・2号B1 4.27"},"14-2":{"s":41,"sf":41.02,"h":59,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.68・外枠4号A1 6.90"},"14-3":{"s":61,"sf":61.03,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率49.1%"},"14-4":{"s":39,"sf":39.06,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率5.38・外枠4号A1 7.04"},"14-5":{"s":50,"sf":50.18,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.00・外枠6号A2 6.64"},"14-6":{"s":35,"sf":35.19,"h":65,"lv":"波乱期待","cls":"haran","w":"1号勝率4.54・3号A1 6.05"},"14-7":{"s":35,"sf":35.32,"h":65,"lv":"波乱期待","cls":"haran","w":"1号勝率4.93・外枠4号A1 6.64"},"14-8":{"s":33,"sf":33.33,"h":67,"lv":"波乱期待","cls":"haran","w":"1号勝率4.80・2号A1 6.86"},"14-9":{"s":24,"sf":24.3,"h":76,"lv":"波乱期待","cls":"haran","w":"1号勝率3.98・3号A1 5.80"},"14-10":{"s":18,"sf":17.98,"h":82,"lv":"波乱期待","cls":"haran","w":"1号勝率5.20・外枠6号A2 6.82"},"14-11":{"s":33,"sf":32.88,"h":67,"lv":"波乱期待","cls":"haran","w":"1号勝率5.44・外枠4号A1 6.05"},"14-12":{"s":37,"sf":36.96,"h":63,"lv":"波乱期待","cls":"haran","w":"1号勝率7.04・外枠5号A1 7.42"},"16-1":{"s":42,"sf":42.44,"h":58,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.50・外枠5号B1 4.60"},"16-2":{"s":45,"sf":44.79,"h":55,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.22・外枠4号A2 5.58"},"16-3":{"s":32,"sf":31.58,"h":68,"lv":"波乱期待","cls":"haran","w":"1号勝率4.75・外枠6号A1 6.77"},"16-4":{"s":35,"sf":34.8,"h":65,"lv":"波乱期待","cls":"haran","w":"1号勝率5.27・外枠6号A1 7.11"},"16-5":{"s":36,"sf":35.71,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率6.23・外枠5号A1 7.69"},"16-6":{"s":48,"sf":47.82,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.50・外枠6号A1 7.36"},"16-7":{"s":16,"sf":15.72,"h":84,"lv":"波乱期待","cls":"haran","w":"1号勝率4.70・2号A1 6.75"},"16-8":{"s":42,"sf":41.52,"h":58,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.54・2号A1 6.38"},"16-9":{"s":56,"sf":55.87,"h":44,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.18・1C1着率49.1%"},"16-10":{"s":46,"sf":46.39,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.36・外枠4号A2 5.88"},"16-11":{"s":26,"sf":26.33,"h":74,"lv":"波乱期待","cls":"haran","w":"1号勝率5.96・2号B1 5.76"},"16-12":{"s":44,"sf":43.85,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率7.69・2号A1 6.77"},"17-1":{"s":54,"sf":53.9,"h":46,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.28・2号A2 5.64"},"17-2":{"s":73,"sf":73.04,"h":27,"lv":"鉄板期待","cls":"katai","w":"1号ST0.12・1C1着率60.2%"},"17-3":{"s":39,"sf":38.95,"h":61,"lv":"波乱期待","cls":"haran","w":"1号勝率4.29・外枠5号A2 6.52"},"17-4":{"s":64,"sf":64.0,"h":36,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率60.2%"},"17-5":{"s":61,"sf":60.57,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率60.2%"},"17-6":{"s":46,"sf":46.43,"h":54,"lv":"中穴期待","cls":"chuana","w":"1号勝率3.72・3号A2 6.47"},"17-7":{"s":72,"sf":71.66,"h":28,"lv":"鉄板期待","cls":"katai","w":"1号ST0.17・1C1着率60.2%"},"17-8":{"s":80,"sf":79.66,"h":20,"lv":"鉄板期待","cls":"katai","w":"1号ST0.13・1C1着率60.2%"},"17-9":{"s":60,"sf":60.28,"h":40,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率60.2%"},"17-10":{"s":62,"sf":61.57,"h":38,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率60.2%"},"17-11":{"s":43,"sf":43.05,"h":57,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.77・外枠5号A1 6.52"},"17-12":{"s":85,"sf":84.62,"h":15,"lv":"鉄板期待","cls":"katai","w":"1号ST0.14・1C1着率81.5%"},"18-1":{"s":61,"sf":61.17,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率59.5%"},"18-2":{"s":60,"sf":60.01,"h":40,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率59.5%"},"18-3":{"s":51,"sf":51.27,"h":49,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.27・外枠6号A1 5.80"},"18-4":{"s":61,"sf":60.53,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率59.5%"},"18-5":{"s":31,"sf":31.11,"h":69,"lv":"波乱期待","cls":"haran","w":"1号勝率3.70・3号A1 6.24"},"18-6":{"s":63,"sf":62.79,"h":37,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率59.5%"},"18-7":{"s":53,"sf":53.17,"h":47,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.16・2号B1 4.82"},"18-8":{"s":38,"sf":37.58,"h":62,"lv":"波乱期待","cls":"haran","w":"1号勝率3.98・外枠5号A2 6.02"},"18-9":{"s":57,"sf":56.57,"h":43,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率59.5%"},"18-10":{"s":47,"sf":47.25,"h":53,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.20・外枠5号A1 6.10"},"18-11":{"s":47,"sf":47.19,"h":53,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.21・外枠4号A1 6.24"},"18-12":{"s":49,"sf":48.89,"h":51,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.68・2号A1 6.64"},"20-1":{"s":55,"sf":54.61,"h":45,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.19・1C1着率57.6%"},"20-2":{"s":27,"sf":27.15,"h":73,"lv":"波乱期待","cls":"haran","w":"1号勝率4.32・外枠6号A1 7.04"},"20-3":{"s":27,"sf":27.32,"h":73,"lv":"波乱期待","cls":"haran","w":"1号勝率4.06・3号A1 7.72"},"20-4":{"s":44,"sf":44.42,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.02・外枠5号A1 6.95"},"20-5":{"s":59,"sf":58.82,"h":41,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.14・1C1着率57.6%"},"20-6":{"s":61,"sf":61.09,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.13・1C1着率57.6%"},"20-7":{"s":61,"sf":61.49,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率57.6%"},"20-8":{"s":52,"sf":51.68,"h":48,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.05・2号A2 6.13"},"20-9":{"s":62,"sf":61.7,"h":38,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率57.6%"},"20-10":{"s":48,"sf":48.33,"h":52,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.41・外枠6号A1 7.22"},"20-11":{"s":61,"sf":61.41,"h":39,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率57.6%"},"20-12":{"s":83,"sf":83.18,"h":17,"lv":"鉄板期待","cls":"katai","w":"1号ST0.11・1C1着率75.6%"},"22-1":{"s":66,"sf":65.58,"h":34,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率59.7%"},"22-2":{"s":42,"sf":42.39,"h":58,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.03・2号A2 5.77"},"22-3":{"s":31,"sf":31.01,"h":69,"lv":"波乱期待","cls":"haran","w":"1号勝率4.35・3号A1 6.14"},"22-4":{"s":36,"sf":35.53,"h":64,"lv":"波乱期待","cls":"haran","w":"1号勝率3.72・2号A2 5.58"},"22-5":{"s":43,"sf":43.41,"h":57,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.13・外枠5号A1 7.67"},"22-6":{"s":37,"sf":37.21,"h":63,"lv":"波乱期待","cls":"haran","w":"1号勝率4.09・外枠6号A2 6.09"},"22-7":{"s":50,"sf":50.34,"h":50,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.48・2号A2 6.07"},"22-8":{"s":49,"sf":48.87,"h":51,"lv":"中穴期待","cls":"chuana","w":"1号勝率4.57・2号A1 6.65"},"22-9":{"s":44,"sf":44.02,"h":56,"lv":"中穴期待","cls":"chuana","w":"1号勝率5.77・外枠4号A1 7.67"},"22-10":{"s":60,"sf":60.04,"h":40,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率59.7%"},"22-11":{"s":67,"sf":66.8,"h":33,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.13・1C1着率59.7%"},"22-12":{"s":51,"sf":50.89,"h":49,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.65・2号A2 6.09"},"24-1":{"s":67,"sf":66.53,"h":33,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.13・1C1着率65.3%"},"24-2":{"s":72,"sf":72.28,"h":28,"lv":"鉄板期待","cls":"katai","w":"1号ST0.13・1C1着率65.3%"},"24-3":{"s":74,"sf":73.72,"h":26,"lv":"鉄板期待","cls":"katai","w":"1号ST0.15・1C1着率65.3%"},"24-4":{"s":65,"sf":64.61,"h":35,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.16・1C1着率65.3%"},"24-5":{"s":71,"sf":71.49,"h":29,"lv":"鉄板期待","cls":"katai","w":"1号ST0.15・1C1着率65.3%"},"24-6":{"s":73,"sf":72.88,"h":27,"lv":"鉄板期待","cls":"katai","w":"1号ST0.14・1C1着率65.3%"},"24-7":{"s":75,"sf":74.75,"h":25,"lv":"鉄板期待","cls":"katai","w":"1号ST0.13・1C1着率65.3%"},"24-8":{"s":16,"sf":15.88,"h":84,"lv":"波乱期待","cls":"haran","w":"1号勝率1.48・3号B2 6.44"},"24-9":{"s":62,"sf":61.62,"h":38,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.17・1C1着率65.3%"},"24-10":{"s":59,"sf":58.73,"h":41,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.15・1C1着率65.3%"},"24-11":{"s":52,"sf":52.14,"h":48,"lv":"中穴期待","cls":"chuana","w":"1号勝率6.11・外枠5号A2 6.22"},"24-12":{"s":65,"sf":64.57,"h":35,"lv":"本命期待","cls":"yayakatai","w":"1号ST0.18・1C1着率65.3%"}}</script>
 
-<script src="./assets/boat.js?v=8701c2e008"></script>
+<script src="./assets/boat.js?v=c06fe3be6d"></script>
 </body>
 </html>

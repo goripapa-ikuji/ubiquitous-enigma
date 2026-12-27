@@ -765,6 +765,8 @@
   function syncMtabBarH() {
     var b = document.querySelector('.mtab-bar');
     if (b && b.offsetHeight) document.documentElement.style.setProperty('--mtabbar-h', b.offsetHeight + 'px');
+    var a = document.getElementById('archbar');
+    if (a && a.offsetHeight) document.documentElement.style.setProperty('--archbar-h', a.offsetHeight + 'px');
   }
   function updateEvrAlert() {
     var n = valueOpenCount();
@@ -1024,6 +1026,9 @@
   var VALUE = null;
   var VALUE_RAW = '';
   var evrHistOpen = false;   // 2026-12-27: 「本日の履歴・確定結果」折りたたみの開閉（初期は閉・再描画でも保持）
+  var maeHistOpen = false;   // 2026-12-27 深夜: 前付Rも同様に「本日の履歴・確定結果」折りたたみ（初期は閉・再描画でも保持）
+  // 過去日アーカイブのシルバーブルー追従ヘッダーの高さ（無ければ0）
+  function archH() { var a = document.getElementById('archbar'); return (a && a.offsetHeight) ? a.offsetHeight : 0; }
   function evrHm(s) {
     var m = /(\d{1,2}:\d{2})/.exec(String(s || ''));
     return m ? m[1] : '';
@@ -1091,19 +1096,23 @@
     return '<span class="tkt-no" aria-hidden="true">' + (idx + 1) + '</span>' +
       '<span class="tkt-nums" aria-hidden="true">' + nums + '</span>' + right;
   }
-  function evrMiyoTktHtml(x, idx) {
+  function evrMiyoTktHtml(x, idx, jcd, rno, closed) {
     var meta = '<span class="evr-tkt-meta">' +
       (x.rev ? '<span class="evr-rev">折り返し</span>' : '') +
       (num(x.p) !== null ? '<span class="evr-tk-pr">独自モデル確率 <b>' + evrNum(x.p, 1) + '</b>%</span>' : '') +
       (num(x.ev) !== null ? '<span class="evr-tk-ev"><em>妙味期待度</em>' + evrStarsHtml(x.ev) + '</span>' : '') +
       '</span>';
-    return '<div class="tkt evr-tkt evr-tkt-miyo" aria-label="妙味 ' + (idx + 1) + '点目 ' + esc(x.t) + '">' +
+    var label = '妙味 ' + (idx + 1) + '点目 ' + x.t;
+    // 2026-12-27 深夜: 進行中は妙味の買い目もタップでバーチャルベットにセットできる（確定・締切後は静的表示）
+    if (closed) return '<div class="tkt evr-tkt evr-tkt-miyo is-static" aria-label="' + esc(label) + '">' +
       evrTktInner(x, idx, 'miyo') + meta + '</div>';
+    return '<button type="button" class="tkt evr-tkt evr-tkt-miyo evr-miyo-i" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(x.t) + '" aria-label="' + esc(label + ' をバーチャルベットにセット') + '">' +
+      evrTktInner(x, idx, 'miyo') + '<span class="evr-betmini" aria-hidden="true">' + ic('ticket') + 'BET</span>' + meta + '</button>';
   }
   function evrHonTktHtml(x, idx, jcd, rno, closed, grp) {
     var inner = evrTktInner(x, idx, 'hon');
     if (closed) return '<div class="tkt evr-tkt evr-hon-i is-static" aria-label="' + esc(grp) + ' ' + esc(x.t) + '">' + inner + '</div>';
-    return '<button type="button" class="tkt evr-tkt evr-hon-i" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(x.t) + '" aria-label="' + esc(grp) + ' ' + esc(x.t) + ' をバーチャルベットにセット">' + inner + '</button>';
+    return '<button type="button" class="tkt evr-tkt evr-hon-i" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(x.t) + '" aria-label="' + esc(grp) + ' ' + esc(x.t) + ' をバーチャルベットにセット">' + inner + '<span class="evr-betmini" aria-hidden="true">' + ic('ticket') + 'BET</span></button>';
   }
   function evrCardHtml(r, i) {
     var jcd = String(r.jcd || '');
@@ -1134,7 +1143,7 @@
             '<span class="route-pts">' + picks.length + '点</span>' +
             '<span class="evr-route-ev"><em>妙味期待度</em>' + evrStarsHtml(p0.ev) + '</span></div>' +
           '<p class="route-desc">公式30倍以上の妙味目（1点のときは2・3着折り返しで補充）</p>' +
-          '<div class="tickets">' + picks.map(evrMiyoTktHtml).join('') + '</div>' +
+          '<div class="tickets">' + picks.map(function (x, k) { return evrMiyoTktHtml(x, k, jcd, rno, closed); }).join('') + '</div>' +
         '</div>' +
         (oudou.length ? '<div class="route route-hon">' +
           '<div class="route-head"><span class="route-title">' + ic('crown') + ' 王道</span><span class="route-pts">' + oudou.length + '点</span></div>' +
@@ -1149,8 +1158,8 @@
       '</div>' +
       '<div class="evr-res" data-evr-res></div>' +
       '<div class="evr-btns">' +
+        (closed ? '' : '<button type="button" class="evr-btn evr-betbtn evr-betmain" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(ticket) + '">' + ic('ticket') + '<span class="evr-betmain-tx"><span class="evr-betmain-l">この買い目でバーチャルベット</span><span class="evr-betmain-s">妙味 1点目 ' + esc(ticket) + ' をセット ・ 各買い目タップでも即BET</span></span></button>') +
         '<button type="button" class="evr-btn evr-gobtn" data-evr-go="' + esc(jcd + '-' + rno) + '">全場データで見る <span aria-hidden="true">→</span></button>' +
-        (closed ? '' : '<button type="button" class="evr-btn evr-betbtn" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(ticket) + '">' + ic('ticket') + ' この買い目でバーチャルベット</button>') +
       '</div>';
     return '<li class="evr-card' + (closed ? ' is-closed' : '') + '" data-evr-jcd="' + esc(jcd) + '" data-evr-rno="' + rno + '" data-evr-ticket="' + esc(ticket) + '" data-evr-tickets="' + esc(ticketsAttr) + '" data-evr-main="' + esc(mainAttr) + '" data-evr-oudou="' + esc(oudouAttr) + '" data-evr-ana="' + esc(anaAttr) + '">' + h + '</li>';
   }
@@ -1164,7 +1173,7 @@
   function evrLockBets(card) {
     var b = card.querySelector('.evr-betbtn');
     if (b && b.parentNode) b.parentNode.removeChild(b);
-    var hs = card.querySelectorAll('.evr-hon-i[data-evr-bet]');
+    var hs = card.querySelectorAll('.evr-hon-i[data-evr-bet], .evr-miyo-i[data-evr-bet]');
     Array.prototype.forEach.call(hs, function (x) {
       x.removeAttribute('data-evr-bet');
       x.removeAttribute('data-ticket');
@@ -1336,6 +1345,7 @@
     var savedY = window.pageYOffset || 0;
     loadVenue(jcd).then(function () {
       var st = pgFormState(jcd + '-' + rno);
+      st.mode = 'form'; st.box = [];
       st.first = [tk[0]]; st.second = [tk[1]]; st.third = [tk[2]];
       selectRace(views.all, jcd, rno, { tab: 'air', scroll: false, hash: false });
       activateMain('all', { scroll: false, hash: false, skipAuto: true });
@@ -1445,9 +1455,32 @@
         h += '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付レースは検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
       }
       if (histList.length) {
-        h += '<div class="evr-grp evr-grp-hist"><div class="evr-grp-h"><span class="evr-hist-ic" aria-hidden="true">' + ic('cal') + '</span>本日の履歴<b>' + histList.length + '</b>件</div><ol class="evr-list is-hist mae-list">' + histList.map(maeCardHtml).join('') + '</ol></div>';
+        // 2026-12-27 深夜: 前付Rも妙味Rと同じく確定済み（締切済み）は折りたたみ（📂 本日の履歴・確定結果（○件）▾）にまとめる。初期は閉じた状態。
+        h += '<div class="evr-grp evr-grp-hist">' +
+          '<button type="button" class="evr-hist-btn" id="mae-hist-btn" data-mae-hist-toggle="1" aria-expanded="false" aria-controls="mae-hist-panel">' +
+            '<span class="evr-hist-ic" aria-hidden="true">' + ic('folder') + '</span>' +
+            '<span class="evr-hist-t">本日の履歴・確定結果（<b>' + histList.length + '</b>件）</span>' +
+            '<span class="evr-hist-tri" aria-hidden="true">' + ic('chevron') + '</span>' +
+          '</button>' +
+          '<div class="evr-hist-panel" id="mae-hist-panel" hidden>' +
+            '<ol class="evr-list is-hist mae-list">' + histList.map(maeCardHtml).join('') + '</ol>' +
+          '</div>' +
+        '</div>';
       }
       body.innerHTML = h;
+      var maeHB = document.getElementById('mae-hist-btn');
+      var maeHP = document.getElementById('mae-hist-panel');
+      if (maeHB && maeHP) {
+        if (maeHistOpen) {
+          maeHP.removeAttribute('hidden');
+          maeHB.setAttribute('aria-expanded', 'true');
+          maeHB.classList.add('is-open');
+        } else {
+          maeHP.setAttribute('hidden', '');
+          maeHB.setAttribute('aria-expanded', 'false');
+          maeHB.classList.remove('is-open');
+        }
+      }
     }
     if (foot) {
       var bits = [];
@@ -5482,22 +5515,87 @@
     var wd = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
     var txt = y + '.' + (m < 10 ? '0' : '') + m + '.' + (d < 10 ? '0' : '') + d + ' ' + wd;
     if (el.textContent !== txt) el.textContent = txt;
-    // 日付切替ピルの「本日開催」も、日付が変わったら「開催中」に調整
+  }
+  // ---------------------------------------------------------------- 日付ラベルの動的判定（2026-12-28 0:20: 0:00 JST跨ぎ対策）
+  //   ビルド時に静的に焼き込まれた「本日開催／明日／確定結果」を、表示時点の JST 今日の日付と
+  //   対象日付（data-date / data-day / DAY.date）の比較で上書きする。
+  //   　・対象日 = 今日  → 「本日開催」
+  //   　・対象日 > 今日  → 「明日」（ヒーロー見出しは「明日開催」）
+  //   　・対象日 < 今日  → 「確定結果」
+  //   過去の結果パネル（.ds-opt）と過去日アーカイブページ（DAY.isCurrent === false）は常に「確定結果」。
+  //   ※「昨日」表記のラベルは現在のサイトに存在しない（0箇所）。
+  function _pgDayLabel(target, today) {
+    if (!target || !today) return null;
+    if (target === today) return { text: '本日開催', kind: 'today' };
+    if (target > today) return { text: '明日', kind: 'tomorrow' };
+    return { text: '確定結果', kind: 'result' };
+  }
+  function _pgSetDayTag(el, r, prefix) {
+    if (!el || !r) return;
+    if (el.textContent !== r.text) el.textContent = r.text;
+    var pre = prefix + '-';
+    ['today', 'tomorrow', 'result', 'day'].forEach(function (k) {
+      if (k !== r.kind) el.classList.remove(pre + k);
+    });
+    var want = pre + r.kind;
+    if (!el.classList.contains(want)) el.classList.add(want);
+  }
+  function updateDateLabels() {
+    var now = jstNow();
+    var today = String(now.date || '');
+    if (!today) return;
+
+    // 1) 開催日切替ピル .ds-pill[data-date]（左: 最新開催日）
     Array.prototype.forEach.call(document.querySelectorAll('.ds-pill[data-date]'), function (pill) {
       var tag = pill.querySelector('.ds-tag');
       if (!tag) return;
-      var dt = pill.getAttribute('data-date');
-      if (pill.getAttribute('data-kind') === 'today' && dt && dt !== n.date) {
-        tag.textContent = '開催';
-      }
-      // 夜ビルド直後の「明日」ピルも、0:00を過ぎて当日になったら「本日開催」に切り替える
-      if (pill.getAttribute('data-kind') === 'tomorrow' && dt && dt === n.date) {
-        tag.textContent = '本日開催';
-      }
+      var dt = String(pill.getAttribute('data-date') || '');
+      var r = _pgDayLabel(dt, today);
+      if (!r) return;
+      _pgSetDayTag(tag, r, 'ds');
+      if (pill.getAttribute('data-kind') !== r.kind) pill.setAttribute('data-kind', r.kind);
     });
+
+    // 2) 過去の結果パネル .ds-opt[data-date]（過去日一覧）
+    Array.prototype.forEach.call(document.querySelectorAll('.ds-opt[data-date]'), function (opt) {
+      var tag = opt.querySelector('.ds-opt-tag');
+      if (!tag) return;
+      var dt = String(opt.getAttribute('data-date') || '');
+      if (!dt) return;
+      var r = (dt <= today) ? { text: '確定結果', kind: 'result' } : _pgDayLabel(dt, today);
+      _pgSetDayTag(tag, r, 'ds');
+    });
+
+    // 3) 各タブ先頭の開催日バッジ .daybadge[data-day]（旧ビルドHTML互換。新テンプレートでは日付バーに1本化済み）
+    Array.prototype.forEach.call(document.querySelectorAll('.daybadge[data-day]'), function (bd) {
+      var tag = bd.querySelector('.db-tag');
+      if (!tag) return;
+      var dt = String(bd.getAttribute('data-day') || '');
+      if (!dt) return;
+      var r = (DAY && DAY.isCurrent === false) ? { text: '確定結果', kind: 'result' } : _pgDayLabel(dt, today);
+      if (!r) return;
+      _pgSetDayTag(tag, r, 'db');
+      var lab = bd.querySelector('.db-date');
+      if (lab) bd.setAttribute('aria-label', '開催日 ' + lab.textContent + ' ' + r.text);
+    });
+
+    // 4) ヒーロー見出しラベル .hc-label（当日=本日開催 ／ 前日夜〜0:00前=明日開催 ／ 過去日アーカイブ=確定結果）
+    var hc = document.querySelector('.hc-label');
+    if (hc) {
+      var htxt = '';
+      if (DAY && DAY.isCurrent === false) htxt = '確定結果';
+      else if (DAY && DAY.date) {
+        var d0 = String(DAY.date);
+        if (d0 === today) htxt = '本日開催';
+        else if (d0 > today) htxt = '明日開催';
+        else htxt = '確定結果';
+      }
+      if (htxt && hc.textContent !== htxt) hc.textContent = htxt;
+    }
   }
   function refreshTileTimes() {
     heroDateUpdate();
+    updateDateLabels();
     var now = jstNow();
     tiles.forEach(function (t) {
       if (t.classList.contains('is-off') || t.classList.contains('is-done') || t.classList.contains('is-canceled')) return;
@@ -5575,7 +5673,7 @@
     });
   }
 
-  function barH() { return bar ? bar.offsetHeight : 0; }
+  function barH() { return (bar ? bar.offsetHeight : 0) + archH(); }
   function scrollToEl(el) {
     if (!el) return;
     var y = el.getBoundingClientRect().top + window.pageYOffset - barH() - 6;
@@ -8168,6 +8266,11 @@
       vrOnShow();
     } else if (tab === 'water') { setMain('water'); currentMain = 'water'; }
     else if (tab === 'rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); }
+    else if (tab === 'evr' || tab === 'mae') {
+      // 2026-12-27 深夜: 緊急妙味R／緊急前付R タブからの日付切替でも表示先が消えないように（過去日アーカイブでは全場データへ）
+      if (DAY && DAY.isCurrent === false) { setMain('all'); currentMain = 'all'; ensureAll(); }
+      else { setMain(tab); currentMain = tab; }
+    }
     else if (tab === 'pick') {
       setMain('pick'); currentMain = 'pick';
       if (st.sort) RR.sort = st.sort === 'time' ? 'time' : 'score';
@@ -8288,7 +8391,7 @@
       var rv = getComputedStyle(document.documentElement).getPropertyValue('--rcsb-h') || '';
       rcsbH = parseFloat(rv) || 42;
     } catch (er) {}
-    var stack = (topbar ? topbar.offsetHeight : 0) + (mb ? mb.offsetHeight : 0) + rcsbH + 2 + (isAll && sg ? sg.offsetHeight : 0);
+    var stack = (topbar ? topbar.offsetHeight : 0) + archH() + (mb ? mb.offsetHeight : 0) + rcsbH + 2 + (isAll && sg ? sg.offsetHeight : 0);
     var y = panel.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - stack - 8;
     return Math.max(0, y);
   }
@@ -8307,7 +8410,7 @@
     _rcStickyRaf = 0;
     var tb = document.querySelector('.topbar');
     var mb = document.querySelector('.mtab-bar');
-    var cutoff = (tb ? tb.offsetHeight : 0) + (mb ? mb.offsetHeight : 0);
+    var cutoff = (tb ? tb.offsetHeight : 0) + archH() + (mb ? mb.offsetHeight : 0);
     Array.prototype.forEach.call(document.querySelectorAll('.rcard'), function (card) {
       var head = card.querySelector('.rc-head');
       var sb = card.querySelector('.rc-stickybar');
@@ -8367,7 +8470,7 @@
       dsPastClose();
       return;
     }
-    var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href], #ds-past-panel a.ds-opt[href]') : null;
+    var dsPill = e.target.closest ? e.target.closest('#day-switch a.ds-pill[href], #ds-past-panel a.ds-opt[href], #archbar a.archbar-back[href]') : null;
     if (dsPill) {
       e.preventDefault();
       daySwitchGo(dsPill.getAttribute('href'), dsPill.getAttribute('data-date'));
@@ -8571,7 +8674,20 @@
       evrHistOpen = evrHistWillOpen;
       return;
     }
-    var evrBetBtn = e.target.closest ? e.target.closest('.evr-betbtn[data-evr-bet], .evr-hon-i[data-evr-bet]') : null;
+    // ---- 緊急・前付レース: 本日の履歴・確定結果の折りたたみ（前付Rも妙味Rと同じ方式）
+    var maeHistBtn = e.target.closest ? e.target.closest('[data-mae-hist-toggle]') : null;
+    if (maeHistBtn) {
+      e.preventDefault();
+      var maeHistPanel = document.getElementById('mae-hist-panel');
+      if (!maeHistPanel) return;
+      var maeHistWillOpen = maeHistPanel.hasAttribute('hidden');
+      if (maeHistWillOpen) maeHistPanel.removeAttribute('hidden'); else maeHistPanel.setAttribute('hidden', '');
+      maeHistBtn.setAttribute('aria-expanded', maeHistWillOpen ? 'true' : 'false');
+      maeHistBtn.classList.toggle('is-open', maeHistWillOpen);
+      maeHistOpen = maeHistWillOpen;
+      return;
+    }
+    var evrBetBtn = e.target.closest ? e.target.closest('.evr-betbtn[data-evr-bet], .evr-hon-i[data-evr-bet], .evr-miyo-i[data-evr-bet]') : null;
     if (evrBetBtn) {
       e.preventDefault();
       if (evrBetBtn.disabled) return;
@@ -8613,7 +8729,7 @@
         if (agoSg) {
           var h1 = (document.querySelector('.topbar') || { offsetHeight: 46 }).offsetHeight;
           var mb = document.querySelector('.mtab-bar');
-          var h2 = mb ? mb.offsetHeight : 0;
+          var h2 = (mb ? mb.offsetHeight : 0) + archH();
           var gy = agoSg.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - h1 - h2 - 6;
           try { window.scrollTo({ top: Math.max(0, gy), behavior: 'smooth' }); } catch (err2) { window.scrollTo(0, Math.max(0, gy)); }
         }
@@ -9070,6 +9186,8 @@
     function syncMtabH() {
       var b = document.querySelector('.mtab-bar');
       if (b && b.offsetHeight) document.documentElement.style.setProperty('--mtabbar-h', b.offsetHeight + 'px');
+      var ab = document.getElementById('archbar');
+      if (ab && ab.offsetHeight) document.documentElement.style.setProperty('--archbar-h', ab.offsetHeight + 'px');
     }
     syncMtabH();
     window.addEventListener('resize', syncMtabH);
@@ -9113,6 +9231,8 @@
   setInterval(loadValueRaces, 300000);
   setInterval(loadMaezuke, 300000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); loadMaezuke(); } });
+  // 0:00 JST 跨ぎ（固定ヘッダーの時計が日付変化を検知）で日付ラベルを即再判定
+  document.addEventListener('pg-date-change', function () { updateDateLabels(); });
   // 開催日切替（前日⇄本日）の裏先読み: 初回描画が落ち着いてから別開催日のページを取得してHTTPキャッシュへ。
   // Worker が HTML に本文ハッシュ ETag を付けるので、タップ時は If-None-Match → 304 で即表示になる。
   (function () {
@@ -9225,6 +9345,7 @@
   var timeEl = document.getElementById('topbar-clock-time');
   if (!dateEl && !timeEl) return;
   var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  var lastDate = '';
   function tick() {
     try {
       var f = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -9235,6 +9356,12 @@
       var wd = WD[new Date(Date.UTC(parseInt(p.year, 10), mo - 1, dy)).getUTCDay()];
       if (dateEl) dateEl.textContent = mo + '/' + dy + '(' + wd + ')';
       if (timeEl) timeEl.textContent = (h < 10 ? '0' : '') + h + ':' + p.minute;
+      // 2026-12-28: 0:00 JST を跨いだら日付ラベル（本日開催／明日／確定結果）を即座に再判定させる
+      var curDate = p.year + '-' + p.month + '-' + p.day;
+      if (lastDate && curDate !== lastDate) {
+        try { document.dispatchEvent(new Event('pg-date-change')); } catch (e2) { /* ignore */ }
+      }
+      lastDate = curDate;
     } catch (e) { /* ignore */ }
   }
   tick();
