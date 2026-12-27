@@ -5317,9 +5317,21 @@ post_css += r"""
 
 /* ㊲ 2026-12-27 昼: VIPカード右上「順位確認」ICチップのランク文字余白改善
    （PLATINUM/DIAMOND等の文字がチップ左右端スレスレ→チップ幅を少し広げ、枠内に左右余白を追加。右上の宝石装飾・タイトルとは非重複のまま） */
-.vipcard .vc-chipbox{padding:2px 1px 3px}
+.vipcard .vc-chipbox{padding:2px 3.5px 3px}
 .vipcard .vc-chip,.vipcard.vipfx-jewel .vc-chip{width:38px;height:28px}
 .vipcard .vc-tier{letter-spacing:.01em;line-height:1.25}
+/* ㊲b 2026-12-27 昼②: 上部ラベル「🏆順位確認」が枠の左右端スレスレ（余白1px）→ ラベル文字とトロフィーを8pxに少し下げ、枠の左右余白を3.5pxへ増やして左右3.5pxを確保（枠幅51pxは維持しタイトルとの間隔も非干渉のまま） */
+.vipcard .vc-chip-lbl{font-size:8px;gap:1px}
+.vipcard .vc-chip-tf{width:8px;height:8px}
+
+/* ㊳ 2026-12-27 昼②: オッズ一覧行（VIPルーム最終確認・ベット確認モーダル・バーチャルベット／VIPルームのリアルタイムオッズ）
+   左右バランス調整＋配当をゴールド太字に＋10万・100万超えでも見切れないレイアウト
+   左:買い目 ／ 中:倍率（中央寄せ・左右均等余白） ／ 右:払戻見込（大きめゴールド太字・右端に余白） */
+.rt-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:6px;padding:5px 9px 5px 8px}
+.rt-li .rt-cmb{grid-column:1}
+.rt-li .rt-o{grid-column:2;justify-self:center;margin-left:0;font-size:15px;font-weight:800;letter-spacing:.01em;line-height:1.15}
+.rt-li em{grid-column:3;justify-self:end;min-width:0;font-family:var(--num);font-size:15.5px;font-weight:800;letter-spacing:.01em;line-height:1.15;color:#FFD766;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 8px rgba(255,205,90,.35)}
+@media (max-width:389.98px){.rt-li{padding:5px 7px 5px 6px;column-gap:5px}.rt-li .rt-o{font-size:14px}.rt-li em{font-size:14.5px}}
 """
 
 _style_end = t.rfind('</style>')
