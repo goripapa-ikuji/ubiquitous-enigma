@@ -240,6 +240,9 @@ def run(mode='auto', date=None, force=False, hook=False):
     run_step('build_featured (data.json)', os.path.join(A, 'build_featured.py'), env)
     run_step('build_data_plus', os.path.join(A, 'build_data_plus.py'), env)
     run_step('build_venue_data', os.path.join(A, 'build_venue_data.py'), env)
+    # 2026-12-27 夜: アーカイブ退避（build_venue_data）で前日 results.json が archive/{前日}/ に移った直後に
+    # history.json を再集計する。build_site_all の後に回すと、ビルドした index.html に前日分が載らない（1日遅れ）。
+    update_history()
     run_step('make_template_all', os.path.join(A, 'make_template_all.py'), env)
     run_step('build_site_all', os.path.join(A, 'build_site_all.py'), env)
     update_history()
