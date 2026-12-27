@@ -4190,7 +4190,7 @@ table.k3[hidden]{display:none}
 .rk-row.rk-diam{border-color:rgba(170,205,255,.65)}
 .vr-badge.is-diam{color:#0a1230;border:1px solid #e6f4ff;background:linear-gradient(135deg,#ffffff 0%,#c9e6ff 40%,#8fc2f0 70%,#eaf6ff 100%);box-shadow:0 2px 8px rgba(140,190,240,.35);font-weight:800}
 .vr-badge.is-diam .ic{color:#1c3260}
-/* ---------- ⑦ トップバー: 利用可能残高（1行）＋3段階会員バッジ ---------- */
+/* ---------- ⑦ トップバー: 利用可能額（1行）＋3段階会員バッジ ---------- */
 .topbar-bal .tb-k{font-size:8.5px;letter-spacing:.01em}
 .topbar-bal b{font-size:13px}
 @media (max-width:389.98px){
@@ -4786,29 +4786,35 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 .mtab-bar .mtab.has-evr-badge::after{content:attr(data-evr-count);color:#fff;background:linear-gradient(135deg,#FF6B78,#C81E33);border:1px solid #FFD0D5;box-shadow:0 0 6px rgba(255,70,90,.55)}
 .mtab-bar .mtab.has-mae-badge::after{content:attr(data-mae-count);color:#fff;background:linear-gradient(135deg,#3FB6FF,#1565E0);border:1px solid #BFE6FF;box-shadow:0 0 6px rgba(50,150,255,.6)}
 
-/* ㉕ 艇番ボタン（バーチャルベット・VIPルーム投稿モーダル共通）
-   未選択: 各艇色の枠線（1白・2黒→視認用シルバー縁・3赤・4青・5黄・6緑）＋落ち着いたグレーの数字
-   選択時: 金枠＋ゴールドのソフト発光＋数字が対応するネオン艇色で発光 */
+/* ㉕ 艇番ボタン（バーチャルベット・VIPルーム投稿モーダル共通／フォーメーション・ボックス）
+   IMG_5293の正解デザインに統一:
+   未選択 = 落ち着いたダーク紺＋各艇色の控えめな枠線＋明るい艇色数字（グレー #8b95a8 は廃止）
+   選択時 = ボタン全体をその艇のカラーで鮮やかに塗りつぶし＋金枠＋外側ゴールド発光＋くっきりコントラスト文字
+   (1白=黒文字 / 2黒=白文字＋チャコール / 3赤=白文字 / 4青=白文字 / 5黄=黒文字 / 6緑=白文字) */
 .ab-b.b1,.ab-b.b2,.ab-b.b3,.ab-b.b4,.ab-b.b5,.ab-b.b6,
 .vr-tb.b1,.vr-tb.b2,.vr-tb.b3,.vr-tb.b4,.vr-tb.b5,.vr-tb.b6{
-  border:1.5px solid var(--bb-bd);background:var(--bb-bg);color:var(--bb-tc);
+  border:1.5px solid var(--bb-bd);background:linear-gradient(180deg,#3d4760 0%,#232b3c 100%);color:var(--bb-tc);
   font-weight:800;text-shadow:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 1px 3px rgba(0,0,0,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.45);
   transition:transform .1s,box-shadow .14s,border-color .14s,color .14s,background .14s;
 }
-.ab-b.b1,.vr-tb.b1{--bb-bd:#eef1f6;--bb-bg:linear-gradient(180deg,#1b202b 0%,#0c0f16 100%);--bb-tc:#8b95a8;--bb-neon:#ffffff;--bb-glow:rgba(255,255,255,.95)}
-.ab-b.b2,.vr-tb.b2{--bb-bd:#c9d3e0;--bb-bg:linear-gradient(180deg,#13161e 0%,#07090d 100%);--bb-tc:#8b95a8;--bb-neon:#a9ecff;--bb-glow:rgba(130,225,255,.95)}
-.ab-b.b3,.vr-tb.b3{--bb-bd:#e8524a;--bb-bg:linear-gradient(180deg,#1f1114 0%,#0d0708 100%);--bb-tc:#8b95a8;--bb-neon:#ff5c7c;--bb-glow:rgba(255,80,115,.95)}
-.ab-b.b4,.vr-tb.b4{--bb-bd:#3c80e8;--bb-bg:linear-gradient(180deg,#0f1724 0%,#070b12 100%);--bb-tc:#8b95a8;--bb-neon:#4da6ff;--bb-glow:rgba(70,160,255,.95)}
-.ab-b.b5,.vr-tb.b5{--bb-bd:#e6be2a;--bb-bg:linear-gradient(180deg,#1e1a0c 0%,#0d0a05 100%);--bb-tc:#8b95a8;--bb-neon:#ffe44d;--bb-glow:rgba(255,220,60,.95)}
-.ab-b.b6,.vr-tb.b6{--bb-bd:#2fa96d;--bb-bg:linear-gradient(180deg,#0c1d15 0%,#050f0a 100%);--bb-tc:#8b95a8;--bb-neon:#3dff9c;--bb-glow:rgba(60,255,150,.95)}
+.ab-b.b1,.vr-tb.b1{--bb-bd:rgba(255,255,255,.62);--bb-tc:#FFF9E8}
+.ab-b.b2,.vr-tb.b2{--bb-bd:rgba(245,215,127,.65);--bb-tc:#FFE9A8}
+.ab-b.b3,.vr-tb.b3{--bb-bd:rgba(240,105,95,.78);--bb-tc:#FFB4AD}
+.ab-b.b4,.vr-tb.b4{--bb-bd:rgba(110,165,245,.78);--bb-tc:#B5D4FF}
+.ab-b.b5,.vr-tb.b5{--bb-bd:rgba(240,200,60,.82);--bb-tc:#FFE07A}
+.ab-b.b6,.vr-tb.b6{--bb-bd:rgba(80,200,140,.8);--bb-tc:#A4EEC5}
 .ab-b.is-on,.vr-tb.is-on{
-  background:linear-gradient(180deg,rgba(52,44,20,.96) 0%,rgba(14,13,15,.98) 100%) !important;
-  border-color:#F5D77F !important;color:var(--bb-neon) !important;
-  text-shadow:0 0 4px var(--bb-glow),0 0 10px var(--bb-glow),0 0 16px rgba(245,215,127,.35);
-  box-shadow:0 0 0 1px rgba(245,215,127,.95),0 0 10px rgba(245,215,127,.55),0 0 18px rgba(245,215,127,.28),inset 0 1px 0 rgba(255,255,255,.28) !important;
+  border-color:#F5D77F;color:#fff;text-shadow:none;
+  box-shadow:0 0 0 1px rgba(245,215,127,.95),0 0 12px rgba(245,215,127,.55),inset 0 1px 0 rgba(255,255,255,.55);
   transform:translateY(-1px);font-weight:800;
 }
+.ab-b.is-on.b1,.vr-tb.is-on.b1{background:linear-gradient(180deg,#fffdf6,#ece5cf);color:#14130f;border-color:#F5D77F}
+.ab-b.is-on.b2,.vr-tb.is-on.b2{background:linear-gradient(180deg,#3a3d47,#121317);color:#FFFFFF;border-color:#F5D77F}
+.ab-b.is-on.b3,.vr-tb.is-on.b3{background:linear-gradient(180deg,#f2544a,#c2251e);color:#fff;border-color:#F5D77F}
+.ab-b.is-on.b4,.vr-tb.is-on.b4{background:linear-gradient(180deg,#4c86ee,#1d4a9e);color:#fff;border-color:#F5D77F}
+.ab-b.is-on.b5,.vr-tb.is-on.b5{background:linear-gradient(180deg,#ffd84a,#dcab10);color:#1b1503;border-color:#F5D77F}
+.ab-b.is-on.b6,.vr-tb.is-on.b6{background:linear-gradient(180deg,#37b274,#17683f);color:#fff;border-color:#F5D77F}
 
 /* ㉖ VIPルーム投稿モーダル フォーメーション: 列別 [全] ボタン（1着/2着/3着の下） */
 .vr-allrow > .vr-trow-all{flex:1 1 100%;width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,38px);align-items:center;gap:4px;margin-top:1px;padding-top:6px;border-top:1px solid rgba(245,215,127,.2)}
@@ -4819,3 +4825,36 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 .vr-allb:active{transform:scale(.94)}
 @media (max-width:389.98px){ .vr-all-lbl small{font-size:9.5px} .vr-allb{height:36px;font-size:13px} }
 
+
+/* ㉗ メインナビ「全場データ」タブ: 未選択時も少し太めのメタリックシルバー枠＋ほのかなシルバー光沢（選択時は従来どおり金色アクティブのまま） */
+.mtab-bar .mtab[data-maintab="all"]:not(.is-active):not(.has-evr-alert){
+  border:2px solid rgba(226,234,245,.72);
+  background:linear-gradient(180deg,rgba(226,234,245,.17) 0%,rgba(186,202,224,.07) 46%,rgba(255,255,255,.03) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(226,234,245,.16),0 0 8px rgba(196,214,238,.25);
+  color:#EEF3FB;
+}
+.mtab-bar .mtab[data-maintab="all"]:not(.is-active):not(.has-evr-alert) .mtab-ic{color:#DDE8F6}
+.mtab-bar .mtab[data-maintab="all"]:not(.is-active):not(.has-evr-alert):hover{border-color:rgba(240,246,253,.92);color:#FFFFFF}
+
+/* ㉘ VIPカード「順位確認」ICチップ: 右上角の宝石装飾（四隅ダイヤ＋唐草フィル）と重ならないよう少し内側（下）へ移動 */
+.vipcard .vc-head{padding-bottom:18px}
+.vipcard.vipfx-jewel .vc-head{padding-bottom:18px}
+.vipcard .vc-chipbox{position:relative;top:18px;padding:2px 1px;margin-right:4px}
+
+/* ㉙ VIPカード右ボックス「利用可能額」: 金額・PGcoinを右寄せに（マイナス・0でも今週収支／累計資産と同じ右端に揃う） */
+#vip-card .vc-main{align-items:stretch}
+#vip-card .vc-main .vc-k{align-self:flex-start}
+#vip-card .vc-main .vc-v{align-self:flex-end;justify-content:flex-end;max-width:100%}
+
+/* ㉚ VIPカード カード名義: 左枠いっぱいの幅で最大サイズに（390pxで全角10文字が約18px・360pxでもはみ出し0） */
+#vip-card .vc-body{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:3px}
+#vip-card .vc-r{padding:4px 3px}
+#vip-card.vipfx-jewel .vc-plate{padding:4px 5px 4px 5px}
+.vc-holder b{width:100%;letter-spacing:0}
+@media (max-width:389.98px){ #vip-card .vc-body{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)} }
+
+/* ㉛ VIPカード下部注意書き・β版注意書きのコントラスト（白銀PLATINUM・金GOLDでも読める濃色／紺DIAMONDはより明るく） */
+.vipcard.is-platinum .vip-note{color:#334155}
+.vipcard.is-platinum .vip-beta-note{color:#1e293b;font-weight:800}
+.vipcard.is-gold .vip-beta-note{color:#3f2d05}
+.vipcard.is-diamond .vip-note{color:#c3d3ea}

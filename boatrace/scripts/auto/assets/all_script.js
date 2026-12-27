@@ -450,8 +450,27 @@
     if (!el || !box) return;
     var px = maxPx;
     el.style.fontSize = px + 'px';
+    // 2026-12-27: 横並びの行（ラベル＋値）では、同じ行にある他要素（ラベル）の幅と隙間を差し引いた実効幅で判定する（値がラベルに重ならないよう）
+    var wrap = el.parentNode, used = 0;
+    if (wrap && wrap !== box && wrap.getBoundingClientRect) {
+      var wr = wrap.getBoundingClientRect(), kids = box.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (k === wrap || (k.contains && k.contains(el))) continue;
+        var kr = k.getBoundingClientRect();
+        if (kr.width > 0 && kr.bottom > wr.top + 1 && kr.top < wr.bottom - 1 && kr.right <= wr.left + 1) used += kr.width + 4;
+      }
+    }
+    function tooWide() {
+      if (used > 0) {
+        var w = 0, ch = wrap.children || [];
+        for (var j = 0; j < ch.length; j++) w += ch[j].getBoundingClientRect().width + (j ? 2 : 0);
+        if (w > (box.clientWidth - used) + 0.5) return true;
+      }
+      return box.scrollWidth > box.clientWidth + 0.5;
+    }
     var guard = 0;
-    while (guard < 16 && box.scrollWidth > box.clientWidth + 0.5 && px > minPx) {
+    while (guard < 16 && tooWide() && px > minPx) {
       px -= 1; el.style.fontSize = px + 'px'; guard++;
     }
   }
