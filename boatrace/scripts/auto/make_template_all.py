@@ -39,20 +39,49 @@ head_new = head_old + '''
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="競艇データバンク ペガサス">
-<meta property="og:title" content="競艇データバンク ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
-<meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベットを無料シミュレーション。">
+<meta property="og:title" content="競艇データバンク ペガサス【β版】｜全国24会場の水面データ・展示前付リアルタイム検知・バーチャルベット（DBペガサス）｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
+<meta property="og:description" content="競艇データバンク ペガサス【β版】は、全15場180Rの公式出走表と厳選10R無料予想を掲載。全国24会場の水面データ、展示前付リアルタイム検知、PGcoinのバーチャルベット（無料の仮想シミュレーション・換金なし）も。">
 <meta property="og:url" content="https://boat-pegasus.pages.dev/">
 <meta property="og:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="競艇データバンク ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="競艇データバンク ペガサス｜本日の競艇予想 全15場180レース">
-<meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベットを無料シミュレーション。">
+<meta name="twitter:title" content="競艇データバンク ペガサス【β版】｜展示前付リアルタイム検知・全国24会場の水面データ・バーチャルベット（DBペガサス）">
+<meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。展示前付リアルタイム検知・全国24会場の水面データ・PGcoinバーチャルベット（無料の仮想シミュレーション・換金なし）も。">
 <meta name="twitter:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
 <meta name="twitter:image:alt" content="競艇データバンク ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 '''
 t = t.replace(head_old, head_new, 1)
+
+# 2.1) 構造化データ JSON-LD（WebSite + FAQPage）: 実行スクリプトではないため CSP script-src 'unsafe-inline' 内で問題なし
+import json as _json
+_LD_WEBSITE = {
+    "@context": "https://schema.org", "@type": "WebSite",
+    "name": "競艇データバンク ペガサス",
+    "alternateName": "DBペガサス",
+    "url": "https://boat-pegasus.pages.dev/",
+    "inLanguage": "ja",
+    "description": "全国24会場の水面データ・展示前付リアルタイム検知・PGcoinバーチャルベットを備えた競艇（ボートレース）データバンク。全レースの出走表と厳選10Rの無料予想を掲載。",
+}
+_LD_FAQ = {
+    "@context": "https://schema.org", "@type": "FAQPage",
+    "mainEntity": [
+        {"@type": "Question", "name": "展示前付アラートとは？",
+         "acceptedAnswer": {"@type": "Answer", "text": "ボートレース公式のスタート展示で、進入が枠なり（1・2・3・4・5・6）から1艇でもズレたレースを自動で検知して「緊急前付レース」として知らせる機能です。展示の進入はレース直前の情報で、本番の進入が変わることもあります。"}},
+        {"@type": "Question", "name": "水面データとは？",
+         "acceptedAnswer": {"@type": "Answer", "text": "会場ごとの水面のクセを、決まり手（逃げ・まくり・差し）や1コースの強さなどの実データでまとめたデータです。全国24会場の傾向を比較して、コース取りや展開を考える参考にできます。"}},
+        {"@type": "Question", "name": "バーチャルベット・PGcoinとは？",
+         "acceptedAnswer": {"@type": "Answer", "text": "実際のお金は使わず、最初に配られる100万PGcoinの仮想コインで3連単の買い目や資金配分をシミュレーションできる無料の仮想ゲームです。的中すると配当に応じたPGcoinが増え、週間ランキングにも参加できます。"}},
+        {"@type": "Question", "name": "現金への換金はありますか？",
+         "acceptedAnswer": {"@type": "Answer", "text": "ありません。当サイトは完全な仮想ゲーム（無料シミュレーション）で、舟券の販売・購入・換金は一切行いません。PGcoinは現金や他のポイントに換金できません。"}},
+        {"@type": "Question", "name": "緊急・妙味レースとは？",
+         "acceptedAnswer": {"@type": "Answer", "text": "出走表データから独自モデルで算出した確率と公式の3連単オッズから、公式オッズ30倍以上で期待値の高い買い目を検知して「妙味（2点）」「王道（3点）」「穴・波乱（2点）」の7点で表示する機能です。予想であり的中を保証するものではありません。"}},
+    ],
+}
+_LD_SCRIPTS = ('<script type="application/ld+json">' + _json.dumps(_LD_WEBSITE, ensure_ascii=False, separators=(',', ':')) + '</script>\n'
+               + '<script type="application/ld+json">' + _json.dumps(_LD_FAQ, ensure_ascii=False, separators=(',', ':')) + '</script>\n')
+t = t.replace('</head>', _LD_SCRIPTS + '</head>', 1)
 
 # 0.55) viewport: iPhone Safari のピンチズーム・自動ズームを禁止
 vp_old = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -80,11 +109,11 @@ t = t.replace('<meta name="description" content="2026年12月25日開催の競�
 
 # 1) title / description
 old_title = re.search(r'<title>.*?</title>', t, re.S).group(0)
-t = t.replace(old_title, '<title>競艇データバンク ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>')
+t = t.replace(old_title, '<title>競艇データバンク ペガサス【β版】｜全国24会場の水面データ・展示前付リアルタイム検知・バーチャルベット（DBペガサス）｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>')
 old_desc = re.search(r'<meta name="description" content="[^"]*">', t, re.S).group(0)
-t = t.replace(old_desc, '<meta name="description" content="2026年12月25日開催の競艇（ボートレース）全15場・1R〜12R（全180レース）の公式出走表を、6艇横並びボートカラー表・勝率ST比較・モーター比較・今節成績でアプリ風タブUIで掲載。厳選10レースは公式データに基づく無料予想（厳選5点買い目・ヒートマップ・スリット隊形）付き。15場の水面データも掲載。">')
+t = t.replace(old_desc, '<meta name="description" content="競艇データバンク ペガサス【β版】は、2026年12月25日開催の競艇（ボートレース）全15場・1R〜12R（全180レース）の公式出走表を、6艇横並びボートカラー表・勝率ST比較・モーター比較・今節成績でアプリ風タブUIで掲載。全国24会場の水面データ、展示前付リアルタイム検知、PGcoinのバーチャルベット（無料の仮想シミュレーション・換金なし）、厳選10レースの無料予想（王道3点＋穴・波乱2点・ヒートマップ・スリット隊形）も。">')
 
-# 1.5) hero heading / subcopy (PREMIUM EDITION ヒーロー, AI 表記なし) + hero image cache-bust
+# 1.5) hero heading / subcopy (PREMIUM EDITION ヒーロー, 独自モデル表記) + hero image cache-bust
 old_h1 = re.search(r'<h1>本日の無料競艇予想.*?</h1>', t, re.S)
 assert old_h1, 'hero h1 not found'
 PV_COUNTER_HTML = '''<div class="pv-counter" id="pv-counter" role="group" aria-label="アクセスカウンター（今日・累計）">
@@ -178,7 +207,7 @@ new_nav = '''<div class="wrap mtab-in" role="tablist" aria-label="メインメ�
   </div>
 </nav>
   <button type="button" class="evr-banner" id="evr-banner" data-evr-banner="1" hidden aria-label="緊急・妙味レースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-tx"><span class="evr-ban-nm">妙味レース</span> <b id="evr-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>
-  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付けレースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-tx"><span class="evr-ban-nm">前付けレース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
+  <button type="button" class="evr-banner mae-banner" id="mae-banner" data-mae-banner="1" hidden aria-label="緊急・前付レースへ今すぐ見る"><span class="evr-ban-badge"><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-ban-k">緊急</span><span class="evr-banner-siren evr-ban-lamp" aria-hidden="true">@@IC_PATROL@@</span></span><span class="evr-banner-tx"><span class="evr-ban-nm">前付レース</span> <b id="mae-banner-n">0</b>件発生中</span><span class="evr-banner-siren evr-ban-lamp evr-ban-lamp-r" aria-hidden="true">@@IC_PATROL@@</span><span class="evr-banner-go">今すぐ見る <i aria-hidden="true">→</i></span></button>'''
 for _k, _ic in (('@@IC_FLAG@@', IC['flag']), ('@@IC_STAR@@', IC['star']), ('@@IC_VIP@@', IC['gem']), ('@@IC_TARGET@@', IC['target']), ('@@IC_WAVE@@', IC['wave']), ('@@IC_TROPHY@@', IC['trophy']), ('@@IC_PATROL@@', IC['patrol'])):
     new_nav = new_nav.replace(_k, _ic)
 t = t.replace(old_nav.group(0), new_nav)
@@ -234,14 +263,14 @@ PICK_SEC = PICK_SEC.replace('@@IC_VIP@@', IC['gem'])
 EVR_SEC = '''  <!-- ================= TAB: EVR（緊急・妙味） ================= -->
   <section class="m-panel" data-panel="evr" id="panel-evr" role="tabpanel" aria-label="緊急・妙味レース（独自モデル期待値スコアの高いレースを自動検知）" hidden>
 {{EVR_PANEL}}
-    <p class="evr-about" role="note">緊急・妙味レースは、選手の成績データ・勝率と最新オッズの歪み（期待値）から、配当に妙味がある狙い目レースだけを緊急ピックアップして掲載しています。発売中（締切前）のレースがあるときは、上のメインタブ「緊急・妙味」と直行バナーが赤く点滅してお知らせします。</p>
+    <p class="evr-about" role="note">緊急・妙味レースは、選手の成績データ・勝率と最新オッズの歪みから、配当に妙味がある狙い目レースだけを緊急ピックアップして掲載しています。各レースは、公式オッズ30倍以上の「妙味」（2点・1点のときは2・3着折り返しで補充）、独自モデル確率の上位3点「王道」、残り2点の「穴・波乱」の7点と、5段階の「妙味期待度」で表示します。発売中（締切前）のレースがあるときは、上のメインタブ「緊急・妙味」と直行バナーが赤く点滅してお知らせします。確定済みのレースは「本日の履歴・確定結果」を開くと確認できます。</p>
   </section>
 '''
 
-MAE_SEC = '''  <!-- ================= TAB: MAE（緊急・前付け） ================= -->
-  <section class="m-panel" data-panel="mae" id="panel-mae" role="tabpanel" aria-label="緊急・前付けレース（展示進入が枠なりからズレたレースを自動検知）" hidden>
+MAE_SEC = '''  <!-- ================= TAB: MAE（緊急・前付） ================= -->
+  <section class="m-panel" data-panel="mae" id="panel-mae" role="tabpanel" aria-label="緊急・前付レース（展示進入が枠なりからズレたレースを自動検知）" hidden>
 {{MAE_PANEL}}
-    <p class="evr-about mae-about" role="note">緊急・前付けレースは、開催中・締切前のレースのうち、ボートレース公式「直前情報」のスタート展示で進入が枠なり（1・2・3・4・5・6）から1艇でもズレているレース（前付け発生）を自動で検知して掲載しています。発生中は上のメインタブ「🔥 緊急前付R」と青い直行バナーが青色で点滅してお知らせします。</p>
+    <p class="evr-about mae-about" role="note">緊急・前付レースは、開催中・締切前のレースのうち、ボートレース公式「直前情報」のスタート展示で進入が枠なり（1・2・3・4・5・6）から1艇でもズレているレース（前付発生）を自動で検知して掲載しています。発生中は上のメインタブ「🔥 緊急前付R」と青い直行バナーが青色で点滅してお知らせします。</p>
   </section>
 '''
 
@@ -731,7 +760,7 @@ css = '''
 
 '''
 res_css = '''
-/* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
+/* ---------- race results: 10分おき自動反映（確定Rの1行結果バー / ピル済・🎯 / 全R終了タイル） ---------- */
 .rc-result{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:11px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
 .rc-result.is-hit{border-color:#F5D77F;box-shadow:inset 0 1px 0 rgba(245,215,127,.22),0 0 0 1px rgba(245,215,127,.32),0 4px 14px rgba(212,175,55,.24)}
 .rc-result .rr-kon{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);padding:1px 6px;border-radius:999px;line-height:1.55}
@@ -3176,10 +3205,11 @@ post_css += '''
 .evr-tk{display:inline-flex;align-items:center;gap:1px}
 .evr-tk .tb{width:24px;height:24px;border-radius:6px;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.45)}
 .evr-dash{color:#FFB38A;font-weight:700;margin:0 1px}
-.evr-evb{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;padding:2px 7px 2px 6px;border-radius:9px;background:linear-gradient(135deg,#FFEDB8,#F7C766 38%,#EE5A2A 100%);color:#240803;box-shadow:0 2px 10px rgba(238,90,42,.35)}
-.evr-evb em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
-.evr-evb b{font-family:var(--num);font-size:19px;line-height:1.1;letter-spacing:.01em}
-.evr-evb small{font-size:11px;font-weight:700}
+.evr-evb{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,rgba(44,30,12,.92),rgba(16,12,8,.96));border:1px solid rgba(245,215,127,.55);color:#FFE9BE;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.evr-evb em{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:#FFD9A0}
+.evr-stars{display:inline-flex;align-items:center;gap:0;line-height:1;white-space:nowrap}
+.evr-st-on{color:#FFD766;font-size:15px;line-height:1;letter-spacing:.01em;text-shadow:0 0 8px rgba(255,215,102,.45)}
+.evr-st-off{color:#8A8578;font-size:15px;line-height:1;letter-spacing:.01em}
 .evr-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:#FFD9C2;line-height:1.45}
 .evr-meta b{font-family:var(--num);font-size:15px;color:#FFF3DA}
 .evr-meta small{font-size:11px;margin-left:1px}
@@ -3211,6 +3241,73 @@ post_css += '''
 .evr-foot{margin:6px 0 0;font-size:11px;color:#C8A18E;line-height:1.5}
 .evr-foot:empty{display:none}
 .evr-note{margin:3px 0 0;font-size:11px;color:#9C8C86;line-height:1.6}
+/* ---------- 2026-12-27 夜: 妙味目（30倍以上）＋本命（5点）＋妙味期待度プレート（★3〜★5）＋確定履歴の折りたたみ ---------- */
+.evr-routes{margin-top:7px;gap:6px}
+.evr .route{padding:7px 8px 8px;border-radius:11px}
+.evr .route-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.evr .route-title{display:inline-flex;align-items:center;gap:3px;font-family:var(--serif);font-weight:700;font-size:13.5px;letter-spacing:.03em;color:var(--gold-pale);white-space:nowrap}
+.evr .route-title .ic{width:15px;height:15px;flex-shrink:0}
+.evr .route-pts{font-family:var(--num);font-size:11px;color:var(--gold-hi);margin-left:auto;white-space:nowrap}
+.evr .route-desc{font-size:11px;color:var(--muted);line-height:1.5;margin:2px 0 0}
+.route-miyo{border-color:rgba(255,120,80,.5);background:linear-gradient(180deg,rgba(64,22,14,.55),rgba(16,12,12,.82))}
+.route-miyo .route-title{color:#FFE3C4}
+.route-miyo .route-title .ic{color:#FF8A5B}
+.evr .route-miyo .route-pts{color:#FFB38A;margin-left:0}
+.route-miyo .tkt{background:linear-gradient(180deg,rgba(44,22,12,.97),rgba(12,11,11,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#e0824a,#f3dc9b) border-box}
+.evr .route-ana .tkt-odds{border-color:rgba(88,190,150,.45);color:#c9f5e2}
+.evr .route-ana .tkt-odds small{color:#8fe3c0}
+/* 妙味期待度プレート: VIPカードの LIVE RANK と同じ金属金枠＋ヘアライン＋斜めシマー光沢。右端固定（margin-left:auto） */
+.evr-route-ev,.evr-tk-ev{position:relative;display:inline-flex;align-items:center;gap:3px;flex-shrink:0;margin-left:auto;overflow:hidden;white-space:nowrap;border-radius:7px;border:1px solid rgba(245,215,127,.92);background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 .6px,rgba(0,0,0,.17) .6px 1.8px),linear-gradient(180deg,#3b3323 0%,#191509 46%,#0a0906 100%);box-shadow:inset 0 1px 0 rgba(255,244,200,.5),inset 0 -1px 0 rgba(0,0,0,.8),0 1px 4px rgba(0,0,0,.55),0 0 9px rgba(245,205,80,.2);line-height:1.1}
+.evr-route-ev{padding:2px 7px 2px 6px}
+.evr-route-ev::after,.evr-tk-ev::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:34%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,240,180,.3) 40%,rgba(255,255,255,.8) 50%,rgba(255,240,180,.3) 60%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:evrPlateShine 4.8s ease-in-out infinite}
+@keyframes evrPlateShine{0%,66%{transform:translateX(-160%) skewX(-18deg);opacity:0}70%{opacity:1}94%{opacity:.9}100%{transform:translateX(440%) skewX(-18deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.evr-route-ev::after,.evr-tk-ev::after{animation:none;opacity:0}}
+.evr-route-ev em,.evr-tk-ev em{font-style:normal;font-weight:800;letter-spacing:.03em;line-height:1.15;background:linear-gradient(180deg,#fffbe2 0%,#ffe9a0 30%,#f5d77f 54%,#d4a93c 74%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:#FFE9A0;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(10,6,0,.92))}
+.evr-route-ev em{font-size:11px}
+.evr-route-ev .evr-st-on,.evr-route-ev .evr-st-off{font-size:14px}
+.evr-route-ev .evr-st-on{color:#FFE08A;text-shadow:0 1px 1px rgba(0,0,0,.9),0 0 6px rgba(255,215,102,.35)}
+.evr-route-ev .evr-st-off{color:rgba(255,236,196,.3)}
+.evr-tk-ev .evr-st-on{color:#FFE08A;text-shadow:0 1px 1px rgba(0,0,0,.9)}
+.evr-tk-ev .evr-st-off{color:rgba(255,236,196,.3)}
+.evr .route .tickets{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px;padding:0;list-style:none}
+.evr-tkt{flex-wrap:wrap;row-gap:3px;padding:6px 8px 6px 7px;gap:7px;cursor:default}
+.evr-tkt .tkt-nums{gap:2px}
+.evr-tkt .t-dash{font-size:13px;margin:0 1px}
+.evr-tkt .tb{width:27px;height:27px;font-size:15px;border-radius:6px}
+.evr-tkt .tkt-no{width:22px;height:22px;font-size:12.5px}
+.evr-tkt .tkt-odds{font-size:14px;padding:1px 6px 1px 7px}
+.evr-tkt .tkt-odds small{font-size:9.5px}
+.evr-tkt-meta{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;font-size:11.5px;color:#FFD9C2;line-height:1.4}
+.evr-tk-pr{white-space:nowrap}
+.evr-tk-pr b{font-family:var(--num);font-size:13px;color:#FFF3DA}
+.evr-tk-ev{gap:3px;padding:1px 6px 1px 5px;border-radius:6px}
+.evr-tk-ev em{font-size:10px}
+.evr-tk-ev .evr-st-on,.evr-tk-ev .evr-st-off{font-size:12px}
+.evr-rev{font-size:10.5px;font-weight:800;color:#2A0B05;background:linear-gradient(135deg,#FFE9B0,#F5C766);border-radius:4px;padding:0 4px;line-height:1.6;white-space:nowrap}
+button.evr-hon-i{font-family:inherit;color:inherit;text-align:left;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:manipulation}
+button.evr-hon-i:active{transform:scale(.985)}
+.evr-hon-i.is-static,.evr-hon-i.is-disabled,.evr-hon-i[disabled]{cursor:default;opacity:.92}
+.evr-res-badge{display:inline-flex;align-items:center;gap:3px}
+.evr-res-badge .ic{width:14px;height:14px;flex-shrink:0}
+.evr-res.is-oudou .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 24%,#D4AF37 50%,#FFF0BC 70%,#E0B84A 100%)}
+.evr-res.is-ana .evr-res-badge{color:#06210F;background:linear-gradient(115deg,#E9FFF0 0%,#A7F3C0 30%,#34D07A 55%,#B8F7CE 75%,#22A85E 100%)}
+.evr-res.is-ana .evr-res-ord,.evr-res.is-ana .evr-res-pay{color:#C9F5D8}
+.evr-res.is-ana .evr-res-pay b{color:#7DF0AA}
+.evr-res.is-oudou.is-manbari .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 24%,#D4AF37 50%,#FFF0BC 70%,#E0B84A 100%)}
+.evr-res.is-ana.is-manbari .evr-res-badge{color:#06210F;background:linear-gradient(115deg,#E9FFF0 0%,#A7F3C0 30%,#34D07A 55%,#B8F7CE 75%,#22A85E 100%)}
+.evr-res.is-hit.is-manbari .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 22%,#D4AF37 46%,#FFF0BC 62%,#CDA637 82%,#F9E7AD 100%)}
+.evr-res-mb{font-size:11px;font-weight:800;color:#1B1204;background:linear-gradient(115deg,#FFF1BE,#F5D77F 40%,#D4AF37);border-radius:5px;padding:1px 6px;line-height:1.6}
+.evr-hist-btn{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:8px 10px;border-radius:11px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(180deg,rgba(34,28,14,.92),rgba(12,12,16,.96));color:#F2DFAE;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.3;text-align:left;cursor:pointer;touch-action:manipulation}
+.evr-hist-btn:active{transform:scale(.99)}
+.evr-hist-btn .evr-hist-ic .ic{width:17px;height:17px;display:block;color:#FFD766}
+.evr-hist-btn .evr-hist-t{flex:1 1 auto;min-width:0}
+.evr-hist-btn .evr-hist-t b{font-family:var(--num);font-size:15.5px;font-weight:800;color:#FFD75E;margin:0 2px}
+.evr-hist-tri{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:#FFD766;transition:transform .16s ease}
+.evr-hist-tri .ic{width:16px;height:16px;display:block}
+.evr-hist-btn.is-open{border-color:rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(48,38,16,.94),rgba(14,14,18,.98))}
+.evr-hist-btn.is-open .evr-hist-tri{transform:rotate(180deg)}
+.evr-hist-panel{margin-top:6px}
+.evr-hist-panel[hidden]{display:none}
 @media (min-width:640px){.evr-title{font-size:19px}.evr-ven{font-size:19px}.evr-btns{grid-template-columns:1fr 1fr}}
 '''
 
@@ -4123,7 +4220,7 @@ post_css += r"""
 @media (min-width:760px){.rc-air-k{font-size:12px}}
 """
 
-# ---------- 2026-12-26 夜⑤: 枠別データ「🔄 進入コース切替（前付けシミュレート）」コントロール ----------
+# ---------- 2026-12-26 夜⑤: 枠別データ「🔄 進入コース切替（前付シミュレート）」コントロール ----------
 post_css += r"""
 /* 枠別データ上部のスリムな進入コース切替: 各艇の行に 1C〜6C のピル（タップで入れ替え）＋枠なりリセット＋変更中バッジ */
 .csw{margin:2px 0 9px;border-radius:12px;padding:7px 8px 8px;border:1.5px solid rgba(245,215,127,.34);background:linear-gradient(180deg,rgba(28,25,17,.96) 0%,rgba(11,12,17,.98) 100%);box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,240,190,.08)}
@@ -5314,7 +5411,7 @@ post_css += r"""
 .mtab-bar .mtab[data-maintab="mae"].has-mae-alert.is-active .mtab-ic{color:#FFFFFF}
 
 
-/* ㉝ パトランプ（回転灯）SVG＋CSSアニメ: 光りながら回転・点滅（妙味＝赤発光／前付け＝青発光）。タブは文字の前後、バナーは左右に統一配置 */
+/* ㉝ パトランプ（回転灯）SVG＋CSSアニメ: 光りながら回転・点滅（妙味＝赤発光／前付＝青発光）。タブは文字の前後、バナーは左右に統一配置 */
 @keyframes plSpin{to{transform:rotate(360deg)}}
 @keyframes plBlink{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes plGlowRed{0%,100%{filter:drop-shadow(0 0 1px rgba(255,80,90,.7))}50%{filter:drop-shadow(0 0 3px rgba(255,95,105,.95)) drop-shadow(0 0 7px rgba(255,120,130,.7))}}
@@ -5332,7 +5429,7 @@ post_css += r"""
 .mae-banner .pl-ic{animation:plGlowBlue 1.3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pl-ic,.pl-ic .pl-beam,.pl-ic .pl-dome{animation:none!important}}
 
-/* ㉞ 緊急・妙味レース(赤)バナーと緊急・前付けレース(青)バナーが2つ同時に出るとき、外枠の発光が重ならないよう間に9pxの余白 */
+/* ㉞ 緊急・妙味レース(赤)バナーと緊急・前付レース(青)バナーが2つ同時に出るとき、外枠の発光が重ならないよう間に9pxの余白 */
 #mae-banner{margin-top:9px}
 
 
@@ -5372,7 +5469,7 @@ post_css += r"""
 /* ㊴ 2026-12-27 監査対応: 無料予想成績の検証成績注記 */
 .stats-note{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 
-/* ㊶ 2026-12-27 夕②: 緊急バナー2段（赤＝妙味／青＝前付け）大毅さん指定レイアウト
+/* ㊶ 2026-12-27 夕②: 緊急バナー2段（赤＝妙味／青＝前付）大毅さん指定レイアウト
    並び: [左余白16px] 🚨 緊 急 🚨（1つのバッジ塊）　　レース名 N件発生中　　🚨 [今すぐ見る →]（右端固定）
    ・パトランプと「緊」・「緊」と「急」・「急」と右パトランプの間にそれぞれ均等な数pxの余白
    ・「緊急」ブロックは左端ベタ付けせず、左にしっかり余白（16px）を取り、右端のボタン余白と釣り合うバランスに

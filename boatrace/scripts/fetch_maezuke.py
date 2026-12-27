@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🔥 緊急・前付けR 検知: BOAT RACE公式「直前情報（beforeinfo）」のスタート展示の並びから、
-展示進入が枠なり（1,2,3,4,5,6）から1艇でもズレているレース（前付け発生）を自動検知して
+"""🔥 緊急・前付R 検知: BOAT RACE公式「直前情報（beforeinfo）」のスタート展示の並びから、
+展示進入が枠なり（1,2,3,4,5,6）から1艇でもズレているレース（前付発生）を自動検知して
 data/maezuke_races.json へ書き出す。
 
 GitHub Actions (.github/workflows/update_boatrace_results.yml) の10分おき実行で
@@ -14,8 +14,8 @@ fetch_results.py → fetch_odds.py → fetch_value.py の続きで呼ばれる�
       https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno={rno}&jcd={jcd}&hd={YYYYMMDD}
     を取得し、「スタート展示」表（コース｜並び｜ST）の艇番の並び（内側のコース順に並んだ艇番）を読む。
     表の行は 1コース→6コース の順で、各行の艇番（.table1_boatImage1Number の数字）がそのコースに入る艇。
-      例: [1,2,3,4,6,5] → 1号艇1C・2号艇2C・3号艇3C・4号艇4C・6号艇5C・5号艇6C（前付け発生）
-  - 並びが [1,2,3,4,5,6] 以外なら「前付けレース」として記録。スタート展示がまだ無い（表・6艇分が無い）レースは
+      例: [1,2,3,4,6,5] → 1号艇1C・2号艇2C・3号艇3C・4号艇4C・6号艇5C・5号艇6C（前付発生）
+  - 並びが [1,2,3,4,5,6] 以外なら「前付レース」として記録。スタート展示がまだ無い（表・6艇分が無い）レースは
     判定できないので記録しない（捏造しない）。
   - いったん記録したレースは、以降のチェックで枠なりに戻ったら外す。締切後は最後の検知結果を closed=true で残す
     （結果はフロントが results.json と照合して表示する）。
@@ -34,7 +34,7 @@ fetch_results.py → fetch_odds.py → fetch_value.py の続きで呼ばれる�
        "at": "2026-12-26 14:20:05"}
     ]
   }
-  boats は「6号艇→5C」のように前付けした艇（course < no）を先に並べる。
+  boats は「6号艇→5C」のように前付した艇（course < no）を先に並べる。
 
 使い方:
   python3 boatrace/scripts/fetch_maezuke.py                 # 本番
@@ -137,7 +137,7 @@ def parse_tenji_order(page):
 
 
 def shifted_from_order(order):
-    """並び（1C→6C の艇番）→ ズレた艇のリスト。前付け（内側へ入った艇）を先に並べる。"""
+    """並び（1C→6C の艇番）→ ズレた艇のリスト。前付（内側へ入った艇）を先に並べる。"""
     boats = []
     for ci, no in enumerate(order, start=1):
         if no != ci:
@@ -224,7 +224,7 @@ def git_stage_if_ci(path):
 
 def run(data_dir=None, out=None, date=None, now=None, window=WINDOW_MIN, max_fetch=MAX_FETCH,
         workers=WORKERS, fetch_func=None):
-    """前付けレースを検知して maezuke_races.json を更新する。失敗しても例外を外へ出さない。"""
+    """前付レースを検知して maezuke_races.json を更新する。失敗しても例外を外へ出さない。"""
     data_dir = data_dir or DEFAULT_DATA_DIR
     out = out or os.path.join(data_dir, 'maezuke_races.json')
     fetch_func = fetch_func or fetch_page
@@ -340,7 +340,7 @@ def run(data_dir=None, out=None, date=None, now=None, window=WINDOW_MIN, max_fet
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Detect 前付け (exhibition entering shifted from frame order) races into maezuke_races.json')
+    ap = argparse.ArgumentParser(description='Detect 前付 (exhibition entering shifted from frame order) races into maezuke_races.json')
     ap.add_argument('--data-dir', default=DEFAULT_DATA_DIR)
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--date', default=None, help='対象日 YYYY-MM-DD（テスト用・省略時は data の date）')

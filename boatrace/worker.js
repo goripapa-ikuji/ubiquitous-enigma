@@ -1427,12 +1427,47 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
 //    ・JST の日付が替わったら today は 1 から、total は前日までの累計に +1 で積み上げる。
 //    ・KV が空（初回）のときだけ旧キー visits:d:YYYY-MM-DD / visits:total → 旧・外部カウンター（Abacus）の順で
 //      引き継ぐ。それでも取れない時は today/total を null で返し、1 などの嘘の数字を作らない。
-//  KV: visits:state = {"day":"YYYY-MM-DD","today":N,"total":M}（JST日付・単一キー）
+//  KV: visits:state = {"day":"YYYY-MM-DD","today":N,"total":M,"sources":{"today":{src:N},"total":{src:N}}}（JST日付・単一キー）
+//  ※ sources（流入元集計: 2026-12-27）は同じ visits:state に相乗り保存。KV put は 1回のまま（無料枠の追加消費ゼロ）。
+//    src は区分名だけ（x / note / yt / ig / tiktok / google / yahoo / bing / other / direct）。IP・Cookie・フルURLは扱わない。
+//    一般ユーザーへの応答（/api/visits）に sources は含めない。確認用は /api/visits/sources（X-Admin-Key または ?key=）。
 const VISIT_STATE_KEY = 'visits:state';
+const VISIT_SRC_KEYS = ['x', 'note', 'yt', 'ig', 'tiktok', 'google', 'yahoo', 'bing', 'other', 'direct'];
 const VISIT_SNAP_TTL = 30;   // 共有スナップショットの TTL（秒）
 const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
-// KV put が上限等で失敗した時だけ使う isolate ローカルの未保存値（{ day, today, total }）
+// KV put が上限等で失敗した時だけ使う isolate ローカルの未保存値（{ day, today, total, sources }）
 let __visitPending = null;
+
+/** 流入元の区分名を正規化（未知の値は other、空は direct）。 */
+export function visitNormalizeSrc(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase().slice(0, 64);
+  if (!s) return 'direct';
+  if (VISIT_SRC_KEYS.indexOf(s) >= 0) return s;
+  if (s === 'twitter' || s === 't.co' || /(^|\.)(x\.com|twitter\.com|t\.co)$/.test(s)) return 'x';
+  if (/(^|\.)note\.com$/.test(s)) return 'note';
+  if (s === 'youtube' || s === 'youtu.be' || /(^|\.)(youtube\.com|youtu\.be)$/.test(s)) return 'yt';
+  if (s === 'instagram' || /(^|\.)instagram\.com$/.test(s)) return 'ig';
+  if (s === 'tt' || /(^|\.)tiktok\.com$/.test(s)) return 'tiktok';
+  if (/(^|\.)google\.[a-z.]+$/.test(s)) return 'google';
+  if (/(^|\.)yahoo\.(co\.jp|com)$/.test(s)) return 'yahoo';
+  if (/(^|\.)bing\.com$/.test(s)) return 'bing';
+  return 'other';
+}
+
+function visitCleanCounts(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  for (const k of VISIT_SRC_KEYS) {
+    const n = Number(obj[k]);
+    if (isFinite(n) && n > 0) out[k] = Math.floor(n);
+  }
+  return out;
+}
+
+function visitParseSources(sources, sameDay) {
+  const s = (sources && typeof sources === 'object') ? sources : {};
+  return { today: sameDay ? visitCleanCounts(s.today) : {}, total: visitCleanCounts(s.total) };
+}
 
 export function visitDayKey(now) {
   return new Date(now + JST_OFFSET_MS).toISOString().slice(0, 10);
@@ -1477,7 +1512,8 @@ async function visitReadState(kv, day) {
       const total = Number(j && j.total);
       if (j && typeof j.day === 'string' && isFinite(total) && total > 0) {
         const today = (j.day === day) ? Math.max(0, Math.floor(Number(j.today) || 0)) : 0;
-        return { day: day, today: today, total: Math.floor(total) };
+        const sources = visitParseSources(j.sources, j.day === day);
+        return { day: day, today: today, total: Math.floor(total), sources: sources };
       }
     }
   } catch (e) { /* ignore */ }
@@ -1488,11 +1524,11 @@ async function visitReadState(kv, day) {
     bd = parseInt(d0, 10); ba = parseInt(a0, 10);
   } catch (e) { /* ignore */ }
   if (isFinite(ba) && ba > 0) {
-    return { day: day, today: (isFinite(bd) && bd > 0 ? bd : 0), total: ba };
+    return { day: day, today: (isFinite(bd) && bd > 0 ? bd : 0), total: ba, sources: { today: {}, total: {} } };
   }
   // KV 未作成: 旧・外部カウンターから引き継ぎを試す（失敗したら null のまま＝1 に化けさせない）
   const [bt, bday] = await Promise.all([visitFetchAbacus('mansyu-boat/visits'), visitFetchAbacus('mansyu-boat-d-' + day + '/visits')]);
-  if (bt > 0) return { day: day, today: (bday > 0 ? bday : 0), total: bt };
+  if (bt > 0) return { day: day, today: (bday > 0 ? bday : 0), total: bt, sources: { today: {}, total: {} } };
   return null;
 }
 
@@ -1505,6 +1541,9 @@ export async function handleVisit(url, env, now, request) {
   const day = visitDayKey(now);
   const origin = (url && url.origin) || 'https://boat-pegasus.pages.dev';
   const cache = visitCacheApi();
+  // 流入元は ?src= の区分名だけを見る（URL・IP・Cookieは保存しない）
+  let src = 'direct';
+  try { src = visitNormalizeSrc(url && url.searchParams ? url.searchParams.get('src') : ''); } catch (e) { src = 'direct'; }
 
   // 1) 基準値: この isolate の未保存値（前回の put が 429 だった時）→ KV の順で読む
   if (__visitPending && __visitPending.day !== day) __visitPending = null;
@@ -1515,8 +1554,14 @@ export async function handleVisit(url, env, now, request) {
     return jsonResponse({ ok: true, ready: true, date: day, today: null, total: null, pending: 0 });
   }
 
-  // 2) 来場 +1（日付が替わったら today は 1 から）
-  const next = { day: day, today: base.today + 1, total: base.total + 1 };
+  // 2) 来場 +1（日付が替わったら today は 1 から）＋ 流入元 sources を同じオブジェクトに相乗り（put 回数は増えない）
+  const prevSrc = (base.sources && typeof base.sources === 'object') ? base.sources : { today: {}, total: {} };
+  const srcToday = Object.assign({}, prevSrc.today || {});
+  const srcTotal = Object.assign({}, prevSrc.total || {});
+  srcToday[src] = (Number(srcToday[src]) || 0) + 1;
+  srcTotal[src] = (Number(srcTotal[src]) || 0) + 1;
+  const next = { day: day, today: base.today + 1, total: base.total + 1,
+                 sources: { today: srcToday, total: srcTotal } };
 
   // 3) 確実に KV へ保存（1 visit = 1 put）。保存できた値をそのまま返す。
   let saved = false;
@@ -1537,6 +1582,33 @@ export async function handleVisit(url, env, now, request) {
     ok: true, ready: true, date: day,
     today: next.today, total: next.total,
     pending: saved ? 0 : 1
+  });
+}
+
+/** 流入元集計の確認用（GET /api/visits/sources・管理者キー必須）。
+ *  キー: リクエストヘッダ X-Admin-Key または ?key= 。Worker の秘密変数 env.VISITS_ADMIN_KEY と一致した時だけ返す。
+ *  未設定・不一致は 403（存在自体を漏らさないよう中身は返さない）。 */
+export async function handleVisitSources(url, env, request, now) {
+  const kv = env && env.RANKING_KV;
+  const want = env && env.VISITS_ADMIN_KEY;
+  const given = (request && request.headers && (request.headers.get('x-admin-key') || ''))
+    || (url && url.searchParams && (url.searchParams.get('key') || ''));
+  if (!want || !given || String(given) !== String(want)) {
+    return jsonResponse({ ok: false, error: 'forbidden' }, 403);
+  }
+  if (!kv) return jsonResponse({ ok: false, error: 'kv_not_bound' }, 503);
+  const day = visitDayKey(typeof now === 'number' ? now : Date.now());
+  let st = null;
+  try {
+    const raw = await kv.get(VISIT_STATE_KEY);
+    if (raw) st = JSON.parse(raw);
+  } catch (e) { /* ignore */ }
+  const sameDay = !!(st && st.day === day);
+  return jsonResponse({
+    ok: true, date: day,
+    today: st ? (sameDay ? Math.max(0, Math.floor(Number(st.today) || 0)) : 0) : null,
+    total: st ? Math.floor(Number(st.total) || 0) : null,
+    sources: visitParseSources(st && st.sources, sameDay),
   });
 }
 // ================================================================ リアルタイム公式3連単オッズ（/api/odds・60秒キャッシュ）
@@ -2114,6 +2186,13 @@ async function handleRequest(request, env, ctx) {
       const waitUntil = (ctx && typeof ctx.waitUntil === 'function') ? (p) => ctx.waitUntil(p) : undefined;
       return handleOdds(url, env || {}, { origin: url.origin, waitUntil: waitUntil });
     }
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
+    }
+    return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET のみ対応しています' }, 405);
+  }
+  if (path === '/api/visits/sources' || path === '/api/visits/sources/') {
+    if (request.method === 'GET') return handleVisitSources(url, env || {}, request);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });
     }

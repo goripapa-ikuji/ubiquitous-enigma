@@ -411,7 +411,7 @@ def build_stats_box(day):
         f'    <summary class="sdays-sum"><span>{IC["list"]} 日別の結果一覧</span><span class="sdays-cnt" id="sdays-cnt">{len(rows)}日分</span><span class="sdays-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>\n'
         f'    <ul class="sdays-list" id="sdays-list">{day_html}</ul>\n'
         '  </details>\n'
-        f'  <p class="stats-start">{IC["moon"]} <b>15分おきに公式結果から自動集計</b><span>日中は確定Rから途中経過を表示、夜22:30に確定集計</span></p>\n'
+        f'  <p class="stats-start">{IC["moon"]} <b>10分おきに公式結果から自動集計</b><span>日中は確定Rから途中経過を表示、夜22:30に確定集計</span></p>\n'
         '</section>\n'
         f'<script type="application/json" id="pg-history-json">{hist_json}</script>'
     )
@@ -680,7 +680,7 @@ def _rank_row(it, rank, mode):
 def build_value_panel(day):
     """🚨 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）の外枠。
 
-    中身は JS（all_script.js の renderValueRaces）が 15分おき更新の ./data/value_races.json を読んで描画する。
+    中身は JS（all_script.js の renderValueRaces）が 10分おき更新の ./data/value_races.json を読んで描画する。
     - 発売前（evaluated==0）は「本日のオッズ発売待ち」だけを表示（捏造・仮数値なし）
     - 前日アーカイブ（isCurrent=false）は hidden で静かに非表示（JSもそのまま非表示を維持）
     """
@@ -692,38 +692,38 @@ def build_value_panel(day):
     <span class="evr-siren" aria-hidden="true">{siren}</span>
     <div class="evr-ht">
       <h3 class="evr-title">緊急・妙味レース</h3>
-      <span class="evr-kicker">人気と実力のギャップを自動検知 ・ 独自モデル期待値スコア200%超</span>
+      <span class="evr-kicker">人気と実力のギャップを自動検知 ・ 妙味期待度3つ星以上</span>
     </div>
     <span class="evr-live" id="evr-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="evr-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、15分おき自動更新で期待値の高い妙味レースを自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、10分おき自動更新で妙味期待度の高い妙味レースを自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="evr-foot"></p>
-  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア（%）」が200%を超えたレース（予想確率10%以上・オッズ40倍以下の買い目）を自動でピックアップしています。予想であり的中を保証するものではありません。オッズは15分おきに公式から自動更新（変動します）。</p>
+  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア」から5段階の「妙味期待度（★3〜★5）」を表示しています。「妙味」は予想確率10%以上・公式オッズ30倍以上・期待値スコア200%超の買い目（1点だけのときは2・3着折り返しを実測オッズで2点目に補充）、「王道」は独自モデル確率の上位3点、「穴・波乱」は残り2点（本命5点）を表示します。予想であり的中を保証するものではありません。オッズは10分おきに公式から自動更新（変動します）。</p>
 </section>
 '''
 
 
 def build_maezuke_panel(day):
-    """🔥 緊急・前付けR（展示進入が枠なりからズレたレース）の外枠。
+    """🔥 緊急・前付R（展示進入が枠なりからズレたレース）の外枠。
 
     中身は JS（all_script.js の renderMaeRaces）が10分おき更新の ./data/maezuke_races.json を読んで描画する。
     """
     flame = IC.get('flame', '')
     hour = IC.get('hourglass', '')
     hid = '' if day.get('isCurrent') else ' hidden'
-    return f'''<section class="evr mae" id="mae" aria-label="緊急・前付けレース（展示進入が枠なりからズレたレースを自動検知）"{hid}>
+    return f'''<section class="evr mae" id="mae" aria-label="緊急・前付レース（展示進入が枠なりからズレたレースを自動検知）"{hid}>
   <div class="evr-head mae-head">
     <span class="evr-siren mae-siren" aria-hidden="true">{flame}</span>
     <div class="evr-ht">
-      <h3 class="evr-title">緊急・前付けレース</h3>
+      <h3 class="evr-title">緊急・前付レース</h3>
       <span class="evr-kicker">スタート展示の進入が枠なり（123456）から1艇でもズレたレースを10分おきに自動検知</span>
     </div>
     <span class="evr-live mae-live" id="mae-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="mae-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日の前付けレースをチェック中</b>（スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日の前付レースをチェック中</b>（スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="mae-foot"></p>
   <p class="evr-note">※ボートレース公式「直前情報」のスタート展示（コース・並び）から、進入が枠なり（1・2・3・4・5・6）と1艇でも異なるレースを自動検知しています。展示と本番で進入が変わることもあります。予想であり的中を保証するものではありません。10分おきに自動更新。</p>
@@ -797,7 +797,7 @@ def build_pick_panel(day):
     <p class="rr-empty" data-rr-empty="haran" hidden>条件に該当するレースはありません</p>
   </section>
 
-  <p class="rr-note">※{glbtn("イン逃げ期待度")}・{glbtn("波乱期待度")}は公式出走表の数値（1号艇の{glbtn("1C1着率")}・全国／当地勝率・{glbtn("モーター2連")}・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。<br>※レース確定後は15分おきの公式結果から <b>的中／不的中</b> と <b>3連単配当</b> を自動表示（鉄板＝1号艇1着で的中／波乱＝2〜6号艇が1着で的中）。</p>
+  <p class="rr-note">※{glbtn("イン逃げ期待度")}・{glbtn("波乱期待度")}は公式出走表の数値（1号艇の{glbtn("1C1着率")}・全国／当地勝率・{glbtn("モーター2連")}・平均STと外枠の強さ）から独自に算出した目安です。的中を保証するものではありません。<br>※レース確定後は10分おきの公式結果から <b>的中／不的中</b> と <b>3連単配当</b> を自動表示（鉄板＝1号艇1着で的中／波乱＝2〜6号艇が1着で的中）。</p>
 </section>'''
 
 
@@ -1060,13 +1060,13 @@ def render_page(day, days, water_va, today):
     _canon = _canon_base if day.get('isCurrent') else (_canon_base + day['date'])
     if not day.get('isCurrent'):
         out = re.sub(r'<title>.*?</title>',
-                     f'<title>競艇データバンク ペガサス｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想</title>',
+                     f'<title>競艇データバンク ペガサス【β版】｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想｜展示前付リアルタイム検知・全国24会場の水面データ・バーチャルベット（DBペガサス）</title>',
                      out, count=1, flags=re.S)
         out = re.sub(r'<meta property="og:title" content="[^"]*">',
-                     f'<meta property="og:title" content="競艇データバンク ペガサス｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想">',
+                     f'<meta property="og:title" content="競艇データバンク ペガサス【β版】｜{esc(_lab_canon)}の競艇予想・結果 全{nv}場{nr}レース出走表＋厳選10R無料予想｜展示前付リアルタイム検知・全国24会場の水面データ・バーチャルベット（DBペガサス）">',
                      out, count=1)
         out = re.sub(r'<meta name="twitter:title" content="[^"]*">',
-                     f'<meta name="twitter:title" content="競艇データバンク ペガサス｜{esc(_dd)}の競艇予想・結果 全{nv}場{nr}レース">',
+                     f'<meta name="twitter:title" content="競艇データバンク ペガサス【β版】｜{esc(_dd)}の競艇予想・結果 全{nv}場{nr}レース（DBペガサス）">',
                      out, count=1)
     out = out.replace('<meta property="og:url" content="https://boat-pegasus.pages.dev/">',
                       f'<meta property="og:url" content="{_canon}">\n<link rel="canonical" href="{_canon}">', 1)
@@ -1367,7 +1367,7 @@ def main():
             print('reset', res_path, 'for', target_date)
 
     # 4) value_races.json（🚨 緊急・妙味レース）: 日付が変わったら当日用の空ファイルにリセット。
-    #    当日分は GitHub Actions（fetch_value.py）が15分おきに追記するので保持する。
+    #    当日分は GitHub Actions（fetch_value.py）が10分おきに追記するので保持する。
     val_path = f'{HUB}/data/value_races.json'
     cur_val = None
     if os.path.exists(val_path):

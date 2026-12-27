@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🚨 緊急・妙味レース検知: AI予想確率 × 公式3連単オッズ の期待値が高いレースを data/value_races.json へ。
+"""🚨 緊急・妙味レース検知: 独自モデル算出確率 × 公式3連単オッズ の期待値が高いレースを data/value_races.json へ。
 
 GitHub Actions (.github/workflows/update_boatrace_results.yml) の15分おき実行で
 fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可）。
@@ -16,7 +16,12 @@ fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可
     締切の近い順に最大 MAX_FETCH 件（既定24件）まで。15分おきに各レースを数回チェックする。
     ※ 公式ページの応答が1件10秒前後かかることがあり、GitHub Actions の15分タイムアウトを
     超えないよう「window=30分・最大24件・リトライなし(timeout 12s)」に抑えている。
-  - 激辛基準（2026-12-26〜）: 買い目は 予想確率 p>=10%・公式オッズ o<=40倍・AI期待値 ev>=200% の3条件をすべて満たすものだけ。
+  - 妙味目基準（2026-12-27〜）: 買い目は 予想確率 p>=10%・公式オッズ o>=30倍（上限なし・青天井）・
+    期待値スコア ev>=200% をすべて満たすものだけ（MIN_ODDS=30.0・MAX_ODDS なし）。
+    条件を満たす目が1点だけ（A-B-C）のときは、その2・3着折り返し A-C-B を
+    実測オッズ（取得済み odds 辞書から）で2点目に自動補充して、妙味目を常に2点にそろえる。
+  - あわせて各レースに 本命5点 main_picks を出力する: value_model.race_probs() の3連単120通りの
+    確率から、妙味目 picks（1〜2点）に含まれない買い目を確率の高い順に最大5点（軽量に t と p のみ）。
   - オッズ発売前（ページにオッズが無い）は何も作らず checked/evaluated だけ記録する。
     捏造・仮数値は一切書かない。フロントは evaluated==0 のとき「オッズ発売待ち」を表示する。
   - いったん妙味レースに選ばれたレースは、再チェックで EV がしきい値を下回ったら外す。
@@ -30,12 +35,16 @@ fetch_results.py → fetch_odds.py の続きで呼ばれる（単独実行も可
     "threshold": 200, "window": 30, "checked": 16, "evaluated": 16,
     "races": [
       {"jcd": "03", "name": "江戸川", "rno": 5, "time": "12:43",
-       "ticket": "1-3-6", "o": 12.4, "p": 11.8, "ev": 146,
-       "picks": [{"t": "1-3-6", "o": 12.4, "p": 11.8, "ev": 146}, ...],
-       "at": "2026-12-26 12:35:10"}
+       "ticket": "1-3-6", "o": 35.1, "p": 11.8, "ev": 468,
+       "picks": [{"t": "1-3-6", "o": 35.1, "p": 11.8, "ev": 468},
+                 {"t": "1-6-3", "o": 15.7, "p": 14.4, "ev": 226, "rev": true}],
+       "main_picks": [{"t": "1-2-5", "p": 15.2}, ...最大5点],
+       "at": "2026-12-27 15:53:19"}
     ]
   }
-  o = 公式3連単オッズ(倍), p = AI予想確率(%), ev = AI期待値(%), ticket = 注目買い目（picks[0]）
+  o = 公式3連単オッズ(倍), p = 独自モデル算出確率(%), ev = 期待値スコア(%), ticket = 妙味目（picks[0]）
+  picks[1] の rev:true は「2・3着折り返し A-C-B を自動補充した2点目」
+  main_picks = 本命5点（妙味目を除くレース内確率の上位5点・p は %）
 
 使い方:
   python3 boatrace/scripts/fetch_value.py                 # 本番
@@ -66,13 +75,14 @@ DEFAULT_OUT = os.path.join(DEFAULT_DATA_DIR, 'value_races.json')
 
 ODDS_URL = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno={rno}&jcd={jcd}&hd={hd}'
 
-THRESHOLD = 200.0     # AI期待値(%) これ以上を「妙味」とみなす
+THRESHOLD = 200.0     # 期待値スコア(%) これ以上を「妙味」とみなす
 WINDOW_MIN = 30       # 締切の何分前からチェックするか
 MAX_FETCH = 24        # 1回の実行で取得する最大レース数（1ページ約10秒かかる時があるため15分タイムアウト内に収まる上限）
 TOP_N = 50            # value_races.json に残す最大レース数（1日分を実質全件残す・履歴押し出し防止）
 MIN_PROB = 0.10       # 候補にする買い目の予想確率の下限（10%未満の極端な大穴は除外）
-MAX_ODDS = 40.0       # 候補にする公式オッズの上限（倍）
-PICKS_PER_RACE = 2    # 1レースあたり残す買い目数
+MIN_ODDS = 30.0       # 候補にする公式オッズの下限（倍）。上限は設けない（30倍〜青天井）
+PICKS_PER_RACE = 2    # 1レースあたり残す妙味目の数（1点しか無いときは折り返しを足して2点にそろえる）
+MAIN_PICKS_PER_RACE = 5   # 本命の点数
 
 
 def log(*args):
@@ -164,8 +174,35 @@ def load_prev(path, date):
     return base
 
 
-def evaluate_race(race, allodds, threshold=THRESHOLD, min_prob=MIN_PROB, max_odds=MAX_ODDS):
-    """1レース分の妙味買い目を返す（EV降順、最大 PICKS_PER_RACE 点）。無ければ []。"""
+def rev_ticket(tk):
+    """3連単 A-B-C の2・3着折り返し A-C-B を返す（形式が違えば ''）。"""
+    p = str(tk or '').split('-')
+    if len(p) != 3 or any(not x for x in p):
+        return ''
+    return f'{p[0]}-{p[2]}-{p[1]}'
+
+
+def pick_from_odds(tk, probs, allodds):
+    """買い目 tk の実測オッズとモデル確率から pick dict を作る（オッズが無ければ None）。"""
+    p = probs.get(tk)
+    if p is None:
+        return None
+    try:
+        o = float(allodds.get(tk))
+    except Exception:  # noqa: BLE001
+        return None
+    if o <= 1.2:
+        return None
+    return {'t': tk, 'o': round(o, 1), 'p': round(p * 100.0, 1), 'ev': int(round(p * o * 100.0))}
+
+
+def evaluate_race(race, allodds, threshold=THRESHOLD, min_prob=MIN_PROB, min_odds=MIN_ODDS):
+    """1レース分の妙味買い目を返す（EV降順、最大 PICKS_PER_RACE 点）。無ければ []。
+
+    条件: p>=10%・o>=30倍（上限なし）・EV>=200%。
+    条件を満たす目が1点だけ（A-B-C）のときは、その2・3着折り返し A-C-B を実測オッズで
+    2点目に自動補充して、妙味目を常に2点にそろえる（オッズが取れないときは1点のまま）。
+    """
     probs = value_model.race_probs(race)
     if not probs or not allodds:
         return []
@@ -178,14 +215,33 @@ def evaluate_race(race, allodds, threshold=THRESHOLD, min_prob=MIN_PROB, max_odd
             o = float(o)
         except Exception:  # noqa: BLE001
             continue
-        if o <= 1.2 or o > max_odds:
+        if o < min_odds:
             continue
         ev = p * o * 100.0
         if ev < threshold:
             continue
         picks.append({'t': tk, 'o': round(o, 1), 'p': round(p * 100.0, 1), 'ev': int(round(ev))})
     picks.sort(key=lambda x: (-x['ev'], -x['p'], x['t']))
-    return picks[:PICKS_PER_RACE]
+    picks = picks[:PICKS_PER_RACE]
+    if len(picks) == 1:
+        rv = rev_ticket(picks[0]['t'])
+        if rv and rv != picks[0]['t']:
+            rp = pick_from_odds(rv, probs, allodds)
+            if rp is not None:
+                rp['rev'] = True
+                picks.append(rp)
+    return picks
+
+
+def build_main_picks(race, picks=None):
+    """本命5点: 3連単120通りの予想確率から、妙味目 picks を除く確率上位を最大5点（軽量: t と p のみ）。"""
+    probs = value_model.race_probs(race)
+    if not probs:
+        return []
+    used = {str((x or {}).get('t') or '') for x in (picks or [])}
+    cands = [(t, p) for t, p in probs.items() if t not in used]
+    cands.sort(key=lambda x: (-x[1], x[0]))
+    return [{'t': t, 'p': round(p * 100.0, 1)} for t, p in cands[:MAIN_PICKS_PER_RACE]]
 
 
 def git_stage_if_ci(path):
@@ -277,16 +333,18 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=MAX_F
             old = entries.get(key)
             if picks:
                 p0 = picks[0]
+                main_picks = build_main_picks(race, picks)
                 ent = {
                     'jcd': jcd, 'name': vname, 'rno': rno, 'time': str(race.get('t') or ''),
                     'ticket': p0['t'], 'o': p0['o'], 'p': p0['p'], 'ev': p0['ev'],
-                    'picks': picks, 'at': stamp,
+                    'picks': picks, 'main_picks': main_picks, 'at': stamp,
                 }
                 entries[key] = ent
-                log(f"  value {jcd} {rno}R -> {p0['t']} odds {p0['o']} prob {p0['p']}% EV {p0['ev']}%")
+                log(f"  value {jcd} {rno}R -> {p0['t']} odds {p0['o']} prob {p0['p']}% EV {p0['ev']}%"
+                    f" (+{len(picks) - 1} rev) / main {len(main_picks)}")
             elif old is not None:
                 del entries[key]
-                log(f"  value {jcd} {rno}R -> dropped (no longer >= {int(threshold)}%)")
+                log(f"  value {jcd} {rno}R -> dropped (no longer qualifies)")
 
         # 締切済みのエントリは凍結（closed フラグ）
         for key, ent in entries.items():
@@ -306,7 +364,7 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=MAX_F
         kept = ranked[:top]
         races = []
         for ent in kept:
-            e = {k: ent[k] for k in ('jcd', 'name', 'rno', 'time', 'ticket', 'o', 'p', 'ev', 'picks', 'at') if k in ent}
+            e = {k: ent[k] for k in ('jcd', 'name', 'rno', 'time', 'ticket', 'o', 'p', 'ev', 'picks', 'main_picks', 'at') if k in ent}
             if ent.get('closed'):
                 e['closed'] = True
             races.append(e)
@@ -333,7 +391,7 @@ def run(data_dir=None, out=None, date=None, now=None, sleep=1.1, max_fetch=MAX_F
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='Detect value races (AI prob x official trifecta odds) into value_races.json')
+    ap = argparse.ArgumentParser(description='Detect value races (model prob x official trifecta odds) into value_races.json')
     ap.add_argument('--data-dir', default=DEFAULT_DATA_DIR)
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--date', default=None, help='対象日 YYYY-MM-DD（テスト用・省略時は data の date）')
@@ -341,7 +399,7 @@ def main(argv=None):
     ap.add_argument('--sleep', type=float, default=1.1, help='取得間隔（秒・1以上推奨）')
     ap.add_argument('--max-fetch', type=int, default=MAX_FETCH, help='1回の最大取得件数')
     ap.add_argument('--window', type=int, default=WINDOW_MIN, help='締切の何分前からチェックするか')
-    ap.add_argument('--threshold', type=float, default=THRESHOLD, help='妙味とみなすAI期待値(%)')
+    ap.add_argument('--threshold', type=float, default=THRESHOLD, help='妙味とみなす期待値スコア(%)')
     ap.add_argument('--top', type=int, default=TOP_N, help='残す最大レース数')
     args = ap.parse_args(argv)
     return run(data_dir=args.data_dir, out=args.out, date=args.date, now=args.now,

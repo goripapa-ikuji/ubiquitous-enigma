@@ -809,7 +809,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 }
 
 
-/* ---------- race results: 15分おき自動反映（確定Rの1行結果バー / ピル済・<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> / 全R終了タイル） ---------- */
+/* ---------- race results: 10分おき自動反映（確定Rの1行結果バー / ピル済・<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg> / 全R終了タイル） ---------- */
 .rc-result{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;margin-top:5px;padding:4px 8px 4px 7px;border-radius:9px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(90deg,rgba(30,24,10,.97) 0%,rgba(10,10,12,.985) 52%,rgba(30,24,10,.97) 100%);box-shadow:inset 0 1px 0 rgba(245,215,127,.14),0 4px 12px rgba(0,0,0,.35);font-size:12.5px;line-height:1.3;color:var(--gold-pale);white-space:nowrap;min-width:0;overflow:hidden}
 .rc-result.is-hit{border-color:#F5D77F;box-shadow:inset 0 1px 0 rgba(245,215,127,.22),0 0 0 1px rgba(245,215,127,.32),0 4px 14px rgba(212,175,55,.24)}
 .rc-result .rr-kon{flex-shrink:0;font-size:12px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:linear-gradient(135deg,#F7E3A1,#D4AF37);padding:1px 6px;border-radius:999px;line-height:1.55}
@@ -2838,10 +2838,11 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .evr-tk{display:inline-flex;align-items:center;gap:1px}
 .evr-tk .tb{width:24px;height:24px;border-radius:6px;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.45)}
 .evr-dash{color:#FFB38A;font-weight:700;margin:0 1px}
-.evr-evb{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;padding:2px 7px 2px 6px;border-radius:9px;background:linear-gradient(135deg,#FFEDB8,#F7C766 38%,#EE5A2A 100%);color:#240803;box-shadow:0 2px 10px rgba(238,90,42,.35)}
-.evr-evb em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
-.evr-evb b{font-family:var(--num);font-size:19px;line-height:1.1;letter-spacing:.01em}
-.evr-evb small{font-size:11px;font-weight:700}
+.evr-evb{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,rgba(44,30,12,.92),rgba(16,12,8,.96));border:1px solid rgba(245,215,127,.55);color:#FFE9BE;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.evr-evb em{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:#FFD9A0}
+.evr-stars{display:inline-flex;align-items:center;gap:0;line-height:1;white-space:nowrap}
+.evr-st-on{color:#FFD766;font-size:15px;line-height:1;letter-spacing:.01em;text-shadow:0 0 8px rgba(255,215,102,.45)}
+.evr-st-off{color:#8A8578;font-size:15px;line-height:1;letter-spacing:.01em}
 .evr-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:#FFD9C2;line-height:1.45}
 .evr-meta b{font-family:var(--num);font-size:15px;color:#FFF3DA}
 .evr-meta small{font-size:11px;margin-left:1px}
@@ -2873,6 +2874,73 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .evr-foot{margin:6px 0 0;font-size:11px;color:#C8A18E;line-height:1.5}
 .evr-foot:empty{display:none}
 .evr-note{margin:3px 0 0;font-size:11px;color:#9C8C86;line-height:1.6}
+/* ---------- 2026-12-27 夜: 妙味目（30倍以上）＋本命（5点）＋妙味期待度プレート（★3〜★5）＋確定履歴の折りたたみ ---------- */
+.evr-routes{margin-top:7px;gap:6px}
+.evr .route{padding:7px 8px 8px;border-radius:11px}
+.evr .route-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.evr .route-title{display:inline-flex;align-items:center;gap:3px;font-family:var(--serif);font-weight:700;font-size:13.5px;letter-spacing:.03em;color:var(--gold-pale);white-space:nowrap}
+.evr .route-title .ic{width:15px;height:15px;flex-shrink:0}
+.evr .route-pts{font-family:var(--num);font-size:11px;color:var(--gold-hi);margin-left:auto;white-space:nowrap}
+.evr .route-desc{font-size:11px;color:var(--muted);line-height:1.5;margin:2px 0 0}
+.route-miyo{border-color:rgba(255,120,80,.5);background:linear-gradient(180deg,rgba(64,22,14,.55),rgba(16,12,12,.82))}
+.route-miyo .route-title{color:#FFE3C4}
+.route-miyo .route-title .ic{color:#FF8A5B}
+.evr .route-miyo .route-pts{color:#FFB38A;margin-left:0}
+.route-miyo .tkt{background:linear-gradient(180deg,rgba(44,22,12,.97),rgba(12,11,11,.99)) padding-box,linear-gradient(135deg,#f3dc9b,#e0824a,#f3dc9b) border-box}
+.evr .route-ana .tkt-odds{border-color:rgba(88,190,150,.45);color:#c9f5e2}
+.evr .route-ana .tkt-odds small{color:#8fe3c0}
+/* 妙味期待度プレート: VIPカードの LIVE RANK と同じ金属金枠＋ヘアライン＋斜めシマー光沢。右端固定（margin-left:auto） */
+.evr-route-ev,.evr-tk-ev{position:relative;display:inline-flex;align-items:center;gap:3px;flex-shrink:0;margin-left:auto;overflow:hidden;white-space:nowrap;border-radius:7px;border:1px solid rgba(245,215,127,.92);background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 .6px,rgba(0,0,0,.17) .6px 1.8px),linear-gradient(180deg,#3b3323 0%,#191509 46%,#0a0906 100%);box-shadow:inset 0 1px 0 rgba(255,244,200,.5),inset 0 -1px 0 rgba(0,0,0,.8),0 1px 4px rgba(0,0,0,.55),0 0 9px rgba(245,205,80,.2);line-height:1.1}
+.evr-route-ev{padding:2px 7px 2px 6px}
+.evr-route-ev::after,.evr-tk-ev::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:34%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,240,180,.3) 40%,rgba(255,255,255,.8) 50%,rgba(255,240,180,.3) 60%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:evrPlateShine 4.8s ease-in-out infinite}
+@keyframes evrPlateShine{0%,66%{transform:translateX(-160%) skewX(-18deg);opacity:0}70%{opacity:1}94%{opacity:.9}100%{transform:translateX(440%) skewX(-18deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.evr-route-ev::after,.evr-tk-ev::after{animation:none;opacity:0}}
+.evr-route-ev em,.evr-tk-ev em{font-style:normal;font-weight:800;letter-spacing:.03em;line-height:1.15;background:linear-gradient(180deg,#fffbe2 0%,#ffe9a0 30%,#f5d77f 54%,#d4a93c 74%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:#FFE9A0;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(10,6,0,.92))}
+.evr-route-ev em{font-size:11px}
+.evr-route-ev .evr-st-on,.evr-route-ev .evr-st-off{font-size:14px}
+.evr-route-ev .evr-st-on{color:#FFE08A;text-shadow:0 1px 1px rgba(0,0,0,.9),0 0 6px rgba(255,215,102,.35)}
+.evr-route-ev .evr-st-off{color:rgba(255,236,196,.3)}
+.evr-tk-ev .evr-st-on{color:#FFE08A;text-shadow:0 1px 1px rgba(0,0,0,.9)}
+.evr-tk-ev .evr-st-off{color:rgba(255,236,196,.3)}
+.evr .route .tickets{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px;padding:0;list-style:none}
+.evr-tkt{flex-wrap:wrap;row-gap:3px;padding:6px 8px 6px 7px;gap:7px;cursor:default}
+.evr-tkt .tkt-nums{gap:2px}
+.evr-tkt .t-dash{font-size:13px;margin:0 1px}
+.evr-tkt .tb{width:27px;height:27px;font-size:15px;border-radius:6px}
+.evr-tkt .tkt-no{width:22px;height:22px;font-size:12.5px}
+.evr-tkt .tkt-odds{font-size:14px;padding:1px 6px 1px 7px}
+.evr-tkt .tkt-odds small{font-size:9.5px}
+.evr-tkt-meta{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;font-size:11.5px;color:#FFD9C2;line-height:1.4}
+.evr-tk-pr{white-space:nowrap}
+.evr-tk-pr b{font-family:var(--num);font-size:13px;color:#FFF3DA}
+.evr-tk-ev{gap:3px;padding:1px 6px 1px 5px;border-radius:6px}
+.evr-tk-ev em{font-size:10px}
+.evr-tk-ev .evr-st-on,.evr-tk-ev .evr-st-off{font-size:12px}
+.evr-rev{font-size:10.5px;font-weight:800;color:#2A0B05;background:linear-gradient(135deg,#FFE9B0,#F5C766);border-radius:4px;padding:0 4px;line-height:1.6;white-space:nowrap}
+button.evr-hon-i{font-family:inherit;color:inherit;text-align:left;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:manipulation}
+button.evr-hon-i:active{transform:scale(.985)}
+.evr-hon-i.is-static,.evr-hon-i.is-disabled,.evr-hon-i[disabled]{cursor:default;opacity:.92}
+.evr-res-badge{display:inline-flex;align-items:center;gap:3px}
+.evr-res-badge .ic{width:14px;height:14px;flex-shrink:0}
+.evr-res.is-oudou .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 24%,#D4AF37 50%,#FFF0BC 70%,#E0B84A 100%)}
+.evr-res.is-ana .evr-res-badge{color:#06210F;background:linear-gradient(115deg,#E9FFF0 0%,#A7F3C0 30%,#34D07A 55%,#B8F7CE 75%,#22A85E 100%)}
+.evr-res.is-ana .evr-res-ord,.evr-res.is-ana .evr-res-pay{color:#C9F5D8}
+.evr-res.is-ana .evr-res-pay b{color:#7DF0AA}
+.evr-res.is-oudou.is-manbari .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 24%,#D4AF37 50%,#FFF0BC 70%,#E0B84A 100%)}
+.evr-res.is-ana.is-manbari .evr-res-badge{color:#06210F;background:linear-gradient(115deg,#E9FFF0 0%,#A7F3C0 30%,#34D07A 55%,#B8F7CE 75%,#22A85E 100%)}
+.evr-res.is-hit.is-manbari .evr-res-badge{color:#1B1204;background:linear-gradient(115deg,#FFF6D8 0%,#F7E3A1 22%,#D4AF37 46%,#FFF0BC 62%,#CDA637 82%,#F9E7AD 100%)}
+.evr-res-mb{font-size:11px;font-weight:800;color:#1B1204;background:linear-gradient(115deg,#FFF1BE,#F5D77F 40%,#D4AF37);border-radius:5px;padding:1px 6px;line-height:1.6}
+.evr-hist-btn{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:8px 10px;border-radius:11px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(180deg,rgba(34,28,14,.92),rgba(12,12,16,.96));color:#F2DFAE;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.3;text-align:left;cursor:pointer;touch-action:manipulation}
+.evr-hist-btn:active{transform:scale(.99)}
+.evr-hist-btn .evr-hist-ic .ic{width:17px;height:17px;display:block;color:#FFD766}
+.evr-hist-btn .evr-hist-t{flex:1 1 auto;min-width:0}
+.evr-hist-btn .evr-hist-t b{font-family:var(--num);font-size:15.5px;font-weight:800;color:#FFD75E;margin:0 2px}
+.evr-hist-tri{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:#FFD766;transition:transform .16s ease}
+.evr-hist-tri .ic{width:16px;height:16px;display:block}
+.evr-hist-btn.is-open{border-color:rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(48,38,16,.94),rgba(14,14,18,.98))}
+.evr-hist-btn.is-open .evr-hist-tri{transform:rotate(180deg)}
+.evr-hist-panel{margin-top:6px}
+.evr-hist-panel[hidden]{display:none}
 @media (min-width:640px){.evr-title{font-size:19px}.evr-ven{font-size:19px}.evr-btns{grid-template-columns:1fr 1fr}}
 
 /* ---------- レースカード ヘッダー直下の公式外部リンク（ライブを見る／展示・直前情報） ---------- */
@@ -4866,7 +4934,7 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 .mtab-bar .mtab[data-maintab="mae"].has-mae-alert.is-active .mtab-ic{color:#FFFFFF}
 
 
-/* ㉝ パトランプ（回転灯）SVG＋CSSアニメ: 光りながら回転・点滅（妙味＝赤発光／前付け＝青発光）。タブは文字の前後、バナーは左右に統一配置 */
+/* ㉝ パトランプ（回転灯）SVG＋CSSアニメ: 光りながら回転・点滅（妙味＝赤発光／前付＝青発光）。タブは文字の前後、バナーは左右に統一配置 */
 @keyframes plSpin{to{transform:rotate(360deg)}}
 @keyframes plBlink{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes plGlowRed{0%,100%{filter:drop-shadow(0 0 1px rgba(255,80,90,.7))}50%{filter:drop-shadow(0 0 3px rgba(255,95,105,.95)) drop-shadow(0 0 7px rgba(255,120,130,.7))}}
@@ -4884,7 +4952,7 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 .mae-banner .pl-ic{animation:plGlowBlue 1.3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pl-ic,.pl-ic .pl-beam,.pl-ic .pl-dome{animation:none!important}}
 
-/* ㉞ 緊急・妙味レース(赤)バナーと緊急・前付けレース(青)バナーが2つ同時に出るとき、外枠の発光が重ならないよう間に9pxの余白 */
+/* ㉞ 緊急・妙味レース(赤)バナーと緊急・前付レース(青)バナーが2つ同時に出るとき、外枠の発光が重ならないよう間に9pxの余白 */
 #mae-banner{margin-top:9px}
 
 
@@ -4924,7 +4992,7 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 /* ㊴ 2026-12-27 監査対応: 無料予想成績の検証成績注記 */
 .stats-note{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 
-/* ㊶ 2026-12-27 夕②: 緊急バナー2段（赤＝妙味／青＝前付け）大毅さん指定レイアウト
+/* ㊶ 2026-12-27 夕②: 緊急バナー2段（赤＝妙味／青＝前付）大毅さん指定レイアウト
    並び: [左余白16px] 🚨 緊 急 🚨（1つのバッジ塊）　　レース名 N件発生中　　🚨 [今すぐ見る →]（右端固定）
    ・パトランプと「緊」・「緊」と「急」・「急」と右パトランプの間にそれぞれ均等な数pxの余白
    ・「緊急」ブロックは左端ベタ付けせず、左にしっかり余白（16px）を取り、右端のボタン余白と釣り合うバランスに
