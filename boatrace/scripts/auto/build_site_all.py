@@ -35,6 +35,9 @@ ALL_VENUES = [
     ('19', '下関'), ('20', '若松'), ('21', '芦屋'), ('22', '福岡'), ('23', '唐津'), ('24', '大村'),
 ]
 KIND_ICON = {'モーニング': IC['sunrise'], 'デイ': IC['sun'], 'ナイター': IC['moon'], 'ミッドナイト': IC['moon']}
+# 2026-12-28: 時間帯カラー区分（class: tb-*／右上はアイコンのみの丸バッジ・文字なし）
+#   モーニング=黄 / デイ=橙 / ナイター=紫（ミッドナイトは深い紫）
+TIME_BAND = {'モーニング': 'tb-morning', 'デイ': 'tb-day', 'ナイター': 'tb-nighter', 'ミッドナイト': 'tb-midnight'}
 
 
 def esc(s):
@@ -447,15 +450,21 @@ def build_venue_tiles(day):
         else:
             day_html = f'<span class="vt-day is-day">{esc(dayw)}</span>'
         kind_ic = KIND_ICON.get(v.get('kind', ''), '')
-        cls = 'vtile is-held has-race' + (' has-feat' if r else '')
+        _kind = str(v.get('kind') or '').strip()
+        tb_key = TIME_BAND.get(_kind, '')
+        cls = 'vtile is-held has-race' + (' has-feat' if r else '') + (f' {tb_key}' if tb_key else '')
+        if tb_key:
+            kind_html = f'<span class="vt-kind vt-tb" aria-hidden="true">{kind_ic}</span>'
+        else:
+            kind_html = f'<span class="vt-kind" aria-hidden="true">{kind_ic}</span>'
         badge_html, g_label = grade_badge(v.get('grade', '一般'))
-        aria = f'{name} {g_label} {dayw} 直近締切のレース（1R〜12R）の出走表を表示' + (' 無料予想(12R)あり' if r else '')
+        aria = f'{name} {_kind + " " if _kind else ""}{g_label} {dayw} 直近締切のレース（1R〜12R）の出走表を表示' + (' 無料予想(12R)あり' if r else '')
         crown = f'<span class="vt-crown" aria-hidden="true">{IC["crown"]}</span>' if r else ''
         vdate, vtimes = venue_times(day, j)
         t1 = vtimes[0] if vtimes else '—'
         times_attr = f' data-date="{esc(vdate)}" data-times="{esc(",".join(vtimes))}"' if vtimes else ''
-        out.append(f'''<button type="button" class="{cls}" data-jcd="{j}" data-grade="{esc(g_label)}"{times_attr} aria-label="{esc(aria)}">
-  <span class="vt-top"><b class="vt-name">{esc(name)}</b><span class="vt-kind" aria-hidden="true">{kind_ic}</span></span>
+        out.append(f'''<button type="button" class="{cls}" data-jcd="{j}" data-grade="{esc(g_label)}" data-kind="{esc(_kind)}"{times_attr} aria-label="{esc(aria)}">
+  <span class="vt-top"><b class="vt-name">{esc(name)}</b>{kind_html}</span>
   <span class="vt-badges">{badge_html}{day_html}</span>
   <span class="vt-time"><span class="vt-r">1R</span> <b>{esc(t1)}</b><span class="vt-dl"></span>{crown}</span>
   <span class="vt-done-tag" aria-hidden="true">全R終了</span>

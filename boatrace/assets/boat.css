@@ -6002,3 +6002,43 @@ html.is-archive .rcard[data-view="all"] .sgrid.is-stuck{background:linear-gradie
   .vipcard:not(.is-compact) .vc-kicker{font-size:16px}
   .vipcard .vc-chipbox{padding:2px 4px 3px}
 }
+
+
+/* ===== 53) 2026-12-28: 24場タイル 時間帯カラー区分（文字なし・アイコンのみ）
+   モーニング=黄／デイ=橙／ナイター=紫（ミッドナイトは深い紫）
+   ① 右上: 色付き丸バッジ（🌅／☀／🌙 のベクターアイコンのみ・朝/昼/夜の文字なし）
+   ② 左端: 3px カラーライン（has-race の左帯を時間帯色に）
+   ＋ タイル面にごく薄い時間帯カラーのティント
+   ※クラス名 tb-* は過去日アーカイブの自動リカラー（_sb_build）の除外対象（.tb-）に一致するため、
+     シルバーブルー化されず黄・橙・紫の色がそのまま残る。 */
+.vtile.tb-morning{--tb:#FACC15;--tb-hi:#FDE047;--tb-lo:#EAB308;--tb-ink:#3A2900;--tb-glow:rgba(250,204,21,.45);--tb-tint:rgba(250,204,21,.10)}
+.vtile.tb-day{--tb:#FB923C;--tb-hi:#FDBA74;--tb-lo:#EA580C;--tb-ink:#3E1502;--tb-glow:rgba(251,146,60,.45);--tb-tint:rgba(251,146,60,.12)}
+.vtile.tb-nighter{--tb:#A78BFA;--tb-hi:#DDD6FE;--tb-lo:#7C3AED;--tb-ink:#2A1466;--tb-glow:rgba(139,92,246,.50);--tb-tint:rgba(139,92,246,.16)}
+.vtile.tb-midnight{--tb:#8B5CF6;--tb-hi:#C4B5FD;--tb-lo:#6D28D9;--tb-ink:#1E0A52;--tb-glow:rgba(109,40,217,.50);--tb-tint:rgba(109,40,217,.18)}
+.vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight){border-left-color:var(--tb);isolation:isolate}
+.vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,var(--tb-tint) 0%,transparent 54%),radial-gradient(120% 85% at 0% 100%,var(--tb-tint) 0%,transparent 62%)}
+/* 締切直前の警告色・中止色は左ラインを優先（右上バッジ色は残るので時間帯は判別できる） */
+.vtile.has-race.dl-warn{border-left-color:#F0932B}
+.vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
+.vtile.has-race.is-canceled{border-left-color:#C56B78}
+/* 右上の丸バッジ（アイコンのみ・文字なし） */
+.vt-kind.vt-tb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;padding:0;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:linear-gradient(135deg,var(--tb-hi) 0%,var(--tb) 48%,var(--tb-lo) 100%);color:var(--tb-ink);box-shadow:0 1px 6px var(--tb-glow),inset 0 1px 0 rgba(255,255,255,.62);line-height:1;white-space:nowrap}
+.vt-kind.vt-tb svg{width:12px;height:12px;display:block;stroke-width:2.2}
+@media (max-width:389.98px){
+  .vt-kind.vt-tb{width:19px;height:19px}
+  .vt-kind.vt-tb svg{width:11.5px;height:11.5px}
+}
+@media (min-width:640px){
+  .vt-kind.vt-tb{width:22px;height:22px}
+  .vt-kind.vt-tb svg{width:13px;height:13px}
+}
+/* 過去日アーカイブ（シルバーブルー）でも時間帯カラーは潰さず維持（暗い紺背景に合わせて一段明るく） */
+html.is-archive .vtile.tb-morning{--tb:#FDE047;--tb-hi:#FEF08A;--tb-lo:#FACC15;--tb-ink:#3A2900;--tb-glow:rgba(253,224,71,.45);--tb-tint:rgba(253,224,71,.14)}
+html.is-archive .vtile.tb-day{--tb:#FDBA74;--tb-hi:#FED7AA;--tb-lo:#FB923C;--tb-ink:#3E1502;--tb-glow:rgba(253,186,116,.45);--tb-tint:rgba(251,146,60,.17)}
+html.is-archive .vtile.tb-nighter{--tb:#B8A4FF;--tb-hi:#E4DCFF;--tb-lo:#8B5CF6;--tb-ink:#2A1466;--tb-glow:rgba(167,139,250,.50);--tb-tint:rgba(139,92,246,.22)}
+html.is-archive .vtile.tb-midnight{--tb:#A78BFA;--tb-hi:#DCD2FF;--tb-lo:#7C3AED;--tb-ink:#1E0A52;--tb-glow:rgba(139,92,246,.50);--tb-tint:rgba(124,58,237,.24)}
+/* 過去日アーカイブは全タイル is-done のため、シルバーブルーの border-color に負けないよう左ラインを明示（警告・中止色を優先） */
+html.is-archive .vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight){border-left-color:var(--tb)}
+html.is-archive .vtile.has-race.dl-warn{border-left-color:#F0932B}
+html.is-archive .vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
+html.is-archive .vtile.has-race.is-canceled{border-left-color:#C56B78}
