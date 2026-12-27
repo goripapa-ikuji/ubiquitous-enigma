@@ -13,6 +13,7 @@
  *                                       / "react"（激アツ・乗りますの重複防止カウント） / "delete"（自分の投稿の取り消し）
  *   POST /api/transfer/create        → { clientId, nickname, balance, weeklyNet, wallet } を短い引き継ぎコード（PGS-XXXX-XXXX）に保存（TTL 180日）
  *   POST /api/transfer/restore       → { code } から保存済みデータ（clientId/nickname/balance/weeklyNet/wallet）を返す（同一IP 1時間30回まで）
+ *   POST /api/feedback               → 匿名・β版のご意見／バグ報告 { type, message, nickname? }（同一IP 1時間10回まで・500文字まで・日付キー feedback:YYYY-MM-DD）
  *   *（Pages 本番 boat-pegasus.pages.dev とそのプレビュー）→ env.ASSETS.fetch(request)（静的アセット配信）
  *   *（旧 mansyu Worker・mansyu.boat-vip.workers.dev 等）   → 404 Not Found（旧URLのサイト表示は閉鎖。APIのみ残す）
  *
@@ -62,7 +63,7 @@ function tierOfRank(rank) {
 }
 const CUM_TTL = 3650 * 24 * 60 * 60; // 累計資産（通算）の保存期間（長期）
 const MAX_CUM = 1e12;         // 累計資産の異常値上限
-const NICK_MAX = 12;
+const NICK_MAX = 10;
 const DEFAULT_NICK = '名無しのVIP';
 const RESERVED_NICKS = ['名無しのvip'];
 const CLIENT_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -135,9 +136,9 @@ export function normalizeNickname(raw) {
 /** ニックネーム検証: { ok:true, value } または { ok:false, error, message } */
 export function validateNickname(raw) {
   const v = normalizeNickname(raw);
-  if (!v) return { ok: false, error: 'invalid_nickname', message: 'ニックネームを入力してください（1〜12文字）' };
+  if (!v) return { ok: false, error: 'invalid_nickname', message: 'ニックネームを入力してください（1〜10文字）' };
   if (NICK_BAD_RE.test(v)) return { ok: false, error: 'invalid_nickname', message: 'ニックネームに使用できない文字が含まれています' };
-  if (Array.from(v).length > NICK_MAX) return { ok: false, error: 'invalid_nickname', message: 'ニックネームは12文字以内で入力してください' };
+  if (Array.from(v).length > NICK_MAX) return { ok: false, error: 'invalid_nickname', message: 'ニックネームは10文字以内で入力してください' };
   if (RESERVED_NICKS.indexOf(v.toLowerCase()) >= 0) return { ok: false, error: 'reserved_nickname', message: 'そのニックネームは使用できません。別の名前にしてください' };
   return { ok: true, value: v };
 }
@@ -926,6 +927,40 @@ function vipCombosOf(form) {
   }
   return out;
 }
+// 3連単ボックス: 選んだ艇から3艇を並べる全順列（3艇=6点・4艇=24点）
+function vipBoxCombos(box) {
+  const out = [];
+  for (const a of box) for (const b of box) {
+    if (b === a) continue;
+    for (const c of box) {
+      if (c === a || c === b) continue;
+      out.push(a + '-' + b + '-' + c);
+    }
+  }
+  return out;
+}
+// 2026-12-27: VIPルームのボックスは BOX①/BOX② の最大2セット（各BOX最大3艇=6点）。
+//   新形式: form.boxes = [[1,2,3],[1,4,5]]（空のBOXは無視）/ 旧形式: form.box = [1,2,3] も引き続き受理。
+function vipValidateBoxes(raw) {
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 2) return null;
+  const out = [];
+  for (const bx of raw) {
+    const v = vipValidatePos(bx);
+    if (!v) return null;
+    if (v.length > 3) return null;
+    if (v.length) out.push(v);
+  }
+  if (!out.length) return null;
+  return out;
+}
+function vipBoxesCombos(boxes) {
+  const seen = new Set();
+  const out = [];
+  for (const b of boxes) for (const c of vipBoxCombos(b)) {
+    if (!seen.has(c)) { seen.add(c); out.push(c); }
+  }
+  return out;
+}
 function vipValidateTags(arr) {
   if (arr === undefined || arr === null) return { ok: true, value: [] };
   if (!Array.isArray(arr)) return { ok: false, error: 'invalid_tags', message: '定型タグの形式が不正です' };
@@ -970,11 +1005,20 @@ function vipPublicPost(p, clientId) {
       tier: (b.tier === 'diamond' || b.tier === 'platinum' || b.tier === 'gold') ? b.tier : 'vip',
       label: typeof b.label === 'string' && b.label ? b.label : 'VIP'
     },
-    form: {
-      first: Array.isArray(f.first) ? f.first : [],
-      second: Array.isArray(f.second) ? f.second : [],
-      third: Array.isArray(f.third) ? f.third : []
-    },
+    form: (f.mode === 'box' && (Array.isArray(f.boxes) || Array.isArray(f.box)))
+      ? (Array.isArray(f.boxes)
+          ? {
+              mode: 'box',
+              boxes: f.boxes.filter((a) => Array.isArray(a) && a.length).map((a) => a.slice()),
+              box: [].concat(...f.boxes.filter((a) => Array.isArray(a))),
+              first: [], second: [], third: []
+            }
+          : { mode: 'box', box: f.box, first: [], second: [], third: [] })
+      : {
+          first: Array.isArray(f.first) ? f.first : [],
+          second: Array.isArray(f.second) ? f.second : [],
+          third: Array.isArray(f.third) ? f.third : []
+        },
     combos: Array.isArray(p.combos) ? p.combos : [],
     tags: Array.isArray(p.tags) ? p.tags : [],
     createdAt: p.createdAt || '',
@@ -1147,14 +1191,41 @@ async function vipHandlePost(kv, rKey, room, body, clientId, date, jcd, rno, now
   if (!f || typeof f !== 'object' || Array.isArray(f)) {
     return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目の形式が不正です' }, 400);
   }
-  const first = vipValidatePos(f.first), second = vipValidatePos(f.second), third = vipValidatePos(f.third);
-  if (!first || !second || !third) {
-    return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目は1〜6号艇で指定してください' }, 400);
-  }
-  const form = { first, second, third };
-  const combos = vipCombosOf(form);
-  if (!combos.length) {
-    return jsonResponse({ ok: false, error: 'empty_formation', message: '1着・2着・3着の艇番を選んでください' }, 400);
+  let form, combos;
+  if (f.mode === 'box') {
+    if (Array.isArray(f.boxes)) {
+      // 新形式: BOX①/BOX②（各BOX最大3艇・最大2セット・合計は重複を除いて最大12点）
+      const boxes = vipValidateBoxes(f.boxes);
+      if (!boxes) {
+        return jsonResponse({ ok: false, error: 'invalid_formation', message: 'ボックスは各BOX最大3艇・2セットまでで指定してください' }, 400);
+      }
+      form = { mode: 'box', boxes, box: [].concat(...boxes) };
+      combos = vipBoxesCombos(boxes);
+      if (!combos.length) {
+        return jsonResponse({ ok: false, error: 'empty_formation', message: 'ボックスは各BOX 3艇ずつ選んでください' }, 400);
+      }
+    } else {
+      // 旧形式（1セット）互換: box=[1,2,3]
+      const box = vipValidatePos(f.box);
+      if (!box) {
+        return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目は1〜6号艇で指定してください' }, 400);
+      }
+      form = { mode: 'box', box };
+      combos = vipBoxCombos(box);
+      if (!combos.length) {
+        return jsonResponse({ ok: false, error: 'empty_formation', message: 'ボックスは3艇以上選んでください' }, 400);
+      }
+    }
+  } else {
+    const first = vipValidatePos(f.first), second = vipValidatePos(f.second), third = vipValidatePos(f.third);
+    if (!first || !second || !third) {
+      return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目は1〜6号艇で指定してください' }, 400);
+    }
+    form = { first, second, third };
+    combos = vipCombosOf(form);
+    if (!combos.length) {
+      return jsonResponse({ ok: false, error: 'empty_formation', message: '1着・2着・3着の艇番を選んでください' }, 400);
+    }
   }
   if (combos.length > VIP_MAX_COMBOS) {
     return jsonResponse({ ok: false, error: 'too_many_combos', message: '買い目は12点以内にしてください' }, 400);
@@ -1642,6 +1713,79 @@ export async function dispatchBoatraceUpdate(env, now) {
   return { ok: true, status: 204 };
 }
 
+// ================================================================ ご意見・バグ報告（匿名β版フィードバック・POST /api/feedback）
+//  { type: 'bug'|'feature'|'other', message, nickname?, clientId? }
+//  ・メールアドレス等の個人情報は受け取らない（入力欄もサイトに置かない）。
+//  ・KV list は使わない: 日付キー feedback:YYYY-MM-DD に配列で追記（1日 FB_DAY_MAX 件まで）
+//  ・レート制限: 同一IP 1時間 FB_RL_MAX 回まで／文字数制限: 1〜FB_MAX_LEN 文字
+const FB_TYPES = ['bug', 'feature', 'other'];
+const FB_MAX_LEN = 500;
+const FB_RL_MAX = 10;
+const FB_RL_TTL = 3600;
+const FB_DAY_MAX = 300;
+const FB_TTL = 60 * 24 * 60 * 60;
+function fbJstDate(now) {
+  const d = new Date(now + JST_OFFSET_MS);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+export async function handleFeedback(request, env, now) {
+  now = typeof now === 'number' ? now : Date.now();
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'invalid_json', message: 'リクエストの形式が不正です' }, 400);
+  }
+  const type = typeof body.type === 'string' ? body.type : '';
+  if (FB_TYPES.indexOf(type) < 0) {
+    return jsonResponse({ ok: false, error: 'invalid_type', message: '種別を選択してください（バグ報告／機能・改善要望／その他）' }, 400);
+  }
+  let message = typeof body.message === 'string' ? body.message : '';
+  message = message.replace(/\r\n/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+  const mLen = Array.from(message).length;
+  if (!mLen) return jsonResponse({ ok: false, error: 'empty_message', message: '投稿内容を入力してください' }, 400);
+  if (mLen > FB_MAX_LEN) return jsonResponse({ ok: false, error: 'too_long', message: '投稿内容は' + FB_MAX_LEN + '文字以内で入力してください' }, 400);
+  const kv = env && env.RANKING_KV;
+  if (!kv) return jsonResponse({ ok: false, ready: false, error: 'kv_not_bound', message: 'ご意見の受付は準備中です' }, 503);
+  // レート制限（同一IP 1時間 FB_RL_MAX 回まで）
+  const ip = String(request.headers.get('cf-connecting-ip') || '').trim();
+  if (ip) {
+    const rlKey = 'fbrl:' + ip;
+    const cnt = parseInt((await kv.get(rlKey)) || '0', 10) || 0;
+    if (cnt >= FB_RL_MAX) {
+      return jsonResponse({ ok: false, error: 'rate_limited', message: '短時間に送信されすぎています。少し時間をおいてから再度お試しください' }, 429);
+    }
+    try { await kv.put(rlKey, String(cnt + 1), { expirationTtl: FB_RL_TTL }); } catch (e) { /* ignore */ }
+  }
+  // ニックネーム（登録済みの時だけ添える。無ければ匿名）
+  let nickname = '';
+  const rawNick = typeof body.nickname === 'string' ? body.nickname : '';
+  if (rawNick) {
+    const nv = validateNickname(rawNick);
+    if (nv.ok) nickname = nv.value;
+  }
+  const day = fbJstDate(now);
+  const key = 'feedback:' + day;
+  let arr = [];
+  try {
+    const raw = await kv.get(key);
+    const p = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(p)) arr = p;
+  } catch (e) { arr = []; }
+  if (arr.length >= FB_DAY_MAX) {
+    return jsonResponse({ ok: false, error: 'daily_limit', message: '本日の受付上限に達しました。明日以降に再度お試しください' }, 429);
+  }
+  const seq = arr.length + 1;
+  const id = 'FB-' + day.replace(/-/g, '') + '-' + String(seq).padStart(3, '0');
+  arr.push({ id, type, message, nickname: nickname || '', at: new Date(now).toISOString() });
+  const okPut = await kvPutStrict(kv, key, JSON.stringify(arr), { expirationTtl: FB_TTL });
+  if (!okPut) return kvWriteLimitResponse();
+  return jsonResponse({ ok: true, received: true, id, type });
+}
+
 // ---------------------------------------------------------------- 旧URL（mansyu Worker）のサイト表示停止
 // 静的サイト（/・/*.html・/assets/*・/data/* など）は Pages 本番 boat-pegasus.pages.dev（とそのプレビュー
 // <hash>.boat-pegasus.pages.dev）だけで配信する。旧 mansyu Worker（mansyu.boat-vip.workers.dev など）は
@@ -1705,6 +1849,13 @@ export default {
         return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
       }
       return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
+    }
+    if (path === '/api/feedback' || path === '/api/feedback/') {
+      if (request.method === 'POST') return handleFeedback(request, env || {});
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { allow: 'POST, OPTIONS' } });
+      }
+      return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'POST のみ対応しています' }, 405);
     }
     if (path === '/api/transfer/create' || path === '/api/transfer/create/') {
       if (request.method === 'POST') return handleTransferCreate(request, env || {});

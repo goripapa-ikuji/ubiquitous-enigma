@@ -22,8 +22,8 @@ t = t.replace('<p class="hero-eyebrow"><b>{{DATE_DOT}} FRI</b><i></i><span>年�
 t = t.replace('<main class="wrap main" id="main">', '<main class="wrap main" id="main">\n{{DAY_SWITCH}}')
 js = open(JS, encoding='utf-8').read()
 
-# 0) brand refresh: 万舟夢屋 -> 競艇ペガサス（全置換）＋ 100%オリジナル SVGアイコン定義
-BRAND = '競艇ペガサス'
+# 0) brand refresh: 万舟夢屋 -> 競艇データバンク ペガサス（全置換）＋ 100%オリジナル SVGアイコン定義
+BRAND = '競艇データバンク ペガサス'
 t = t.replace('万舟夢屋 🎯', BRAND).replace('万舟夢屋', BRAND)
 
 import sys, os
@@ -39,19 +39,19 @@ head_new = head_old + '''
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="競艇ペガサス">
-<meta property="og:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
+<meta property="og:site_name" content="競艇データバンク ペガサス">
+<meta property="og:title" content="競艇データバンク ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想">
 <meta property="og:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベットを無料シミュレーション。">
 <meta property="og:url" content="https://boat-pegasus.pages.dev/">
 <meta property="og:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="競艇ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
+<meta property="og:image:alt" content="競艇データバンク ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="競艇ペガサス｜本日の競艇予想 全15場180レース">
+<meta name="twitter:title" content="競艇データバンク ペガサス｜本日の競艇予想 全15場180レース">
 <meta name="twitter:description" content="全15場180Rの公式出走表と厳選10R無料予想。VIP PEGASUS CARDでPGcoinバーチャルベットを無料シミュレーション。">
 <meta name="twitter:image" content="https://boat-pegasus.pages.dev/assets/og_boat_pegasus.png">
-<meta name="twitter:image:alt" content="競艇ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
+<meta name="twitter:image:alt" content="競艇データバンク ペガサス 金箔押しエンブレム（漆黒の黒大理石×シャンパンゴールド）">
 '''
 t = t.replace(head_old, head_new, 1)
 
@@ -65,17 +65,23 @@ m_brand = re.search(r'<span class="brand-mark" aria-hidden="true">\s*<svg.*?</sv
 assert m_brand, 'brand-mark not found'
 t = t.replace(m_brand.group(0), '<span class="brand-mark brand-logo-wrap" aria-hidden="true"><img class="brand-logo brand-ic" src="./assets/brand_boat_pegasus.png?v=20261226" alt="" width="48" height="48"></span>')
 
+# 0.65) header brand: 上に小さく「競艇データバンク」／下に大きく金文字「ペガサス」＋「β版」バッジ
+_bs_old = '<span class="brand-name">競艇データバンク ペガサス</span>'
+assert _bs_old in t, 'brand-name stack anchor not found'
+_bs_new = '<span class="brand-stack"><span class="brand-top">競艇データバンク</span><span class="brand-bot"><span class="brand-name">PEGASUS</span><span class="brand-beta" aria-label="β版">β版</span></span></span>'
+t = t.replace(_bs_old, _bs_new, 1)
+
 # 0.7) sticky topbar: 残高ピル（data-pg-bal で pgRenderAll がリアルタイム更新）
 old_top = '<span class="topbar-date">{{DATE_DOT}} ・ 取得 {{FETCHED}}</span>'
 assert old_top in t, 'topbar-date not found'
 new_top = old_top + '\n    <div class="topbar-rt"><button type="button" class="topbar-bal" id="topbar-bal" data-pg-scroll="vip" aria-label="残高を確認して VIP PEGASUS CARD へ移動"><span class="tb-k">利用可能残高</span><b data-pg-bal>1,000,000</b><small>PGcoin</small></button><button type="button" class="topbar-nick" id="topbar-nick" data-topbar-nick="1" aria-label="カード名義 未設定（タップで収支・順位・名前登録へ）"><span class="tbn-p" aria-hidden="true">VIP・</span><b id="topbar-nick-name">名前未設定</b></button></div>'
 t = t.replace(old_top, new_top, 1)
 
-t = t.replace('<meta name="description" content="2026年12月25日開催の競艇（ボートレース）', '<meta name="description" content="競艇ペガサス｜2026年12月25日開催の競艇（ボートレース）')
+t = t.replace('<meta name="description" content="2026年12月25日開催の競艇（ボートレース）', '<meta name="description" content="競艇データバンク ペガサス｜2026年12月25日開催の競艇（ボートレース）')
 
 # 1) title / description
 old_title = re.search(r'<title>.*?</title>', t, re.S).group(0)
-t = t.replace(old_title, '<title>競艇ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>')
+t = t.replace(old_title, '<title>競艇データバンク ペガサス｜本日の競艇予想 全15場180レース出走表＋厳選10R無料予想（2026年12月25日）</title>')
 old_desc = re.search(r'<meta name="description" content="[^"]*">', t, re.S).group(0)
 t = t.replace(old_desc, '<meta name="description" content="2026年12月25日開催の競艇（ボートレース）全15場・1R〜12R（全180レース）の公式出走表を、6艇横並びボートカラー表・勝率ST比較・モーター比較・今節成績でアプリ風タブUIで掲載。厳選10レースは公式データに基づく無料予想（厳選5点買い目・ヒートマップ・スリット隊形）付き。15場の水面データも掲載。">')
 
@@ -309,9 +315,9 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
       </div>
       <p class="rk-me-state" id="rank-me-state"></p>
       <form class="rk-nick-form" id="rank-nick-form" autocomplete="off" novalidate>
-        <label class="rk-nick-lbl" for="rank-nick-input">ニックネーム設定（1〜12文字・同じ名前は使えません）</label>
+        <label class="rk-nick-lbl" for="rank-nick-input">ニックネーム設定（1〜10文字・同じ名前は使えません）</label>
         <div class="rk-nick-row">
-          <input type="text" class="rk-nick-in" id="rank-nick-input" name="nickname" maxlength="12" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="rank-nick-msg">
+          <input type="text" class="rk-nick-in" id="rank-nick-input" name="nickname" maxlength="10" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="rank-nick-msg">
           <button type="submit" class="rk-nick-save" id="rank-nick-save">保存する</button>
         </div>
         <p class="rk-nick-msg" id="rank-nick-msg" role="status" aria-live="polite"></p>
@@ -2516,8 +2522,8 @@ NICKGATE_HTML = '''
   <p class="nk-safe" role="note">※ 完全無料の仮想コイン（PGcoin）専用です。課金・個人情報の入力は一切ありませんので安心してお楽しみください。</p>
   <p class="nk-pend" id="nick-gate-pend" hidden></p>
   <form class="nk-form" id="nick-gate-form" autocomplete="off" novalidate>
-    <label class="nk-lbl" for="nick-gate-input">ニックネーム（1〜12文字・同じ名前は使えません）</label>
-    <input type="text" class="nk-in" id="nick-gate-input" name="nickname" maxlength="12" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="nick-gate-msg">
+    <label class="nk-lbl" for="nick-gate-input">ニックネーム（1〜10文字・同じ名前は使えません）</label>
+    <input type="text" class="nk-in" id="nick-gate-input" name="nickname" maxlength="10" inputmode="text" placeholder="例：ペガサス太郎" aria-describedby="nick-gate-msg">
     <p class="nk-msg" id="nick-gate-msg" role="status" aria-live="polite"></p>
     <button type="submit" class="nk-go" id="nick-gate-submit"><span class="nk-go-tx">登録してバーチャルベットする</span><span class="nk-go-arrow" aria-hidden="true">→</span></button>
     <button type="button" class="nk-cancel" id="nick-gate-cancel">キャンセル（ベットしない）</button>
@@ -2546,13 +2552,19 @@ VR_POP_HTML = '''
   </div>
   <p class="vr-pop-race" id="vr-pop-race"></p>
   <div class="vr-pop-body">
-    <div class="vr-sec-h">3連単フォーメーション<small>1着・2着・3着の艇番をタップ（12点まで）</small></div>
-    <div class="vr-tbl" role="group" aria-label="3連単フォーメーション 艇番選択">
-      <div class="vr-tr vr-tr-h" aria-hidden="true"><span>艇</span><span>選手</span><span>1着</span><span>2着</span><span>3着</span></div>
+    <div class="rt-p10-slot" id="vr-pop-p10" data-rt-p10="vr" data-p10-key="" aria-live="polite" hidden></div>
+    <div class="vr-mode" role="group" aria-label="買い方の切替（フォーメーション｜ボックス）">
+      <button type="button" class="vr-mode-b is-active" data-vr-mode="form" aria-pressed="true">フォーメーション</button>
+      <button type="button" class="vr-mode-b" data-vr-mode="box" aria-pressed="false">ボックス</button>
+    </div>
+    <div class="vr-sec-h"><span id="vr-form-title">3連単フォーメーション</span><small id="vr-form-sub">1着・2着・3着の艇番をタップ（12点まで）</small></div>
+    <div class="vr-tbl" id="vr-pop-tbl" role="group" aria-label="3連単フォーメーション 艇番選択">
+      <div class="vr-tr vr-tr-h" id="vr-pop-thead" aria-hidden="true"><span>艇</span><span>選手</span><span>1着</span><span>2着</span><span>3着</span></div>
       <div id="vr-pop-rows"></div>
     </div>
+    <div class="vr-allrow" id="vr-allrow"><button type="button" class="vr-allbtn" id="vr-select-all">全選択（全・全・全）</button><span class="vr-all-hint">12点を超える場合は投稿不可</span></div>
     <p class="vr-count" id="vr-count" role="status" aria-live="polite">有効 <b>0</b> 点 ／ 12点まで</p>
-    <p class="vr-warn" id="vr-count-warn" hidden>@@WARN@@ 12点以内にしてください</p>
+    <p class="vr-warn" id="vr-count-warn" hidden>@@WARN@@ 12点を超えています。12点までにしてください</p>
     <div class="vr-sec-h">定型タグ<small>最大3個・自由入力なし</small></div>
     <div class="vr-tags" id="vr-pop-tags" role="group" aria-label="定型タグを選択（最大3個）">
       @@TAGS@@
@@ -2660,7 +2672,7 @@ VIP_HTML = '''
   </div>
   <form class="vip-nick-form" id="vip-nick-form" autocomplete="off" novalidate hidden>
     <div class="rk-nick-row">
-      <input type="text" class="rk-nick-in" id="vip-nick-input" maxlength="12" inputmode="text" placeholder="ニックネーム（1〜12文字）" aria-label="ニックネーム（1〜12文字・同じ名前は使えません）" aria-describedby="vip-nick-msg">
+      <input type="text" class="rk-nick-in" id="vip-nick-input" maxlength="10" inputmode="text" placeholder="ニックネーム（1〜10文字）" aria-label="ニックネーム（1〜10文字・同じ名前は使えません）" aria-describedby="vip-nick-msg">
       <button type="submit" class="rk-nick-save" id="vip-nick-save">保存</button>
     </div>
     <p class="rk-nick-msg" id="vip-nick-msg" role="status" aria-live="polite"></p>
@@ -2795,6 +2807,55 @@ t = t.replace(anchor_nav, VIP_HTML + '\n' + PLAT_SHARE_HTML + '\n' + anchor_nav,
 m_disc = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
 assert m_disc, 'foot-disc not found'
 t = t.replace(m_disc.group(0), '<p class="foot-disc">※無料シミュレーション（PGcoin）および予想表示は実際のお金・公営投票とは無関係の独自コンテンツであり、的中を保証するものではありません。舟券の購入は20歳以上・ご自身の判断と責任でお願いいたします。</p>')
+
+
+# 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）
+BETA_NOTE = '※現在β版のため、正式版リリース時にランキング・累計資産等はリセットされる場合があります。'
+_vip_note_old = '<p class="vip-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>'
+assert _vip_note_old in t, 'vip-note not found'
+t = t.replace(_vip_note_old, _vip_note_old + '\n  <p class="vip-beta-note">' + BETA_NOTE + '</p>', 1)
+_rk_reset_old = '<p class="rk-reset" id="rank-reset"></p>'
+assert _rk_reset_old in t, 'rank-reset not found'
+t = t.replace(_rk_reset_old, _rk_reset_old + '\n      <p class="rk-beta-note">' + BETA_NOTE + '</p>', 1)
+
+# 9.6) フッターに「💬 ご意見・バグ報告」ボタン（匿名β版フィードバック）
+FB_CHAT_INNER = '<path d="M5 4.6h14a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-7.2L7 20.4v-3.6H5a2 2 0 0 1-2-2V6.6a2 2 0 0 1 2-2z"/><path d="M7.6 8.6h8.8M7.6 12h5.8"/>'
+FB_CHAT_IC = _svg(FB_CHAT_INNER)
+_foot_anchor = '<footer class="site-footer">\n  <div class="wrap">\n'
+assert _foot_anchor in t, 'footer anchor not found'
+_foot_btn = _foot_anchor + '    <div class="fb-foot"><button type="button" class="fb-open" id="fb-open" aria-haspopup="dialog" aria-controls="fb-pop">' + FB_CHAT_IC + '<span>ご意見・バグ報告</span><em>匿名OK</em></button></div>\n'
+t = t.replace(_foot_anchor, _foot_btn, 1)
+
+# 9.7) ご意見・バグ報告モーダル（匿名β版フィードバック）
+FEEDBACK_HTML = '''
+<div class="fb-mask" id="fb-mask" hidden></div>
+<div class="fb-pop" id="fb-pop" role="dialog" aria-modal="true" aria-labelledby="fb-title" hidden>
+  <div class="fb-head">
+    <span class="fb-badge" aria-hidden="true">@@FBCHAT@@</span>
+    <div class="fb-head-t">
+      <span class="fb-kicker">β版 FEEDBACK</span>
+      <h3 class="fb-title" id="fb-title">ご意見・バグ報告</h3>
+    </div>
+    <button type="button" class="fb-x" id="fb-close" aria-label="ご意見・バグ報告を閉じる">@@FBCLOSE@@</button>
+  </div>
+  <p class="fb-lead">サイトの不具合や「こうしてほしい」というご意見をお寄せください。いただいた内容は今後の改善に活かします。</p>
+  <p class="fb-safe">※ 匿名で送信OK。メールアドレス等の個人情報の入力は一切不要です（お返事はできません）。</p>
+  <p class="fb-who" id="fb-who"></p>
+  <div class="fb-type" role="radiogroup" aria-label="ご意見の種別">
+    <button type="button" class="fb-type-b is-active" data-fb-type="bug" role="radio" aria-checked="true">バグ報告</button>
+    <button type="button" class="fb-type-b" data-fb-type="feature" role="radio" aria-checked="false">機能・改善要望</button>
+    <button type="button" class="fb-type-b" data-fb-type="other" role="radio" aria-checked="false">その他</button>
+  </div>
+  <label class="fb-lbl" for="fb-msg">投稿内容<span id="fb-count">0 / 500</span></label>
+  <textarea class="fb-ta" id="fb-msg" maxlength="500" rows="5" placeholder="例：〇〇の画面で△△が見切れます／△△の機能がほしい など"></textarea>
+  <p class="fb-res" id="fb-res" role="status" aria-live="polite"></p>
+  <button type="button" class="fb-send" id="fb-send">送信する</button>
+  <p class="fb-note">※ 送信するのは種別・本文・（登録済みの場合のみ）カード名義だけです。連絡先などの個人情報は入力しないでください。</p>
+</div>
+'''
+FEEDBACK_HTML = (FEEDBACK_HTML.replace('@@FBCHAT@@', FB_CHAT_IC).replace('@@FBCLOSE@@', _svg('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>')))
+assert _gl_anchor in t
+t = t.replace(_gl_anchor, FEEDBACK_HTML + '\n' + _gl_anchor, 1)
 
 # 10) remaining generic emoji -> original champagne-gold SVG icons
 t = t.replace('\ufe0f', '')
@@ -4891,7 +4952,7 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
   .vipcard .vc-rankrow .vc-crown{width:15px;height:15px}
 }
 
-/* ⑫ 2026-12-27 朝⑩: VIPカード上部——「・競艇ペガサス認定」を削除して「OFFICIAL CERTIFIED」のみに。
+/* ⑫ 2026-12-27 朝⑩: VIPカード上部——「・競艇データバンク ペガサス認定」を削除して「OFFICIAL CERTIFIED」のみに。
    「〇〇 VIP PEGASUS CARD」をカードの主役タイトルとして拡大（宝石SVGも少し大きく）。
    最長の PLATINUM / DIAMOND VIP PEGASUS CARD が 390px・360px で1行・省略なし・🏆順位確認チップと重ならないよう余白と字間を調整。 */
 .vc-head{gap:2px;padding:1px 0 0 0}
@@ -4944,6 +5005,172 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
 .ab-calc .ab-c2 > span{flex:0 0 auto}
 .ab-calc .ab-amt-in{flex:1 1 auto;width:auto;min-width:0;max-width:none;text-align:right}
 
+"""
+
+post_css += r"""
+/* ================================================================ 2026-12-27 v2 アップデート（β版・白銀プレート・ボックス・上位人気10位・ご意見） */
+/* ⑯ ヘッダー: 上に小さく「競艇データバンク」／下に大きく金文字「ペガサス」＋「β版」バッジ */
+.topbar .brand-stack{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;line-height:1}
+.topbar .brand-top{display:block;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.07em;color:#EAD9A6;white-space:nowrap;line-height:1.05;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.topbar .brand-bot{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.topbar .brand-bot .brand-name{font-size:27px;line-height:.95;letter-spacing:.03em}
+.topbar .brand-beta{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:18px;padding:0 5px;border-radius:6px;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1;color:#1b1404;background:linear-gradient(135deg,#FFF6D8 0%,#F5D77F 42%,#D4AF37 100%);border:1px solid #FFF3C4;box-shadow:0 1px 5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.75);white-space:nowrap}
+@media (max-width:389.98px){
+  .topbar .brand-top{font-size:11px;letter-spacing:.05em}
+  .topbar .brand-bot .brand-name{font-size:24px}
+  .topbar .brand-beta{height:17px;font-size:10.5px;padding:0 4px}
+  .topbar .brand-mark.brand-logo-wrap{width:44px;height:44px}
+}
+@media (min-width:760px){
+  .topbar .brand-top{font-size:13px}
+  .topbar .brand-bot .brand-name{font-size:30px}
+  .topbar .brand-beta{height:20px;font-size:12px;padding:0 6px}
+}
+
+/* ⑰ β版リセット注記＋VIPカード名義・カード番号の拡大ベース（実サイズは JS fitVipLeftText が幅に合わせて算出） */
+.vip-note + .vip-beta-note{display:block;margin-top:2px;font-size:12px;line-height:1.6;color:#FFE3A0;font-weight:700;letter-spacing:.01em}
+.vipcard.is-diamond .vip-beta-note{color:#FFE9B8}
+.vipcard .vc-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px}
+.vc-main .vc-v{flex-shrink:0}
+.vc-main[class]{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.vc-main .vc-v{justify-content:flex-start}
+.rk-beta-note{margin:8px 0 0;padding:7px 9px;border-radius:8px;border:1px dashed rgba(245,215,127,.5);background:rgba(245,215,127,.08);font-size:12.5px;font-weight:700;line-height:1.55;color:#FFE3A0}
+.vc-holder b{font-size:17px;letter-spacing:.01em;line-height:1.15}
+.vc-cno b{font-size:12px;letter-spacing:.01em;line-height:1.15}
+@media (max-width:389.98px){
+  .vc-holder b{font-size:15px}
+  .vc-cno b{font-size:11.5px}
+}
+
+/* ⑱ バーチャルベット題名: 高級白銀プレート（メイン：バーチャルベット／サブ：PGcoinで舟券を購入） */
+.ab-plate{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 13px 8px 10px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,#FBFCFE 0%,#D5DCE7 16%,#F3F6FA 30%,#A9B4C4 47%,#E7ECF3 60%,#C2CBD8 76%,#F8FAFD 88%,#C8D0DC 100%);
+  border:1px solid #FFFFFF;
+  box-shadow:0 3px 10px rgba(0,0,0,.5),0 0 0 1px rgba(60,72,92,.55),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(45,56,74,.32)}
+.ab-plate::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,rgba(255,255,255,0) 1px 3px);opacity:.55}
+.ab-plate::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:skewX(-18deg);animation:abPlateShine 5.2s ease-in-out infinite}
+@keyframes abPlateShine{0%,70%{left:-40%;opacity:0}74%{opacity:.9}100%{left:130%;opacity:0}}
+.ab-plate-ic{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;color:#F6E3A1;background:linear-gradient(160deg,#2b3345 0%,#0d111a 100%);border:1px solid #8f9cb0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 4px rgba(0,0,0,.45)}
+.ab-plate-ic .ic{width:19px;height:19px;display:block}
+.ab-plate-tx{position:relative;z-index:1;display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.1}
+.ab-plate-main{font-family:var(--serif);font-size:20px;font-weight:800;letter-spacing:.08em;color:#121722;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.ab-plate-sub{font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;color:#3c4759;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.ab-plate-edge{position:relative;z-index:1;margin-left:auto;font-family:var(--num);font-size:10.5px;font-weight:800;letter-spacing:.22em;color:#4a5668;padding:2px 7px;border-radius:5px;border:1px solid rgba(70,82,102,.5);background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(160,172,190,.25));text-shadow:0 1px 0 rgba(255,255,255,.7);white-space:nowrap}
+@media (max-width:389.98px){ .ab-plate-main{font-size:19px} .ab-plate-sub{font-size:11.5px} .ab-plate-edge{letter-spacing:.14em;font-size:10px} }
+@media (prefers-reduced-motion:reduce){ .ab-plate::after{animation:none;display:none} }
+
+/* ⑲ フォーメーション｜ボックス切替（バーチャルベット） */
+.ab-sub2-s{margin-left:2px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);vertical-align:1px}
+.ab-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:4px;border-radius:12px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.95))}
+.ab-mode-b{min-height:38px;display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:13.5px;font-weight:800;letter-spacing:.02em;line-height:1.15;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ab-mode-b.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 3px 10px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+.ab-mode-b[disabled]{opacity:.5;cursor:default}
+.ab-mode-hint{margin:6px 1px 0;font-size:12px;font-weight:600;line-height:1.5;color:var(--muted)}
+.ab-tbl.is-box .ab-thead,.ab-tbl.is-box .ab-trow{grid-template-columns:30px minmax(0,1fr) 26px 112px}
+.ab-th-box{text-align:center}
+.ab-b.ab-bbox{width:100%}
+@media (max-width:389.98px){
+  .ab-tbl.is-box .ab-thead,.ab-tbl.is-box .ab-trow{grid-template-columns:28px minmax(0,1fr) 24px 96px}
+}
+@media (min-width:640px){
+  .ab-tbl.is-box .ab-thead,.ab-tbl.is-box .ab-trow{grid-template-columns:34px minmax(0,1fr) 30px 150px}
+}
+
+/* ⑳ 買い目オッズ一覧: 他◯点の省略を廃止して全点を12行分の高さでボックス内スクロール＋上位人気10位 */
+.rt-list{max-height:464px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(245,215,127,.55) rgba(255,255,255,.05)}
+.rt-list::-webkit-scrollbar{width:6px}
+.rt-list::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:3px}
+.rt-list::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#F5D77F,#CDA637);border-radius:3px}
+.rt-scrollhint{display:flex;align-items:center;gap:4px;margin:6px 0 0;font-size:11.5px;font-weight:700;color:#FFE3A0;line-height:1.4}
+.rt-scrollhint .ic{width:13px;height:13px;color:#FFD766;flex:0 0 auto}
+.rt-p10{margin-top:8px;border-top:1px dashed rgba(245,215,127,.28);padding-top:7px}
+.rt-p10-btn{display:flex;align-items:center;gap:5px;width:100%;min-height:40px;padding:5px 9px;border-radius:10px;border:1px solid rgba(245,215,127,.42);background:linear-gradient(180deg,rgba(52,44,20,.85),rgba(18,16,10,.9));color:#FFE9A8;font-family:var(--sans);font-size:13.5px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;text-align:left}
+.rt-p10-btn[aria-expanded="true"]{border-color:#F5D77F;box-shadow:0 0 0 1px rgba(245,215,127,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+.rt-p10-ic{display:inline-flex;flex:0 0 auto;color:#FFD766}
+.rt-p10-ic .ic{width:16px;height:16px;display:block}
+.rt-p10-t{flex:0 0 auto;white-space:nowrap}
+.rt-p10-s{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-p10-ar{flex:0 0 auto;font-size:11px;color:#FFD766}
+.rt-p10-body{margin-top:6px}
+.rt-p10-body[hidden]{display:none}
+.rt-p10-hint{margin:0 0 4px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.rt-p10-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rt-p10-li{margin:0;padding:0}
+.rt-p10-row{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:var(--ink-2);font-family:var(--num);font-size:13px;line-height:1.25;cursor:pointer;touch-action:manipulation;text-align:left}
+.rt-p10-row:active{transform:scale(.985)}
+.rt-p10-row.is-static{cursor:default}
+.rt-p10-rk{flex:0 0 34px;display:inline-flex;align-items:baseline;gap:1px;font-family:var(--num);font-size:15px;font-weight:800;color:#D9CC9A}
+.rt-p10-rk small{font-size:9.5px;font-weight:700;color:var(--muted)}
+.rt-p10-rk.is-top{color:#FFD95A;text-shadow:0 0 8px rgba(255,215,90,.5)}
+.rt-p10-row .rt-cmb{display:inline-flex;align-items:center;flex:0 0 auto}
+.rt-p10-row .rt-cmb .tb{width:23px;height:23px;font-size:13px;border-radius:5px;flex-shrink:0}
+.rt-p10-row .rt-cmb i{font-style:normal;color:var(--gold-hi);margin:0 1px;font-size:12px}
+.rt-p10-o{margin-left:auto;font-family:var(--num);font-size:14.5px;font-weight:800;color:var(--gold-pale);white-space:nowrap}
+.rt-p10-plus{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:1px solid rgba(245,215,127,.55);background:rgba(245,215,127,.14);color:#FFE08A;font-size:14px;font-weight:800;line-height:1}
+.rt-p10-btn.is-disabled{opacity:.72;cursor:default;border-style:dashed}
+.rt-p10-btn.is-disabled .rt-p10-ar{visibility:hidden}
+.rt-p10-slot{margin:0 0 8px}
+.rt-p10-slot[hidden]{display:none}
+.rt-p10-slot .rt-p10{margin-top:0;padding:7px 8px 8px;border:1px solid rgba(245,215,127,.34);border-radius:11px;background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3)}
+
+/* ㉑ VIPルーム予想投稿: フォーメーション｜ボックス＋全選択（全・全・全） */
+.vr-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;padding:4px;border-radius:11px;border:1px solid rgba(245,215,127,.3);background:linear-gradient(180deg,rgba(20,22,32,.9),rgba(10,12,18,.95))}
+.vr-mode-b{min-height:36px;display:inline-flex;align-items:center;justify-content:center;padding:3px 4px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.vr-mode-b.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 2px 8px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+.vr-tr-h.is-box,.vr-trow.is-box{grid-template-columns:30px minmax(0,1fr) repeat(2,46px)}
+.vr-tr-h .vr-box-th{text-align:center;font-size:11px;font-weight:800;letter-spacing:.01em;line-height:1.15;color:#FFE3A0;white-space:nowrap}
+.vr-tb.vr-tbb{width:100%}
+@media (max-width:389.98px){
+  .vr-tr-h.is-box,.vr-trow.is-box{grid-template-columns:28px minmax(0,1fr) repeat(2,44px)}
+  .vr-tr-h .vr-box-th{font-size:10.5px}
+}
+.vr-count-box{font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:0}
+.vr-allrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 0}
+.vr-allbtn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 12px;border-radius:9px;border:1px solid rgba(245,215,127,.6);background:linear-gradient(180deg,rgba(70,58,26,.95),rgba(26,22,12,.95));color:#FFE9A8;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,240,184,.2),0 2px 8px rgba(0,0,0,.35)}
+.vr-allbtn:active{transform:scale(.97)}
+.vr-all-hint{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.3}
+
+/* ㉒ 💬 ご意見・バグ報告（匿名β版フィードバック） */
+.fb-foot{display:flex;justify-content:center;margin:0 0 12px}
+.fb-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(56,47,20,.96),rgba(18,16,10,.97));color:#FFE9A8;font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,184,.25)}
+.fb-open:active{transform:scale(.97)}
+.fb-open .ic{width:18px;height:18px;color:#FFD766}
+.fb-open em{font-style:normal;font-size:10.5px;font-weight:700;color:#1b1404;background:linear-gradient(135deg,#FFF6D8,#F5D77F 45%,#D4AF37);border:1px solid #FFF3C4;border-radius:999px;padding:1px 6px;line-height:1.35;letter-spacing:.02em}
+.fb-mask{position:fixed;inset:0;z-index:96;background:rgba(3,4,8,.78)}
+.fb-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:97;width:min(94vw,460px);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid transparent;background:linear-gradient(180deg,#1b160c 0%,#0b0c13 46%,#08090d 100%) padding-box,linear-gradient(135deg,#FFF3C4 0%,#D4AF37 28%,#6B5418 52%,#F5D77F 76%,#D4AF37 100%) border-box;box-shadow:0 24px 60px rgba(0,0,0,.72),0 0 34px rgba(212,175,55,.18),inset 0 1px 0 rgba(255,240,184,.12);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fb-pop[hidden],.fb-mask[hidden]{display:none}
+.fb-head{display:flex;align-items:center;gap:8px}
+.fb-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;color:#1b1404;background:linear-gradient(135deg,#FFF1BE 0%,#F5D77F 40%,#D4AF37 75%,#F9E9B8 100%);box-shadow:0 2px 10px rgba(212,175,55,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.fb-badge .ic{width:20px;height:20px}
+.fb-head-t{flex:1 1 auto;min-width:0}
+.fb-kicker{display:block;font-family:var(--num);font-size:11px;font-weight:800;letter-spacing:.1em;color:#E8C97A;line-height:1.2}
+.fb-title{margin:0;font-family:var(--serif);font-size:18px;font-weight:800;letter-spacing:.04em;line-height:1.3;background:linear-gradient(180deg,#FFF6D8 0%,#F5D77F 52%,#CDA637 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fb-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--gold-pale);cursor:pointer;touch-action:manipulation}
+.fb-x .ic{width:16px;height:16px}
+.fb-lead{margin:9px 0 0;font-size:13.5px;line-height:1.66;color:var(--ink-2)}
+.fb-safe{margin:6px 0 0;padding:7px 9px;border-radius:9px;border:1px solid rgba(245,215,127,.32);background:rgba(245,215,127,.08);font-size:12.5px;font-weight:700;line-height:1.55;color:#FFE3A0}
+.fb-who{margin:8px 0 0;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.fb-who b{color:#FFE9A8}
+.fb-who.is-anon b{color:#CFD5E2}
+.fb-who .ic{width:14px;height:14px;color:#FFD766;flex:0 0 auto}
+.fb-type{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:0;margin:10px 0 0;padding:4px;border-radius:11px;border:1px solid rgba(245,215,127,.24);background:rgba(10,12,18,.8)}
+.fb-type-b{min-height:38px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-family:var(--sans);font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.fb-type-b.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);border-color:#FFF3C4;box-shadow:0 2px 8px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.fb-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:10px 0 4px;font-size:13px;font-weight:800;color:var(--gold-pale);letter-spacing:.02em}
+.fb-lbl span{font-family:var(--num);font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.fb-ta{display:block;width:100%;min-height:112px;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,215,127,.4);background:rgba(8,10,16,.85);color:#FFF6D8;font-family:var(--sans);font-size:14px;line-height:1.6;resize:vertical}
+.fb-ta::placeholder{color:#6f7484}
+.fb-ta:focus{outline:none;border-color:#F5D77F;box-shadow:0 0 0 2px rgba(212,175,55,.3)}
+.fb-res{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.5;color:#FFE08A}
+.fb-res:empty{display:none}
+.fb-res.is-ok{color:#9FE3C0}
+.fb-res.is-err{color:#FF8A96}
+.fb-send{width:100%;min-height:46px;margin-top:10px;border-radius:11px;border:1px solid #FFE08A;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);color:#171204;font-family:var(--sans);font-size:14.5px;font-weight:800;letter-spacing:.04em;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.fb-send:active{transform:scale(.985)}
+.fb-send:disabled{opacity:.55;cursor:default}
+.fb-note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
+.fb-lock{overflow:hidden}
+@media (max-width:389.98px){ .fb-type-b{font-size:12px} .fb-title{font-size:17px} .fb-type{grid-template-columns:1fr 1.2fr .9fr} }
 """
 
 _style_end = t.rfind('</style>')
