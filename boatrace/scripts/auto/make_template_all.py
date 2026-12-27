@@ -5727,6 +5727,27 @@ _style_end = t.rfind('</style>')
 t = t[:_style_end] + t[_style_end:]
 
 # ---------------------------------------------------------------------
+# 54) 2026-12-28 01:05: VIPカード右上「🏆 順位確認」ICチップ: 外枠の横幅を広げてラベル左右に余白を確保（文字は小さくしない）
+#   - これまで .vc-chipbox の左右 padding が 1px で、ラベル（42px）が枠の左右端スレスレだった（大毅さん指摘）。
+#   - 枠の左右 padding を 6px に広げて枠幅 46px→56px（「🏆 順位確認」の左右に約6pxの内側余白、PLATINUM 表記にも余白）。
+#   - 枠拡大で PLATINUM / DIAMOND の長いタイトルと狭い画面で近づくため、JEWEL カードのタイトルだけ
+#     画面幅に応じて一段だけ調整（〜440px:17.5px / 〜390px:16px / 〜360px:15px / 〜340px:14px＋枠padding 4px）。
+#   - 320〜640px の全4ランク（VIP/GOLD/PLATINUM/DIAMOND）でタイトル・右余白と重ならないことを計測確認済み。
+# ---------------------------------------------------------------------
+chip_fit_css = r"""
+/* ===== 54) VIPカード右上「🏆 順位確認」ICチップ: 枠を横幅拡大してラベル左右に余白を確保（文字は縮小しない） ===== */
+.vipcard .vc-chipbox{padding:2px 6px 3px;margin-right:2px}
+@media (max-width:439.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:17.5px;letter-spacing:-.045em}}
+@media (max-width:389.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:16px;letter-spacing:-.045em}}
+@media (max-width:359.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:15px;letter-spacing:-.045em}}
+@media (max-width:339.98px){
+  .vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:14px;letter-spacing:-.045em}
+  .vipcard:not(.is-compact) .vc-kicker{font-size:16px}
+  .vipcard .vc-chipbox{padding:2px 4px 3px}
+}
+"""
+
+# ---------------------------------------------------------------------
 # 52) 2026-12-28 深夜: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一
 #   - ここまでの全CSS（post_css 含む）から金系アクセント色（#D4AF37 / rgba(212,175,55,..) 等）を含むルールを走査し、
 #     色をアイスブルー系へ変換した html.is-archive スコープのオーバーライドを末尾へ自動生成して追加する。
@@ -5881,7 +5902,7 @@ html.is-archive .rr-ctrl{background:rgba(9,16,27,.72)}
 html.is-archive .rcard[data-view="all"] .sgrid{background:#0a1524}
 html.is-archive .rcard[data-view="all"] .sgrid.is-stuck{background:linear-gradient(180deg,rgba(16,28,46,.992),rgba(8,16,28,.994))}
 """
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + t[_sb_end:]
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

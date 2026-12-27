@@ -5991,3 +5991,14 @@ html.is-archive .rcard[data-view="all"] .sgrid.is-stuck{background:linear-gradie
 .hero .hero-topr .rfr-tag-hero:active,html.is-archive .hero .hero-topr .rfr-tag-hero:active{transform:scale(.96)}
 .hero .hero-topr .rfr-tag-hero:focus-visible,html.is-archive .hero .hero-topr .rfr-tag-hero:focus-visible{outline:2px solid #FFE08A;outline-offset:2px}
 @media (max-width:389.98px){.hero .hero-topr .rfr-tag-hero,html.is-archive .hero .hero-topr .rfr-tag-hero{width:58px;top:-22px;font-size:10px}}
+
+/* ===== 54) VIPカード右上「🏆 順位確認」ICチップ: 枠を横幅拡大してラベル左右に余白を確保（文字は縮小しない） ===== */
+.vipcard .vc-chipbox{padding:2px 6px 3px;margin-right:2px}
+@media (max-width:439.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:17.5px;letter-spacing:-.045em}}
+@media (max-width:389.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:16px;letter-spacing:-.045em}}
+@media (max-width:359.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:15px;letter-spacing:-.045em}}
+@media (max-width:339.98px){
+  .vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:14px;letter-spacing:-.045em}
+  .vipcard:not(.is-compact) .vc-kicker{font-size:16px}
+  .vipcard .vc-chipbox{padding:2px 4px 3px}
+}
