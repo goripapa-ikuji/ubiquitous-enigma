@@ -2690,18 +2690,29 @@
     if (!hits.length) return '<p class="rt-msg">選択中の買い目のオッズはまだ掲載されていません</p>';
     var missing = n - hits.length;
     var amtTxt = isRef ? '（1,000 PGcoin 時の目安）' : ('（1点 ' + fmtInt(amt) + ' PGcoin）');
+    // 2026-12-27: オッズ幅・的中時払戻見込みを見出し＋数値の2ブロック縦並びに統一（1点のみ・全点同オッズは単値表示）
+    var uHtml = '<span class="rt-u">倍</span>';
+    var tldHtml = '<span class="rt-tilde" aria-hidden="true">〜</span>';
     if (n === 1) {
       var h0 = hits[0];
       var pay = Math.round(amt * h0.o);
-      return '<div class="rt-one"><span class="rt-k">' + lead + '</span> <b class="rt-oddsv">' + fmtOdds(h0.o) + '</b>倍' +
-        '<span class="rt-arrow" aria-hidden="true">→</span><span class="rt-k">的中見込</span> <b class="rt-pay">' + fmtInt(pay) + '</b><small>PGcoin</small>' +
+      return '<div class="rt-blocks rt-one">' +
+        '<div class="rt-blk"><span class="rt-k">' + lead + '</span><div class="rt-v"><b class="rt-oddsv">' + fmtOdds(h0.o) + '</b>' + uHtml + '</div></div>' +
+        '<div class="rt-blk"><span class="rt-k">的中時払戻見込み</span><div class="rt-v"><b class="rt-pay">' + fmtInt(pay) + '</b><small>PGcoin</small></div></div>' +
         '<em class="rt-amt">' + amtTxt + '</em></div>';
     }
     var os = hits.map(function (x) { return x.o; });
     var mn = Math.min.apply(null, os), mx = Math.max.apply(null, os);
     var pmn = Math.round(amt * mn), pmx = Math.round(amt * mx);
-    var h = '<div class="rt-multi"><span class="rt-k">' + lead + '幅</span> <b class="rt-oddsv">' + (mn === mx ? fmtOdds(mn) : fmtOdds(mn) + '〜' + fmtOdds(mx)) + '</b>倍' +
-      '<span class="rt-sep" aria-hidden="true">・</span><span class="rt-k">的中見込</span> <b class="rt-pay">' + (pmn === pmx ? fmtInt(pmn) : fmtInt(pmn) + '〜' + fmtInt(pmx)) + '</b><small>PGcoin</small>' +
+    var oddsVal = (mn === mx)
+      ? '<b class="rt-oddsv">' + fmtOdds(mn) + '</b>' + uHtml
+      : '<b class="rt-oddsv">' + fmtOdds(mn) + '</b>' + uHtml + tldHtml + '<b class="rt-oddsv">' + fmtOdds(mx) + '</b>' + uHtml;
+    var payVal = (pmn === pmx)
+      ? '<b class="rt-pay">' + fmtInt(pmn) + '</b><small>PGcoin</small>'
+      : '<b class="rt-pay">' + fmtInt(pmn) + '</b>' + tldHtml + '<b class="rt-pay">' + fmtInt(pmx) + '</b><small>PGcoin</small>';
+    var h = '<div class="rt-blocks rt-multi">' +
+      '<div class="rt-blk"><span class="rt-k">' + lead + '幅</span><div class="rt-v">' + oddsVal + '</div></div>' +
+      '<div class="rt-blk"><span class="rt-k">的中時払戻見込み</span><div class="rt-v">' + payVal + '</div></div>' +
       '<em class="rt-amt">' + amtTxt + '</em></div>';
     h += '<div class="rt-list">';
     hits.slice(0, RT_ODDS_MAXSHOW).forEach(function (x) {
@@ -3737,8 +3748,8 @@
     platDrawEmblem(ctx, 116, 108, 46, img, tier);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = colGold; ctx.font = '800 19px ' + PLAT_FONT_SANS;
-    ctx.fillText('OFFICIAL CERTIFIED · 競艇ペガサス認定', 188, 86);
-    ctx.fillStyle = dia ? '#F4F9FF' : colInk; ctx.font = '800 36px ' + PLAT_FONT_SERIF;
+    ctx.fillText('OFFICIAL CERTIFIED', 188, 86);
+    ctx.fillStyle = dia ? '#F4F9FF' : colInk; ctx.font = '800 38px ' + PLAT_FONT_SERIF;
     ctx.fillText(titleStr, 188, 134);
     var lg = ctx.createLinearGradient(188, 0, 820, 0);
     lg.addColorStop(0, (plat || gold || dia) ? 'rgba(184,140,36,.9)' : 'rgba(245,215,127,.85)'); lg.addColorStop(1, 'rgba(184,140,36,0)');
@@ -6005,7 +6016,7 @@
       : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>';
     // 本日のピックアップ6R（鉄板TOP3＋波乱TOP3＝VIPルーム対象）のレースカードには VIPルーム → ボタンを付ける
     var vipGoCard = (DAY.vipRooms && DAY.vipRooms.indexOf(jcd + '-' + rno) >= 0)
-      ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームで予想を投稿する') + '">' + ic('gem') + ' 予想を投稿（VIP） <span aria-hidden="true">→</span></button>'
+      ? '<button type="button" class="rc-vipgo" data-goto-vip-room="' + jcd + '-' + rno + '" aria-label="' + esc(d.name + ' ' + rno + 'R のVIPルームで予想を投稿する') + '">' + ic('gem') + ' VIP (予想を投稿) <span aria-hidden="true">→</span></button>'
       : '';
     // ヘッダー直下の公式外部リンク: 「ライブを見る（BOATCAST 場別直リンク）」／「リプレイを見る」＋「展示・直前情報（BOAT RACE公式 beforeinfo）」
     // BOATCAST は場別の直リンク https://race.boatcast.jp/?jo={jcd}（2桁ゼロ埋め）が公式。中止・非開催の場はBOATCAST側が自動でリプレイ（/replay?jo=XX）へ転送する。

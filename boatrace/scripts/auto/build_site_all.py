@@ -621,7 +621,7 @@ def _pk_item(it, rank, haran):
             f'  <span class="rbg-lv">{esc(sc["lv"])}</span>\n'
             f'  <span class="pk-val">{val}<small>%</small></span>\n'
             f'  <span class="pk-why">{esc(sc["w"])}</span>\n'
-            f'  <button type="button" class="pk-vipgo" data-goto-vip-room="{it["j"]}-{it["r"]}" aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">予想を投稿<span class="pk-vipgo-v">（VIP）</span> <span aria-hidden="true">→</span></button>\n'
+            f'  <button type="button" class="pk-vipgo" data-goto-vip-room="{it["j"]}-{it["r"]}" aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">VIP (予想を投稿) <span aria-hidden="true">→</span></button>\n'
             f'</div>')
 
 
@@ -633,7 +633,7 @@ def _rank_row(it, rank, mode):
     aria = (f"{it['name']} {it['r']}R {it['t']} 波乱度{sc['lv']} "
             f"{'波乱期待度' if haran else 'イン逃げ期待度'}{val}% 第{rank}位 このレースへジャンプ")
     vip = (f'<button type="button" class="rr-vip" data-goto-vip-room="{it["j"]}-{it["r"]}" '
-           f'aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">予想を投稿<span class="rr-vip-v">（VIP）</span> <span aria-hidden="true">→</span></button>') if is_pick else ''
+           f'aria-label="{esc(it["name"])} {it["r"]}R のVIPルームで予想を投稿する">VIP (予想を投稿) <span aria-hidden="true">→</span></button>') if is_pick else ''
     medal = f'<span class="rk-medal">{rank}</span>' if rank <= 3 else f'<span class="rr-plain">{rank}</span>'
     return (f'<li class="rr-item rr-{sc["cls"]}{" is-pick" if is_pick else ""}" data-jcd="{it["j"]}" data-rno="{it["r"]}" '
             f'data-time="{esc(it["t"])}" data-sf="{sc["sf"]}" data-score="{sc["s"]}" data-haran="{sc["h"]}" '
@@ -718,7 +718,7 @@ def build_pick_panel(day):
   </div>
   <p class="pk-catch"><span class="pk-catch-k">VIPルーム</span><b>皆様の予想を投稿しよう！</b><span class="pk-catch-go" aria-hidden="true">→</span></p>
   <div class="pk-vipcta">
-    <button type="button" class="pk-vipbtn" data-goto-vip="1">{IC["gem"]} <span>予想を投稿する（VIPルーム）</span><em>ピックアップ6R限定 ・ 3連単12点以内</em></button>
+    <button type="button" class="pk-vipbtn" data-goto-vip="1">{IC["gem"]} <span>VIPルームへ行く（予想を投稿する）</span><em>ピックアップ6R限定 ・ 3連単12点以内</em></button>
   </div>
   <div class="pk-cols">
     <div class="pk-col pk-col-katai">
@@ -730,7 +730,7 @@ def build_pick_panel(day):
 {pk_h}
     </div>
   </div>
-  <p class="pk-foot">※この6レースが本日の「予想投稿コーナー（VIPルーム）」の対象レースです（皆様の予想を閲覧・投稿できます）。各行の「予想を投稿（VIP）→」でそのレースの部屋へ直行。</p>
+  <p class="pk-foot">※この6レースが本日の「予想投稿コーナー（VIPルーム）」の対象レースです（皆様の予想を閲覧・投稿できます）。各行の「VIP (予想を投稿) →」でそのレースの部屋へ直行。</p>
 </section>
 
 <section class="rrwrap" id="rrwrap" aria-label="ポセイドン式 鉄板・波乱レースランキング TOP20">

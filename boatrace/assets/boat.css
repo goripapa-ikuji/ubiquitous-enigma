@@ -4372,7 +4372,7 @@ table.k3[hidden]{display:none}
 .chbar .ch-go{border:1.5px solid #FFF3C4;position:relative;overflow:hidden}
 @media (prefers-reduced-motion:reduce){ .chbar::after{animation:none;opacity:0} }
 
-/* ⑤ ピックアップ/VIPルームの大型ゴールドボタン（💎 予想を投稿する（VIPルーム））: 豪華な縁取り＋斜めシマー */
+/* ⑤ ピックアップ/VIPルームの大型ゴールドボタン（💎 VIPルームへ行く（予想を投稿する））: 豪華な縁取り＋斜めシマー */
 .pk-vipbtn{position:relative;overflow:hidden;border:2px solid #FFF3C4;box-shadow:0 0 0 1px rgba(120,86,12,.85),0 6px 20px rgba(212,175,55,.36),0 0 16px rgba(255,226,130,.28),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(120,80,10,.4)}
 .pk-vipbtn::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:30%;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.4) 42%,rgba(255,255,255,.82) 50%,rgba(255,255,255,.4) 58%,rgba(255,255,255,0) 100%);transform:skewX(-20deg);animation:vipBtnShimmer 3.4s ease-in-out infinite}
 @keyframes vipBtnShimmer{0%,64%{transform:translateX(0) skewX(-20deg);opacity:0}70%{opacity:1}100%{transform:translateX(520%) skewX(-20deg);opacity:0}}
@@ -4542,4 +4542,58 @@ details.rk-rule-acc > summary.mx-acc-sum{font-size:12.5px;gap:5px;padding:9px 11
   .vipcard .vc-rankrow .vc-rank{font-size:16.5px}
   .vipcard .vc-rankrow .vc-crown{width:15px;height:15px}
 }
+
+/* ⑫ 2026-12-27 朝⑩: VIPカード上部——「・競艇ペガサス認定」を削除して「OFFICIAL CERTIFIED」のみに。
+   「〇〇 VIP PEGASUS CARD」をカードの主役タイトルとして拡大（宝石SVGも少し大きく）。
+   最長の PLATINUM / DIAMOND VIP PEGASUS CARD が 390px・360px で1行・省略なし・🏆順位確認チップと重ならないよう余白と字間を調整。 */
+.vc-head{gap:2px;padding:1px 0 0 0}
+.vipcard.vipfx-jewel .vc-head{padding:1px 0 2px 0}
+.vc-chipbox{margin:0 6px 0 auto;padding:2px 2px}
+.vc-gemstar{width:28px;height:28px}
+.vc-kicker{font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.vc-cert{letter-spacing:.07em}
+@media (max-width:389.98px){
+  .vc-chipbox{margin-right:7px}
+  .vc-gemstar{width:22px;height:22px}
+  .vc-kicker{font-size:15.5px;letter-spacing:-.035em}
+}
+
+/* ⑬ 2026-12-27 朝⑪: オッズ幅・的中時払戻見込みを「見出し＋数値」の2ブロック縦並びに統一
+   （バーチャルベット作成パネル・確認モーダル BET FINAL CONFIRM・VIPルーム投稿確認の .rt-blocks 共通） */
+.rt-blocks{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;line-height:1.3;color:var(--ink-2)}
+.rt-blk{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rt-blk > .rt-k{display:block;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35;letter-spacing:.02em}
+.rt-blk > .rt-v{display:flex;align-items:baseline;flex-wrap:wrap;gap:0;min-width:0}
+.rt-blk .rt-oddsv{font-family:var(--num);font-size:24px;font-weight:800;color:var(--gold-hi);letter-spacing:.01em;line-height:1.1}
+.rt-blk .rt-pay{font-family:var(--num);font-size:20px;font-weight:800;color:#FFE9A8;line-height:1.1}
+.rt-blk .rt-u{font-family:var(--sans);font-size:13.5px;font-weight:800;color:var(--gold-hi);margin-left:1px}
+.rt-blk .rt-tilde{margin:0 2px;color:var(--gold-hi);font-weight:700;font-size:15px;line-height:1}
+.rt-blk small{font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--gold-hi);margin-left:4px}
+.rt-blocks .rt-amt{display:block;font-style:normal;font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+@media (max-width:389.98px){
+  .rt-blk .rt-oddsv{font-size:22px}
+  .rt-blk .rt-pay{font-size:18.5px}
+}
+
+/* ⑭ 2026-12-27 朝⑫: ピックアップタブ見出し「☆ 本日のピックアップ6R」とサブタイトルをしっかり強調 */
+.pk-title{font-size:19px;font-weight:800;letter-spacing:.04em;color:#FFF7DC;line-height:1.3;gap:5px;text-shadow:0 1px 2px rgba(0,0,0,.62),0 0 10px rgba(245,200,90,.3)}
+.pk-title .ic{width:1.15em;height:1.15em;color:#FFD766}
+.pk-tag{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:#E8D9AC;line-height:1.45;white-space:normal}
+@media (max-width:389.98px){
+  .pk-title{font-size:18px}
+  .pk-tag{font-size:12px}
+}
+@media (min-width:640px){
+  .pk-title{font-size:20px}
+  .pk-tag{font-size:13px}
+}
+
+/* ⑮ 2026-12-27 朝⑬: ベット金額「1点あたり」入力欄を7〜8桁（1000000〜99999999）でも見切れない幅に。
+   390/360pxでは 1行目「有効〇点 ／ 合計〇〇 PGcoin」・2行目「1点あたり [横幅いっぱいの入力欄]」の2段グリッドで綺麗に収める */
+.ab-calc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px}
+.ab-calc .ab-c1{grid-column:1;grid-row:1}
+.ab-calc .ab-c3{grid-column:2;grid-row:1;justify-self:end;margin-left:0;text-align:right}
+.ab-calc .ab-c2{grid-column:1 / -1;grid-row:2;display:flex;align-items:center;gap:6px;min-width:0;white-space:normal}
+.ab-calc .ab-c2 > span{flex:0 0 auto}
+.ab-calc .ab-amt-in{flex:1 1 auto;width:auto;min-width:0;max-width:none;text-align:right}
 
