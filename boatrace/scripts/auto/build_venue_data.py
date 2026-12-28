@@ -110,6 +110,14 @@ def main():
     for p in glob.glob(f'{PAGES}/racer_season_*.html'):
         tb = os.path.basename(p).replace('racer_season_', '').replace('.html', '')
         season_cache[tb] = parse_racer_season(tb)
+    # 2026-12-28: 取得ページが無いランナーは racer_cache（リポジトリ内キャッシュ）から補完
+    try:
+        import racer_cache as RC
+        for tb, ent in (RC.load().get('season') or {}).items():
+            if tb not in season_cache and isinstance(ent, dict) and isinstance(ent.get('data'), dict):
+                season_cache[tb] = ent['data']
+    except Exception:
+        pass
 
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(WORK_OUT, exist_ok=True)

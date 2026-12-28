@@ -175,7 +175,8 @@ def git_stage_outputs():
         return
     # REPO_ROOT は repo ルート（.../goripapa-ikuji.github.io）。boatrace/ 配下を相対パスで stage
     rel_boatrace = os.path.relpath(HUB, REPO_ROOT)
-    paths = [os.path.join(rel_boatrace, 'index.html'), os.path.join(rel_boatrace, 'data'), os.path.join(rel_boatrace, 'assets')]
+    paths = [os.path.join(rel_boatrace, 'index.html'), os.path.join(rel_boatrace, 'data'), os.path.join(rel_boatrace, 'assets'),
+             os.path.join(rel_boatrace, 'scripts', 'auto', 'assets', 'racer_cache.json.gz')]
     for fp in sorted(glob.glob(os.path.join(HUB, '2*.html'))):
         paths.append(os.path.relpath(fp, REPO_ROOT))
     try:

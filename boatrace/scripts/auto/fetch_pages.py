@@ -100,6 +100,14 @@ def main():
     run_jobs(jobs, workers=4, label='stadium')
 
     # 4) 出走全選手の期別成績（racer_season）
+    # 2026-12-28: 全選手（約670ページ・実測約9分）を毎回取り直すと15分タイムアウトに収まらないため、
+    #  racer_cache（リポジトリ内 gzip JSON）に解析結果を保存し、日替わりで 1/3 ずつだけ取り直す。
+    #  ・キャッシュが無い・14日以上古い選手は必ず取得
+    #  ・朝の refresh（PEGASUS_FORCE=1）でも選手ページは再取得しない
+    import racer_cache as RC
+    cache = RC.load()
+    today = RC.today_jst()
+
     tobans = set()
     missing_race = 0
     for j in jcds:
@@ -117,15 +125,35 @@ def main():
                 if e.get('toban'):
                     tobans.add(e['toban'])
     print('racelist pages', len(jcds) * 12, 'missing', missing_race, 'unique racers', len(tobans), flush=True)
-    # 2026-12-28: 期別成績（racer_season）は日々ほぼ変わらないので、朝の refresh（PEGASUS_FORCE=1）でも
-    #  取り直さず、GitHub Actions キャッシュで復元した既存ファイル（無ければ不足分だけ）を使う。
-    #  （15分タイムアウトの主因だった 673ページ再取得をなくす）
     jobs = []
     for tb in sorted(tobans):
         out = f'{PAGES}/racer_season_{tb}.html'
-        if not (os.path.exists(out) and os.path.getsize(out) > 5000):
+        if os.path.exists(out) and os.path.getsize(out) > 5000:
+            continue
+        if RC.need_fetch('season', cache, tb, today, 3):
             jobs.append((f'{BASE}data/racersearch/season?toban={tb}', out, 5000, False))
-    run_jobs(jobs, workers=8, label='racer_season')
+    run_jobs(jobs, workers=12, label='racer_season')
+    # 取得できた選手ページを解析してキャッシュへ（全選手分揃ったキャッシュで次回以降は省略できる）
+    try:
+        import build_data_plus as BDP
+        added = 0
+        for tb in sorted(tobans):
+            p = f'{PAGES}/racer_season_{tb}.html'
+            if not (os.path.exists(p) and os.path.getsize(p) > 5000):
+                continue
+            dt = BDP.parse_racer_season(tb)
+            if dt and dt.get('rate') is not None:
+                RC.put_data('season', cache, tb, dt, today)
+                added += 1
+        # 出走メンバー外でも過去に取得済みの有効データは残す（サイズ抑制のため最大2000件）
+        if len(cache['season']) > 2000:
+            ordered = sorted(cache['season'].items(), key=lambda kv: str((kv[1] or {}).get('at') or ''), reverse=True)[:2000]
+            cache['season'] = dict(ordered)
+        if added or jobs:
+            RC.save(cache)
+            print(f'racer_cache season updated {added} entries (fetched {len(jobs)})', flush=True)
+    except Exception as e:
+        print('racer_cache season save failed', repr(e), flush=True)
 
     # 5) 厳選10R候補（12R）の選手のコース別成績（racer_course）: モデルで10Rを選んでから取る
     try:
@@ -162,9 +190,27 @@ def main():
             pass
     for tb in sorted(course_tb):
         out = f'{PAGES}/racer_course_{tb}.html'
-        if not (os.path.exists(out) and os.path.getsize(out) > 2000):
+        if os.path.exists(out) and os.path.getsize(out) > 2000:
+            continue
+        if RC.need_fetch('course', cache, tb, today, 2):
             jobs.append((f'{BASE}data/racersearch/course?toban={tb}', out, 2000, False))
-    run_jobs(jobs, workers=8, label=f'racer_course (feat {len(feat_jcds)})')
+    run_jobs(jobs, workers=12, label=f'racer_course (feat {len(feat_jcds)})')
+    try:
+        import build_data_plus as BDP
+        added = 0
+        for tb in sorted(course_tb):
+            p = f'{PAGES}/racer_course_{tb}.html'
+            if not (os.path.exists(p) and os.path.getsize(p) > 2000):
+                continue
+            dc = BDP.parse_racer_course(tb)
+            if dc and (dc.get('course') or dc.get('entry_rate')):
+                RC.put_data('course', cache, tb, dc, today)
+                added += 1
+        if added or jobs:
+            RC.save(cache)
+            print(f'racer_cache course updated {added} entries (fetched {len(jobs)})', flush=True)
+    except Exception as e:
+        print('racer_cache course save failed', repr(e), flush=True)
     print('done', flush=True)
 
 

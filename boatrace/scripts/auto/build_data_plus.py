@@ -125,6 +125,14 @@ def parse_racer_course(toban):
     path = f'{PAGES}/racer_course_{toban}.html'
     out = {'course': {}, 'entry_rate': {}, 'st': {}, 'start_order': {}}
     if not os.path.exists(path):
+        # 2026-12-28: 取得ページが無いランナーでは racer_cache の解析済みデータを使う
+        try:
+            import racer_cache as RC
+            cached = RC.get_data('course', RC.load(), toban)
+            if cached:
+                return cached
+        except Exception:
+            pass
         return out
     h = open(path, encoding='utf-8').read()
     tables = re.findall(r'<table[^>]*>.*?</table>', h, re.S)
@@ -163,6 +171,14 @@ def parse_racer_season(toban):
     path = f'{PAGES}/racer_season_{toban}.html'
     out = {}
     if not os.path.exists(path):
+        # 2026-12-28: 取得ページが無いランナーでは racer_cache の解析済みデータを使う
+        try:
+            import racer_cache as RC
+            cached = RC.get_data('season', RC.load(), toban)
+            if cached:
+                return cached
+        except Exception:
+            pass
         return out
     h = open(path, encoding='utf-8').read()
     m = re.search(r'集計期間：\s*([\d/]+-[\d/]+)', txt(h))
