@@ -5294,6 +5294,38 @@ button.evr-hon-i.is-disabled,button.evr-hon-i[disabled],button.evr-tkt-miyo.is-d
   .topbar-rt{max-width:calc(100vw - 126px)}
 }
 
+/* ===== 55) 2026-12-28: 通常ベット金ボタンを「純金インゴット風」メタリックへ刷新 =====
+   対象: .ab-go（厳選5点ワンタップ／フォーメーション・ボックス）・.ch-go（チャレンジバー）・.cf-ok（確認モーダル確定）・
+         .nk-go（ニックネーム登録ゲート）・.evr-btns .evr-betmain（妙味R この買い目でバーチャルベット）・.vr-bet（VIPルーム）・#panel-mae .evr-btn.mae-betbtn（前付R）
+   ・水色メタリック（フリープレイ）に負けない多層グラデーション（斜めの鏡面帯＋上下の立体陰影）＋上端ハイライト＋インゴット縁＋金の外光彩＋ゆっくりシマー
+   ・文字は濃茶 #1E1303 ＋ 下側に淡い浮き彫りハイライト。鏡面・シマーは z-index:-1 の ::before/::after に置き、文字の上を光が横切らない（視認性を落とさない）
+   ・無効状態（残高不足・未選択）は従来どおり明確にグレーアウト（シマー・鏡面も消す）
+   ・post_css 末尾に置くので html.is-archive（過去日シルバーブルー）は _arch_auto が同規則を銀青メタリックへ自動リカラーする */
+.ab-go,.ch-go,.cf-ok,.nk-go,.vr-bet,.evr-btns .evr-betmain,#panel-mae .evr-btn.mae-betbtn{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid #FFF3BE;color:#1E1303;font-weight:800;letter-spacing:.03em;
+  text-shadow:0 1px 0 rgba(255,248,214,.78);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(255,250,214,.34) 9%,rgba(255,246,200,.06) 26%,rgba(255,246,200,0) 50%,rgba(255,232,140,.12) 70%,rgba(122,72,2,.22) 90%,rgba(92,50,0,.42) 100%),
+    linear-gradient(118deg,#FFEFA6 0%,#FFDE5C 10%,#F9C832 22%,#E9AD18 34%,#D29510 43%,#F2BE30 53%,#FFD95C 64%,#FFEFA6 74%,#F9CE44 84%,#E0A418 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,248,214,.62),inset 0 1px 0 rgba(255,255,255,.98),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -2px 0 rgba(118,70,2,.55),inset 0 -8px 12px rgba(140,82,4,.26),0 0 0 1px rgba(104,64,4,.78),0 5px 16px rgba(212,175,55,.46),0 0 22px rgba(255,214,96,.32)}
+.ab-go::before,.ch-go::before,.cf-ok::before,.nk-go::before,.vr-bet::before,.evr-btns .evr-betmain::before,#panel-mae .evr-btn.mae-betbtn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 18%,rgba(255,255,255,.30) 23%,rgba(255,255,255,.74) 27%,rgba(255,255,255,.28) 31%,rgba(255,255,255,0) 37%),
+    linear-gradient(118deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22) 72%,rgba(255,255,255,.55) 76%,rgba(255,255,255,.16) 80%,rgba(255,255,255,0) 86%),
+    radial-gradient(130% 140% at 50% -55%,rgba(255,255,255,.52) 0%,rgba(255,255,255,.14) 40%,rgba(255,255,255,0) 64%)}
+.ab-go::after,.ch-go::after,.cf-ok::after,.nk-go::after,.vr-bet::after,.evr-btns .evr-betmain::after,#panel-mae .evr-btn.mae-betbtn::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-40%;width:30%;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,250,224,.34) 38%,rgba(255,252,232,.85) 50%,rgba(255,250,224,.34) 62%,rgba(255,255,255,0) 100%);
+  transform:skewX(-20deg);opacity:0;animation:goldIngotShimmer 4.6s ease-in-out infinite}
+@keyframes goldIngotShimmer{0%,64%{transform:skewX(-20deg) translateX(0);opacity:0}68%{opacity:.95}100%{transform:skewX(-20deg) translateX(560%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ab-go::after,.ch-go::after,.cf-ok::after,.nk-go::after,.vr-bet::after,.evr-btns .evr-betmain::after,#panel-mae .evr-btn.mae-betbtn::after{animation:none;opacity:0}}
+/* チャレンジバー内は太めの明るい金枠を維持して新メタリックと調和 */
+.chbar .ch-go{border:1.5px solid #FFF5C6}
+/* 無効状態（残高不足・未選択）: 従来どおり明確にグレーアウト（シマー・鏡面も消す） */
+.ab-go[disabled],.ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.1);box-shadow:none;cursor:default;text-shadow:none}
+.ab-go[disabled]::before,.ab-go[disabled]::after,.ch-go[disabled]::before,.ch-go[disabled]::after{display:none}
+.cf-ok:disabled::after,.nk-go:disabled::after,.vr-bet.is-locked::after{display:none}
+/* 過去日アーカイブ（html.is-archive）の無効状態: 自動リカラーの html.is-archive .ab-go / .ch-go（詳細度が上）に負けずグレーアウトを明確に維持 */
+html.is-archive .ab-go[disabled],html.is-archive .ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.14);box-shadow:none;text-shadow:none;cursor:default}
+
 /* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */
 html.is-archive body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
@@ -6032,6 +6064,16 @@ html.is-archive button.evr-hon-i,html.is-archive button.evr-tkt-miyo[data-evr-be
 html.is-archive .evr-betmini{flex-shrink:0;display:inline-flex;align-items:center;gap:2px;padding:2px 5px 2px 4px;border-radius:6px;border:1px solid #E0EDFD;background:linear-gradient(135deg,#DDEBFD 0%,#BAD5F8 45%,#93B7E5 100%);color:#060E19;font-family:var(--num);font-size:10px;font-weight:800;line-height:1.1;letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 6px rgba(147,183,229,.35)}
 html.is-archive .evr-btns .evr-betmain{order:-1;min-height:54px;padding:6px 10px;gap:8px;border-radius:12px;border:1.5px solid #EBF3FE;background:linear-gradient(115deg,#EBF3FE 0%,#C0D9FA 24%,#A0C1EE 50%,#DCEAFD 70%,#93B7E5 100%);color:#060E19;box-shadow:0 5px 18px rgba(147,183,229,.55),0 0 0 1px rgba(218,233,253,.5),inset 0 1px 0 #FFFFFF}
 html.is-archive .evr-betmain-s{font-size:10.5px;font-weight:700;color:#102642;letter-spacing:.01em}
+html.is-archive .ab-go,html.is-archive .ch-go,html.is-archive .cf-ok,html.is-archive .vr-bet,html.is-archive .evr-btns .evr-betmain,html.is-archive #panel-mae .evr-btn.mae-betbtn{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid #DDEBFD;color:#060F1B;font-weight:800;letter-spacing:.03em;
+  text-shadow:0 1px 0 rgba(234,242,254,.78);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(234,242,254,.34) 9%,rgba(226,238,253,.06) 26%,rgba(226,238,253,0) 50%,rgba(195,220,252,.12) 70%,rgba(53,136,244,.22) 90%,rgba(17,42,75,.42) 100%),
+    linear-gradient(118deg,#D0E4FD 0%,#AACDFB 10%,#91BEF9 22%,#83B2F0 34%,#71A8F1 43%,#90BCF5 53%,#AACDFB 64%,#D0E4FD 74%,#9BC4F9 84%,#80B0EE 100%);
+  box-shadow:inset 0 0 0 1px rgba(234,242,254,.62),inset 0 1px 0 rgba(255,255,255,.98),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -2px 0 rgba(51,135,244,.55),inset 0 -8px 12px rgba(64,142,245,.26),0 0 0 1px rgba(47,131,242,.78),0 5px 16px rgba(147,183,229,.46),0 0 22px rgba(172,206,251,.32)}
+html.is-archive .ab-go::after,html.is-archive .ch-go::after,html.is-archive .cf-ok::after,html.is-archive .vr-bet::after,html.is-archive .evr-btns .evr-betmain::after,html.is-archive #panel-mae .evr-btn.mae-betbtn::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-40%;width:30%;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(239,245,254,.34) 38%,rgba(243,248,254,.85) 50%,rgba(239,245,254,.34) 62%,rgba(255,255,255,0) 100%);
+  transform:skewX(-20deg);opacity:0;animation:goldIngotShimmer 4.6s ease-in-out infinite}
+html.is-archive .chbar .ch-go{border:1.5px solid #E1EDFD}
 
 /* ===== 52-a) html.is-archive: 過去日アーカイブ全体のシルバーブルー基調（パレット変数・背景・ヒーロー） ===== */
 html.is-archive{--bg:#070d18;--bg-2:#0a1322;--panel:#0e1726;--panel-2:#122033;--panel-3:#172a42;--gold:#8ab4f8;--gold-hi:#b8d0f0;--gold-pale:#dce9fb;--gold-lo:#6b96d6;--gold-deep:#3e5c86;--ink:#eef4fb;--ink-2:#cfdcec;--muted:#9db2ca;--muted-2:#7e94ad;--line:rgba(138,180,248,.30);--line-2:rgba(138,180,248,.52);--hair:rgba(190,214,245,.10)}

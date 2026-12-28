@@ -5818,6 +5818,47 @@ button.evr-hon-i.is-disabled,button.evr-hon-i[disabled],button.evr-tkt-miyo.is-d
 }
 """
 
+# ---------------------------------------------------------------------
+# 55) 2026-12-28: 通常ベット金ボタン（.ab-go / .ch-go / .cf-ok / .nk-go / .evr-betmain / .vr-bet / .mae-betbtn 等）を「純金インゴット風」メタリックへ刷新
+#   - 水色メタリック（フリープレイ）に負けない多層グラデーション＋鏡面帯＋インゴット縁＋金の外光彩＋シマー
+#   - 鏡面/シマーは ::before/::after（z-index:-1）に置き、文字の上を光が横切らない（視認性キープ）
+#   - post_css の末尾に追加 → 過去日アーカイブ（html.is-archive）は _arch_auto が同規則をシルバーブルーへ自動リカラー
+#   - 文言・ロジック・JS は無変更（CSSのみ）
+# ---------------------------------------------------------------------
+post_css += r"""
+/* ===== 55) 2026-12-28: 通常ベット金ボタンを「純金インゴット風」メタリックへ刷新 =====
+   対象: .ab-go（厳選5点ワンタップ／フォーメーション・ボックス）・.ch-go（チャレンジバー）・.cf-ok（確認モーダル確定）・
+         .nk-go（ニックネーム登録ゲート）・.evr-btns .evr-betmain（妙味R この買い目でバーチャルベット）・.vr-bet（VIPルーム）・#panel-mae .evr-btn.mae-betbtn（前付R）
+   ・水色メタリック（フリープレイ）に負けない多層グラデーション（斜めの鏡面帯＋上下の立体陰影）＋上端ハイライト＋インゴット縁＋金の外光彩＋ゆっくりシマー
+   ・文字は濃茶 #1E1303 ＋ 下側に淡い浮き彫りハイライト。鏡面・シマーは z-index:-1 の ::before/::after に置き、文字の上を光が横切らない（視認性を落とさない）
+   ・無効状態（残高不足・未選択）は従来どおり明確にグレーアウト（シマー・鏡面も消す）
+   ・post_css 末尾に置くので html.is-archive（過去日シルバーブルー）は _arch_auto が同規則を銀青メタリックへ自動リカラーする */
+.ab-go,.ch-go,.cf-ok,.nk-go,.vr-bet,.evr-btns .evr-betmain,#panel-mae .evr-btn.mae-betbtn{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid #FFF3BE;color:#1E1303;font-weight:800;letter-spacing:.03em;
+  text-shadow:0 1px 0 rgba(255,248,214,.78);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(255,250,214,.34) 9%,rgba(255,246,200,.06) 26%,rgba(255,246,200,0) 50%,rgba(255,232,140,.12) 70%,rgba(122,72,2,.22) 90%,rgba(92,50,0,.42) 100%),
+    linear-gradient(118deg,#FFEFA6 0%,#FFDE5C 10%,#F9C832 22%,#E9AD18 34%,#D29510 43%,#F2BE30 53%,#FFD95C 64%,#FFEFA6 74%,#F9CE44 84%,#E0A418 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,248,214,.62),inset 0 1px 0 rgba(255,255,255,.98),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -2px 0 rgba(118,70,2,.55),inset 0 -8px 12px rgba(140,82,4,.26),0 0 0 1px rgba(104,64,4,.78),0 5px 16px rgba(212,175,55,.46),0 0 22px rgba(255,214,96,.32)}
+.ab-go::before,.ch-go::before,.cf-ok::before,.nk-go::before,.vr-bet::before,.evr-btns .evr-betmain::before,#panel-mae .evr-btn.mae-betbtn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 18%,rgba(255,255,255,.30) 23%,rgba(255,255,255,.74) 27%,rgba(255,255,255,.28) 31%,rgba(255,255,255,0) 37%),
+    linear-gradient(118deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22) 72%,rgba(255,255,255,.55) 76%,rgba(255,255,255,.16) 80%,rgba(255,255,255,0) 86%),
+    radial-gradient(130% 140% at 50% -55%,rgba(255,255,255,.52) 0%,rgba(255,255,255,.14) 40%,rgba(255,255,255,0) 64%)}
+.ab-go::after,.ch-go::after,.cf-ok::after,.nk-go::after,.vr-bet::after,.evr-btns .evr-betmain::after,#panel-mae .evr-btn.mae-betbtn::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-40%;width:30%;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,250,224,.34) 38%,rgba(255,252,232,.85) 50%,rgba(255,250,224,.34) 62%,rgba(255,255,255,0) 100%);
+  transform:skewX(-20deg);opacity:0;animation:goldIngotShimmer 4.6s ease-in-out infinite}
+@keyframes goldIngotShimmer{0%,64%{transform:skewX(-20deg) translateX(0);opacity:0}68%{opacity:.95}100%{transform:skewX(-20deg) translateX(560%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ab-go::after,.ch-go::after,.cf-ok::after,.nk-go::after,.vr-bet::after,.evr-btns .evr-betmain::after,#panel-mae .evr-btn.mae-betbtn::after{animation:none;opacity:0}}
+/* チャレンジバー内は太めの明るい金枠を維持して新メタリックと調和 */
+.chbar .ch-go{border:1.5px solid #FFF5C6}
+/* 無効状態（残高不足・未選択）: 従来どおり明確にグレーアウト（シマー・鏡面も消す） */
+.ab-go[disabled],.ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.1);box-shadow:none;cursor:default;text-shadow:none}
+.ab-go[disabled]::before,.ab-go[disabled]::after,.ch-go[disabled]::before,.ch-go[disabled]::after{display:none}
+.cf-ok:disabled::after,.nk-go:disabled::after,.vr-bet.is-locked::after{display:none}
+/* 過去日アーカイブ（html.is-archive）の無効状態: 自動リカラーの html.is-archive .ab-go / .ch-go（詳細度が上）に負けずグレーアウトを明確に維持 */
+html.is-archive .ab-go[disabled],html.is-archive .ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.14);box-shadow:none;text-shadow:none;cursor:default}
+"""
+
 _style_end = t.rfind('</style>')
 assert _style_end > 0, 'style end not found'
 t = t[:_style_end] + post_css + t[_style_end:]
