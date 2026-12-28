@@ -402,6 +402,18 @@ export function validateNickname(raw) {
   return { ok: true, value: v };
 }
 
+// 2026-12-29: 管理人なりすまし防止。公式・管理人・運営・サイト名などを含む「新しい」ニックネーム登録/変更を弾く。
+//   既存の登録済みニックネームは、そのまま使い続ける分には影響しない（変更する時だけチェック）。
+//   管理人バッジ（isAdmin）はシステム生成の公式カードのみが持ち、ニックネーム文字列からは絶対に付かない。
+const NICK_ADMIN_WORDS = ['管理人', '公式', 'official', 'ペガサス', 'ぺがさす', '運営', '🔱'];
+export function nickLooksAdmin(raw) {
+  const s = normalizeNickname(raw).toLowerCase();
+  for (let i = 0; i < NICK_ADMIN_WORDS.length; i++) {
+    if (s.indexOf(NICK_ADMIN_WORDS[i]) >= 0) return true;
+  }
+  return false;
+}
+
 function nickKeyOf(norm) { return 'nick:' + norm.toLowerCase(); }
 function entryKeyOf(weekKey, clientId) { return 'entry:' + weekKey + ':' + clientId; }
 
@@ -926,6 +938,9 @@ export async function handlePost(request, env, now) {
     if (normalizeNickname(body.nickname) !== '') {
       const nv = validateNickname(body.nickname);
       if (!nv.ok) return jsonResponse({ ok: false, error: nv.error, message: nv.message }, 400);
+      if (nv.value.toLowerCase() !== prevNorm && nickLooksAdmin(nv.value)) {
+        return jsonResponse({ ok: false, error: 'reserved_nickname', message: 'そのニックネームは使用できません。別の名前にしてください' }, 400);
+      }
       finalNick = nv.value;
     } else {
       finalNick = '';
@@ -1211,16 +1226,25 @@ const VIP_MAX_TAGS = 3;
 const VIP_MAX_COMBOS = 12;
 const VIP_MAX_POSTS = 200;       // 1部屋あたりの投稿上限
 const VIP_ROOM_TTL = 3 * 24 * 60 * 60; // 3日
+// 2026-12-29: 管理人ペガサス公式予想カード（フロント生成・KV非保存）のリアクション専用ID。
+//   公式カードは posts 配列には入れず、リアクションだけを room.adminReacts に保存する（順位・収支には無関係）。
+const VIP_ADMIN_POST_ID = 'admin-official';
 
 function vipRoomKey(date, jcd, rno) { return 'viproom:' + date + ':' + jcd + '-' + rno; }
 
+function vipParseAdminReacts(o) {
+  const a = (o && o.adminReacts && typeof o.adminReacts === 'object') ? o.adminReacts : {};
+  const clean = (arr) => (Array.isArray(arr) ? arr.filter((x) => typeof x === 'string').slice(0, 500) : []);
+  return { hot: clean(a.hot), ride: clean(a.ride) };
+}
+
 function vipParseRoom(raw, date, jcd, rno) {
-  const empty = { date, jcd, rno, posts: [], updatedAt: '' };
+  const empty = { date, jcd, rno, posts: [], adminReacts: { hot: [], ride: [] }, updatedAt: '' };
   if (!raw) return empty;
   try {
     const o = JSON.parse(raw);
     if (!o || typeof o !== 'object' || !Array.isArray(o.posts)) return empty;
-    return { date: o.date || date, jcd: o.jcd || jcd, rno: Number(o.rno) || rno, posts: o.posts, updatedAt: o.updatedAt || '' };
+    return { date: o.date || date, jcd: o.jcd || jcd, rno: Number(o.rno) || rno, posts: o.posts, adminReacts: vipParseAdminReacts(o), updatedAt: o.updatedAt || '' };
   } catch (e) { return empty; }
 }
 
@@ -1400,7 +1424,7 @@ async function vipPutRoom(kv, rKey, room, now) {
   room.updatedAt = new Date(now).toISOString();
   let ok = true;
   try {
-    await kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
+    await kv.put(rKey, JSON.stringify({ date: room.date, jcd: room.jcd, rno: room.rno, posts: room.posts, adminReacts: vipParseAdminReacts(room), updatedAt: room.updatedAt }), { expirationTtl: VIP_ROOM_TTL });
   } catch (e) {
     console.error('viproom kv put failed', e && e.message ? e.message : String(e));
     ok = false;
@@ -1438,7 +1462,16 @@ export async function handleVipGet(url, env, now) {
       .sort(vipPostOrder)
       .map((p) => vipPublicPost(p, clientId));
     total += posts.length;
-    rooms[tail] = { date, jcd: m[1], rno: Number(m[2]), posts };
+    const ar = vipParseAdminReacts(room);
+    rooms[tail] = {
+      date, jcd: m[1], rno: Number(m[2]), posts,
+      admin: {
+        hot: ar.hot.length,
+        ride: ar.ride.length,
+        mineHot: !!clientId && ar.hot.indexOf(clientId) >= 0,
+        mineRide: !!clientId && ar.ride.indexOf(clientId) >= 0
+      }
+    };
   });
   return jsonResponse({ ok: true, ready: true, date, rooms, total, updatedAt: new Date(now).toISOString() });
 }
@@ -1629,6 +1662,26 @@ async function vipHandleReact(kv, rKey, room, body, clientId, now) {
   if (!postId || !type) {
     return jsonResponse({ ok: false, error: 'invalid_react', message: 'リアクションの指定が不正です' }, 400);
   }
+  // 2026-12-29: 管理人ペガサス公式予想カードへのリアクション（post ではなく room.adminReacts に保存）
+  if (postId === VIP_ADMIN_POST_ID) {
+    const ar = vipParseAdminReacts(room);
+    room.adminReacts = ar;
+    const arList = ar[type];
+    const arAlready = arList.indexOf(clientId) >= 0;
+    if (!arAlready) {
+      arList.push(clientId);
+      if (!(await vipPutRoom(kv, rKey, room, now))) {
+        arList.pop();
+        return kvWriteLimitResponse();
+      }
+    }
+    return jsonResponse({
+      ok: true, ready: true, postId, type, already: arAlready,
+      hot: ar.hot.length, ride: ar.ride.length,
+      mineHot: ar.hot.indexOf(clientId) >= 0,
+      mineRide: ar.ride.indexOf(clientId) >= 0
+    });
+  }
   const post = room.posts.find((p) => p && p.id === postId);
   if (!post) return jsonResponse({ ok: false, error: 'post_not_found', message: '投稿が見つかりません' }, 404);
   if (!post.reactions || typeof post.reactions !== 'object') post.reactions = {};
@@ -1663,6 +1716,15 @@ async function vipHandleDelete(kv, rKey, room, body, clientId, now) {
   const post0 = room.posts[idx];
   room.posts.splice(idx, 1);
   if (room.posts.length === 0) {
+    // 2026-12-29: 管理人公式カードへのリアクション（adminReacts）が残っていればキーは消さずに保存し直す
+    const arLeft = vipParseAdminReacts(room);
+    if (arLeft.hot.length || arLeft.ride.length) {
+      if (!(await vipPutRoom(kv, rKey, room, now))) {
+        room.posts.splice(idx, 0, post0);
+        return kvWriteLimitResponse();
+      }
+      return jsonResponse({ ok: true, ready: true, deleted: true, postId });
+    }
     try {
       await kv.delete(rKey);
     } catch (e) {

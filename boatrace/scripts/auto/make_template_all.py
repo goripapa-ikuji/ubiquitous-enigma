@@ -511,9 +511,9 @@ VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
       <span class="vr-crest" aria-hidden="true">@@IC_VIP@@</span>
       <span class="vr-lead-k">VIP PEGASUS LOUNGE ・ MEMBERS ONLY</span>
       <span class="vr-lead-b">VIPルーム（みんなの予想投稿・試作版）</span>
-      <span class="vr-lead-s">本日のピックアップ6R（鉄板ランキングTOP3＋波乱ランキングTOP3）だけの予想ルーム。買い目・定型タグ・リアクションのみで、自由文はありません。</span>
+      <span class="vr-lead-s">本日のピックアップ6R（鉄板ランキングTOP3＋波乱ランキングTOP3）だけの予想ルーム。各レース先頭に管理人ペガサスの公式予想（本線3点＋穴2点）を📌固定表示。買い目・定型タグ・リアクションのみで、自由文はありません。</span>
     </div>
-    <div class="vr-rulebar" role="note">@@IC_CROWN@@<span><b>的中ボーナス +50,000 PGcoin</b>：自分の予想が的中で自動加算（1レース1回）。投稿できるのは<b>締切前のみ</b>（締切後・確定後・中止は受付終了）— 後出し投稿はできません。</span></div>
+    <div class="vr-rulebar" role="note">@@IC_CROWN@@<span><b>的中ボーナス +50,000 PGcoin</b>：自分の予想が的中で自動加算（1レース1回）。投稿できるのは<b>締切前のみ</b>（締切後・確定後・中止は受付終了）— 後出し投稿はできません。管理人ペガサス公式予想は見本として固定表示（PGcoinランキング・収支には反映されません）。</span></div>
     <div class="vr-rooms" id="vr-rooms" role="tablist" aria-label="VIPルームのレース切替（ピックアップ6レース）"></div>
     <div class="vr-room-head" id="vr-room-head"></div>
     <div class="vr-actions">
@@ -521,8 +521,8 @@ VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
       <button type="button" class="vr-refresh" id="vr-refresh" aria-label="みんなの予想を再読み込み">@@IC_REFRESH@@ 更新</button>
     </div>
     <p class="vr-status" id="vr-status" role="status" aria-live="polite"></p>
-    <div class="vr-list" id="vr-list" aria-label="みんなの予想"></div>
-    <div class="vr-empty" id="vr-empty" hidden>まだ予想がありません。最初の1人目に！</div>
+    <div class="vr-list" id="vr-list" aria-label="管理人公式予想とみんなの予想"></div>
+    <div class="vr-empty" id="vr-empty" hidden>まだユーザーの予想がありません。管理人公式予想を見本に、最初の1人目に！</div>
     <p class="vr-note">※無料シミュレーション（PGcoin）およびみんなの予想は実際のお金・公営投票とは無関係の独自コンテンツです。登録ニックネーム・予想（買い目・定型タグ）・リアクションのみを保存し、的中を保証するものではありません。PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
   </section>
 '''
@@ -6603,7 +6603,44 @@ html.is-archive .hero.hero-slim .hero-bg::after{background:linear-gradient(90deg
 html.is-archive .hero-lux-frame,html.is-archive .hero-lux-crest{filter:hue-rotate(178deg) saturate(.6)}
 """
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + t[_sb_end:]
+VIP_ADMIN_CSS = r"""
+/* ===== 53) 2026-12-29: VIPルーム 管理人ペガサス公式予想（専用マーク・一番上に📌固定） ===== */
+.vr-card.is-admin{border:1.5px solid transparent;border-radius:16px;
+  background:
+    radial-gradient(130% 100% at 0% 0%,rgba(90,150,255,.10),transparent 55%) padding-box,
+    linear-gradient(180deg,rgba(17,20,31,.98),rgba(6,8,13,.99)) padding-box,
+    linear-gradient(120deg,#FFF6D8 0%,#E6C766 22%,#3b78d8 48%,#F9E7AD 74%,#D4AF37 100%) border-box;
+  box-shadow:0 0 0 1px rgba(245,215,127,.2),0 0 26px rgba(245,200,90,.26),0 12px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+.vr-card.is-admin::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,#FFF6D8,#D4AF37 28%,#4c8eee 50%,#D4AF37 72%,#FFF6D8);opacity:.92}
+.vr-card.is-admin.is-hit{border:1.5px solid transparent;
+  background:linear-gradient(180deg,rgba(60,46,15,.97),rgba(12,11,8,.985)) padding-box,linear-gradient(120deg,#FFF6D8 0%,#E6C766 24%,#3b78d8 48%,#F9E7AD 72%,#D4AF37 100%) border-box;
+  box-shadow:0 0 0 1px rgba(245,215,127,.3),0 0 28px rgba(245,200,90,.5),0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+.vr-badge-admin{display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 2px;border-radius:999px;border:1px solid #FFF3C4;
+  color:#1a1405;font-weight:800;font-size:12px;letter-spacing:.05em;line-height:1.7;
+  background:linear-gradient(115deg,#FFF8DC 0%,#F7E3A1 22%,#D4AF37 48%,#FFF0BC 66%,#CDA637 86%,#F9E7AD 100%);
+  box-shadow:0 0 12px rgba(245,215,127,.6),inset 0 1px 0 rgba(255,255,255,.85)}
+.vr-admin-crest{width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#0b0d14;
+  box-shadow:0 0 0 1px #8a6d1f,0 0 7px rgba(245,215,127,.85)}
+.vr-badge-admin-en{font-family:var(--num);font-size:10.5px;letter-spacing:.1em;font-weight:800;color:#5a4208}
+.vr-nick-admin{font-family:var(--serif);font-size:14px;font-weight:800;letter-spacing:.02em;line-height:1.45;
+  background:linear-gradient(180deg,#FFFDF2 0%,#F7E3A1 55%,#CDA637 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.vr-admin-pin{margin-left:auto;display:inline-flex;align-items:center;gap:2px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.03em;line-height:1.7;color:#FFF3C4;border:1px solid rgba(245,215,127,.68);
+  background:linear-gradient(180deg,rgba(64,50,18,.96),rgba(16,13,6,.98));white-space:nowrap;box-shadow:0 0 10px rgba(245,200,90,.25),inset 0 1px 0 rgba(255,240,184,.2)}
+.vr-admin-sub{margin:-2px 0 6px;font-size:11.5px;color:#C9C3B2;letter-spacing:.02em;line-height:1.5;position:relative;z-index:1}
+.vr-admin-rows{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:10px;border:1px solid rgba(245,215,127,.3);background:rgba(0,0,0,.3);margin-bottom:6px;position:relative;z-index:1}
+.vr-admin-row{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+.vr-admin-row .vr-fpos{flex:0 0 auto;padding:0 7px;border-radius:6px;line-height:1.55;font-size:12px;font-weight:800;letter-spacing:.04em}
+.vr-admin-row.is-main .vr-fpos{color:#1b1404;background:linear-gradient(135deg,#F9E7AD,#D4AF37);box-shadow:0 2px 6px rgba(212,175,55,.3)}
+.vr-admin-row.is-hole .vr-fpos{color:#fff;background:linear-gradient(135deg,#FF7A88,#D92B3E);box-shadow:0 2px 6px rgba(217,43,62,.3)}
+.vr-admin-cmbs{display:flex;flex-wrap:wrap;gap:4px 5px;min-width:0}
+.vr-admin-row .vr-fcnt{margin-left:auto}
+.vr-card.is-admin .vr-cmb{border-color:rgba(245,215,127,.32);background:rgba(0,0,0,.3)}
+.vr-card.is-admin .vr-reactrow{margin-top:1px}
+@media (max-width:359.98px){.vr-nick-admin{font-size:12.5px}.vr-admin-sub{font-size:10.5px}}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

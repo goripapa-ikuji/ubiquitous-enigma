@@ -8191,6 +8191,120 @@
     var d = VR.data[key];
     return (d && Array.isArray(d.posts)) ? d.posts : [];
   }
+  // ---------------------------------------------------------------- 管理人ペガサス公式予想（VIPルーム6部屋・先頭固定）
+  // 各レースの出走表データ（data/{jcd}.json の entries）から、無料予想と同じモデル採点で本命5点
+  // （本線3点＋穴2点）を算出する。サーバーKVには一切保存せず、PGcoinランキング・収支にも混ぜない。
+  // isAdmin はこのシステム生成カードだけが持つ（サーバー投稿には一切付かない＝なりすまし不可）。
+  var VR_ADMIN_ID = 'admin-official';
+  var VR_ADMIN_NAME = '競艇データバンク ペガサス（管理人）';
+  var VR_MODEL_W = { nat_rate: 0.55, nat_2: 0.12, loc_rate: 0.30, motor_2: 0.38, boat_2: 0.08, neg_st: 0.18, series_top3: 0.16, series_pts: 0.16 };
+  var VR_MODEL_INNER = [1.95, 0.70, 0.35, 0.05, -0.35, -0.75];
+  var VR_MODEL_PTS = [0, 1.0, 0.7, 0.45, 0.25, 0.1, 0.0];
+  function vrMNum(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).trim();
+    if (s === '' || s === '-' || s === '0.00' || s === '0') return null;
+    var x = parseFloat(s);
+    return isNaN(x) ? null : x;
+  }
+  function vrMZ(vals) {
+    var vv = [];
+    vals.forEach(function (x) { if (x !== null && x !== undefined) vv.push(x); });
+    if (vv.length < 2) return vals.map(function () { return 0; });
+    var mu = 0, sd = 0;
+    vv.forEach(function (x) { mu += x; });
+    mu /= vv.length;
+    vv.forEach(function (x) { sd += (x - mu) * (x - mu); });
+    sd = Math.sqrt(sd / vv.length) || 1;
+    return vals.map(function (x) { return (x === null || x === undefined) ? 0 : Math.max(-1.5, Math.min(1.5, (x - mu) / sd)); });
+  }
+  // モデル採点上位5点（[本線3点, 穴2点] の順）を返す。出走表データ未読込なら null。
+  function vrPicksFor(jcd, rno) {
+    var d = cache[String(jcd)];
+    var race = (d && d.races) ? d.races[rno - 1] : null;
+    var es = (race && race.e) ? race.e.slice() : null;
+    if (!es || es.length !== 6) return null;
+    es.sort(function (a, b) { return (Number(a.no) || 0) - (Number(b.no) || 0); });
+    var z = {};
+    function col(fn) { return vrMZ(es.map(fn)); }
+    z.nat_rate = col(function (e) { return vrMNum(e.nr); });
+    z.nat_2 = col(function (e) { return vrMNum(e.n2); });
+    z.loc_rate = col(function (e) { return vrMNum(e.lr); });
+    z.motor_2 = col(function (e) { return vrMNum(e.m2); });
+    z.boat_2 = col(function (e) { return vrMNum(e.b2); });
+    z.neg_st = col(function (e) { var s = vrMNum(e.st); return s === null ? null : -s; });
+    var serTop = [], serPts = [];
+    es.forEach(function (e) {
+      var fins = [];
+      String(e.sr || '').split('|').forEach(function (tok) {
+        if (!tok) return;
+        var parts = tok.split(':');
+        var fin = parts.length > 3 ? parts[3] : '';
+        fins.push(/^[1-6]$/.test(fin) ? parseInt(fin, 10) : 6);
+      });
+      if (fins.length) {
+        var t3 = 0, pt = 0;
+        fins.forEach(function (x) { if (x <= 3) t3++; pt += VR_MODEL_PTS[x]; });
+        serTop.push(t3 / fins.length);
+        serPts.push(pt / fins.length);
+      } else { serTop.push(null); serPts.push(null); }
+    });
+    z.series_top3 = vrMZ(serTop);
+    z.series_pts = vrMZ(serPts);
+    var scores = [];
+    es.forEach(function (e, i) {
+      var s = 0;
+      Object.keys(VR_MODEL_W).forEach(function (k) { s += VR_MODEL_W[k] * z[k][i]; });
+      s += 0.5 * VR_MODEL_INNER[i];
+      var f = String(e.f || ''), l = String(e.l || '');
+      if (/^F\d+$/.test(f)) s -= 0.15 * parseInt(f.slice(1), 10);
+      if (/^L\d+$/.test(l)) s -= 0.08 * parseInt(l.slice(1), 10);
+      scores.push(s);
+    });
+    var mx = Math.max.apply(null, scores);
+    var ex = scores.map(function (x) { return Math.exp(x - mx); });
+    var tot = ex.reduce(function (a, b) { return a + b; }, 0);
+    var p = ex.map(function (x) { return x / tot; });
+    var combos = [];
+    for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++) { if (j === i) continue;
+      for (var k = 0; k < 6; k++) { if (k === i || k === j) continue;
+        var pr = p[i] * (p[j] / (1 - p[i])) * (p[k] / (1 - p[i] - p[j]));
+        combos.push([pr, es[i].no + '-' + es[j].no + '-' + es[k].no]);
+      }
+    }
+    combos.sort(function (a, b) { if (b[0] !== a[0]) return b[0] - a[0]; return a[1] < b[1] ? -1 : (a[1] > b[1] ? 1 : 0); });
+    return combos.slice(0, 5).map(function (c) { return c[1]; });
+  }
+  // 管理人公式カード（1部屋1件・一番上に📌固定）。リアクションはサーバーの VIP.data[key].admin と同期。
+  function vrAdminPost(room) {
+    if (!room) return null;
+    var picks = vrPicksFor(room.jcd, room.rno);
+    if (!picks || picks.length < 5) return null;
+    var d = VR.data[room.key];
+    var ad = (d && d.admin && typeof d.admin === 'object') ? d.admin : null;
+    return {
+      id: VR_ADMIN_ID,
+      isAdmin: true,
+      nickname: VR_ADMIN_NAME,
+      badge: { tier: 'admin', label: 'OFFICIAL 管理人' },
+      form: { mode: 'single', singles: picks.slice(), first: [], second: [], third: [] },
+      combos: picks.slice(),
+      adminMain: picks.slice(0, 3),
+      adminHole: picks.slice(3, 5),
+      tags: [],
+      createdAt: '',
+      hot: ad ? (Number(ad.hot) || 0) : 0,
+      ride: ad ? (Number(ad.ride) || 0) : 0,
+      mine: { hot: !!(ad && ad.mineHot), ride: !!(ad && ad.mineRide) },
+      isMine: false
+    };
+  }
+  function vrFindPost(key, postId) {
+    var p = vrPosts(key).filter(function (x) { return x && x.id === postId; })[0];
+    if (p) return p;
+    if (postId === VR_ADMIN_ID) return vrAdminPost(vrRoomByKey(key));
+    return null;
+  }
   function vrBoxCombos(arr) {
     var out = [];
     var b = (arr || []).slice();
@@ -8312,7 +8426,7 @@
       '<span class="vr-kind' + (haran ? ' is-haran' : '') + '">' + (haran ? '荒れ3選' : '堅い3選') + '</span>' +
       '<h3 class="vr-head-title"><b>' + esc(r.ven) + '</b> <span>' + r.rno + 'R</span></h3>' +
       '</div>' +
-      '<p class="vr-head-sub">' + esc(r.time) + ' 締切 ・ みんなの予想 <b class="vr-num">' + posts.length + '</b>件' + (res ? '' : (rf ? ' ・ ' + (rf.status === 'void' ? '不成立（返還）' : '中止（返還）') : (' ・ ' + esc(vrRaceState(r).label)))) + '</p>' +
+      '<p class="vr-head-sub">' + esc(r.time) + ' 締切 ・ 管理人公式 <b class="vr-num">' + (vrAdminPost(r) ? 1 : 0) + '</b>件 ＋ みんなの予想 <b class="vr-num">' + posts.length + '</b>件' + (res ? '' : (rf ? ' ・ ' + (rf.status === 'void' ? '不成立（返還）' : '中止（返還）') : (' ・ ' + esc(vrRaceState(r).label)))) + '</p>' +
       '<button type="button" class="vr-see" id="vr-see-race">' + ic('flag') + ' レースデータを見る（出走表・オッズ）</button>' +
       '</div>';
     if (res) {
@@ -8370,6 +8484,7 @@
     var hit = vrIsHit(p, res);
     var gate = room ? vrRaceState(room) : { open: true, label: '' };
     var badge = p.badge || {};
+    var isAdmin = p.isAdmin === true;
     var dia = badge.tier === 'diamond';
     var plat = badge.tier === 'platinum';
     var gold = badge.tier === 'gold';
@@ -8383,40 +8498,55 @@
     function boats(arr) {
       return (arr || []).map(function (n) { return '<span class="boat b' + n + '">' + n + '</span>'; }).join('');
     }
-    var combos = (p.combos || []).map(function (c) {
+    function cmbHtml(c) {
       var parts = String(c).split('-');
       return '<span class="vr-cmb">' + parts.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<i>-</i>') + '</span>';
-    }).join('');
+    }
+    var combos = (p.combos || []).map(cmbHtml).join('');
     var tags = (p.tags || []).map(function (t) { return '<span class="vr-tag">' + esc(t) + '</span>'; }).join('');
     var hotN = Number(p.hot) || 0;
     var rideN = Number(p.ride) || 0;
     var myHot = !!(p.mine && p.mine.hot);
     var myRide = !!(p.mine && p.mine.ride);
-    var h = '<article class="vr-card' + (hit ? ' is-hit' : '') + (p.isMine ? ' is-mine' : '') + '" data-vr-post="' + esc(p.id) + '" aria-label="' + esc((p.nickname || '名無しのVIP') + 'の予想' + (hit ? ' 的中' : '')) + '">';
+    var h = '<article class="vr-card' + (isAdmin ? ' is-admin' : '') + (hit ? ' is-hit' : '') + (p.isMine ? ' is-mine' : '') + '" data-vr-post="' + esc(p.id) + '" aria-label="' + esc((isAdmin ? '管理人ペガサス公式予想' : (p.nickname || '名無しのVIP') + 'の予想') + (hit ? ' 的中' : '')) + '">';
     if (hit) {
-      h += '<div class="vr-hit" role="status">' + ic('crown') + '<b>的中！</b><span>3連単 ' + esc(res.o.slice(0, 3).join('-')) + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : '') + '</span>' +
-        '<span class="vr-hit-bonus">' + ic('coin') + ' 的中ボーナス +50,000 PGcoin</span></div>';
+      h += '<div class="vr-hit" role="status">' + ic('crown') + '<b>' + (isAdmin ? '管理人公式 的中！' : '的中！') + '</b><span>3連単 ' + esc(res.o.slice(0, 3).join('-')) + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : '') + '</span>' +
+        (isAdmin ? '' : '<span class="vr-hit-bonus">' + ic('coin') + ' 的中ボーナス +50,000 PGcoin</span>') + '</div>';
     }
-    h += '<div class="vr-card-head">' +
-      '<span class="vr-badge' + (dia ? ' is-diam' : (plat ? ' is-plat' : (gold ? ' is-gold' : ''))) + '">' + (dia ? ic('gem') : (plat ? ic('crown') : (gold ? ic('medal') : ic('gem')))) + (badgePre ? '<i class="vr-badge-pre" aria-hidden="true">' + badgePre + '</i>' : '') + esc(badgeTxt) + '</span>' +
-      '<span class="vr-nick">' + esc(p.nickname || '名無しのVIP') + '</span>' +
-      (p.isMine ? '<span class="vr-mine-tag">あなた</span>' : '') +
-      '<span class="vr-post-time">' + esc(vrTimeLabel(p.createdAt)) + '</span>' +
-      '</div>' +
-      '<div class="vr-form">' + (formIsBox
-        ? boxSets.map(function (arr, i) {
-            return '<div class="vr-frow"><span class="vr-fpos">' + (boxSets.length > 1 ? ('BOX' + (i === 0 ? '①' : '②')) : 'ボックス') + '</span><span class="vr-fboats">' + boats(arr) + '</span>' +
-              ((i === boxSets.length - 1) ? '<span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span>' : '') + '</div>';
-          }).join('')
-        : (formIsSingle
-          ? '<div class="vr-frow"><span class="vr-fpos">シングル</span><span class="vr-fboats">1点ずつ追加</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>'
-          : '<div class="vr-frow"><span class="vr-fpos">1着</span><span class="vr-fboats">' + boats(form.first) + '</span></div>' +
-          '<div class="vr-frow"><span class="vr-fpos">2着</span><span class="vr-fboats">' + boats(form.second) + '</span></div>' +
-          '<div class="vr-frow"><span class="vr-fpos">3着</span><span class="vr-fboats">' + boats(form.third) + '</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>')) +
-      '</div>' +
-      (combos ? '<div class="vr-cmbs" aria-label="買い目 ' + (p.combos || []).length + '点">' + combos + '</div>' : '') +
-      (tags ? '<div class="vr-tagrow">' + tags + '</div>' : '') +
-      (res && !hit ? '<p class="vr-miss">結果 3連単 ' + esc(res.o.slice(0, 3).join('-')) + ' ／ はずれ</p>' : '') +
+    if (isAdmin) {
+      // 管理人専用マーク: ペガサス紋章 ＋ OFFICIAL 管理人バッジ ＋ 右端に📌公式予想ピン
+      h += '<div class="vr-card-head">' +
+        '<span class="vr-badge vr-badge-admin"><img class="vr-admin-crest" src="./assets/brand_boat_pegasus.png?v=20261229" alt="" width="20" height="20" loading="lazy"><span class="vr-badge-admin-en">OFFICIAL</span>管理人</span>' +
+        '<span class="vr-nick vr-nick-admin">' + esc(p.nickname || '競艇データバンク ペガサス（管理人）') + '</span>' +
+        '<span class="vr-admin-pin">' + String.fromCodePoint(0x1F4CC) + ' 公式予想</span>' +
+        '</div>' +
+        '<p class="vr-admin-sub">管理人モデル算出の本命5点（本線3点＋穴2点）・毎レース自動生成</p>' +
+        '<div class="vr-admin-rows">' +
+        '<div class="vr-admin-row is-main"><span class="vr-fpos">本線</span><span class="vr-admin-cmbs">' + (p.adminMain || []).map(cmbHtml).join('') + '</span><span class="vr-fcnt">' + (p.adminMain || []).length + '点</span></div>' +
+        '<div class="vr-admin-row is-hole"><span class="vr-fpos">穴</span><span class="vr-admin-cmbs">' + (p.adminHole || []).map(cmbHtml).join('') + '</span><span class="vr-fcnt">' + (p.adminHole || []).length + '点</span></div>' +
+        '</div>';
+    } else {
+      h += '<div class="vr-card-head">' +
+        '<span class="vr-badge' + (dia ? ' is-diam' : (plat ? ' is-plat' : (gold ? ' is-gold' : ''))) + '">' + (dia ? ic('gem') : (plat ? ic('crown') : (gold ? ic('medal') : ic('gem')))) + (badgePre ? '<i class="vr-badge-pre" aria-hidden="true">' + badgePre + '</i>' : '') + esc(badgeTxt) + '</span>' +
+        '<span class="vr-nick">' + esc(p.nickname || '名無しのVIP') + '</span>' +
+        (p.isMine ? '<span class="vr-mine-tag">あなた</span>' : '') +
+        '<span class="vr-post-time">' + esc(vrTimeLabel(p.createdAt)) + '</span>' +
+        '</div>' +
+        '<div class="vr-form">' + (formIsBox
+          ? boxSets.map(function (arr, i) {
+              return '<div class="vr-frow"><span class="vr-fpos">' + (boxSets.length > 1 ? ('BOX' + (i === 0 ? '①' : '②')) : 'ボックス') + '</span><span class="vr-fboats">' + boats(arr) + '</span>' +
+                ((i === boxSets.length - 1) ? '<span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span>' : '') + '</div>';
+            }).join('')
+          : (formIsSingle
+            ? '<div class="vr-frow"><span class="vr-fpos">シングル</span><span class="vr-fboats">1点ずつ追加</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>'
+            : '<div class="vr-frow"><span class="vr-fpos">1着</span><span class="vr-fboats">' + boats(form.first) + '</span></div>' +
+            '<div class="vr-frow"><span class="vr-fpos">2着</span><span class="vr-fboats">' + boats(form.second) + '</span></div>' +
+            '<div class="vr-frow"><span class="vr-fpos">3着</span><span class="vr-fboats">' + boats(form.third) + '</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>')) +
+        '</div>' +
+        (combos ? '<div class="vr-cmbs" aria-label="買い目 ' + (p.combos || []).length + '点">' + combos + '</div>' : '') +
+        (tags ? '<div class="vr-tagrow">' + tags + '</div>' : '');
+    }
+    h += (res && !hit ? '<p class="vr-miss">結果 3連単 ' + esc(res.o.slice(0, 3).join('-')) + ' ／ はずれ' + (isAdmin ? '（管理人公式予想）' : '') + '</p>' : '') +
       '<div class="vr-reactrow">' +
       '<button type="button" class="vr-react vr-react-hot" data-vr-react="hot" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myHot ? 'true' : 'false') + '" aria-label="激アツ ' + hotN + '件">' + ic('flame') + '<span>激アツ</span><b>' + hotN + '</b></button>' +
       '<button type="button" class="vr-react vr-react-ride" data-vr-react="ride" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myRide ? 'true' : 'false') + '" aria-label="乗ります ' + rideN + '件">' + ic('ride') + '<span>乗ります</span><b>' + rideN + '</b></button>' +
@@ -8433,6 +8563,7 @@
     if (!r) { list.innerHTML = ''; if (empty) empty.setAttribute('hidden', ''); return; }
     var res = vrResFor(r.jcd, r.rno);
     var posts = vrPosts(r.key);
+    var off = vrAdminPost(r);
     if (empty) { if (posts.length) empty.setAttribute('hidden', ''); else empty.removeAttribute('hidden'); }
     // 確定後は的中カード（is-hit）を必ず先頭に（的中同士は点数が少ない順→リアクション多→新着、外れはその下）
     if (res && posts.length > 1) {
@@ -8448,13 +8579,22 @@
         return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       });
     }
-    list.innerHTML = posts.map(function (p) { return vrPostHtml(p, res, r); }).join('');
+    // 管理人ペガサス公式予想（📌固定）は常に一番上。みんなの予想の並び（的中優先）はその下。
+    var all = off ? [off].concat(posts) : posts;
+    list.innerHTML = all.map(function (p) { return vrPostHtml(p, res, r); }).join('');
   }
   function vrRender() {
     vrRenderRooms();
     vrRenderRoomHead();
     vrRenderActions();
     vrRenderList();
+    // 管理人公式予想の買い目は会場データ（出走表 entries）から算出するため、未読込なら読み込んで再描画
+    var cr = vrCurRoom();
+    if (cr && !cache[String(cr.jcd)]) {
+      loadVenue(String(cr.jcd)).then(function () {
+        if (VR.cur === cr.key) { vrRenderRoomHead(); vrRenderList(); }
+      }).catch(function () {});
+    }
   }
   function vrOnShow() {
     vrInit();
@@ -9296,6 +9436,18 @@
       .then(function (res) {
         var j = res.j || {};
         if (!res.ok || j.ok === false) { showToast(j.message || 'リアクションに失敗しました'); return; }
+        if (postId === VR_ADMIN_ID) {
+          if (!VR.data[r.key] || typeof VR.data[r.key] !== 'object') VR.data[r.key] = { date: VR.date, jcd: r.jcd, rno: r.rno, posts: [] };
+          if (!VR.data[r.key].admin || typeof VR.data[r.key].admin !== 'object') VR.data[r.key].admin = {};
+          var ad = VR.data[r.key].admin;
+          if (j.hot != null) ad.hot = j.hot;
+          if (j.ride != null) ad.ride = j.ride;
+          ad.mineHot = !!j.mineHot;
+          ad.mineRide = !!j.mineRide;
+          vrRenderList();
+          showToast(type === 'hot' ? '管理人公式予想に激アツ！を送りました' : '管理人公式予想に乗ります！を送りました');
+          return;
+        }
         vrPosts(r.key).forEach(function (p) {
           if (p.id !== postId) return;
           p.hot = (j.hot != null) ? j.hot : p.hot;
@@ -9328,7 +9480,7 @@
     var r = vrCurRoom();
     if (!r || !postId) return;
     if (!vrRaceState(r).open) { showToast('このレースは受付終了です'); return; }
-    var post = vrPosts(r.key).filter(function (p) { return p.id === postId; })[0];
+    var post = vrFindPost(r.key, postId);
     if (!post || !post.form) return;
     var savedY = window.pageYOffset || 0;
     var roomKey = VR.cur;
