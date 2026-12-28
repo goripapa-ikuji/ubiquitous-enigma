@@ -124,7 +124,7 @@ def archive_prev_day(new_date=None, data_dir=DATA_DIR, verbose=True):
             continue
         shutil.copy(fn, f'{ad}/{os.path.basename(fn)}')
         n += 1
-    for fn_extra, key in (('results.json', 'date'), ('odds.json', 'date'), ('value_races.json', 'date')):
+    for fn_extra, key in (('results.json', 'date'), ('odds.json', 'date'), ('value_races.json', 'date'), ('tilt_races.json', 'date')):
         rp = f'{data_dir}/{fn_extra}'
         if os.path.exists(rp):
             try:

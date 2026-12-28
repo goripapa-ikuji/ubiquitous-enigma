@@ -809,6 +809,22 @@
       var mbn = document.getElementById('mae-banner-n');
       if (mbn) mbn.textContent = String(mn);
     }
+    // 上段「🟢 緊急チルトR」メインタブ: 緑点滅＋件数バッジ、緑テロップ（#tilt-banner）
+    var tn = tiltOpenCount();
+    var tOn = tn > 0;
+    var tiltTab = document.querySelector('.mtab[data-maintab="tilt"]');
+    if (tiltTab) {
+      tiltTab.classList.toggle('has-tilt-alert', tOn);
+      tiltTab.classList.toggle('has-tilt-badge', tOn);
+      if (tOn) tiltTab.setAttribute('data-tilt-count', String(tn)); else tiltTab.removeAttribute('data-tilt-count');
+      tiltTab.setAttribute('aria-label', '緊急チルトR' + (tOn ? '（発生中 ' + tn + '件）' : ''));
+    }
+    var tBanner = document.getElementById('tilt-banner');
+    if (tBanner) {
+      if (tOn) tBanner.removeAttribute('hidden'); else tBanner.setAttribute('hidden', '');
+      var tbn = document.getElementById('tilt-banner-n');
+      if (tbn) tbn.textContent = String(tn);
+    }
     updateEvrCountdowns();
     syncMtabBarH();
   }
@@ -842,7 +858,7 @@
   }
   var EVR_RERENDER_T = 0;
   function updateEvrCountdowns() {
-    var els = document.querySelectorAll('.evr-cd[data-close], .mae-cd[data-close]');
+    var els = document.querySelectorAll('.evr-cd[data-close], .mae-cd[data-close], .tilt-cd[data-close]');
     if (!els.length) return;
     var closedNow = false;
     Array.prototype.forEach.call(els, function (el) {
@@ -853,7 +869,7 @@
     // 発生中カードの締切時刻を過ぎたら（カウントダウンが「まもなく」になったら）、
     // 下の「本日の履歴・確定結果」へ移すため再描画する（1回だけ・0.8秒後）。
     if (closedNow && !EVR_RERENDER_T) {
-      EVR_RERENDER_T = setTimeout(function () { EVR_RERENDER_T = 0; if (typeof renderValueRaces === 'function') renderValueRaces(); if (typeof renderMaeRaces === 'function') renderMaeRaces(); }, 800);
+      EVR_RERENDER_T = setTimeout(function () { EVR_RERENDER_T = 0; if (typeof renderValueRaces === 'function') renderValueRaces(); if (typeof renderMaeRaces === 'function') renderMaeRaces(); if (typeof renderTiltRaces === 'function') renderTiltRaces(); }, 800);
     }
   }
   function applyRankResults() {
@@ -915,6 +931,7 @@
           hitUnreadAutoClear();
           hitUnreadSync();
           if (typeof renderMaeRaces === 'function') renderMaeRaces();
+          if (typeof renderTiltRaces === 'function') renderTiltRaces();
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
@@ -1573,6 +1590,332 @@
     }).catch(function () { showToast('レースデータを読み込めませんでした'); });
   }
 
+  // ---------------------------------------------------------------- 🟢 緊急・チルトR（展示チルト +1.5以上の跳ね上げを自動検知）
+  //  GitHub Actions が10分おきに ./data/tilt_races.json を更新（fetch_tilt.py）。
+  //  中身: {date, updated, window, checked, threshold, hot, races:[{jcd,name,rno,time,maxTilt,tiltText,hot,boats:[{no,name,gr,tilt,tiltText,ex}],at,closed}]}
+  //  ・締切前のチルトRがある間だけ、緑点滅タブ＋件数バッジ＋緑テロップ（#tilt-banner）を表示
+  //  ・カードから「直前情報 ↗」（公式）／「枠別データで見る」／「バーチャルベット」へ1タップ
+  var TILT = null;
+  var TILT_RAW = '';
+  var tiltHistOpen = false;
+  function tiltIsOpen(r) {
+    if (!r || !r.jcd || !r.rno) return false;
+    if (r.closed === true || r.closed === 'true') return false;
+    if (evrResultFor(r.jcd, r.rno)) return false;
+    var now = jstNow();
+    if (now && now.date && DAY && DAY.date) {
+      if (now.date > String(DAY.date)) return false;
+      if (now.date === String(DAY.date)) {
+        var m = raceMinutes(r.time);
+        if (m !== null && now.mins >= m) return false;
+      }
+    }
+    return true;
+  }
+  function tiltOpenCount() {
+    if (!TILT || !Array.isArray(TILT.races)) return 0;
+    if (DAY && DAY.isCurrent === false) return 0;
+    if (DAY && DAY.date && TILT.date && String(TILT.date) !== String(DAY.date)) return 0;
+    var n = 0;
+    TILT.races.forEach(function (r) { if (tiltIsOpen(r)) n++; });
+    return n;
+  }
+  function tiltInfoFor(jcd, rno) {
+    if (!TILT || !Array.isArray(TILT.races)) return null;
+    if (DAY && DAY.isCurrent === false) return null;
+    var dstr = String((DAY && DAY.date) || '');
+    if (TILT.date && dstr && String(TILT.date) !== dstr) return null;
+    for (var i = 0; i < TILT.races.length; i++) {
+      var r = TILT.races[i];
+      if (String(r.jcd) === String(jcd) && Number(r.rno) === Number(rno)) return r;
+    }
+    return null;
+  }
+  function tiltBadgeHtml(r) {
+    if (!r) return '';
+    var tt = r.tiltText || (r.maxTilt != null ? ('+' + Number(r.maxTilt).toFixed(1)) : '');
+    if (!tt) return '';
+    var hot = !!r.hot || Number(r.maxTilt) >= 2;
+    return '<span class="tilt-mini' + (hot ? ' is-hot' : '') + '" aria-label="チルト' + esc(tt) + (hot ? ' 激アツ大跳ね' : '') + '">チルト' + esc(tt) + (hot ? ' ' + ic('flame') : '') + '</span>';
+  }
+  function tiltResultHtml(r) {
+    var e = evrResultFor(r.jcd, r.rno);
+    if (!e) return '';
+    if (e.status === 'canceled' || e.status === 'void') {
+      return '<div class="tilt-res"><span class="is-miss">' + (e.status === 'void' ? '不成立（返還）' : '中止（返還）') + '</span></div>';
+    }
+    if (!e.o || e.o.length < 3) return '';
+    var o = e.o.slice(0, 3);
+    var ord = o.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i aria-hidden="true" style="font-style:normal;color:#57708f;margin:0 1px">-</i>');
+    var boats = Array.isArray(r.boats) ? r.boats : [];
+    var bits = boats.map(function (b) {
+      var no = parseInt(b.no, 10) || 0;
+      var pos = o.indexOf(no);
+      var rank = pos >= 0 ? (pos + 1) + '着' : '圏外';
+      return '<span class="' + (pos >= 0 && pos < 3 ? 'is-hit' : 'is-miss') + '">' + no + '号艇 ' + rank + '</span>';
+    }).join(' / ');
+    var pay = (e.p !== null && e.p !== undefined && e.p !== '') ? ' ・ ' + fmtInt(Number(e.p)) + '円' : '';
+    return '<div class="tilt-res"><span>結果</span>' + ord + (e.k ? '<span>' + esc(e.k) + '</span>' : '') + '<span>' + bits + '</span><span>' + pay + '</span></div>';
+  }
+  function tiltCardHtml(r, i) {
+    var jcd = String(r.jcd || '');
+    var rno = parseInt(r.rno, 10) || 0;
+    var open = tiltIsOpen(r);
+    var hot = !!r.hot || Number(r.maxTilt) >= 2;
+    var tt = r.tiltText || (r.maxTilt != null ? ('+' + Number(r.maxTilt).toFixed(1)) : '');
+    var boats = Array.isArray(r.boats) ? r.boats : [];
+    var tags = boats.map(function (b) {
+      var no = parseInt(b.no, 10) || 0;
+      var bt = b.tiltText || (b.tilt != null ? ('+' + Number(b.tilt).toFixed(1)) : '');
+      var hb = (b.tilt != null && Number(b.tilt) >= 2);
+      return '<span class="tilt-tag' + (hb ? ' is-hot' : '') + '"><span class="tb b' + esc(no) + '">' + esc(no) + '</span>号艇<b>' + esc(bt) + '</b>' + (b.gr ? '<em>' + esc(b.gr) + '</em>' : '') + (b.ex ? '<small>展示' + esc(b.ex) + '</small>' : '') + '</span>';
+    }).join('');
+    var hd = (DAY && DAY.hd) || String((DAY && DAY.date) || '').replace(/-/g, '');
+    var infoUrl = 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=' + encodeURIComponent(rno) + '&jcd=' + encodeURIComponent(jcd) + '&hd=' + encodeURIComponent(hd);
+    return '<li class="evr-card tilt-card' + (open ? '' : ' is-closed') + (hot ? ' is-hot' : '') + '" data-tilt-jcd="' + esc(jcd) + '" data-tilt-rno="' + rno + '">' +
+      '<div class="evr-top">' +
+        '<span class="evr-no tilt-no" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<b class="evr-ven">' + esc(r.name || '') + '</b>' +
+        '<span class="evr-r">' + rno + 'R</span>' +
+        '<span class="evr-time">' + ic('cal') + '締切 ' + esc(r.time || '—') + '</span>' +
+        (open ? '<span class="tilt-cd evr-cd" data-date="' + esc((TILT && TILT.date) || (DAY && DAY.date) || '') + '" data-close="' + esc(r.time || '') + '" role="timer" aria-label="締切までの残り時間"></span>' : '<span class="evr-closed">締切済</span>') +
+      '</div>' +
+      (hot ? '<div class="tilt-hotrow"><span class="tilt-hot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 激アツ大跳ね ' + esc(tt) + '</span></div>' : '') +
+      '<div class="tilt-tags" aria-label="チルトを跳ね上げている艇">' + tags + '</div>' +
+      tiltResultHtml(r) +
+      '<div class="evr-btns">' +
+        '<a class="evr-btn tilt-infobtn" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc((r.name || '') + ' ' + rno + 'R') + 'の直前情報をボートレース公式で開く（新しいタブで開く）">' + ic('list') + ' 直前情報 <span aria-hidden="true">↗</span></a>' +
+        '<button type="button" class="evr-btn tilt-gobtn" data-tilt-go="' + esc(jcd + '-' + rno) + '">枠別データで見る <span aria-hidden="true">→</span></button>' +
+        (open ? '<button type="button" class="evr-btn tilt-betbtn" data-tilt-bet="' + esc(jcd + '-' + rno) + '">' + ic('ticket') + ' バーチャルベット</button>' : '') +
+      '</div>' +
+    '</li>';
+  }
+  function renderTiltRaces() {
+    var sec = document.getElementById('tilt');
+    if (!sec) return;
+    var body = document.getElementById('tilt-body');
+    var foot = document.getElementById('tilt-foot');
+    var live = document.getElementById('tilt-live');
+    if (!body) return;
+    if (DAY && DAY.isCurrent === false) { sec.setAttribute('hidden', ''); updateEvrAlert(); return; }
+    sec.removeAttribute('hidden');
+    var dstr = String(DAY.date || '');
+    var v = (TILT && TILT.date && (!dstr || String(TILT.date) === dstr)) ? TILT : null;
+    if (!v) {
+      body.innerHTML = evrWaitHtml('現在チルト+1.5以上の跳ね上げは未検知です', '展示後の直前情報で15分おきに自動検知します');
+      if (foot) foot.textContent = '';
+      if (live) live.setAttribute('hidden', '');
+      updateEvrAlert();
+      return;
+    }
+    var races = Array.isArray(v.races) ? v.races : [];
+    var upd = evrHm(v.updated);
+    if (!races.length) {
+      body.innerHTML = '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で15分おきに自動検知します）。</span></p>';
+      if (live) live.setAttribute('hidden', '');
+    } else {
+      var openList = races.filter(tiltIsOpen);
+      openList.sort(evrTimeAsc);
+      var histList = races.filter(function (r) { return !tiltIsOpen(r); });
+      histList.sort(evrTimeAsc);
+      var h = '';
+      if (openList.length) {
+        h += '<div class="evr-grp evr-grp-open tilt-grp-open"><div class="evr-grp-h"><span class="evr-dot tilt-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list tilt-list">' + openList.map(tiltCardHtml).join('') + '</ol></div>';
+      } else {
+        h += '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で15分おきに自動検知します）。</span></p>';
+      }
+      if (histList.length) {
+        h += '<div class="evr-grp evr-grp-hist">' +
+          '<button type="button" class="evr-hist-btn" id="tilt-hist-btn" data-tilt-hist-toggle="1" aria-expanded="false" aria-controls="tilt-hist-panel">' +
+            '<span class="evr-hist-ic" aria-hidden="true">' + ic('folder') + '</span>' +
+            '<span class="evr-hist-t">本日の履歴・確定結果（<b>' + histList.length + '</b>件）</span>' +
+            '<span class="evr-hist-tri" aria-hidden="true">' + ic('chevron') + '</span>' +
+          '</button>' +
+          '<div class="evr-hist-panel" id="tilt-hist-panel" hidden>' +
+            '<ol class="evr-list is-hist tilt-list">' + histList.map(tiltCardHtml).join('') + '</ol>' +
+          '</div>' +
+        '</div>';
+      }
+      body.innerHTML = h;
+      var tHB = document.getElementById('tilt-hist-btn');
+      var tHP = document.getElementById('tilt-hist-panel');
+      if (tHB && tHP) {
+        if (tiltHistOpen) {
+          tHP.removeAttribute('hidden');
+          tHB.setAttribute('aria-expanded', 'true');
+          tHB.classList.add('is-open');
+        } else {
+          tHP.setAttribute('hidden', '');
+          tHB.setAttribute('aria-expanded', 'false');
+          tHB.classList.remove('is-open');
+        }
+      }
+      if (live) { if (openList.length) live.removeAttribute('hidden'); else live.setAttribute('hidden', ''); }
+      updateEvrCountdowns();
+    }
+    if (foot) {
+      var bits = [];
+      if (upd) {
+        bits.push('最終チェック ' + upd);
+        if (v.checked !== undefined && v.checked !== null) bits.push('チェック ' + v.checked + 'R');
+        bits.push('＋' + (v.threshold || 1.5) + '以上を監視');
+      }
+      foot.textContent = bits.join(' ・ ');
+    }
+    updateEvrCountdowns();
+    updateEvrAlert();
+  }
+  function loadTiltRaces() {
+    if (DAY && DAY.isCurrent === false) { renderTiltRaces(); return Promise.resolve(); }
+    return fetch(DATA_BASE + 'tilt_races.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || typeof j !== 'object' || !Array.isArray(j.races)) throw new Error('bad json');
+        var raw = JSON.stringify(j);
+        if (raw === TILT_RAW) return;
+        TILT_RAW = raw; TILT = j;
+        renderTiltRaces();
+        tiltApplyBadges();
+      })
+      .catch(function () {
+        if (!TILT) { TILT_RAW = ''; renderTiltRaces(); }
+      });
+  }
+  // レース一覧（1R〜12Rピル・無料予想ピル）と出走表（レースカード）に小さな緑の「チルト+1.5」バッジを出す
+  function tiltApplyBadges() {
+    // 1) 1R〜12R ナビ（全場データ／無料予想）: 隅に小さな緑ドット（タイトル・aria-labelで値を告知）
+    ['all', 'free'].forEach(function (k) {
+      var v = views[k];
+      if (!v || !v.r12 || !v.jcd) return;
+      var btns = v.r12.querySelectorAll('.r12b[data-r]');
+      Array.prototype.forEach.call(btns, function (b) {
+        var rno = parseInt(b.getAttribute('data-r'), 10) || 0;
+        var tr = tiltInfoFor(v.jcd, rno);
+        var old = b.querySelector('.r12-tiltdot');
+        if (old) old.parentNode.removeChild(old);
+        if (tr) {
+          var d = document.createElement('span');
+          d.className = 'r12-tiltdot' + ((tr.hot || Number(tr.maxTilt) >= 2) ? ' is-hot' : '');
+          d.setAttribute('aria-hidden', 'true');
+          d.setAttribute('title', 'チルト' + (tr.tiltText || ''));
+          b.appendChild(d);
+        }
+      });
+    });
+    // 2) 無料予想ピル（rpill）: 小さな緑バッジ
+    Array.prototype.forEach.call(pills, function (p) {
+      var jcd = p.getAttribute('data-jcd');
+      var fr = parseInt(p.getAttribute('data-feat-r') || '12', 10) || 12;
+      var old = p.querySelector('.rp-tilt');
+      if (old) old.parentNode.removeChild(old);
+      var tr = tiltInfoFor(jcd, fr);
+      if (tr) {
+        var s = document.createElement('span');
+        s.className = 'tilt-mini rp-tilt' + ((tr.hot || Number(tr.maxTilt) >= 2) ? ' is-hot' : '');
+        s.textContent = 'チルト' + (tr.tiltText || '');
+        p.appendChild(s);
+      }
+    });
+    // 3) 出走表（レースカード）のヘッダー: 緑バッジ＋直前情報リンク強調
+    Array.prototype.forEach.call(document.querySelectorAll('.rcard[data-jcd][data-r]'), function (card) {
+      var jcd = card.getAttribute('data-jcd');
+      var rno = parseInt(card.getAttribute('data-r'), 10) || 0;
+      var h3 = card.querySelector('.rc-head h3');
+      var old = card.querySelector('.rc-head .tilt-mini');
+      if (old) old.parentNode.removeChild(old);
+      var tr = tiltInfoFor(jcd, rno);
+      if (tr && h3) {
+        var s2 = document.createElement('span');
+        s2.className = 'tilt-mini' + ((tr.hot || Number(tr.maxTilt) >= 2) ? ' is-hot' : '');
+        s2.textContent = 'チルト' + (tr.tiltText || '') + ((tr.hot || Number(tr.maxTilt) >= 2) ? ' 激アツ' : '');
+        h3.appendChild(s2);
+        var xl = card.querySelector('.rc-xinfo');
+        if (xl) xl.classList.add('is-tilt');
+      }
+    });
+  }
+  function tiltGo(btn, mode) {
+    var attr = mode === 'air' ? 'data-tilt-bet' : 'data-tilt-go';
+    var parts = String(btn.getAttribute(attr) || '').split('-');
+    var jcd = parts[0] || '';
+    var rno = parseInt(parts[1], 10) || 0;
+    if (!jcd || !rno) return;
+    var savedY = window.pageYOffset || 0;
+    loadVenue(jcd).then(function () {
+      if (mode === 'air') {
+        selectRace(views.all, jcd, rno, { tab: 'air', scroll: false, hash: false });
+        activateMain('all', { scroll: false, hash: false, skipAuto: true });
+        writeHash('#race-' + jcd + '-' + rno);
+        backNavShow({ tab: 'tilt', scrollY: savedY, hash: '#tab-tilt', label: '緊急チルトRに戻る' });
+        var tries = 0;
+        (function waitAirbet() {
+          var panel = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"] .airbet');
+          if (panel) {
+            scrollToAirbet(panel);
+            panel.classList.add('vr-flash');
+            setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
+            return;
+          }
+          if (tries++ < 40) setTimeout(waitAirbet, 120);
+        })();
+      } else {
+        selectRace(views.all, jcd, rno, { tab: 'kimarite', scroll: false, hash: false });
+        activateMain('all', { scroll: false, hash: false, skipAuto: true });
+        writeHash('#race-' + jcd + '-' + rno);
+        backNavShow({ tab: 'tilt', scrollY: savedY, hash: '#tab-tilt', label: '緊急チルトRに戻る' });
+        var card = document.querySelector('#all-area .rcard[data-jcd="' + jcd + '"][data-r="' + rno + '"]');
+        if (card) {
+          var hdr2 = document.querySelector('.topbar');
+          var hh2 = (hdr2 ? hdr2.offsetHeight : 0) + barH();
+          var y2 = card.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hh2 - 4;
+          try { window.scrollTo({ top: Math.max(0, y2), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y2)); }
+        }
+      }
+    }).catch(function () { showToast('レースデータを読み込めませんでした'); });
+  }
+  // ヒーロー「直近のレースで今すぐバーチャルベット →」: 直近締切のレースのバーチャルベットを開く（終了後はVIPルームへ）
+  function heroVbetGo() {
+    var nd = nearestUpcomingVenue();
+    if (nd) {
+      loadVenue(nd.jcd).then(function () {
+        selectRace(views.all, nd.jcd, nd.rno, { tab: 'air', scroll: false, hash: false });
+        activateMain('all', { scroll: false, hash: false });
+        writeHash('#race-' + nd.jcd + '-' + nd.rno);
+        var tries = 0;
+        (function waitAirbetH() {
+          var panel = document.querySelector('#all-area .rcard[data-jcd="' + nd.jcd + '"][data-r="' + nd.rno + '"] .airbet');
+          if (panel) {
+            scrollToAirbet(panel);
+            panel.classList.add('vr-flash');
+            setTimeout(function () { panel.classList.remove('vr-flash'); }, 2400);
+            return;
+          }
+          if (tries++ < 40) setTimeout(waitAirbetH, 120);
+        })();
+      }).catch(function () { showToast('レースデータを読み込めませんでした'); });
+    } else {
+      activateMain('vip', { scroll: true });
+    }
+  }
+
+  // 収支・順位タブの先頭にある VIP PEGASUS CARD へスクロール（ヘッダー「名前を登録」・バーチャルベット枠の「VIPカード」ボタン用）
+  function goRankVipCard() {
+    if (currentMain !== 'rank') { activateMain('rank', { scroll: false, hash: false }); rankOnShow(); }
+    writeHash('#tab-rank');
+    setTimeout(function () {
+      var vc2 = document.getElementById('vip-card');
+      if (!vc2) return;
+      var hdr = document.querySelector('.topbar');
+      var bar = document.querySelector('.mtab-bar');
+      var off = (hdr ? hdr.offsetHeight : 0) + (bar ? bar.offsetHeight : 0) + 4;
+      var y = vc2.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - off;
+      y = Math.max(0, y);
+      try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, y); }
+    }, 60);
+  }
   // ---------------------------------------------------------------- 配分シミュレーション（参考）
   var SIM_KEY_BUDGET = 'mansyu_br_sim_budget';
   var SIM_KEY_MODE = 'mansyu_br_sim_mode';
@@ -3914,10 +4257,10 @@
     el.classList.toggle('is-gold', tier === 'gold');
     el.classList.toggle('is-vip', tier === 'vip');
     var b = document.getElementById('topbar-nick-name');
-    if (b) b.textContent = set ? nm : '名前未設定';
+    if (b) b.textContent = set ? nm : '名前を登録';
     el.classList.toggle('is-unset', !set);
     var lbl = tier === 'diamond' ? 'DIAMOND VIP' : (tier === 'platinum' ? 'PLATINUM VIP' : (tier === 'gold' ? 'GOLD VIP' : 'VIP会員'));
-    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（' + lbl + '・タップで収支・順位へ）') : ('カード名義 未設定（' + lbl + '・タップで収支・順位・名前登録へ）'));
+    el.setAttribute('aria-label', set ? ('カード名義 ' + nm + '（' + lbl + '・タップで収支・順位・名前変更へ）') : ('名前を登録する（' + lbl + '・タップでVIPカード・名前登録へ）'));
   }
   function rankDisplayNick(n) { return (n != null && String(n).trim()) ? String(n) : RK_DEFAULT_NICK; }
   function rankWeekKey(dateStr) {
@@ -7523,6 +7866,7 @@
     renderNav(view, cached, rno);
     renderCard(view, cached, rno, tab);
     syncActive(view);
+    if (typeof tiltApplyBadges === 'function') tiltApplyBadges();
     showError(view, false);
     refreshTileTimes();
     if (opts.scroll) scrollToEl(view.rnav);
@@ -9065,6 +9409,9 @@
     } else if (s.tab === 'mae') {
       activateMain('mae', { scroll: false, hash: false });
       writeHash(s.hash || '#tab-mae');
+    } else if (s.tab === 'tilt') {
+      activateMain('tilt', { scroll: false, hash: false });
+      writeHash(s.hash || '#tab-tilt');
     } else if (s.tab === 'evr') {
       activateMain('evr', { scroll: false, hash: false });
       writeHash(s.hash || '#tab-evr');
@@ -9311,10 +9658,9 @@
       vrInit();
       if (st.room && vrRoomByKey(st.room)) VR.cur = st.room;
       vrOnShow();
-    } else if (tab === 'water') { setMain('water'); currentMain = 'water'; }
-    else if (tab === 'rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); }
-    else if (tab === 'evr' || tab === 'mae') {
-      // 2026-12-27 深夜: 緊急妙味R／緊急前付R タブからの日付切替でも表示先が消えないように（過去日アーカイブでは全場データへ）
+    } else if (tab === 'rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); }
+    else if (tab === 'evr' || tab === 'mae' || tab === 'tilt') {
+      // 2026-12-27 深夜: 緊急妙味R／緊急前付R／緊急チルトR タブからの日付切替でも表示先が消えないように（過去日アーカイブでは全場データへ）
       if (DAY && DAY.isCurrent === false) { setMain('all'); currentMain = 'all'; ensureAll(); }
       else { setMain(tab); currentMain = tab; }
     }
@@ -9699,6 +10045,28 @@
     if (maeBetBtn) { e.preventDefault(); maeGo(maeBetBtn, 'air'); return; }
     // ---- <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2c3.3 0 5.5-2.5 5.5-5.7 0-2.4-1.5-4-3-5.4-.6 1-1.3 1.7-2.2 2.1.2-2.6-.6-5.2-2.3-7.8-1 2.8-3.4 4.4-3.4 7.6 0 4.6 2.1 9.2 5.4 9.2z"/></svg> 緊急・前付R 青テロップ「今すぐ見る」
     if (e.target.closest && e.target.closest('#mae-banner')) { activateMain('mae', { scroll: true }); return; }
+    // ---- 🟢 緊急・チルトR: 緑テロップ／枠別データで見る／バーチャルベット／履歴折りたたみ
+    if (e.target.closest && e.target.closest('#tilt-banner')) { activateMain('tilt', { scroll: true }); return; }
+    var tiltGoBtn = e.target.closest ? e.target.closest('.tilt-gobtn[data-tilt-go]') : null;
+    if (tiltGoBtn) { e.preventDefault(); tiltGo(tiltGoBtn, 'kimarite'); return; }
+    var tiltBetBtn = e.target.closest ? e.target.closest('.tilt-betbtn[data-tilt-bet]') : null;
+    if (tiltBetBtn) { e.preventDefault(); tiltGo(tiltBetBtn, 'air'); return; }
+    var tiltHistBtn = e.target.closest ? e.target.closest('[data-tilt-hist-toggle]') : null;
+    if (tiltHistBtn) {
+      e.preventDefault();
+      var tiltHistPanel = document.getElementById('tilt-hist-panel');
+      if (!tiltHistPanel) return;
+      var tiltHistWillOpen = tiltHistPanel.hasAttribute('hidden');
+      if (tiltHistWillOpen) tiltHistPanel.removeAttribute('hidden'); else tiltHistPanel.setAttribute('hidden', '');
+      tiltHistBtn.setAttribute('aria-expanded', tiltHistWillOpen ? 'true' : 'false');
+      tiltHistBtn.classList.toggle('is-open', tiltHistWillOpen);
+      tiltHistOpen = tiltHistWillOpen;
+      return;
+    }
+    // ---- ヒーロー「直近のレースで今すぐバーチャルベット →」
+    if (e.target.closest && e.target.closest('#hv-go')) { e.preventDefault(); heroVbetGo(); return; }
+    // ---- ヒーロー「💳 VIPカード・名前登録 / 収支 →」→ 収支・順位タブのVIPカードへ
+    if (e.target.closest && e.target.closest('#hv-vip')) { e.preventDefault(); goRankVipCard(); return; }
     // ---- 緊急・妙味レース: 全場データで見る → / この買い目でバーチャルベット
     var evrGo = e.target.closest ? e.target.closest('.evr-gobtn[data-evr-go]') : null;
     if (evrGo) {
@@ -9874,21 +10242,19 @@
     var tbBal = e.target.closest ? e.target.closest('#topbar-bal') : null;
     if (tbBal) {
       if (vipCompactOn()) vipSetCompact(false);
-      var vc = document.getElementById('vip-card');
-      if (vc) {
-        var hdr = document.querySelector('.topbar');
-        var off = (hdr ? hdr.offsetHeight : 46) + 8;
-        var y = vc.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - off;
-        y = Math.max(0, y);
-        try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, y); }
-      }
+      goRankVipCard();
       return;
     }
     var tbNickBtn = e.target.closest ? e.target.closest('#topbar-nick') : null;
     if (tbNickBtn) {
-      activateMain('rank', { scroll: true });
-      var nkEl = document.getElementById('rank-me-nick') || document.getElementById('my-nick');
-      if (nkEl) setTimeout(function () { try { nkEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {} }, 450);
+      goRankVipCard();
+      if (!rankNickIsSet()) {
+        setTimeout(function () {
+          var vnf = document.getElementById('vip-nick-form');
+          var vne = document.getElementById('vip-nick-edit');
+          if (vnf && vnf.hasAttribute('hidden') && vne) { try { vne.click(); } catch (e) {} }
+        }, 520);
+      }
       return;
     }
     var vipDt = e.target.closest ? e.target.closest('#vip-details-toggle') : null;
@@ -10146,14 +10512,13 @@
     if (h === 'tab-pick' || h === 'pick') { setMain('pick'); currentMain = 'pick'; return true; }
     if (h === 'tab-evr' || h === 'evr') { setMain('evr'); currentMain = 'evr'; return true; }
     if (h === 'tab-mae' || h === 'mae') { setMain('mae'); currentMain = 'mae'; return true; }
+    if (h === 'tab-tilt' || h === 'tilt') { setMain('tilt'); currentMain = 'tilt'; return true; }
     if (h === 'tab-all' || h === 'all') { setMain('all'); currentMain = 'all'; ensureAll(); return true; }
-    if (h.indexOf('water-') === 0) {
-      setMain('water'); currentMain = 'water';
-      var el = document.getElementById('wg-' + h.slice(6));
-      if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 30);
-      return true;
+    // 2026-12-28: 水面データタブはメインタブから削除（パネル自体は残す）。
+    //   旧ディープリンク（#water-… / #tab-water）はエラーにせず全場データへフォールバック。
+    if (h.indexOf('water-') === 0 || h === 'tab-water' || h === 'water') {
+      setMain('all'); currentMain = 'all'; ensureAll(); return true;
     }
-    if (h === 'tab-water') { setMain('water'); currentMain = 'water'; return true; }
     if (h === 'tab-rank') { setMain('rank'); currentMain = 'rank'; rankOnShow(); return true; }
     if (h === 'tab-vip' || h === 'vip') { setMain('vip'); currentMain = 'vip'; vrOnShow(); return true; }
     if (h.indexOf('viproom-') === 0) {
@@ -10286,6 +10651,7 @@
   loadOdds();
   loadValueRaces();
   loadMaezuke();
+  loadTiltRaces();
   loadKimv();
   loadRec10();
   renderStats();
@@ -10302,7 +10668,8 @@
   setInterval(loadOdds, 300000);
   setInterval(loadValueRaces, 300000);
   setInterval(loadMaezuke, 300000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); loadMaezuke(); } });
+  setInterval(loadTiltRaces, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); loadMaezuke(); loadTiltRaces(); } });
   // 0:00 JST 跨ぎ（固定ヘッダーの時計が日付変化を検知）で日付ラベルを即再判定
   document.addEventListener('pg-date-change', function () { updateDateLabels(); });
   // 開催日切替（前日⇄本日）の裏先読み: 初回描画が落ち着いてから別開催日のページを取得してHTTPキャッシュへ。

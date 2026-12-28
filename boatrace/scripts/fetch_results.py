@@ -550,6 +550,13 @@ def main(argv=None):
                               out=os.path.join(args.data_dir, 'maezuke_races.json'))
         except Exception as e:  # noqa: BLE001
             log('maezuke races skipped:', e)
+        # 🟢 緊急・チルトR（展示チルト +1.5以上の跳ね上げ → tilt_races.json）
+        try:
+            import fetch_tilt
+            fetch_tilt.run(data_dir=args.data_dir,
+                           out=os.path.join(args.data_dir, 'tilt_races.json'))
+        except Exception as e:  # noqa: BLE001
+            log('tilt races skipped:', e)
 
     # 2026-12-28: GitHub Actions 上では、コミット＆push をスクリプト内でリトライ付きで行う
     #  （既存ワークフローの `git pull --rebase --autostash` は同時実行のたびにコンフリクトで失敗していた。
@@ -583,7 +590,8 @@ def git_commit_push_with_retry(args, max_attempts=4):
     commit_mail = '41898282+github-actions[bot]@users.noreply.github.com'
     for attempt in range(1, max_attempts + 1):
         add_paths = [p for p in (os.path.join(date_rel, 'results.json'), os.path.join(date_rel, 'odds.json'),
-                                  os.path.join(date_rel, 'value_races.json'), os.path.join(date_rel, 'maezuke_races.json'))
+                                  os.path.join(date_rel, 'value_races.json'), os.path.join(date_rel, 'maezuke_races.json'),
+                                  os.path.join(date_rel, 'tilt_races.json'))
                      if os.path.exists(os.path.join(root, p))]
         if add_paths:
             _git(['add', '-A', '--'] + add_paths, root)

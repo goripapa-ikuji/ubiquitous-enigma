@@ -740,6 +740,32 @@ def build_maezuke_panel(day):
 '''
 
 
+def build_tilt_panel(day):
+    """🟢 緊急・チルトR（展示チルト +1.5以上の跳ね上げ）の外枠。
+
+    中身は JS（all_script.js の renderTiltRaces）が15分おき更新の ./data/tilt_races.json を読んで描画する。
+    """
+    patrol = IC.get('patrol', '')
+    hour = IC.get('hourglass', '')
+    hid = '' if day.get('isCurrent') else ' hidden'
+    return f'''<section class="evr tilt" id="tilt" aria-label="緊急・チルトR（チルト+1.5以上の跳ね上げを自動検知）"{hid}>
+  <div class="evr-head tilt-head">
+    <span class="evr-siren tilt-siren" aria-hidden="true">{patrol}</span>
+    <div class="evr-ht">
+      <h3 class="evr-title">緊急・チルトR</h3>
+      <span class="evr-kicker">直前情報のチルト +1.5以上の跳ね上げ艇を15分おきに自動検知（+2.0以上は激アツ大跳ね🔥）</span>
+    </div>
+    <span class="evr-live tilt-live" id="tilt-live" hidden>LIVE</span>
+  </div>
+  <div class="evr-body" id="tilt-body" aria-live="polite">
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>現在チルト+1.5以上の跳ね上げは未検知です</b>（展示後の直前情報で15分おきに自動検知します）</span></p>
+  </div>
+  <p class="evr-foot" id="tilt-foot"></p>
+  <p class="evr-note">※ボートレース公式「直前情報」の展示タイム・チルト表から、チルトを +1.5 以上（+1.5 / +2.0 / +2.5 / +3.0 等）へ跳ね上げている艇があるレースを自動検知しています。チルトは展示時点のセッティングで、展示後に調整される場合があります。予想であり的中を保証するものではありません。15分おきに自動更新。</p>
+</section>
+'''
+
+
 def build_pick_panel(day):
     katai, haran = ranking_orders(day)
     if not katai:
@@ -1044,6 +1070,7 @@ def render_page(day, days, water_va, today):
     out = out.replace('{{VENUE_TILES}}', build_venue_tiles(day))
     out = out.replace('{{EVR_PANEL}}', build_value_panel(day))
     out = out.replace('{{MAE_PANEL}}', build_maezuke_panel(day))
+    out = out.replace('{{TILT_PANEL}}', build_tilt_panel(day))
     out = out.replace('{{PICK_PANEL}}', build_pick_panel(day))
     out = out.replace('{{SCORE_JSON}}', json.dumps(scores, ensure_ascii=False, separators=(',', ':')))
     out = out.replace('{{RACE_PILLS}}', build_race_pills(day))
@@ -1428,6 +1455,22 @@ def main():
                            'checked': 0, 'evaluated': 0, 'races': []}, f, ensure_ascii=False, separators=(',', ':'))
                 f.write('\n')
             print('reset', val_path, 'for', target_date)
+    # 4.5) tilt_races.json（🟢 緊急・チルトR）: 日付が変わったら当日用の空ファイルにリセット。
+    #      当日分は GitHub Actions（fetch_tilt.py）が10分おきに追記するので保持する。
+    tilt_path = f'{HUB}/data/tilt_races.json'
+    cur_tilt = None
+    if os.path.exists(tilt_path):
+        try:
+            cur_tilt = json.load(open(tilt_path, encoding='utf-8'))
+        except Exception:
+            cur_tilt = None
+    if cur_tilt is None or cur_tilt.get('date') != target_date:
+        if not (cur_tilt and cur_tilt.get('date') and target_date and str(cur_tilt.get('date')) > target_date):
+            with open(tilt_path, 'w', encoding='utf-8') as f:
+                json.dump({'date': target_date, 'updated': '', 'window': 45, 'checked': 0,
+                           'threshold': 1.5, 'hot': 2.0, 'races': []}, f, ensure_ascii=False, separators=(',', ':'))
+                f.write('\n')
+            print('reset', tilt_path, 'for', target_date)
 
 
 if __name__ == '__main__':
