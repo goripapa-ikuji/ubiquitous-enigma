@@ -2346,10 +2346,13 @@
     return pgPanelState(d.jcd, rno, d.date || '', race ? race.t : '');
   }
   function pgFormState(key) {
-    if (!pgForm[key]) pgForm[key] = { first: [], second: [], third: [], amt: 100, quick: 100, chal: 1000, mode: 'form', box: [] };
+    if (!pgForm[key]) pgForm[key] = { first: [], second: [], third: [], amt: 100, quick: 100, chal: 1000, mode: 'form', box: [], singles: [], sel: { first: 0, second: 0, third: 0 } };
     if (pgForm[key].chal == null) pgForm[key].chal = 1000;
-    if (pgForm[key].mode !== 'box' && pgForm[key].mode !== 'form') pgForm[key].mode = 'form';
+    if (pgForm[key].mode !== 'box' && pgForm[key].mode !== 'form' && pgForm[key].mode !== 'single') pgForm[key].mode = 'form';
     if (!Array.isArray(pgForm[key].box)) pgForm[key].box = [];
+    if (!Array.isArray(pgForm[key].singles)) pgForm[key].singles = [];
+    if (!pgForm[key].sel || typeof pgForm[key].sel !== 'object') pgForm[key].sel = { first: 0, second: 0, third: 0 };
+    ['first', 'second', 'third'].forEach(function (p) { if (typeof pgForm[key].sel[p] !== 'number') pgForm[key].sel[p] = 0; });
     return pgForm[key];
   }
   // 3連単ボックスの全通り（選んだ艇から3艇を並べる順列: 3艇=6点・4艇=24点・5艇=60点・6艇=120点）
@@ -2369,6 +2372,7 @@
   }
   function pgCombos(st) {
     if (st && st.mode === 'box') return pgBoxCombos(st.box);
+    if (st && st.mode === 'single') return (st.singles || []).slice();
     var out = [];
     st.first.forEach(function (a) {
       st.second.forEach(function (b) {
@@ -2379,6 +2383,106 @@
       });
     });
     return out;
+  }
+  // ---------------------------------------------------------------- 2026-12-28: 3連単シングル（1点ずつ「＋ 買い目に追加」でカートに溜めてまとめて確定）
+  var PG_SINGLE_MAX = 12;   // シングルカートの上限（フリープレイ・VIPルームの12点上限に合わせる）
+  function pgSingleReady(st) {
+    var sl = st && st.sel;
+    if (!sl) return false;
+    var a = Number(sl.first) || 0, b = Number(sl.second) || 0, c = Number(sl.third) || 0;
+    return !!(a && b && c && a !== b && b !== c && a !== c);
+  }
+  function pgSingleChipHtml(combo) {
+    return String(combo).split('-').map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<span class="t-dash">-</span>');
+  }
+  function pgSingleCartHtml(st) {
+    var list = (st && Array.isArray(st.singles)) ? st.singles : [];
+    var h = '<div class="ab-cart-head"><span class="ab-cart-t">追加済み買い目 <b data-ab-cart-n>' + list.length + '</b>点</span>' +
+      (list.length ? '<button type="button" class="ab-sclear" aria-label="追加済みの買い目をすべて削除">全削除</button>' : '') + '</div>';
+    if (list.length) {
+      h += '<div class="ab-cart-list" role="list">' + list.map(function (c) {
+        return '<span class="ab-cart-item" role="listitem">' + pgSingleChipHtml(c) +
+          '<button type="button" class="ab-sdel" data-combo="' + esc(c) + '" aria-label="' + esc(c) + ' を削除">×</button></span>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="ab-cart-empty">まだ追加されていません。1着・2着・3着を選んで「＋ 買い目に追加」で1点ずつ追加できます。</p>';
+    }
+    return h;
+  }
+  function pgRenderSingleCart(panel, st) {
+    var host = panel.querySelector('.ab-single-cart');
+    if (host) host.innerHTML = pgSingleCartHtml(st);
+  }
+  function pgSyncSingleUI(panel, st) {
+    ['first', 'second', 'third'].forEach(function (pos) {
+      Array.prototype.forEach.call(panel.querySelectorAll('.ab-form .ab-b[data-pos="' + pos + '"]'), function (b) {
+        var n = parseInt(b.getAttribute('data-no'), 10) || 0;
+        var on = (Number(st.sel && st.sel[pos]) || 0) === n;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+    var locked = panel.classList.contains('is-locked');
+    var add = panel.querySelector('.ab-single-add');
+    if (add) add.disabled = locked || !pgSingleReady(st) || (st.singles || []).length >= PG_SINGLE_MAX;
+    var lim = panel.querySelector('.ab-single-limit');
+    if (lim) { if ((st.singles || []).length >= PG_SINGLE_MAX && !locked) lim.removeAttribute('hidden'); else lim.setAttribute('hidden', ''); }
+  }
+  function pgToggleSingleBoat(panel, st, pos, no) {
+    if (pos !== 'first' && pos !== 'second' && pos !== 'third') return;
+    var cur = Number(st.sel[pos]) || 0;
+    if (cur === no) {
+      st.sel[pos] = 0;
+    } else {
+      var dup = ['first', 'second', 'third'].some(function (p) { return p !== pos && (Number(st.sel[p]) || 0) === no; });
+      if (dup) { showToast('同じ艇は1着・2着・3着に重複して選べません'); return; }
+      st.sel[pos] = no;
+    }
+    pgSyncSingleUI(panel, st);
+    pgUpdateForm(panel);
+  }
+  function pgAddSingle(btn) {
+    var panel = btn.closest ? btn.closest('.airbet') : null;
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    if (st.mode !== 'single') return;
+    if (!pgSingleReady(st)) { showToast('1着・2着・3着を1艇ずつ選んでください（同じ艇は選べません）'); return; }
+    var combo = st.sel.first + '-' + st.sel.second + '-' + st.sel.third;
+    if ((st.singles || []).indexOf(combo) >= 0) { showToast('この買い目（' + combo + '）はすでに追加済みです'); return; }
+    if (st.singles.length >= PG_SINGLE_MAX) { showToast('買い目は12点までです（12点上限）'); return; }
+    st.singles.push(combo);
+    st.sel = { first: 0, second: 0, third: 0 };
+    pgRenderSingleCart(panel, st);
+    pgSyncSingleUI(panel, st);
+    pgUpdateForm(panel);
+    showToast(combo + ' を追加しました（' + st.singles.length + '点）');
+  }
+  function pgDelSingle(btn) {
+    var panel = btn.closest ? btn.closest('.airbet') : null;
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    var combo = btn.getAttribute('data-combo') || '';
+    var i = (st.singles || []).indexOf(combo);
+    if (i < 0) return;
+    st.singles.splice(i, 1);
+    pgRenderSingleCart(panel, st);
+    pgSyncSingleUI(panel, st);
+    pgUpdateForm(panel);
+  }
+  function pgClearSingle(btn) {
+    var panel = btn.closest ? btn.closest('.airbet') : null;
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
+    var st = pgFormState(key);
+    if (!Array.isArray(st.singles)) st.singles = [];
+    if (st.singles.length) showToast('追加済みの買い目をすべて削除しました');
+    st.singles = [];
+    st.sel = { first: 0, second: 0, third: 0 };
+    pgRenderSingleCart(panel, st);
+    pgSyncSingleUI(panel, st);
+    pgUpdateForm(panel);
   }
   function pgClampAmt(v) {
     var n = Math.floor(Number(v) / 100) * 100;
@@ -2399,6 +2503,8 @@
     var betChips = '';
     if (t.kind === 'form' && t.form && t.form.mode === 'box') {
       betChips = '<span class="ab-rc-form">ボックス[' + (t.form.box || []).join(',') + ']（有効' + t.bets.length + '点）</span>';
+    } else if (t.form && t.form.mode === 'single' && t.bets.length > 8) {
+      betChips = '<span class="ab-rc-form">3連単シングル（有効' + t.bets.length + '点）</span>';
     } else if (t.kind === 'form' && t.bets.length > 8) {
       var f = t.form || { first: [], second: [], third: [] };
       betChips = '<span class="ab-rc-form">1着[' + f.first.join(',') + '] → 2着[' + f.second.join(',') + '] → 3着[' + f.third.join(',') + ']（有効' + t.bets.length + '点）</span>';
@@ -2422,7 +2528,7 @@
       status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ はずれ';
     }
     var per = t.bets.length ? t.bets[0].amt : 0;
-    var kindLbl = t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : 'フォーメーション'));
+    var kindLbl = t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : (((t.form && t.form.mode === 'single') || t.kind === 'single') ? 'シングル' : 'フォーメーション')));
     return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + (t.refunded ? ' is-refund' : '') + (fr ? ' is-free' : '') + '" data-tid="' + esc(t.id) + '">' +
       '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' ' + (fr ? PG_EMOJI_COIN + ' フリープレイ控え' : 'バーチャルベット控え') + '</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
       '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + kindLbl + ' ・ ' + t.bets.length + '点</div>' +
@@ -2477,21 +2583,27 @@
         '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>' +
         '</div>';
     }
-    var fmode = st.mode === 'box' ? 'box' : 'form';
+    var fmode = st.mode === 'box' ? 'box' : (st.mode === 'single' ? 'single' : 'form');
+    var isSingle = fmode === 'single';
     var posDefs = [['first', '1着'], ['second', '2着'], ['third', '3着']];
     var abEntries = {};
     ((race && race.e) || []).forEach(function (e) { abEntries[String(e.no)] = e; });
+    var sReady = pgSingleReady(st);
+    var sMaxed = (st.singles || []).length >= PG_SINGLE_MAX;
     h += '<div class="ab-form">' +
-      '<div class="ab-sub2">' + ic('grid') + ' 買い方<span class="ab-sub2-s">フォーメーション｜ボックス</span></div>' +
+      '<div class="ab-sub2">' + ic('grid') + ' 買い方<span class="ab-sub2-s">フォーメーション｜ボックス｜シングル</span></div>' +
       '<div class="rt-p10-slot" data-rt-p10="form" data-p10-key="form|' + esc(d.jcd) + '-' + rno + '" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
-      '<div class="ab-mode" role="group" aria-label="買い方の切替（フォーメーション｜ボックス）">' +
+      '<div class="ab-mode" role="group" aria-label="買い方の切替（フォーメーション｜ボックス｜シングル）">' +
       '<button type="button" class="ab-mode-b' + (fmode === 'form' ? ' is-active' : '') + '" data-ab-mode="form" aria-pressed="' + (fmode === 'form' ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>フォーメーション</button>' +
       '<button type="button" class="ab-mode-b' + (fmode === 'box' ? ' is-active' : '') + '" data-ab-mode="box" aria-pressed="' + (fmode === 'box' ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>ボックス</button>' +
+      '<button type="button" class="ab-mode-b' + (fmode === 'single' ? ' is-active' : '') + '" data-ab-mode="single" aria-pressed="' + (fmode === 'single' ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>シングル</button>' +
       '</div>' +
       '<p class="ab-mode-hint">' + (fmode === 'box'
         ? '1〜6号艇を1列タップで3連単ボックス全通り（3艇=6点・4艇=24点・5艇=60点・6艇=120点）'
-        : '1着・2着・3着の艇番をタップして3連単フォーメーション（お好みの点数で）') + '</p>' +
-      '<div class="ab-tbl' + (fmode === 'box' ? ' is-box' : '') + '" role="group" aria-label="' + (fmode === 'box' ? '3連単ボックス 艇番選択' : '自由フォーメーション マークシート') + '">' +
+        : (isSingle
+          ? '1着・2着・3着を1艇ずつタップして「＋ 買い目に追加」。1点ずつ溜めて最後にまとめて確定（12点まで）'
+          : '1着・2着・3着の艇番をタップして3連単フォーメーション（お好みの点数で）')) + '</p>' +
+      '<div class="ab-tbl' + (fmode === 'box' ? ' is-box' : (isSingle ? ' is-single' : '')) + '" role="group" aria-label="' + (fmode === 'box' ? '3連単ボックス 艇番選択' : (isSingle ? '3連単シングル 艇番選択（1着・2着・3着 各1艇）' : '自由フォーメーション マークシート')) + '">' +
       '<div class="ab-thead" aria-hidden="true">' +
       '<span class="ab-th">枠</span><span class="ab-th ab-th-info">級別 / 選手名</span><span class="ab-th ab-th-fl">F/L</span>' +
       (fmode === 'box'
@@ -2517,23 +2629,29 @@
               return '<button type="button" class="ab-b ab-bbox b' + bn + (don ? ' is-on' : '') + '" data-pos="box" data-no="' + bn + '" aria-pressed="' + (don ? 'true' : 'false') + '" aria-label="ボックス ' + bn + '号艇"' + (locked ? ' disabled' : '') + '>' + bn + '</button>';
             })()
           : posDefs.map(function (pd) {
-              var on = st[pd[0]].indexOf(bn) >= 0;
+              var on = isSingle ? ((Number(st.sel && st.sel[pd[0]]) || 0) === bn) : (st[pd[0]].indexOf(bn) >= 0);
               return '<button type="button" class="ab-b b' + bn + (on ? ' is-on' : '') + '" data-pos="' + pd[0] + '" data-no="' + bn + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + pd[1] + ' ' + bn + '号艇"' + (locked ? ' disabled' : '') + '>' + bn + '</button>';
             }).join('')) +
         '</div>';
     }
-    h += '<div class="ab-trow ab-trow-all">' +
-      '<span class="ab-all-lbl">全選択</span>' +
-      (fmode === 'box'
-        ? (function () {
-            var allOn = st.box.length >= 6;
-            return '<button type="button" class="ab-all' + (allOn ? ' is-on' : '') + '" data-pos="box" aria-pressed="' + (allOn ? 'true' : 'false') + '" aria-label="ボックス 全選択"' + (locked ? ' disabled' : '') + '>全</button>';
-          })()
-        : posDefs.map(function (pd) {
-            var allOn = st[pd[0]].length >= 6;
-            return '<button type="button" class="ab-all' + (allOn ? ' is-on' : '') + '" data-pos="' + pd[0] + '" aria-pressed="' + (allOn ? 'true' : 'false') + '" aria-label="' + pd[1] + ' 全選択"' + (locked ? ' disabled' : '') + '>全</button>';
-          }).join('')) +
-      '</div></div>';
+    if (isSingle) {
+      h += '<button type="button" class="ab-single-add" data-ab-add="1"' + (locked || !sReady || sMaxed ? ' disabled' : '') + '>＋ 買い目に追加</button>' +
+        '<p class="ab-single-limit"' + (sMaxed && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 追加できる買い目は12点までです（フリープレイ・VIPルームの上限）</p>' +
+        '<div class="ab-single-cart">' + pgSingleCartHtml(st) + '</div></div>';
+    } else {
+      h += '<div class="ab-trow ab-trow-all">' +
+        '<span class="ab-all-lbl">全選択</span>' +
+        (fmode === 'box'
+          ? (function () {
+              var allOn = st.box.length >= 6;
+              return '<button type="button" class="ab-all' + (allOn ? ' is-on' : '') + '" data-pos="box" aria-pressed="' + (allOn ? 'true' : 'false') + '" aria-label="ボックス 全選択"' + (locked ? ' disabled' : '') + '>全</button>';
+            })()
+          : posDefs.map(function (pd) {
+              var allOn = st[pd[0]].length >= 6;
+              return '<button type="button" class="ab-all' + (allOn ? ' is-on' : '') + '" data-pos="' + pd[0] + '" aria-pressed="' + (allOn ? 'true' : 'false') + '" aria-label="' + pd[1] + ' 全選択"' + (locked ? ' disabled' : '') + '>全</button>';
+            }).join('')) +
+        '</div></div>';
+    }
     var combos = pgCombos(st);
     var formTotal = combos.length * st.amt;
     var freeOver = combos.length > PG_FREE_MAX_PTS;
@@ -2544,7 +2662,7 @@
       '</div>' +
       '<div class="rt-odds" data-rt-odds="form" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
       '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' PGcoinでバーチャルベット</button>' +
-      '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' ' + (fmode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : '1着・2着・3着の艇番をタップして選んでください') + '</p>' +
+      '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' ' + (fmode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : (isSingle ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着の艇番をタップして選んでください')) + '</p>' +
       (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
       '<button type="button" class="ab-free ab-free-form" data-pg-free="form"' + (locked || !combos.length || freeOver ? ' disabled' : '') + '>' + PG_EMOJI_COIN + ' フリープレイでバーチャルベット</button>' +
       '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>' +
@@ -2571,13 +2689,19 @@
     if (!panel || panel.classList.contains('is-locked')) return;
     var key = panel.getAttribute('data-jcd') + '-' + panel.getAttribute('data-rno');
     var st = pgFormState(key);
-    var mode = btn.getAttribute('data-ab-mode') === 'box' ? 'box' : 'form';
+    var am = btn.getAttribute('data-ab-mode');
+    var mode = am === 'box' ? 'box' : (am === 'single' ? 'single' : 'form');
     if (st.mode === mode) return;
     st.mode = mode;
     pgRefreshCards();
   }
   // パネル内の選択ボタン表示を state に合わせて同期（上位人気10位から買い目を追加した時など）
   function pgSyncPanelUI(panel, st) {
+    if (st.mode === 'single') {
+      pgSyncSingleUI(panel, st);
+      pgUpdateForm(panel);
+      return;
+    }
     ['first', 'second', 'third', 'box'].forEach(function (pos) {
       Array.prototype.forEach.call(panel.querySelectorAll('.ab-b[data-pos="' + pos + '"]'), function (b) {
         var n = parseInt(b.getAttribute('data-no'), 10) || 0;
@@ -2596,6 +2720,7 @@
     var st = pgFormState(key);
     var pos = btn.getAttribute('data-pos');
     var no = parseInt(btn.getAttribute('data-no'), 10) || 0;
+    if (st.mode === 'single') { pgToggleSingleBoat(panel, st, pos, no); return; }
     var arr = st[pos];
     var i = arr.indexOf(no);
     if (i >= 0) arr.splice(i, 1); else arr.push(no);
@@ -2645,13 +2770,19 @@
     if (w) {
       if (!combos.length && !locked) {
         w.removeAttribute('hidden');
-        w.innerHTML = ic('warn') + ' ' + (st.mode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : '1着・2着・3着の艇番をタップして選んでください');
+        w.innerHTML = ic('warn') + ' ' + (st.mode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : (st.mode === 'single' ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着の艇番をタップして選んでください'));
       } else if (total > pg.balance && !locked) {
         w.removeAttribute('hidden');
         w.innerHTML = ic('warn') + ' 残高不足（あと ' + fmtInt(total - pg.balance) + ' PGcoin）';
       } else {
         w.setAttribute('hidden', '');
       }
+    }
+    if (st.mode === 'single') {
+      var sAdd = panel.querySelector('.ab-single-add');
+      if (sAdd) sAdd.disabled = locked || !pgSingleReady(st) || (st.singles || []).length >= PG_SINGLE_MAX;
+      var sLim = panel.querySelector('.ab-single-limit');
+      if (sLim) { if ((st.singles || []).length >= PG_SINGLE_MAX && !locked) sLim.removeAttribute('hidden'); else sLim.setAttribute('hidden', ''); }
     }
     rtOddsSync();
   }
@@ -2735,11 +2866,11 @@
       detail = (d.name || '') + ' ' + rno + 'R ・ 厳選5点 ' + combos.length + '点 × 各 ' + fmtInt(amt) + ' ＝ 合計 ' + fmtInt(total) + ' PGcoin';
     } else {
       combos = pgCombos(st);
-      if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : '1着・2着・3着を選んでください'); return; }
+      if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : (st.mode === 'single' ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着を選んでください')); return; }
       amt = pgClampAmt(st.amt);
       total = combos.length * amt;
       if (total > pg.balance) { showToast('残高が足りません'); return; }
-      detail = (d.name || '') + ' ' + rno + 'R ・ ' + (st.mode === 'box' ? '3連単ボックス ' : 'フォーメーション ') + combos.length + '点 × 各 ' + fmtInt(amt) + ' ＝ 合計 ' + fmtInt(total) + ' PGcoin';
+      detail = (d.name || '') + ' ' + rno + 'R ・ ' + (st.mode === 'box' ? '3連単ボックス ' : (st.mode === 'single' ? '3連単シングル ' : 'フォーメーション ')) + combos.length + '点 × 各 ' + fmtInt(amt) + ' ＝ 合計 ' + fmtInt(total) + ' PGcoin';
     }
     // ニックネーム未設定なら先に登録ゲートへ（登録完了後、この pgPlace をもう一度通って確認モーダルへ）
     if (!rankNickIsSet()) {
@@ -2751,7 +2882,7 @@
     cfOpen({
       kind: 'bet', okLabel: '確定してベット', busyLabel: 'ベット中…',
       title: 'この内容でバーチャルベットしますか？',
-      bodyHtml: cfBetBodyHtml(d, rno, kind === 'quick' ? 'quick' : (st.mode === 'box' ? 'box' : 'form'), combos, amt, total),
+      bodyHtml: cfBetBodyHtml(d, rno, kind === 'quick' ? 'quick' : (st.mode === 'box' ? 'box' : (st.mode === 'single' ? 'single' : 'form')), combos, amt, total),
       oddsSpec: { jcd: jcd, rno: rno, combos: combos, amt: amt, isRef: false },
       returnEl: go,
       onOk: function () { pgPlaceExec(go); }
@@ -2779,7 +2910,8 @@
       return;
     }
     var combos = pgCombos(st);
-    if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : '1着・2着・3着を選んでください'); return; }
+    if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : (st.mode === 'single' ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着を選んでください')); return; }
+    if (st.mode === 'single' && combos.length > PG_SINGLE_MAX) { showToast('シングルの買い目は12点までです'); return; }
     var amt = pgClampAmt(st.amt);
     st.amt = amt;
     var total = combos.length * amt;
@@ -2787,7 +2919,9 @@
     var bets = combos.map(function (c) { return { t: c, amt: amt }; });
     var form = st.mode === 'box'
       ? { mode: 'box', box: st.box.slice(), first: [], second: [], third: [] }
-      : { mode: 'form', first: st.first.slice(), second: st.second.slice(), third: st.third.slice() };
+      : (st.mode === 'single'
+        ? { mode: 'single', singles: st.singles.slice(), first: [], second: [], third: [] }
+        : { mode: 'form', first: st.first.slice(), second: st.second.slice(), third: st.third.slice() });
     pg.seq = (pg.seq || 0) + 1;
     var id = 'PGX-' + String(d.date || pgToday()).replace(/-/g, '') + '-' + jcd + String(rno).padStart(2, '0') + '-' + String(pg.seq).padStart(4, '0');
     pg.tickets.push({
@@ -2798,6 +2932,7 @@
       status: 'open', hit: false, payout: 0, bonus: 0, manbari: false
     });
     pg.balance -= total;
+    if (st.mode === 'single') { st.singles = []; st.sel = { first: 0, second: 0, third: 0 }; }
     pgSave();
     pgRefreshCards();
     pgRenderAll();
@@ -2979,7 +3114,7 @@
   }
   function cfFreeBodyHtml(d, rno, mode, combos, amt, total) {
     var race = d.races[rno - 1] || {};
-    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? 'チャレンジ5点' : (mode === 'box' ? '3連単ボックス' : 'フォーメーション'));
+    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? 'チャレンジ5点' : (mode === 'box' ? '3連単ボックス' : (mode === 'single' ? '3連単シングル' : 'フォーメーション')));
     var h = '<div class="cf-race"><b>' + esc(d.name || '') + ' ' + rno + 'R</b><span>' + esc(race.t || '') + ' 締切 ・ ' + modeLabel + '</span></div>';
     h += '<div class="cf-free-badge">' + PG_EMOJI_COIN + ' フリープレイ ・ 掛け金は1点 10,000 PGcoin（マンバリ）固定 ・ コイン消費なし・ランキング対象外（フリー履歴に記録）</div>';
     h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
@@ -3030,8 +3165,8 @@
         mode = 'quick';
       } else {
         combos = pgCombos(st);
-        if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : '1着・2着・3着を選んでください'); return; }
-        mode = st.mode === 'box' ? 'box' : 'form';
+        if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : (st.mode === 'single' ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着を選んでください')); return; }
+        mode = st.mode === 'box' ? 'box' : (st.mode === 'single' ? 'single' : 'form');
       }
     }
     // 掛け金は常に1点 10,000 PGcoin（マンバリ）固定（入力額は使わない）
@@ -3041,6 +3176,7 @@
     var formSnap = null;
     if (mode === 'box') formSnap = { mode: 'box', box: st.box.slice(), first: [], second: [], third: [] };
     else if (mode === 'form') formSnap = { mode: 'form', first: st.first.slice(), second: st.second.slice(), third: st.third.slice() };
+    else if (mode === 'single') formSnap = { mode: 'single', singles: st.singles.slice(), first: [], second: [], third: [] };
     var spec = { jcd: jcd, rno: rno, mode: mode, kind: mode, combos: combos, amt: amt, total: total, form: formSnap };
     pgFreeConfirm(d, rno, mode, combos, amt, total, go, function () { pgFreePlaceExec(spec); });
   }
@@ -3055,6 +3191,7 @@
     var bets = spec.combos.map(function (c) { return { t: c, amt: spec.amt }; });
     var tk = pgFreeIssue(d, rno, race, spec.kind, bets, spec.form, spec.total);
     if (spec.mode === 'chal') pgChalDone[jcd + '-' + rno] = tk.id;
+    if (spec.mode === 'single') { var sfc = pgFormState(jcd + '-' + rno); sfc.singles = []; sfc.sel = { first: 0, second: 0, third: 0 }; }
     pgFreeAfterBet();
     showFreeBetDoneToast(d.name, rno, tk.bets.length, tk.stake);
   }
@@ -3401,6 +3538,17 @@
         vrUpdateComposer();
         if (okAdd) showToast('買い目を追加しました（有効 ' + vrComboCount(c) + ' 点）');
         return;
+      } else if (c.mode === 'single') {
+        var scAdd = parts.join('-');
+        if (c.singles.indexOf(scAdd) >= 0) { vrCompMsg('この買い目（' + scAdd + '）はすでに追加済みです', 'err'); return; }
+        if (c.singles.length >= VR_MAX_COMBOS) { vrCompMsg('買い目は12点までです（12点上限）', 'err'); return; }
+        c.singles.push(scAdd);
+        c.sel = { first: 0, second: 0, third: 0 };
+        vrRenderComposerRows(cache[c.jcd] || null);
+        vrCompMsg('', '');
+        vrUpdateComposer();
+        showToast(scAdd + ' を追加しました（' + c.singles.length + '点）');
+        return;
       } else {
         if (c.first.indexOf(parts[0]) < 0) c.first.push(parts[0]);
         if (c.second.indexOf(parts[1]) < 0) c.second.push(parts[1]);
@@ -3426,6 +3574,17 @@
     if (st.mode === 'box') {
       parts.forEach(function (n) { if (st.box.indexOf(n) < 0) st.box.push(n); });
       st.box.sort(function (a, b) { return a - b; });
+    } else if (st.mode === 'single') {
+      var csAdd = parts.join('-');
+      if (st.singles.indexOf(csAdd) >= 0) { showToast('この買い目（' + csAdd + '）はすでに追加済みです'); return; }
+      if (st.singles.length >= PG_SINGLE_MAX) { showToast('買い目は12点までです（12点上限）'); return; }
+      st.singles.push(csAdd);
+      st.sel = { first: 0, second: 0, third: 0 };
+      pgRenderSingleCart(panel, st);
+      pgSyncSingleUI(panel, st);
+      pgUpdateForm(panel);
+      showToast('買い目に追加しました（有効 ' + pgCombos(st).length + ' 点）');
+      return;
     } else {
       if (st.first.indexOf(parts[0]) < 0) st.first.push(parts[0]);
       if (st.second.indexOf(parts[1]) < 0) st.second.push(parts[1]);
@@ -3628,7 +3787,7 @@
   }
   function cfBetBodyHtml(d, rno, mode, combos, amt, total) {
     var race = d.races[rno - 1] || {};
-    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? '無料予想でバーチャルベットチャレンジ' : (mode === 'box' ? '3連単ボックス' : 'フォーメーション'));
+    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? '無料予想でバーチャルベットチャレンジ' : (mode === 'box' ? '3連単ボックス' : (mode === 'single' ? '3連単シングル' : 'フォーメーション')));
     var h = '<div class="cf-race"><b>' + esc(d.name || '') + ' ' + rno + 'R</b><span>' + esc(race.t || '') + ' 締切 ・ ' + modeLabel + '</span></div>';
     h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
     h += '<div class="cf-sec"><div class="cf-k">投資</div><div class="cf-invest"><span>1点 <b>' + fmtInt(amt) + '</b> PGcoin</span><span class="cf-mul" aria-hidden="true">×</span><span><b>' + combos.length + '</b>点</span><span class="cf-eq" aria-hidden="true">＝</span><span class="cf-total">合計 <b>' + fmtInt(total) + '</b> PGcoin</span></div>' +
@@ -5155,6 +5314,9 @@
 
   // ベット履歴（自分のバーチャルベット一覧：結果待ち＋精算済みを新しい順に）
   function rbBetChipsHtml(t) {
+    if (t.form && t.form.mode === 'single' && t.bets.length > 8) {
+      return '<span class="rb-bet-form">3連単シングル（有効' + t.bets.length + '点）</span>';
+    }
     if (t.kind === 'form' && t.bets.length > 8) {
       var f = t.form || { first: [], second: [], third: [] };
       return '<span class="rb-bet-form">1着[' + esc(f.first.join(',')) + '] → 2着[' + esc(f.second.join(',')) + '] → 3着[' + esc(f.third.join(',')) + ']（有効' + t.bets.length + '点）</span>';
@@ -5168,8 +5330,8 @@
     return '<button type="button" class="rb-jump" data-goto-venue="' + esc(t.jcd) + '" data-goto-rno="' + (parseInt(t.rno, 10) || 0) + '" data-goto-tab="air" aria-label="' + esc((t.venue || '') + ' ' + t.rno + 'R へ飛ぶ') + '">そのレースへ飛ぶ →</button>';
   }
   function rbKindLabel(t, isFree) {
-    if (!isFree) return t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
-    return t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : 'フォーメーション'));
+    if (!isFree) return t.kind === 'quick' ? '厳選5点' : ((t.form && t.form.mode === 'single') ? 'シングル' : 'フォーメーション');
+    return t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : (((t.form && t.form.mode === 'single') || t.kind === 'single') ? 'シングル' : 'フォーメーション')));
   }
   function rbFreeTagHtml(isFree) {
     return isFree ? '<em class="rb-freetag">' + PG_EMOJI_COIN + ' フリープレイ</em>' : '';
@@ -7726,6 +7888,7 @@
   }
   function vrComboCount(form) {
     if (form && form.mode === 'box') return vrBoxesCombos(vrNormBoxes(form)).length;
+    if (form && form.mode === 'single') return (form.singles || []).length;
     var n = 0;
     var a = (form && form.first) || [], b = (form && form.second) || [], c = (form && form.third) || [];
     a.forEach(function (x) { b.forEach(function (y) { c.forEach(function (z) { if (x !== y && y !== z && x !== z) n++; }); }); });
@@ -7733,6 +7896,7 @@
   }
   function vrComboList(form) {
     if (form && form.mode === 'box') return vrBoxesCombos(vrNormBoxes(form));
+    if (form && form.mode === 'single') return (form.singles || []).slice();
     var out = [];
     var a = (form && form.first) || [], b = (form && form.second) || [], c = (form && form.third) || [];
     a.forEach(function (x) { b.forEach(function (y) { c.forEach(function (z) { if (x !== y && y !== z && x !== z) out.push(x + '-' + y + '-' + z); }); }); });
@@ -7858,6 +8022,7 @@
     var form = p.form || { first: [], second: [], third: [] };
     var boxSets = (form.mode === 'box') ? vrNormBoxes(form).filter(function (a) { return a.length >= 1; }) : [];
     var formIsBox = form.mode === 'box' && (boxSets.length > 0 || Array.isArray(form.box));
+    var formIsSingle = form.mode === 'single';
     function boats(arr) {
       return (arr || []).map(function (n) { return '<span class="boat b' + n + '">' + n + '</span>'; }).join('');
     }
@@ -7886,9 +8051,11 @@
             return '<div class="vr-frow"><span class="vr-fpos">' + (boxSets.length > 1 ? ('BOX' + (i === 0 ? '①' : '②')) : 'ボックス') + '</span><span class="vr-fboats">' + boats(arr) + '</span>' +
               ((i === boxSets.length - 1) ? '<span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span>' : '') + '</div>';
           }).join('')
-        : '<div class="vr-frow"><span class="vr-fpos">1着</span><span class="vr-fboats">' + boats(form.first) + '</span></div>' +
+        : (formIsSingle
+          ? '<div class="vr-frow"><span class="vr-fpos">シングル</span><span class="vr-fboats">1点ずつ追加</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>'
+          : '<div class="vr-frow"><span class="vr-fpos">1着</span><span class="vr-fboats">' + boats(form.first) + '</span></div>' +
           '<div class="vr-frow"><span class="vr-fpos">2着</span><span class="vr-fboats">' + boats(form.second) + '</span></div>' +
-          '<div class="vr-frow"><span class="vr-fpos">3着</span><span class="vr-fboats">' + boats(form.third) + '</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>') +
+          '<div class="vr-frow"><span class="vr-fpos">3着</span><span class="vr-fboats">' + boats(form.third) + '</span><span class="vr-fcnt">有効 <b>' + (p.combos || []).length + '</b>点</span></div>')) +
       '</div>' +
       (combos ? '<div class="vr-cmbs" aria-label="買い目 ' + (p.combos || []).length + '点">' + combos + '</div>' : '') +
       (tags ? '<div class="vr-tagrow">' + tags + '</div>' : '') +
@@ -8313,6 +8480,8 @@
       ((race && race.e) || []).forEach(function (e) { ent[String(e.no)] = e; });
     }
     var boxMode = VR.comp.mode === 'box';
+    var singleMode = VR.comp.mode === 'single';
+    if (singleMode && !VR.comp.sel) VR.comp.sel = { first: 0, second: 0, third: 0 };
     var head = document.getElementById('vr-pop-thead');
     // 2026-12-27 v3.1: ヘッダー行にも is-box を付けて BOX①/BOX② の見出しを真下のボタン列（46px×2列）にぴったり揃える
     if (head) {
@@ -8320,7 +8489,7 @@
       head.innerHTML = '<span>艇</span><span>選手</span>' + (boxMode ? '<span class="vr-box-th">BOX①</span><span class="vr-box-th">BOX②</span>' : '<span>1着</span><span>2着</span><span>3着</span>');
     }
     var tblEl = document.getElementById('vr-pop-tbl');
-    if (tblEl) tblEl.setAttribute('aria-label', boxMode ? '3連単ボックス（BOX①・BOX②） 艇番選択' : '3連単フォーメーション 艇番選択');
+    if (tblEl) tblEl.setAttribute('aria-label', boxMode ? '3連単ボックス（BOX①・BOX②） 艇番選択' : (singleMode ? '3連単シングル 艇番選択（1着・2着・3着 各1艇）' : '3連単フォーメーション 艇番選択'));
     var posLabel = { first: '1着', second: '2着', third: '3着', box: 'ボックス' };
     if (!VR.comp.boxes) VR.comp.boxes = [[], []];
     var h = '';
@@ -8338,7 +8507,7 @@
               return '<button type="button" class="vr-tb vr-tbb b' + bn + (don ? ' is-on' : '') + '" data-vr-pos="box' + bi + '" data-vr-no="' + bn + '" aria-pressed="' + (don ? 'true' : 'false') + '" aria-label="BOX' + (bi === 0 ? '①' : '②') + ' ' + bn + '号艇">' + bn + '</button>';
             }).join('')
           : ['first', 'second', 'third'].map(function (pos) {
-              var on = VR.comp[pos].indexOf(bn) >= 0;
+              var on = singleMode ? ((Number(VR.comp.sel && VR.comp.sel[pos]) || 0) === bn) : (VR.comp[pos].indexOf(bn) >= 0);
               return '<button type="button" class="vr-tb b' + bn + (on ? ' is-on' : '') + '" data-vr-pos="' + pos + '" data-vr-no="' + bn + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + posLabel[pos] + ' ' + bn + '号艇">' + bn + '</button>';
             }).join('')) +
         '</div>';
@@ -8353,9 +8522,71 @@
       return '<button type="button" class="vr-tagbtn' + (on ? ' is-on' : '') + '" data-vr-tag="' + esc(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(t) + '</button>';
     }).join('');
   }
+  function vrSingleReady() {
+    var c = VR.comp;
+    if (!c || !c.sel) return false;
+    var a = Number(c.sel.first) || 0, b = Number(c.sel.second) || 0, d = Number(c.sel.third) || 0;
+    return !!(a && b && d && a !== b && b !== d && a !== d);
+  }
+  function vrSingleCartHtml() {
+    var list = (VR.comp && Array.isArray(VR.comp.singles)) ? VR.comp.singles : [];
+    var h = '<div class="vr-cart-head"><span class="vr-cart-t">追加済み買い目 <b data-vr-cart-n>' + list.length + '</b>点</span>' +
+      (list.length ? '<button type="button" class="vr-sclear" aria-label="追加済みの買い目をすべて削除">全削除</button>' : '') + '</div>';
+    if (list.length) {
+      h += '<div class="vr-cart-list" role="list">' + list.map(function (cmb) {
+        return '<span class="vr-cart-item" role="listitem">' + pgSingleChipHtml(cmb) +
+          '<button type="button" class="vr-sdel" data-vr-combo="' + esc(cmb) + '" aria-label="' + esc(cmb) + ' を削除">×</button></span>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="vr-cart-empty">まだ追加されていません。1着・2着・3着を選んで「＋ 買い目に追加」で1点ずつ追加できます。</p>';
+    }
+    return h;
+  }
+  function vrRenderSingleCart() {
+    if (VR.comp && VR.comp.mode === 'single') {
+      var host = document.getElementById('vr-cart');
+      if (host) host.innerHTML = vrSingleCartHtml();
+    }
+  }
+  function vrAddSingle() {
+    var c = VR.comp;
+    if (!c || c.mode !== 'single') return;
+    if (!vrSingleReady()) { vrCompMsg('1着・2着・3着を1艇ずつ選んでください（同じ艇は選べません）', 'err'); return; }
+    var combo = c.sel.first + '-' + c.sel.second + '-' + c.sel.third;
+    if (c.singles.indexOf(combo) >= 0) { vrCompMsg('この買い目（' + combo + '）はすでに追加済みです', 'err'); return; }
+    if (c.singles.length >= VR_MAX_COMBOS) { vrCompMsg('買い目は12点までです（12点上限）', 'err'); return; }
+    c.singles.push(combo);
+    c.sel = { first: 0, second: 0, third: 0 };
+    vrCompMsg('', '');
+    vrRenderComposerRows(cache[c.jcd] || null);
+    vrUpdateComposer();
+    showToast(combo + ' を追加しました（' + c.singles.length + '点）');
+  }
+  function vrDelSingle(btn) {
+    var c = VR.comp;
+    if (!c || c.mode !== 'single') return;
+    var combo = btn.getAttribute('data-vr-combo') || '';
+    var i = c.singles.indexOf(combo);
+    if (i < 0) return;
+    c.singles.splice(i, 1);
+    vrRenderSingleCart();
+    vrUpdateComposer();
+  }
+  function vrClearSingle() {
+    var c = VR.comp;
+    if (!c || c.mode !== 'single') return;
+    if (c.singles.length) showToast('追加済みの買い目をすべて削除しました');
+    c.singles = [];
+    c.sel = { first: 0, second: 0, third: 0 };
+    vrCompMsg('', '');
+    vrRenderComposerRows(cache[c.jcd] || null);
+    vrRenderSingleCart();
+    vrUpdateComposer();
+  }
   function vrUpdateComposer() {
     if (!VR.comp) return;
     var boxMode = VR.comp.mode === 'box';
+    var singleMode = VR.comp.mode === 'single';
     var n = vrComboCount(VR.comp);
     var over = n > VR_MAX_COMBOS;
     var cnt = document.getElementById('vr-count');
@@ -8376,34 +8607,49 @@
       sub.textContent = VR.comp.busy ? '投稿中…' : 'この予想を投稿する';
     }
     var ft = document.getElementById('vr-form-title');
-    if (ft) ft.textContent = boxMode ? '3連単ボックス（BOX①＋BOX②）' : '3連単フォーメーション';
+    if (ft) ft.textContent = boxMode ? '3連単ボックス（BOX①＋BOX②）' : (singleMode ? '3連単シングル' : '3連単フォーメーション');
     var fs = document.getElementById('vr-form-sub');
-    if (fs) fs.textContent = boxMode ? '各BOX 最大3艇（3艇=6点）・合算で最大12点' : '1着・2着・3着の艇番をタップ（12点まで）';
+    if (fs) fs.textContent = boxMode ? '各BOX 最大3艇（3艇=6点）・合算で最大12点' : (singleMode ? '1着・2着・3着を1艇ずつタップして「＋ 買い目に追加」（12点まで）' : '1着・2着・3着の艇番をタップ（12点まで）');
     var allrow = document.getElementById('vr-allrow');
     if (allrow) {
-      var wantMode = boxMode ? 'box' : 'form';
-      if (allrow.getAttribute('data-mode') !== wantMode) {
-        allrow.setAttribute('data-mode', wantMode);
-        // 2026-12-27 v3.1: フォーメーションはバーチャルベットと同じ列別 [全] ボタン（1着/2着/3着の下）
-        allrow.innerHTML = boxMode
-          ? '<button type="button" class="vr-allbtn" data-vr-clearbox="0">BOX①をクリア</button><button type="button" class="vr-allbtn" data-vr-clearbox="1">BOX②をクリア</button><span class="vr-all-hint">各BOXは最大3艇（6点）・合計12点まで</span>'
-          : '<div class="vr-trow-all"><span class="vr-all-lbl">全選択<small>12点を超える場合は投稿不可</small></span>' +
-            ['first', 'second', 'third'].map(function (pos, i) {
-              return '<button type="button" class="vr-allb" data-vr-all="' + pos + '" aria-pressed="false" aria-label="' + (i + 1) + '着 全選択">全</button>';
-            }).join('') + '</div>';
-      }
-      if (!boxMode) {
-        ['first', 'second', 'third'].forEach(function (pos) {
-          var b = allrow.querySelector('.vr-allb[data-vr-all="' + pos + '"]');
-          if (!b) return;
-          var on = (VR.comp[pos] || []).length >= 6;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
+      if (singleMode) {
+        allrow.setAttribute('hidden', '');
+      } else {
+        allrow.removeAttribute('hidden');
+        var wantMode = boxMode ? 'box' : 'form';
+        if (allrow.getAttribute('data-mode') !== wantMode) {
+          allrow.setAttribute('data-mode', wantMode);
+          // 2026-12-27 v3.1: フォーメーションはバーチャルベットと同じ列別 [全] ボタン（1着/2着/3着の下）
+          allrow.innerHTML = boxMode
+            ? '<button type="button" class="vr-allbtn" data-vr-clearbox="0">BOX①をクリア</button><button type="button" class="vr-allbtn" data-vr-clearbox="1">BOX②をクリア</button><span class="vr-all-hint">各BOXは最大3艇（6点）・合計12点まで</span>'
+            : '<div class="vr-trow-all"><span class="vr-all-lbl">全選択<small>12点を超える場合は投稿不可</small></span>' +
+              ['first', 'second', 'third'].map(function (pos, i) {
+                return '<button type="button" class="vr-allb" data-vr-all="' + pos + '" aria-pressed="false" aria-label="' + (i + 1) + '着 全選択">全</button>';
+              }).join('') + '</div>';
+        }
+        if (!boxMode) {
+          ['first', 'second', 'third'].forEach(function (pos) {
+            var b = allrow.querySelector('.vr-allb[data-vr-all="' + pos + '"]');
+            if (!b) return;
+            var on = (VR.comp[pos] || []).length >= 6;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
       }
     }
+    var sbox = document.getElementById('vr-single');
+    if (sbox) { if (singleMode) sbox.removeAttribute('hidden'); else sbox.setAttribute('hidden', ''); }
+    if (singleMode) {
+      var sadd = document.getElementById('vr-single-add');
+      if (sadd) sadd.disabled = !vrSingleReady() || (VR.comp.singles || []).length >= VR_MAX_COMBOS || !!VR.comp.busy;
+      var slim = document.getElementById('vr-single-limit');
+      if (slim) { if ((VR.comp.singles || []).length >= VR_MAX_COMBOS) slim.removeAttribute('hidden'); else slim.setAttribute('hidden', ''); }
+      vrRenderSingleCart();
+    }
+    var actMode = boxMode ? 'box' : (singleMode ? 'single' : 'form');
     Array.prototype.forEach.call(document.querySelectorAll('.vr-mode-b'), function (b) {
-      var on = (b.getAttribute('data-vr-mode') === 'box') === boxMode;
+      var on = b.getAttribute('data-vr-mode') === actMode;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -8412,8 +8658,10 @@
   // 買い方切替（フォーメーション｜ボックス）: VIPルーム予想投稿モーダル
   function vrSwitchMode(btn) {
     if (!VR.comp) return;
-    var mode = btn.getAttribute('data-vr-mode') === 'box' ? 'box' : 'form';
+    var vm = btn.getAttribute('data-vr-mode');
+    var mode = vm === 'box' ? 'box' : (vm === 'single' ? 'single' : 'form');
     if (VR.comp.mode === mode) return;
+    if (mode === 'single' && !VR.comp.sel) VR.comp.sel = { first: 0, second: 0, third: 0 };
     VR.comp.mode = mode;
     vrCompMsg('', '');
     vrRenderComposerRows(cache[VR.comp.jcd] || null);
@@ -8458,7 +8706,7 @@
     }
     var pop = document.getElementById('vr-pop');
     if (!pop) return;
-    VR.comp = { jcd: r.jcd, rno: r.rno, first: [], second: [], third: [], boxes: [[], []], mode: 'form', tags: [], busy: false };
+    VR.comp = { jcd: r.jcd, rno: r.rno, first: [], second: [], third: [], boxes: [[], []], singles: [], sel: { first: 0, second: 0, third: 0 }, mode: 'form', tags: [], busy: false };
     var pr = document.getElementById('vr-pop-race');
     if (pr) pr.textContent = r.ven + ' ' + r.rno + 'R ・ ' + r.time + ' 締切';
     vrRenderComposerRows(null);
@@ -8509,6 +8757,22 @@
       return;
     }
     if (!VR.comp[pos] || !no) return;
+    if (VR.comp.mode === 'single') {
+      if (pos !== 'first' && pos !== 'second' && pos !== 'third') return;
+      if (!VR.comp.sel) VR.comp.sel = { first: 0, second: 0, third: 0 };
+      var scur = Number(VR.comp.sel[pos]) || 0;
+      if (scur === no) {
+        VR.comp.sel[pos] = 0;
+      } else {
+        var sdup = ['first', 'second', 'third'].some(function (p) { return p !== pos && (Number(VR.comp.sel[p]) || 0) === no; });
+        if (sdup) { vrCompMsg('同じ艇は1着・2着・3着に重複して選べません', 'err'); return; }
+        VR.comp.sel[pos] = no;
+      }
+      vrCompMsg('', '');
+      vrRenderComposerRows(cache[VR.comp.jcd] || null);
+      vrUpdateComposer();
+      return;
+    }
     var arr = VR.comp[pos];
     var i = arr.indexOf(no);
     if (i >= 0) arr.splice(i, 1); else arr.push(no);
@@ -8539,7 +8803,7 @@
     var c = VR.comp;
     if (!c || c.busy || CF.open) return;
     var n = vrComboCount(c);
-    if (!n) { vrCompMsg(c.mode === 'box' ? 'ボックスは各BOX 3艇ずつ選んでください（1BOX=6点）' : '1着・2着・3着の艇番を選んでください', 'err'); return; }
+    if (!n) { vrCompMsg(c.mode === 'box' ? 'ボックスは各BOX 3艇ずつ選んでください（1BOX=6点）' : (c.mode === 'single' ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着の艇番を選んでください'), 'err'); return; }
     if (n > VR_MAX_COMBOS) { vrCompMsg('12点を超えています（12点まで投稿できます）', 'err'); return; }
     if (!VR.available) { vrCompMsg('現在はプレビュー表示のため投稿できません', 'err'); return; }
     var r = vrCurRoom();
@@ -8551,12 +8815,16 @@
     var d = cache[c.jcd];
     if (d) rtOddsFetch(d, c.rno, false);
     var h = '<div class="cf-race"><b>' + esc(r.ven) + ' ' + r.rno + 'R</b><span>' + esc(r.time) + ' 締切 ・ VIPルーム予想</span></div>';
-    h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点（' + (c.mode === 'box' ? '3連単ボックス' : '3連単フォーメーション') + '）</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点（' + (c.mode === 'box' ? '3連単ボックス' : (c.mode === 'single' ? '3連単シングル' : '3連単フォーメーション')) + '）</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
     if (c.mode === 'box') {
       var cboxes = vrNormBoxes(c);
       h += '<div class="cf-sec"><div class="cf-k">3連単ボックス（BOX①・BOX②）</div><div class="cf-formrows">' +
         '<span class="cf-formrow"><em>BOX①</em>' + (cboxes[0].length ? cboxes[0].map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
         '<span class="cf-formrow"><em>BOX②</em>' + (cboxes[1].length ? cboxes[1].map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('') : '—') + '</span>' +
+        '</div></div>';
+    } else if (c.mode === 'single') {
+      h += '<div class="cf-sec"><div class="cf-k">追加済み買い目（3連単シングル）</div><div class="cf-formrows">' +
+        c.singles.map(function (s) { return '<span class="cf-formrow"><em>買い目</em>' + pgSingleChipHtml(s) + '</span>'; }).join('') +
         '</div></div>';
     } else {
       h += '<div class="cf-sec"><div class="cf-k">1着 → 2着 → 3着</div><div class="cf-formrows">' +
@@ -8593,7 +8861,9 @@
             var bx1 = (c.boxes && c.boxes[1]) ? c.boxes[1].slice() : [];
             return { mode: 'box', boxes: [bx0, bx1], box: bx0.concat(bx1), first: [], second: [], third: [] };
           })()
-        : { mode: 'form', first: c.first.slice(), second: c.second.slice(), third: c.third.slice() },
+        : (c.mode === 'single'
+          ? { mode: 'single', singles: c.singles.slice(), first: [], second: [], third: [] }
+          : { mode: 'form', first: c.first.slice(), second: c.second.slice(), third: c.third.slice() }),
       tags: c.tags.slice()
     };
     fetch(VR_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -8629,7 +8899,7 @@
           var snap = vrOddsSnapshot(c.jcd, c.rno, comboList);
           vrLogRecordPost(VR.date, c.jcd, c.rno, {
             id: myPost.id || '', combos: comboList,
-            form: myPost.form || (c.mode === 'box' ? null : { mode: 'form', first: c.first.slice(), second: c.second.slice(), third: c.third.slice() }),
+            form: myPost.form || (c.mode === 'box' ? null : (c.mode === 'single' ? { mode: 'single', singles: c.singles.slice(), first: [], second: [], third: [] } : { mode: 'form', first: c.first.slice(), second: c.second.slice(), third: c.third.slice() })),
             tags: (myPost.tags || c.tags || []).slice(),
             createdAt: myPost.createdAt || new Date().toISOString()
           }, snap);
@@ -8714,6 +8984,12 @@
         st.mode = 'box';
         st.box = (pboxes[0] || []).slice();
         if (pboxes.length > 1) twoBoxMsg = 'BOX①をセットしました（2セット予想のためBOX②は選択欄から追加してください）';
+      } else if (post.form.mode === 'single') {
+        st.mode = 'single';
+        var sSingles = (post.form.singles && post.form.singles.length) ? post.form.singles.slice() : (post.combos || []).slice();
+        st.singles = sSingles.slice(0, PG_SINGLE_MAX);
+        st.sel = { first: 0, second: 0, third: 0 };
+        twoBoxMsg = 'シングル買い目 ' + st.singles.length + '点をセットしました';
       } else {
         st.mode = 'form';
         st.first = (post.form.first || []).slice();
@@ -9283,6 +9559,11 @@
     if (e.target.closest && e.target.closest('#vr-refresh')) { vrFetch(true); return; }
     if (e.target.closest && e.target.closest('#vr-pop-close')) { vrCloseComposer(); return; }
     if (e.target.id === 'vr-mask') { vrCloseComposer(); return; }
+    if (e.target.closest && e.target.closest('#vr-single-add')) { vrAddSingle(); return; }
+    var vrSdel = e.target.closest ? e.target.closest('.vr-sdel[data-vr-combo]') : null;
+    if (vrSdel) { vrDelSingle(vrSdel); return; }
+    var vrSc = e.target.closest ? e.target.closest('.vr-sclear') : null;
+    if (vrSc) { vrClearSingle(); return; }
     var vrTb = e.target.closest ? e.target.closest('.vr-tb[data-vr-pos]') : null;
     if (vrTb) { vrToggleCompBoat(vrTb); return; }
     var vrTagB = e.target.closest ? e.target.closest('.vr-tagbtn[data-vr-tag]') : null;
@@ -9627,6 +9908,12 @@
     if (pgRev) { pgRevive(); return; }
     var pgBnX = e.target.closest ? e.target.closest('#pg-banner-x') : null;
     if (pgBnX) { pgDismissBanner(); return; }
+    var abAdd = e.target.closest ? e.target.closest('.ab-single-add[data-ab-add]') : null;
+    if (abAdd) { pgAddSingle(abAdd); return; }
+    var abSdel = e.target.closest ? e.target.closest('.ab-sdel[data-combo]') : null;
+    if (abSdel) { pgDelSingle(abSdel); return; }
+    var abSclear = e.target.closest ? e.target.closest('.ab-sclear') : null;
+    if (abSclear) { pgClearSingle(abSclear); return; }
     var abAll = e.target.closest ? e.target.closest('.ab-all[data-pos]') : null;
     if (abAll) { pgToggleAll(abAll); return; }
     var abBoat = e.target.closest ? e.target.closest('.ab-b[data-pos]') : null;

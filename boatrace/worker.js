@@ -1247,6 +1247,22 @@ function vipValidatePos(arr) {
   out.sort((a, b) => a - b);
   return out;
 }
+// 2026-12-28: 3連単シングル（1点ずつ追加した買い目文字列 "1-2-3" の配列）を検証。
+//   1〜6号艇・3艇はすべて異なること。重複は除去。1件でも不正があれば null。
+function vipValidateSingles(arr) {
+  if (!Array.isArray(arr)) return null;
+  const out = [];
+  for (const v of arr) {
+    if (typeof v !== 'string') return null;
+    const m = /^([1-6])-([1-6])-([1-6])$/.exec(v.trim());
+    if (!m) return null;
+    const a = m[1], b = m[2], c = m[3];
+    if (a === b || b === c || a === c) return null;
+    const c2 = a + '-' + b + '-' + c;
+    if (out.indexOf(c2) < 0) out.push(c2);
+  }
+  return out;
+}
 function vipCombosOf(form) {
   const out = [];
   for (const a of form.first) for (const b of form.second) for (const c of form.third) {
@@ -1342,11 +1358,17 @@ function vipPublicPost(p, clientId) {
               first: [], second: [], third: []
             }
           : { mode: 'box', box: f.box, first: [], second: [], third: [] })
-      : {
-          first: Array.isArray(f.first) ? f.first : [],
-          second: Array.isArray(f.second) ? f.second : [],
-          third: Array.isArray(f.third) ? f.third : []
-        },
+      : (f.mode === 'single'
+        ? {
+            mode: 'single',
+            singles: Array.isArray(f.singles) ? f.singles.slice() : [],
+            first: [], second: [], third: []
+          }
+        : {
+            first: Array.isArray(f.first) ? f.first : [],
+            second: Array.isArray(f.second) ? f.second : [],
+            third: Array.isArray(f.third) ? f.third : []
+          }),
     combos: Array.isArray(p.combos) ? p.combos : [],
     tags: Array.isArray(p.tags) ? p.tags : [],
     createdAt: p.createdAt || '',
@@ -1549,6 +1571,17 @@ async function vipHandlePost(kv, rKey, room, body, clientId, date, jcd, rno, now
         return jsonResponse({ ok: false, error: 'empty_formation', message: 'ボックスは3艇以上選んでください' }, 400);
       }
     }
+  } else if (f.mode === 'single') {
+    // 2026-12-28: 3連単シングル（1点ずつ追加した買い目の配列）
+    const singles = vipValidateSingles(f.singles);
+    if (!singles) {
+      return jsonResponse({ ok: false, error: 'invalid_formation', message: '買い目は1〜6号艇の3連単（例: 1-2-3）で指定してください' }, 400);
+    }
+    if (!singles.length) {
+      return jsonResponse({ ok: false, error: 'empty_formation', message: '「＋ 買い目に追加」で買い目を追加してください' }, 400);
+    }
+    form = { mode: 'single', singles };
+    combos = singles;
   } else {
     const first = vipValidatePos(f.first), second = vipValidatePos(f.second), third = vipValidatePos(f.third);
     if (!first || !second || !third) {

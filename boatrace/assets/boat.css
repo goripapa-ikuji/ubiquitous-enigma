@@ -5326,6 +5326,44 @@ button.evr-hon-i.is-disabled,button.evr-hon-i[disabled],button.evr-tkt-miyo.is-d
 /* 過去日アーカイブ（html.is-archive）の無効状態: 自動リカラーの html.is-archive .ab-go / .ch-go（詳細度が上）に負けずグレーアウトを明確に維持 */
 html.is-archive .ab-go[disabled],html.is-archive .ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.14);box-shadow:none;text-shadow:none;cursor:default}
 
+/* ===== 58) 2026-12-28: 3連単シングル買い（1着・2着・3着を1艇ずつ選んで「＋ 買い目に追加」→カートに溜めてまとめて確定） ===== */
+/* --- 買い方タブ 3列化（フォーメーション｜ボックス｜シングル）: 360/390pxでも1行に収まるよう文字サイズ・余白を調整 --- */
+.ab-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ab-mode-b{padding:4px 2px;font-size:13px;letter-spacing:0}
+@media (max-width:389.98px){ .ab-mode-b{font-size:11.5px;padding:4px 1px} }
+@media (max-width:339.98px){ .ab-mode-b{font-size:10.5px} }
+@media (min-width:640px){ .ab-mode-b{font-size:14.5px} }
+.vr-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.vr-mode-b{padding:3px 2px;font-size:12.5px;letter-spacing:0}
+@media (max-width:389.98px){ .vr-mode-b{font-size:11.5px;padding:3px 1px} }
+@media (max-width:339.98px){ .vr-mode-b{font-size:10.5px} }
+@media (min-width:640px){ .vr-mode-b{font-size:13.5px} }
+/* --- シングル: 「＋ 買い目に追加」ボタン --- */
+.ab-single-add,.vr-single-add{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin-top:8px;border-radius:11px;border:1px solid rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(70,58,26,.95),rgba(26,22,12,.95));color:#FFE9A8;font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,240,184,.25),0 2px 8px rgba(0,0,0,.35);transition:transform .1s,box-shadow .12s,background .12s,color .12s}
+.ab-single-add:active,.vr-single-add:active{transform:scale(.985)}
+.ab-single-add[disabled],.vr-single-add[disabled]{opacity:.42;cursor:default;box-shadow:none;filter:saturate(.4)}
+.ab-single-limit,.vr-single-limit{margin-top:5px;font-size:11px;font-weight:700;color:#FFB454;line-height:1.45;display:flex;align-items:center;gap:4px}
+.ab-single-limit[hidden],.vr-single-limit[hidden]{display:none}
+.ab-single-limit .ic,.vr-single-limit .ic{width:1.05em;height:1.05em;flex:0 0 auto}
+/* --- シングル: 追加済み買い目リスト（カート） --- */
+.ab-single-cart,.vr-cart{margin-top:8px;padding:8px 9px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.34);background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3)}
+.ab-cart-head,.vr-cart-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
+.ab-cart-t,.vr-cart-t{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--gold-pale)}
+.ab-cart-t b,.vr-cart-t b{font-family:var(--num);font-size:15px;color:var(--gold-pale);margin:0 2px}
+.ab-sclear,.vr-sclear{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:2px 9px;border-radius:8px;border:1px solid rgba(245,215,127,.5);background:rgba(245,215,127,.1);color:#FFE3A0;font-family:var(--sans);font-size:11.5px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation}
+.ab-sclear:active,.vr-sclear:active{transform:scale(.96)}
+.ab-cart-list,.vr-cart-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ab-cart-item,.vr-cart-item{display:inline-flex;align-items:center;gap:2px;padding:2px 3px 2px 4px;border-radius:8px;border:1px solid rgba(245,215,127,.34);background:rgba(255,255,255,.05)}
+.ab-cart-item .tb,.vr-cart-item .tb{width:22px;height:22px;font-size:12.5px;border-radius:5px;flex:0 0 auto}
+.ab-cart-item .t-dash,.vr-cart-item .t-dash{color:var(--gold-hi);font-size:11px;line-height:1}
+.ab-sdel,.vr-sdel{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;border-radius:6px;border:1px solid rgba(255,120,130,.55);background:rgba(255,70,90,.14);color:#FF9AA4;font-family:var(--sans);font-size:15px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;padding:0}
+.ab-sdel:active,.vr-sdel:active{transform:scale(.92)}
+.ab-cart-empty,.vr-cart-empty{margin:6px 0 0;font-size:11.5px;font-weight:600;line-height:1.55;color:var(--muted)}
+/* VIPモーダル: シングル時は .vr-allrow を隠す（display:flex が hidden を上書きしないよう明示） */
+.vr-allrow[hidden]{display:none}
+.vr-single[hidden]{display:none}
+.vr-single{margin-top:2px}
+
 /* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */
 html.is-archive body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
@@ -6074,6 +6112,11 @@ html.is-archive .ab-go::after,html.is-archive .ch-go::after,html.is-archive .cf-
   background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(239,245,254,.34) 38%,rgba(243,248,254,.85) 50%,rgba(239,245,254,.34) 62%,rgba(255,255,255,0) 100%);
   transform:skewX(-20deg);opacity:0;animation:goldIngotShimmer 4.6s ease-in-out infinite}
 html.is-archive .chbar .ch-go{border:1.5px solid #E1EDFD}
+html.is-archive .ab-single-add,html.is-archive .vr-single-add{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin-top:8px;border-radius:11px;border:1px solid rgba(186,213,248,.7);background:linear-gradient(180deg,rgba(28,45,68,.95),rgba(12,18,26,.95));color:#D2E4FD;font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(218,233,253,.25),0 2px 8px rgba(0,0,0,.35);transition:transform .1s,box-shadow .12s,background .12s,color .12s}
+html.is-archive .ab-single-limit,html.is-archive .vr-single-limit{margin-top:5px;font-size:11px;font-weight:700;color:#A6CAFA;line-height:1.45;display:flex;align-items:center;gap:4px}
+html.is-archive .ab-single-cart,html.is-archive .vr-cart{margin-top:8px;padding:8px 9px 9px;border-radius:11px;border:1px solid rgba(186,213,248,.34);background:linear-gradient(180deg,rgba(14,20,28,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3)}
+html.is-archive .ab-sclear,html.is-archive .vr-sclear{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:2px 9px;border-radius:8px;border:1px solid rgba(186,213,248,.5);background:rgba(186,213,248,.1);color:#CDE2FC;font-family:var(--sans);font-size:11.5px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation}
+html.is-archive .ab-cart-item,html.is-archive .vr-cart-item{display:inline-flex;align-items:center;gap:2px;padding:2px 3px 2px 4px;border-radius:8px;border:1px solid rgba(186,213,248,.34);background:rgba(255,255,255,.05)}
 
 /* ===== 52-a) html.is-archive: 過去日アーカイブ全体のシルバーブルー基調（パレット変数・背景・ヒーロー） ===== */
 html.is-archive{--bg:#070d18;--bg-2:#0a1322;--panel:#0e1726;--panel-2:#122033;--panel-3:#172a42;--gold:#8ab4f8;--gold-hi:#b8d0f0;--gold-pale:#dce9fb;--gold-lo:#6b96d6;--gold-deep:#3e5c86;--ink:#eef4fb;--ink-2:#cfdcec;--muted:#9db2ca;--muted-2:#7e94ad;--line:rgba(138,180,248,.30);--line-2:rgba(138,180,248,.52);--hair:rgba(190,214,245,.10)}
@@ -6300,4 +6343,22 @@ html.is-archive .vip-notes .vip-note + .vip-beta-note{color:#FFE2A4}
 }
 @media (prefers-reduced-motion:reduce){
   .hit-neon-red,.hit-neon-blue{animation:none}
+}
+
+/* ===== 58-b) 2026-12-28: 買い方3タブ（フォーメーション｜ボックス｜シングル）を過去日アーカイブでも1行3列に固定 ===== */
+.ab-mode,html.is-archive .ab-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ab-mode-b,html.is-archive .ab-mode-b{padding:4px 2px;font-size:13px;letter-spacing:0}
+.vr-mode,html.is-archive .vr-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.vr-mode-b,html.is-archive .vr-mode-b{padding:3px 2px;font-size:12.5px;letter-spacing:0}
+@media (max-width:389.98px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:11.5px;padding:4px 1px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:11.5px;padding:3px 1px}
+}
+@media (max-width:339.98px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:10.5px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:10.5px}
+}
+@media (min-width:640px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:14.5px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:13.5px}
 }

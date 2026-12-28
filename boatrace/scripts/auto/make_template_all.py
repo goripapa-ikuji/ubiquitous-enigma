@@ -448,7 +448,7 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
         <ul class="rb-list" id="viprk-settled-list" aria-label="確定済みのVIPルーム投稿"></ul>
         <p class="rb-empty" id="viprk-settled-empty" hidden>確定済みのVIP予想はまだありません。</p>
       </div>
-      <p class="rk-note">※VIPルームへの予想投稿（3連単フォーメーション／ボックス・12点以内）の戦績をこの端末（localStorage）に保存して表示しています。実際のお金・公営投票とは無関係の独自コンテンツです。</p>
+      <p class="rk-note">※VIPルームへの予想投稿（3連単フォーメーション／ボックス／シングル・12点以内）の戦績をこの端末（localStorage）に保存して表示しています。実際のお金・公営投票とは無関係の独自コンテンツです。</p>
     </div>
   </section>
 
@@ -465,7 +465,7 @@ VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
   <section class="m-panel" data-panel="vip" id="panel-vip" role="tabpanel" aria-label="VIPルーム（ピックアップ6レース・みんなの予想投稿）" hidden>
     <div class="blk-head">
       <h2 class="blk-title">@@IC_VIP@@ VIPルーム<small>ピックアップ6レース限定・みんなの予想</small></h2>
-      <p class="blk-sub">3連単フォーメーション12点以内・自由文なし</p>
+      <p class="blk-sub">3連単フォーメーション／ボックス／シングル 12点以内・自由文なし</p>
     </div>
     <div class="vr-lead">
       <span class="vr-crest" aria-hidden="true">@@IC_VIP@@</span>
@@ -2659,9 +2659,10 @@ VR_POP_HTML = '''
   <p class="vr-pop-race" id="vr-pop-race"></p>
   <div class="vr-pop-body">
     <div class="rt-p10-slot" id="vr-pop-p10" data-rt-p10="vr" data-p10-key="" aria-live="polite" hidden></div>
-    <div class="vr-mode" role="group" aria-label="買い方の切替（フォーメーション｜ボックス）">
+    <div class="vr-mode" role="group" aria-label="買い方の切替（フォーメーション｜ボックス｜シングル）">
       <button type="button" class="vr-mode-b is-active" data-vr-mode="form" aria-pressed="true">フォーメーション</button>
       <button type="button" class="vr-mode-b" data-vr-mode="box" aria-pressed="false">ボックス</button>
+      <button type="button" class="vr-mode-b" data-vr-mode="single" aria-pressed="false">シングル</button>
     </div>
     <div class="vr-sec-h"><span id="vr-form-title">3連単フォーメーション</span><small id="vr-form-sub">1着・2着・3着の艇番をタップ（12点まで）</small></div>
     <div class="vr-tbl" id="vr-pop-tbl" role="group" aria-label="3連単フォーメーション 艇番選択">
@@ -2669,6 +2670,11 @@ VR_POP_HTML = '''
       <div id="vr-pop-rows"></div>
     </div>
     <div class="vr-allrow" id="vr-allrow"><button type="button" class="vr-allbtn" id="vr-select-all">全選択（全・全・全）</button><span class="vr-all-hint">12点を超える場合は投稿不可</span></div>
+    <div class="vr-single" id="vr-single" hidden>
+      <button type="button" class="vr-single-add" id="vr-single-add" disabled>＋ 買い目に追加</button>
+      <p class="vr-single-limit" id="vr-single-limit" hidden>追加できる買い目は12点までです</p>
+      <div class="vr-cart" id="vr-cart"></div>
+    </div>
     <p class="vr-count" id="vr-count" role="status" aria-live="polite">有効 <b>0</b> 点 ／ 12点まで</p>
     <p class="vr-warn" id="vr-count-warn" hidden>@@WARN@@ 12点を超えています。12点までにしてください</p>
     <div class="vr-sec-h">定型タグ<small>最大3個・自由入力なし</small></div>
@@ -2802,10 +2808,10 @@ VIP_HTML = '''
   </div>
   <ol class="vg-steps">
     <li class="vg-step"><span class="vg-num">1</span><div><b>締切前のレースを開く</b><p>「全場データ」や「無料予想」から、まだ締切前のレースカードをタップ。カード下部に「無料バーチャルベット」が表示されます。</p></div></li>
-    <li class="vg-step"><span class="vg-num">2</span><div><b>ペガコイン(PGcoin)で無料バーチャルベット</b><p>「厳選5点」ワンタップ、または「フォーメーション」で1着・2着・3着の艇番を選び、1点あたり100 PGcoin〜残高の範囲内で上限なし！ 金額を入力して「バーチャルベットする」で発券。</p></div></li>
+    <li class="vg-step"><span class="vg-num">2</span><div><b>ペガコイン(PGcoin)で無料バーチャルベット</b><p>「厳選5点」ワンタップ、または「フォーメーション」で1着・2着・3着の艇番を選び（「シングル」は1着・2着・3着を1艇ずつ選んで「＋ 買い目に追加」→まとめて確定）、1点あたり100 PGcoin〜残高の範囲内で上限なし！ 金額を入力して「バーチャルベットする」で発券。</p></div></li>
     <li class="vg-step"><span class="vg-num">3</span><div><b>結果確定で自動精算＋万舟祝儀</b><p>レース結果確定後に10分おきの自動照合で配当がPGcoinに反映。3連単10,000円以上（万舟）的中時は万舟祝儀 +100,000 PGcoinが加算されます。</p></div></li>
     <li class="vg-step"><span class="vg-num">4</span><div><b>残高1,000未満で復活ボーナス</b><p>残高が1,000 PGcoinを下回ったら、1日1回「復活ボーナス」で +100,000 PGcoinを受け取れます。</p></div></li>
-    <li class="vg-step"><span class="vg-num">5</span><div><b>VIPルームで予想を投稿して的中したら +50,000 ペガコイン(PGcoin)プレゼント</b><p>VIPルーム（ピックアップ6レース）に3連単フォーメーション（12点以内）＋定型タグで予想を投稿。そのレースが確定して的中すると、1投稿につき +50,000 PGcoin を自動でプレゼントします（締切後の投稿は受付終了なので後出しは不可）。</p></div></li><li class="vg-step vg-step-rank"><span class="vg-num">6</span><div><b>毎週月曜0:00リセットの公平バトル＆借金返済RPG級の累計資産、VIPランク3段階</b><p><b>利用可能額</b>は毎週月曜0:00（JST）に全員 <b>1,000,000 PGcoin</b> へ公平リセット。新規も古参も毎週ガチで1位を狙えます。前週までの確定純収支（残高 − 100万）は <b>累計資産</b> へ引き継がれ、借金返済RPGのようにずっと積み上がる通算資産になります（マイナスもそのまま繰り越し。嫌になったらアカウントリセットも可）。週間ランキング <b>1位＝DIAMOND VIP</b>／<b>2〜5位＝PLATINUM VIP</b>（白銀プラチナカード）／<b>6〜10位＝GOLD VIP</b>（ゴールドカード）／11位〜＝VIP。VIPルームでは上位VIPの投稿が優先表示され、収支・順位タブでは <b>週間ランキング ｜ 累計資産ランキング</b> を1タップで切り替えられます。</p></div></li>
+    <li class="vg-step"><span class="vg-num">5</span><div><b>VIPルームで予想を投稿して的中したら +50,000 ペガコイン(PGcoin)プレゼント</b><p>VIPルーム（ピックアップ6レース）に3連単フォーメーション／ボックス／シングル（12点以内）＋定型タグで予想を投稿。そのレースが確定して的中すると、1投稿につき +50,000 PGcoin を自動でプレゼントします（締切後の投稿は受付終了なので後出しは不可）。</p></div></li><li class="vg-step vg-step-rank"><span class="vg-num">6</span><div><b>毎週月曜0:00リセットの公平バトル＆借金返済RPG級の累計資産、VIPランク3段階</b><p><b>利用可能額</b>は毎週月曜0:00（JST）に全員 <b>1,000,000 PGcoin</b> へ公平リセット。新規も古参も毎週ガチで1位を狙えます。前週までの確定純収支（残高 − 100万）は <b>累計資産</b> へ引き継がれ、借金返済RPGのようにずっと積み上がる通算資産になります（マイナスもそのまま繰り越し。嫌になったらアカウントリセットも可）。週間ランキング <b>1位＝DIAMOND VIP</b>／<b>2〜5位＝PLATINUM VIP</b>（白銀プラチナカード）／<b>6〜10位＝GOLD VIP</b>（ゴールドカード）／11位〜＝VIP。VIPルームでは上位VIPの投稿が優先表示され、収支・順位タブでは <b>週間ランキング ｜ 累計資産ランキング</b> を1タップで切り替えられます。</p></div></li>
   </ol>
   <p class="vg-note">※無料シミュレーション（PGcoin）です。実際のお金・公営投票とは無関係の独自コンテンツで、的中を保証するものではありません。</p>
   <p class="vg-note">※PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
@@ -5861,6 +5867,52 @@ post_css += r"""
 html.is-archive .ab-go[disabled],html.is-archive .ch-go[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border:1px solid rgba(255,255,255,.14);box-shadow:none;text-shadow:none;cursor:default}
 """
 
+# ---------------------------------------------------------------------
+# 58) 2026-12-28: 3連単シングル買い（1点ずつ「＋ 買い目に追加」→カート→まとめて確定）CSS
+#   - 買い方タブを フォーメーション｜ボックス｜シングル の3列へ（360/390pxでも1行フィット）
+#   - 「＋ 買い目に追加」・追加済み買い目カート（舟券チップ＋×削除・全削除）
+#   - post_css 末尾 → 過去日アーカイブは _arch_auto がシルバーブルーへ自動リカラー
+# ---------------------------------------------------------------------
+post_css += r"""
+/* ===== 58) 2026-12-28: 3連単シングル買い（1着・2着・3着を1艇ずつ選んで「＋ 買い目に追加」→カートに溜めてまとめて確定） ===== */
+/* --- 買い方タブ 3列化（フォーメーション｜ボックス｜シングル）: 360/390pxでも1行に収まるよう文字サイズ・余白を調整 --- */
+.ab-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ab-mode-b{padding:4px 2px;font-size:13px;letter-spacing:0}
+@media (max-width:389.98px){ .ab-mode-b{font-size:11.5px;padding:4px 1px} }
+@media (max-width:339.98px){ .ab-mode-b{font-size:10.5px} }
+@media (min-width:640px){ .ab-mode-b{font-size:14.5px} }
+.vr-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.vr-mode-b{padding:3px 2px;font-size:12.5px;letter-spacing:0}
+@media (max-width:389.98px){ .vr-mode-b{font-size:11.5px;padding:3px 1px} }
+@media (max-width:339.98px){ .vr-mode-b{font-size:10.5px} }
+@media (min-width:640px){ .vr-mode-b{font-size:13.5px} }
+/* --- シングル: 「＋ 買い目に追加」ボタン --- */
+.ab-single-add,.vr-single-add{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin-top:8px;border-radius:11px;border:1px solid rgba(245,215,127,.7);background:linear-gradient(180deg,rgba(70,58,26,.95),rgba(26,22,12,.95));color:#FFE9A8;font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,240,184,.25),0 2px 8px rgba(0,0,0,.35);transition:transform .1s,box-shadow .12s,background .12s,color .12s}
+.ab-single-add:active,.vr-single-add:active{transform:scale(.985)}
+.ab-single-add[disabled],.vr-single-add[disabled]{opacity:.42;cursor:default;box-shadow:none;filter:saturate(.4)}
+.ab-single-limit,.vr-single-limit{margin-top:5px;font-size:11px;font-weight:700;color:#FFB454;line-height:1.45;display:flex;align-items:center;gap:4px}
+.ab-single-limit[hidden],.vr-single-limit[hidden]{display:none}
+.ab-single-limit .ic,.vr-single-limit .ic{width:1.05em;height:1.05em;flex:0 0 auto}
+/* --- シングル: 追加済み買い目リスト（カート） --- */
+.ab-single-cart,.vr-cart{margin-top:8px;padding:8px 9px 9px;border-radius:11px;border:1px solid rgba(245,215,127,.34);background:linear-gradient(180deg,rgba(28,25,14,.86),rgba(10,12,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3)}
+.ab-cart-head,.vr-cart-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
+.ab-cart-t,.vr-cart-t{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--gold-pale)}
+.ab-cart-t b,.vr-cart-t b{font-family:var(--num);font-size:15px;color:var(--gold-pale);margin:0 2px}
+.ab-sclear,.vr-sclear{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:2px 9px;border-radius:8px;border:1px solid rgba(245,215,127,.5);background:rgba(245,215,127,.1);color:#FFE3A0;font-family:var(--sans);font-size:11.5px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation}
+.ab-sclear:active,.vr-sclear:active{transform:scale(.96)}
+.ab-cart-list,.vr-cart-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ab-cart-item,.vr-cart-item{display:inline-flex;align-items:center;gap:2px;padding:2px 3px 2px 4px;border-radius:8px;border:1px solid rgba(245,215,127,.34);background:rgba(255,255,255,.05)}
+.ab-cart-item .tb,.vr-cart-item .tb{width:22px;height:22px;font-size:12.5px;border-radius:5px;flex:0 0 auto}
+.ab-cart-item .t-dash,.vr-cart-item .t-dash{color:var(--gold-hi);font-size:11px;line-height:1}
+.ab-sdel,.vr-sdel{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;border-radius:6px;border:1px solid rgba(255,120,130,.55);background:rgba(255,70,90,.14);color:#FF9AA4;font-family:var(--sans);font-size:15px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;padding:0}
+.ab-sdel:active,.vr-sdel:active{transform:scale(.92)}
+.ab-cart-empty,.vr-cart-empty{margin:6px 0 0;font-size:11.5px;font-weight:600;line-height:1.55;color:var(--muted)}
+/* VIPモーダル: シングル時は .vr-allrow を隠す（display:flex が hidden を上書きしないよう明示） */
+.vr-allrow[hidden]{display:none}
+.vr-single[hidden]{display:none}
+.vr-single{margin-top:2px}
+"""
+
 _style_end = t.rfind('</style>')
 assert _style_end > 0, 'style end not found'
 t = t[:_style_end] + post_css + t[_style_end:]
@@ -6265,7 +6317,31 @@ HIT_NEON_CSS = r"""
 }
 """
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + t[_sb_end:]
+# ---------------------------------------------------------------------
+# 58-b) 2026-12-28: 3連単シングル: 過去日アーカイブ（_arch_auto）が .ab-mode/.vr-mode を 2列（1fr 1fr）へ
+#   戻さないよう、3列・文字サイズを最終上書き（_arch_auto の後に置く）。
+# ---------------------------------------------------------------------
+SINGLE_TABFIX_CSS = r"""
+/* ===== 58-b) 2026-12-28: 買い方3タブ（フォーメーション｜ボックス｜シングル）を過去日アーカイブでも1行3列に固定 ===== */
+.ab-mode,html.is-archive .ab-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ab-mode-b,html.is-archive .ab-mode-b{padding:4px 2px;font-size:13px;letter-spacing:0}
+.vr-mode,html.is-archive .vr-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.vr-mode-b,html.is-archive .vr-mode-b{padding:3px 2px;font-size:12.5px;letter-spacing:0}
+@media (max-width:389.98px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:11.5px;padding:4px 1px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:11.5px;padding:3px 1px}
+}
+@media (max-width:339.98px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:10.5px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:10.5px}
+}
+@media (min-width:640px){
+  .ab-mode-b,html.is-archive .ab-mode-b{font-size:14.5px}
+  .vr-mode-b,html.is-archive .vr-mode-b{font-size:13.5px}
+}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)
