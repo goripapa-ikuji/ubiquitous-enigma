@@ -2655,6 +2655,11 @@
     var combos = pgCombos(st);
     var formTotal = combos.length * st.amt;
     var freeOver = combos.length > PG_FREE_MAX_PTS;
+    // 2026-12-28: 残高不足と未選択案内を1つの .ab-warn に統合（2行重複表示バグ修正）。
+    // 優先順: 未選択案内 → 残高不足。どちらも無ければ hidden。
+    var formWarnMsg = !combos.length
+      ? (fmode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : (isSingle ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着の艇番をタップして選んでください'))
+      : (formTotal > bal ? '残高不足（あと ' + fmtInt(Math.max(0, formTotal - bal)) + ' PGcoin）' : '');
     h += '<div class="ab-calc">' +
       '<span class="ab-c1">有効 <b data-f-count>' + combos.length + '</b> 点</span>' +
       '<label class="ab-c2"><span>1点あたり</span><input type="number" class="ab-amt-in" inputmode="numeric" min="100" step="100" value="' + st.amt + '" aria-label="1点あたりの掛け金（100 PGcoin〜残高の範囲で上限なし）"' + (locked ? ' disabled' : '') + '></label>' +
@@ -2662,8 +2667,7 @@
       '</div>' +
       '<div class="rt-odds" data-rt-odds="form" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
       '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' PGcoinでバーチャルベット</button>' +
-      '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' ' + (fmode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : (isSingle ? '1着・2着・3着を選んで「＋ 買い目に追加」してください' : '1着・2着・3着の艇番をタップして選んでください')) + '</p>' +
-      (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
+      '<p class="ab-warn"' + (formWarnMsg && !locked ? '' : ' hidden') + '>' + ic('warn') + (formWarnMsg ? ' ' + formWarnMsg : '') + '</p>' +
       '<button type="button" class="ab-free ab-free-form" data-pg-free="form"' + (locked || !combos.length || freeOver ? ' disabled' : '') + '>' + PG_EMOJI_COIN + ' フリープレイでバーチャルベット</button>' +
       '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>' +
       '<p class="ab-free-warn"' + (freeOver && !locked ? '' : ' hidden') + '>' + ic('warn') + ' フリープレイは1レース12点までです（現在 ' + combos.length + '点）</p>' +
