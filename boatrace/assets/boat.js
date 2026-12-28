@@ -912,6 +912,8 @@
           pgRenderAll();
           renderStats();
           vrOnResults();
+          hitUnreadAutoClear();
+          hitUnreadSync();
           if (typeof renderMaeRaces === 'function') renderMaeRaces();
         }
       })
@@ -1828,6 +1830,93 @@
     return rt ? rt + ' ' + PG_TAGS : PG_TAGS;
   }
   var VIP_COMPACT_KEY = 'pegasus_vip_compact_v1';
+  // ---------------------------------------------------------------- 🔔 的中ネオン通知（未確認の的中）
+  //   VIPルーム的中＝赤ネオン／通常バーチャルベット的中＝赤ネオン／フリープレイ的中＝青ネオン。
+  //   精算で「新たに的中（won）」になったものだけを localStorage の未確認リストへ積む（既読・過去の的中には反応しない）。
+  //   該当画面（VIPルームタブ・VIPルーム収支・通常ベット履歴・フリープレイ履歴）を開いている間に確定した場合は即既読。
+  var HIT_UNREAD_KEY = 'pegasus_pgx_hit_unread_v1';
+  var hitUnreadState = null;
+  function hitUnreadLoad() {
+    if (hitUnreadState) return hitUnreadState;
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(HIT_UNREAD_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = {};
+    hitUnreadState = {
+      v: 1,
+      vip: Array.isArray(o.vip) ? o.vip.map(String) : [],
+      normal: Array.isArray(o.normal) ? o.normal.map(String) : [],
+      free: Array.isArray(o.free) ? o.free.map(String) : []
+    };
+    return hitUnreadState;
+  }
+  function hitUnreadSave() {
+    try { localStorage.setItem(HIT_UNREAD_KEY, JSON.stringify(hitUnreadState)); } catch (e) {}
+  }
+  function hitUnreadViewing(kind) {
+    if (kind === 'vip') return currentMain === 'vip' || (currentMain === 'rank' && RANK && RANK.sub === 'vip');
+    if (kind === 'normal') return currentMain === 'rank' && RANK && RANK.sub === 'tickets' && RANK.betSrc !== 'free';
+    if (kind === 'free') return currentMain === 'rank' && RANK && RANK.sub === 'tickets' && RANK.betSrc === 'free';
+    return false;
+  }
+  function hitUnreadSync() {
+    var u = hitUnreadLoad();
+    var v = u.vip.length > 0, n = u.normal.length > 0, f = u.free.length > 0;
+    var vipTab = document.querySelector('.mtab[data-maintab="vip"]');
+    if (vipTab) vipTab.classList.toggle('has-hit-vip', v);
+    var rankTab = document.querySelector('.mtab[data-maintab="rank"]');
+    if (rankTab) { rankTab.classList.toggle('has-hit-normal', n); rankTab.classList.toggle('has-hit-free', f); }
+    Array.prototype.forEach.call(document.querySelectorAll('.rk-subtab[data-rk-view="tickets"]'), function (b) {
+      b.classList.toggle('has-hit-normal', n); b.classList.toggle('has-hit-free', f);
+    });
+    var pn = document.querySelector('.rb-src-btn[data-rb-src="normal"]');
+    if (pn) pn.classList.toggle('has-hit-normal', n);
+    var pf = document.querySelector('.rb-src-btn[data-rb-src="free"]');
+    if (pf) pf.classList.toggle('has-hit-free', f);
+  }
+  // 対象ボタンへ .hit-neon スパン（赤・青）を一度だけ挿入する
+  function hitNeonInit() {
+    function add(sel, kinds) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+        if (el.getAttribute('data-hit-neon') === '1') return;
+        kinds.forEach(function (k) {
+          var s = document.createElement('span');
+          s.className = 'hit-neon hit-neon-' + k;
+          s.setAttribute('aria-hidden', 'true');
+          el.appendChild(s);
+        });
+        el.setAttribute('data-hit-neon', '1');
+      });
+    }
+    add('.mtab[data-maintab="vip"]', ['red']);
+    add('.mtab[data-maintab="rank"]', ['red', 'blue']);
+    add('.rk-subtab[data-rk-view="tickets"]', ['red', 'blue']);
+    add('.rb-src-btn[data-rb-src="normal"]', ['red']);
+    add('.rb-src-btn[data-rb-src="free"]', ['blue']);
+  }
+  function hitUnreadAdd(kind, id) {
+    if (!id || !kind) return;
+    var u = hitUnreadLoad();
+    if (!u[kind]) u[kind] = [];
+    id = String(id);
+    if (u[kind].indexOf(id) >= 0) return;
+    if (hitUnreadViewing(kind)) return;   // いまその画面を開いている → 即既読（バッジを付けない）
+    u[kind].push(id);
+    if (u[kind].length > 100) u[kind] = u[kind].slice(-100);
+    hitUnreadSave();
+    hitUnreadSync();
+  }
+  function hitUnreadClear(kind) {
+    var u = hitUnreadLoad();
+    if (!u[kind] || !u[kind].length) return;
+    u[kind] = [];
+    hitUnreadSave();
+    hitUnreadSync();
+  }
+  function hitUnreadAutoClear() {
+    if (hitUnreadViewing('vip')) hitUnreadClear('vip');
+    if (hitUnreadViewing('normal')) hitUnreadClear('normal');
+    if (hitUnreadViewing('free')) hitUnreadClear('free');
+  }
   var pg = null;
   var pgForm = {};
   // 無料予想でチャレンジ！（buy ペインの1タップ発券バー）でこのセッション発券した控え: jcd-rno -> ticket id
@@ -2038,6 +2127,34 @@
         var g2 = 0;
         while (g2 < 12 && cno.scrollWidth > cno.clientWidth + 0.5 && px2 > 9.5) { px2 -= 0.5; cno.style.fontSize = px2 + 'px'; g2++; }
       }
+    }
+    try { fitVipKicker(); } catch (e) {}
+  }
+  // 2026-12-28: VIPカード上部タイトル（PLATINUM VIP PEGASUS CARD 等）を、左の宝石マークと右上「🏆順位確認」チップの間の実幅いっぱいに最大化。
+  //   CSS の幅別サイズ（常に収まるベース）を起点に、端末フォントが細い場合（iPhoneのHiragino明朝など）は cap まで自動で大きくする。
+  //   実測ガード（右端がチップに当たる・scrollWidth が clientWidth を超える）で 0.5px ずつ縮め、はみ出し・干渉を絶対に起さない。
+  function fitVipKicker() {
+    var card = document.getElementById('vip-card');
+    var k = document.getElementById('vip-kicker');
+    if (!card || !k) return;
+    var titles = k.closest ? k.closest('.vc-titles') : null;
+    var chip = card.querySelector('.vc-chipbox');
+    if (!titles || !chip) return;
+    k.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(k).fontSize) || 0;
+    if (!base) return;
+    var avail = chip.getBoundingClientRect().left - titles.getBoundingClientRect().left - 8;
+    if (avail <= 12) return;
+    var nat = k.scrollWidth || 0;
+    if (!nat) return;
+    var w = window.innerWidth || 390;
+    var maxFs = w >= 640 ? 32 : (w >= 440 ? 28 : 26);
+    var target = Math.min(maxFs, Math.floor((base * avail / nat) * 2) / 2);
+    if (target < 12) target = 12;
+    k.style.fontSize = target + 'px';
+    var guard = 0;
+    while (guard < 30 && target > 11.5 && (k.scrollWidth > k.clientWidth + 0.5 || k.getBoundingClientRect().right > chip.getBoundingClientRect().left - 4)) {
+      target -= 0.5; k.style.fontSize = target + 'px'; guard++;
     }
   }
   function pgRenderVip() {
@@ -3006,6 +3123,7 @@
       }
       t.status = 'settled';
       t.hit = hit;
+      if (hit) hitUnreadAdd('normal', t.id);
       t.manbari = manbari;
       t.payout = payout;
       t.bonus = bonus;
@@ -3050,6 +3168,7 @@
       var hit = hitAmt > 0;
       var payout = (hit && hasP) ? Math.round((hitAmt / 100) * p) : 0;
       t.status = 'settled'; t.hit = hit; t.manbari = false; t.payout = payout; t.bonus = 0; t.bonusSeen = true;
+      if (hit) hitUnreadAdd('free', t.id);
       t.result = { o: o, p: hasP ? p : null };
       t.settledAt = Date.now();
       changed++;
@@ -5031,6 +5150,7 @@
       if (VR.available) vrFetch(false);
     }
     if (RANK.sub === 'rank' && RANK.available && !RANK.loading && Date.now() - RANK.lastFetch > 4000) rankFetch(false);
+    hitUnreadAutoClear();
   }
 
   // ベット履歴（自分のバーチャルベット一覧：結果待ち＋精算済みを新しい順に）
@@ -7815,6 +7935,7 @@
   function vrOnShow() {
     vrInit();
     vrRender();
+    hitUnreadAutoClear();
     if (VR.available) {
       vrFetch(false);
       vrOnResults();
@@ -8013,6 +8134,7 @@
           pg.vrBonus[bk] = { amt: VR_HIT_BONUS, date: e.date, jcd: e.jcd, rno: e.rno, at: Date.now() };
           pg.balance += VR_HIT_BONUS;
           e.bonus = VR_HIT_BONUS;
+          hitUnreadAdd('vip', e.key);
           gained++;
           if (!gainedFirst) gainedFirst = e;
         } else {
@@ -9525,7 +9647,7 @@
     if (chFree) { pgFreePlace(chFree); return; }
     // ---- ベット履歴: 通常ベット｜🪙 フリープレイ 切替
     var rbSrc = e.target.closest ? e.target.closest('.rb-src-btn[data-rb-src]') : null;
-    if (rbSrc) { RANK.betSrc = rbSrc.getAttribute('data-rb-src') === 'free' ? 'free' : 'normal'; rankRenderBets(); return; }
+    if (rbSrc) { RANK.betSrc = rbSrc.getAttribute('data-rb-src') === 'free' ? 'free' : 'normal'; rankRenderBets(); hitUnreadAutoClear(); return; }
     var goTk = e.target.closest ? e.target.closest('[data-goto-tickets]') : null;
     if (goTk) { RANK.betSrc = goTk.getAttribute('data-goto-free') ? 'free' : 'normal'; rankRenderBets(); rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
   });
@@ -9869,6 +9991,10 @@
   rrApply();
   pkSubSet('all');
   updateEvrAlert();
+  hitNeonInit();
+  hitUnreadSync();
+  try { fitVipKicker(); } catch (e) {}
+  try { if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { try { fitVipKicker(); } catch (e) {} }); } catch (e) {}
   syncPickVipButtons();
   topbarNickUpdate();
   setInterval(loadResults, 180000);

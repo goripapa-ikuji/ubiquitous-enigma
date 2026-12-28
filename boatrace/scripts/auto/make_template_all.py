@@ -2783,9 +2783,11 @@ VIP_HTML = '''
     </div>
     <p class="rk-nick-msg" id="vip-nick-msg" role="status" aria-live="polite"></p>
   </form>
+</section>
+<div class="vip-notes" id="vip-notes" aria-label="PGcoin・β版に関する注意事項">
   <p class="vip-note">※PGcoinは無料の仮想ゲームであり、実際のお金・公営投票とは一切関係ありません。毎週月曜0:00（JST）に利用可能額は全員1,000,000 PGcoinへ公平リセット。確定した純収支は累計資産としてずっと積み上がります。</p>
   <p class="vip-note vip-cash-note">※PGcoinは現金・景品・他のポイント等への交換・換金は一切できません。</p>
-</section>
+</div>
 </div>
 
 <div class="vg-mask" id="vip-guide-mask" hidden></div>
@@ -5892,14 +5894,11 @@ t = t[:_style_end] + t[_style_end:]
 #   - 320〜640px の全4ランク（VIP/GOLD/PLATINUM/DIAMOND）でタイトル・右余白と重ならないことを計測確認済み。
 # ---------------------------------------------------------------------
 chip_fit_css = r"""
-/* ===== 54) VIPカード右上「🏆 順位確認」ICチップ: 枠を横幅拡大してラベル左右に余白を確保（文字は縮小しない） ===== */
+/* ===== 54) VIPカード右上「🏆 順位確認」ICチップ: 枠を横幅拡大してラベル左右に余白を確保 ===== */
+/* 2026-12-28: タイトル文字を縮小していた media ルールは廃止（大毅さん「ここまたちっさくなっとるな」）。
+   タイトル拡大は末尾の 56) で幅別に最終指定する（先祖返りしないよう、ここでは触らない）。 */
 .vipcard .vc-chipbox{padding:2px 6px 3px;margin-right:2px}
-@media (max-width:439.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:17.5px;letter-spacing:-.045em}}
-@media (max-width:389.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:16px;letter-spacing:-.045em}}
-@media (max-width:359.98px){.vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:15px;letter-spacing:-.045em}}
 @media (max-width:339.98px){
-  .vipcard.vipfx-jewel:not(.is-compact) .vc-kicker{font-size:14px;letter-spacing:-.045em}
-  .vipcard:not(.is-compact) .vc-kicker{font-size:16px}
   .vipcard .vc-chipbox{padding:2px 4px 3px}
 }
 """
@@ -6143,7 +6142,130 @@ FREE_CSS = r'''
 .rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar .rb-pl.is-minus{color:#FFB3BA}
 .rb-item.rb-free .rb-pl small{font-size:9px;font-weight:700;opacity:.85}
 '''
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + t[_sb_end:]
+# ---------------------------------------------------------------------
+# 56) 2026-12-28: VIPカードをボタンで閉じてクレジットカード感＋上部タイトル拡大・左宝石マーク非重複（最終上書き）
+#   - HTML: .vipcard 内にあった <p class="vip-note">… を </section> 直後の .vip-notes へ移動（カードは .vc-acts で閉じる）。
+#   - カード下端 padding-bottom を通常の内側余白へ戻す（jewel の 40px 等を上書き）。
+#   - .vc-head は左の宝石マークとタイトルのあいだに十分な余白（gap 9px）を確保して絶対に重ねない。
+#   - タイトルは幅別に大きく：〜389px kicker 22px／cert 11px、〜359px 20px／10.5px、〜339px 18px／10px、
+#     〜439px 24px、〜639px 24-25px、640px〜 28px／13px（PLATINUM が最長でも「🏆順位確認」チップと干渉しない実測値）。
+#   - すべて #vip-card 付きの高詳細度・末尾配置で、後から足す調整に負けない（先祖返り防止）。
+# ---------------------------------------------------------------------
+VIPFINAL_CSS = r"""
+/* ===== 56) 2026-12-28: VIPカードをボタンで閉じてクレジットカード感＋上部タイトル拡大・左宝石マーク非重複（最終上書き） ===== */
+/* --- 注記（カード外・黒背景エリア）: 読みやすい落ち着いた注記ボックス --- */
+.vip-notes{margin:8px 2px 0;padding:9px 12px 10px;border-radius:12px;border:1px solid rgba(245,215,127,.16);
+  background:linear-gradient(180deg,rgba(255,255,255,.035) 0%,rgba(255,255,255,.012) 60%,rgba(0,0,0,.16) 100%);
+  display:flex;flex-direction:column;gap:4px;text-align:left}
+.vip-notes .vip-note{margin:0;padding:0;font-size:11px;line-height:1.55;letter-spacing:.01em;color:#B6BCC9;font-weight:500}
+.vip-notes .vip-note + .vip-beta-note{margin:0;font-size:11.5px;line-height:1.5;letter-spacing:.01em;color:#FFDD97;font-weight:700}
+.vip-notes .vip-cash-note{color:#A6ADBB;font-size:10.5px}
+.vip-notes .vip-beta-note + .vip-note{margin-top:1px}
+html.is-archive .vip-notes{border-color:rgba(150,185,230,.22);background:linear-gradient(180deg,rgba(140,180,235,.07) 0%,rgba(10,20,36,.25) 100%)}
+html.is-archive .vip-notes .vip-note{color:#B9C6DA}
+html.is-archive .vip-notes .vip-note + .vip-beta-note{color:#FFE2A4}
+@media (max-width:359.98px){
+  .vip-notes{padding:8px 10px 9px}
+  .vip-notes .vip-note{font-size:10.5px}
+  .vip-notes .vip-note + .vip-beta-note{font-size:11px}
+}
+@media (min-width:640px){
+  .vip-notes{padding:11px 16px 12px;gap:5px}
+  .vip-notes .vip-note{font-size:12.5px}
+  .vip-notes .vip-note + .vip-beta-note{font-size:13px}
+  .vip-notes .vip-cash-note{font-size:12px}
+}
+
+/* --- カード下端は .vc-acts（ニックネームフォーム展開時はその下端）で美しく閉じる --- */
+#vip-card.vipcard,#vip-card.vipcard.vipfx-jewel{padding-bottom:11px}
+@media (max-width:389.98px){#vip-card.vipcard,#vip-card.vipcard.vipfx-jewel{padding-bottom:10px}}
+#vip-card .vc-acts{margin-bottom:0}
+#vip-card .vip-nick-form{margin-top:8px}
+
+/* --- 上部ヘッド: 左の宝石マークとタイトル文字のあいだに十分な余白（絶対に重ねない） --- */
+#vip-card .vc-head,#vip-card.vipcard.vipfx-jewel .vc-head{display:flex;align-items:center;gap:7px;min-width:0;padding:2px 0 8px 1px}
+#vip-card .vc-gemstar{width:24px;height:24px;flex:0 0 24px;margin:0}
+#vip-card .vc-titles{flex:0 1 auto;width:auto;min-width:0;max-width:100%}
+#vip-card .vc-titles::after{height:2px;margin-top:2.5px}
+
+/* --- タイトル文字: PEGASUS MEMBER / 〇〇 VIP PEGASUS CARD を堂々と大きく。
+       幅別ベースサイズ（常に収まる値）＋ JS fitVipKicker() が宝石マーク〜順位確認チップの実幅いっぱいまで自動拡大
+       （iPhoneの細いHiragino明朝では更に大きく、Chromium等の太い代替フォントでは安全なサイズに自動調整） --- */
+#vip-card .vc-cert{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.09em;line-height:1.25;white-space:nowrap;overflow:visible;text-overflow:clip}
+#vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:19px;font-weight:800;letter-spacing:-.045em;line-height:1.06;white-space:nowrap;overflow:visible;text-overflow:clip}
+@media (min-width:440px){
+  #vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:21px;letter-spacing:-.04em}
+}
+@media (min-width:640px){
+  #vip-card .vc-head,#vip-card.vipcard.vipfx-jewel .vc-head{gap:10px;padding-left:2px;padding-bottom:9px}
+  #vip-card .vc-gemstar{width:30px;height:30px;flex-basis:30px}
+  #vip-card .vc-cert{font-size:13px;letter-spacing:.1em}
+  #vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:24px;letter-spacing:-.03em}
+}
+@media (max-width:439.98px){
+  #vip-card .vc-head,#vip-card.vipcard.vipfx-jewel .vc-head{gap:5px;padding:2px 0 8px 0}
+  #vip-card .vc-gemstar{width:22px;height:22px;flex-basis:22px}
+  #vip-card.vipcard,#vip-card.vipcard.vipfx-jewel{padding-left:6px;padding-right:6px}
+  #vip-card .vc-cert{font-size:11px;letter-spacing:.08em}
+  #vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:19px;letter-spacing:-.045em}
+}
+@media (max-width:359.98px){
+  #vip-card .vc-head,#vip-card.vipcard.vipfx-jewel .vc-head{gap:5px}
+  #vip-card .vc-gemstar{width:20px;height:20px;flex-basis:20px}
+  #vip-card .vc-cert{font-size:10.5px}
+  #vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:17px;letter-spacing:-.045em}
+}
+@media (max-width:339.98px){
+  #vip-card .vc-cert{font-size:10px}
+  #vip-card.vipcard:not(.is-compact) .vc-kicker{font-size:15.5px}
+}
+"""
+
+# ---------------------------------------------------------------------
+# 57) 2026-12-28: 🔔 的中ネオン通知バッジ（未確認の的中）
+#   - JS（all_script.js の hitUnreadSync）が対象ボタンへ .has-hit-* を付け、内部に挿入した
+#     .hit-neon-red / .hit-neon-blue を発光表示する（8タブの狭いボタンでも見切れないネオン丸ドット）。
+#   - VIPルーム的中＝赤／通常バーチャルベット的中＝赤（🎫 ベット履歴 サブタブ・🎫 通常ベット ピル）／
+#     フリープレイ的中＝青（🎫 ベット履歴 サブタブ・🪙 フリープレイ ピル）。両方あれば赤＋青を横並びで発光。
+# ---------------------------------------------------------------------
+HIT_NEON_CSS = r"""
+/* ===== 57) 2026-12-28: 🔔 的中ネオン通知（未確認の的中）バッジ ===== */
+.hit-neon{position:absolute;top:-3px;right:-2px;width:12px;height:12px;border-radius:50%;display:none;pointer-events:none;z-index:9}
+.hit-neon-red{background:radial-gradient(circle at 34% 30%,#fff 0 16%,#ffd2da 24%,#ff3558 54%,#cf0026 100%);border:1px solid rgba(255,232,236,.95);
+  box-shadow:0 0 2px #fff,0 0 5px #ff4d6a,0 0 10px #ff1744,0 0 18px rgba(255,23,68,.78);
+  animation:hitNeonRedPulse 1.45s ease-in-out infinite}
+.hit-neon-blue{background:radial-gradient(circle at 34% 30%,#fff 0 16%,#c9f6ff 24%,#22ddff 54%,#0078c8 100%);border:1px solid rgba(230,250,255,.95);
+  box-shadow:0 0 2px #fff,0 0 5px #3fe3ff,0 0 10px #00b8ff,0 0 18px rgba(0,184,255,.82);
+  animation:hitNeonBluePulse 1.45s ease-in-out infinite}
+@keyframes hitNeonRedPulse{
+  0%,100%{box-shadow:0 0 2px #fff,0 0 5px #ff4d6a,0 0 10px #ff1744,0 0 17px rgba(255,23,68,.72);transform:scale(1)}
+  50%{box-shadow:0 0 3px #fff,0 0 8px #ff6b85,0 0 15px #ff1744,0 0 27px rgba(255,23,68,.95);transform:scale(1.08)}
+}
+@keyframes hitNeonBluePulse{
+  0%,100%{box-shadow:0 0 2px #fff,0 0 5px #3fe3ff,0 0 10px #00b8ff,0 0 17px rgba(0,184,255,.74);transform:scale(1)}
+  50%{box-shadow:0 0 3px #fff,0 0 8px #6feaff,0 0 15px #00b8ff,0 0 27px rgba(0,184,255,.95);transform:scale(1.08)}
+}
+.has-hit-vip > .hit-neon-red,
+.has-hit-normal > .hit-neon-red,
+.has-hit-free > .hit-neon-blue{display:block}
+/* 赤＋青の同時表示は横並び（赤を左・青を右端） */
+.has-hit-normal.has-hit-free > .hit-neon-red{right:11px}
+/* ホスト側は absolute 基準 */
+.rk-subtab,.rb-src-btn{position:relative}
+/* 「🎫 ベット履歴」サブタブ: 右上角 */
+.rk-subtab > .hit-neon{top:-3px;right:-3px}
+/* 「🎫 通常ベット｜🪙 フリープレイ」ピル: ピル右上（セグメント内に収まる） */
+.rb-src-btn > .hit-neon{top:-2px;right:2px;width:11px;height:11px}
+@media (max-width:359.98px){
+  .hit-neon{width:11px;height:11px}
+  .has-hit-normal.has-hit-free > .hit-neon-red{right:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hit-neon-red,.hit-neon-blue{animation:none}
+}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)
