@@ -55,6 +55,7 @@ import html as html_lib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -324,6 +325,7 @@ def main(argv=None):
     ap.add_argument('--max-backfill', type=int, default=20, help='決まり手(k)が未取得の終了済みレースを遡って取り直す最大件数/回')
     ap.add_argument('--no-odds', action='store_true', help='厳選10Rオッズ(odds.json)の更新をスキップ')
     ap.add_argument('--skip-daily-hook', action='store_true', help='（内部用）夜間ビルド/朝更新フックを実行しない')
+    ap.add_argument('--no-git-push', action='store_true', help='（内部用）コミット・push をスクリプト内で行わない')
     args = ap.parse_args(argv)
 
     now = safe_now(args.now)
@@ -522,7 +524,84 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             log('maezuke races skipped:', e)
 
+    # 2026-12-28: GitHub Actions 上では、コミット＆push をスクリプト内でリトライ付きで行う
+    #  （既存ワークフローの `git pull --rebase --autostash` は同時実行のたびにコンフリクトで失敗していた。
+    #   ここで先に push 成功させると、ワークフロー側の Commit ステップは差分なしで正常終了する）。
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and args.now is None and not args.no_git_push:
+        try:
+            git_commit_push_with_retry(args)
+        except Exception as _e:  # noqa: BLE001
+            log('git_commit_push_with_retry error:', repr(_e))
+
     return 0
+
+
+def _git(args, cwd=None):
+    return subprocess.run(['git', '-C', cwd or REPO_ROOT_DIR()] + args,
+                          capture_output=True, text=True)
+
+
+def REPO_ROOT_DIR():
+    return os.path.dirname(REPO_BOATRACE)
+
+
+def git_commit_push_with_retry(args, max_attempts=4):
+    """変更をコミットして origin/main へ push する。
+    同時実行で origin が進んでいたら rebase → ダメなら origin/main に戻してデータを再生成し、
+    最大 max_attempts 回までやり直す（既存ワークフローは編集できないため、ここで完結させる）。"""
+    root = REPO_ROOT_DIR()
+    rel_bt = os.path.relpath(os.path.join(root, 'boatrace'), root)
+    date_rel = os.path.relpath(os.path.abspath(os.path.dirname(os.path.abspath(args.out))), root)
+    commit_name = 'github-actions[bot]'
+    commit_mail = '41898282+github-actions[bot]@users.noreply.github.com'
+    for attempt in range(1, max_attempts + 1):
+        add_paths = [p for p in (os.path.join(date_rel, 'results.json'), os.path.join(date_rel, 'odds.json'),
+                                  os.path.join(date_rel, 'value_races.json'), os.path.join(date_rel, 'maezuke_races.json'))
+                     if os.path.exists(os.path.join(root, p))]
+        if add_paths:
+            _git(['add', '-A', '--'] + add_paths, root)
+        q = _git(['diff', '--cached', '--quiet'], root)
+        if q.returncode == 0:
+            log('git: no changes to commit')
+            return True
+        now = datetime.now(JST)
+        msg = 'Boatrace: update race results (%s)' % now.strftime('%Y-%m-%d %H:%M JST')
+        c = _git(['-c', 'user.name=' + commit_name, '-c', 'user.email=' + commit_mail, 'commit', '-q', '-m', msg], root)
+        if c.returncode != 0:
+            log('git commit failed:', (c.stderr or '')[-200:])
+            return False
+        p = _git(['pull', '--rebase', '--autostash', 'origin', 'main'], root)
+        if p.returncode != 0:
+            log('git pull --rebase conflict -> abort')
+            _git(['rebase', '--abort'], root)
+            _git(['merge', '--abort'], root)
+        push = _git(['push', 'origin', 'HEAD:main'], root)
+        if push.returncode == 0:
+            log(f'git: pushed (attempt {attempt})')
+            return True
+        log(f'git push failed (attempt {attempt}):', (push.stderr or '')[-200:])
+        if attempt >= max_attempts:
+            break
+        # origin/main に完全に戻してデータを再生成 → 再度コミット・push
+        _git(['fetch', 'origin', 'main'], root)
+        _git(['reset', '--hard', 'origin/main'], root)
+        try:
+            slot = daily_auto_slot(now)
+            if slot:
+                subprocess.run([sys.executable, '-c',
+                                'import sys; sys.path.insert(0, %r); import daily_update as d; sys.exit(d.run(%r, hook=True))'
+                                % (os.path.join(SCRIPT_DIR, 'auto'), slot)], cwd=root)
+            sub = [sys.executable, os.path.abspath(__file__), '--skip-daily-hook', '--no-git-push',
+                   '--data-dir', args.data_dir, '--out', args.out, '--sleep', str(args.sleep),
+                   '--max-backfill', str(args.max_backfill)]
+            if args.no_odds:
+                sub.append('--no-odds')
+            subprocess.run(sub, cwd=root)
+        except Exception as e:  # noqa: BLE001
+            log('regenerate after conflict failed:', repr(e))
+        time.sleep(5 * attempt)
+    log('git: push failed after retries (leave changes for workflow step)')
+    return False
 
 
 if __name__ == '__main__':
