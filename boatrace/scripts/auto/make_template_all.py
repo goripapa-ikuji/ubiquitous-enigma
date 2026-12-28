@@ -396,10 +396,15 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
 
     <!-- ---------- サブピル: ベット履歴 ---------- -->
     <div class="rk-view" id="rank-view-tickets" hidden>
+      <div class="rb-src-seg" id="rb-src-seg" role="group" aria-label="ベット履歴の種類（通常ベット／フリープレイ）">
+        <button type="button" class="rb-src-btn is-active" data-rb-src="normal" aria-pressed="true"><span class="rb-src-l">🎫 通常ベット</span><span class="rb-src-n" id="rb-src-n-normal">0</span></button>
+        <button type="button" class="rb-src-btn rb-src-free" data-rb-src="free" aria-pressed="false"><span class="rb-src-l">🪙 フリープレイ</span><span class="rb-src-n" id="rb-src-n-free">0</span></button>
+      </div>
+      <p class="rb-free-note" id="rb-free-note" hidden>🪙 フリープレイの履歴です。掛け金は1点 10,000 PGcoin（マンバリ）固定 ・ コイン消費なし・ランキング対象外（残高・収支成績・通常ベット履歴には反映されません）。払戻は参考表示です。</p>
       <section class="rb-sum" aria-label="投票の集計">
-        <div class="rb-sum-cell"><span class="rk-k">結果待ち（発券中）</span><b id="rb-open-count">0<small>件</small></b></div>
-        <div class="rb-sum-cell"><span class="rk-k">精算済み（確定）</span><b id="rb-settled-count">0<small>件</small></b></div>
-        <div class="rb-sum-cell"><span class="rk-k">投票合計</span><b id="rb-total-stake">0<small>PGcoin</small></b></div>
+        <div class="rb-sum-cell"><span class="rk-k" id="rb-open-k">結果待ち（発券中）</span><b id="rb-open-count">0<small>件</small></b></div>
+        <div class="rb-sum-cell"><span class="rk-k" id="rb-settled-k">精算済み（確定）</span><b id="rb-settled-count">0<small>件</small></b></div>
+        <div class="rb-sum-cell"><span class="rk-k" id="rb-stake-k">投票合計</span><b id="rb-total-stake">0<small>PGcoin</small></b></div>
       </section>
       <div class="rb-block">
         <h3 class="rb-h">@@RK_TICKET@@ 結果待ち（発券中）の投票</h3>
@@ -411,7 +416,7 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
         <ul class="rb-list" id="rb-settled-list" aria-label="精算済みの投票"></ul>
         <p class="rb-empty" id="rb-settled-empty" hidden>精算済みの投票はまだありません。</p>
       </div>
-      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたバーチャルベットの控えを新しい順に表示しています（VIPルームへの予想投稿分は「💎 VIPルーム収支」タブに表示）。実際のお金・公営投票とは無関係です。</p>
+      <p class="rk-note">※この端末のブラウザ（localStorage）に保存されたバーチャルベットの控えを新しい順に表示しています（VIPルームへの予想投稿分は「💎 VIPルーム収支」タブに表示）。フリープレイの控えは「🪙 フリープレイ」側に分けて保存され、残高・収支成績・ランキングには反映されません。実際のお金・公営投票とは無関係です。</p>
     </div>
 
     <!-- ---------- サブピル: VIPルーム収支（2026-12-28 新設・VIP分を完全独立） ---------- -->
@@ -6054,7 +6059,50 @@ html.is-archive .vtile.has-race.dl-warn{border-left-color:#EF4444}
 html.is-archive .vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
 html.is-archive .vtile.has-race.is-canceled{border-left-color:#C56B78}
 '''
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + t[_sb_end:]
+FREE_CSS = r'''
+/* ===== 54) 2026-12-28: 🪙 フリープレイ（PGcoin消費なし・成績反映なし）＋ベット履歴切替ピル ===== */
+/* 通常ベット: 既存の金メタリック（.ab-go / .ch-go）。フリープレイ: 水色メタリックの専用ボタン */
+.ab-free,.ch-free{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid rgba(190,230,255,.7);cursor:pointer;white-space:nowrap;overflow:hidden;
+  background:linear-gradient(135deg,#F2FBFF 0%,#A9DDF7 22%,#63BCEA 48%,#8FD4F5 72%,#DDF3FF 100%);color:#0B2239;font-size:14px;font-weight:800;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.6);
+  box-shadow:0 4px 14px rgba(86,178,232,.34),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(28,104,150,.22)}
+.ab-free:active,.ch-free:active{transform:scale(.985)}
+.ab-free[disabled],.ch-free[disabled]{background:rgba(255,255,255,.06);color:var(--muted-2);border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default;text-shadow:none}
+.ab-free-note{margin-top:4px;text-align:center;font-size:11px;line-height:1.4;color:rgba(200,224,240,.68);letter-spacing:.01em;white-space:nowrap}
+.ab-free-warn{margin-top:5px;font-size:11px;color:#FFB454;line-height:1.45;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+.ab-free-warn .ic{width:1.05em;height:1.05em;flex-shrink:0}
+@media (max-width:374.98px){.ab-free,.ch-free{font-size:13px}.ab-free-note{font-size:10.5px;letter-spacing:0}}
+@media (min-width:640px){.ab-free,.ch-free{min-height:50px;font-size:15px}.ab-free-note{font-size:11px}}
+/* フリープレイ控え・確認モーダル・トースト */
+.ab-rcpt.is-free{border-color:rgba(140,215,250,.42);background:linear-gradient(160deg,rgba(22,52,72,.42),rgba(10,12,16,.72))}
+.ab-rcpt.is-free .ab-rc-tag,.ab-rcpt.is-free .ab-rc-status{color:#BFE6FA}
+.cf-free-badge{display:flex;align-items:center;gap:5px;margin:8px 0 0;padding:7px 9px;border-radius:9px;border:1px solid rgba(140,215,250,.4);background:rgba(110,195,238,.12);color:#CDEBFB;font-size:11.5px;font-weight:700;line-height:1.45}
+.cf-free-bal{color:#BFE6FA!important;font-weight:700}
+.sim-toast.is-bet.is-free{border-color:rgba(140,215,250,.55);box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 20px rgba(110,195,238,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.sim-toast.is-bet.is-free .bt-ic{color:#0B2239;background:linear-gradient(135deg,#F2FBFF 0%,#A9DDF7 38%,#5DB8E6 72%,#D8F1FF 100%);box-shadow:0 0 12px rgba(110,195,238,.45),inset 0 1px 0 rgba(255,255,255,.85)}
+.sim-toast.is-bet.is-free .bt-top{color:#8FD4F5}
+.sim-toast.is-bet .bt-free{display:block;font-family:var(--sans);font-size:11px;font-weight:700;line-height:1.45;letter-spacing:.01em;color:#BFE6FA;white-space:normal}
+/* ベット履歴: 通常ベット｜🪙 フリープレイ 切替ピル */
+.rb-src-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 9px;padding:4px;border-radius:13px;border:1px solid rgba(245,215,127,.28);background:linear-gradient(180deg,rgba(22,24,34,.92),rgba(10,12,18,.95))}
+.rb-src-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:40px;padding:0 6px;border-radius:9px;border:1px solid transparent;background:none;color:var(--ink-2);font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;cursor:pointer}
+.rb-src-btn .rb-src-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rb-src-btn.is-active{color:#171204;background:linear-gradient(135deg,#F9E7AD 0%,#E6C766 38%,#CDA637 70%,#EFD078 100%);box-shadow:0 3px 12px rgba(212,175,55,.26),inset 0 1px 0 rgba(255,255,255,.6)}
+.rb-src-btn.rb-src-free.is-active{color:#0B2239;background:linear-gradient(135deg,#F2FBFF 0%,#A9DDF7 28%,#63BCEA 58%,#DDF3FF 100%);box-shadow:0 3px 12px rgba(86,178,232,.32),inset 0 1px 0 rgba(255,255,255,.85)}
+.rb-src-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;border-radius:999px;font-family:var(--num);font-size:10px;font-weight:800;line-height:1;background:rgba(255,255,255,.12);color:var(--gold-pale);flex-shrink:0}
+.rb-src-btn.is-active .rb-src-n{background:rgba(23,18,4,.18);color:#171204}
+.rb-src-btn.rb-src-free.is-active .rb-src-n{background:rgba(11,34,57,.2);color:#0B2239}
+.rb-free-note{margin:0 0 9px;padding:7px 10px;border-radius:10px;border:1px solid rgba(140,215,250,.32);background:linear-gradient(180deg,rgba(45,95,125,.28),rgba(12,22,32,.55));color:#C9E9FA;font-size:11px;line-height:1.55}
+.rb-item.rb-free{border-left:3px solid #6EC3EE}
+.rb-item.rb-free.rb-open{border-left-color:#6EC3EE}
+.rb-freetag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;border:1px solid rgba(140,215,250,.5);background:rgba(110,195,238,.14);color:#BFE6FA;font-style:normal;font-family:var(--sans);font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}
+.rb-item.rb-free.rb-hit.rb-hitlux{border:1.5px solid transparent;background:linear-gradient(90deg,rgba(24,58,82,.72),rgba(13,15,22,.9) 72%) padding-box,linear-gradient(120deg,#F2FBFF 0%,#8FD4F5 30%,#4BA7D8 55%,#BFEAFF 80%,#F2FBFF 100%) border-box;box-shadow:0 0 16px rgba(110,195,238,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.rb-item.rb-free.rb-hit.rb-hitlux::after{background:radial-gradient(120% 70% at 50% 0%,rgba(140,215,250,.16),transparent 60%)}
+.rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar{color:#EAF8FF;background:linear-gradient(135deg,rgba(24,78,112,.96),rgba(8,24,38,.97));box-shadow:none;border:1px solid rgba(140,215,250,.5)}
+.rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar .rb-tag.is-hit{color:#EAF8FF!important}
+.rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar .rb-pl,.rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar .rb-pl.is-plus{color:#9BE7FF}
+.rb-item.rb-free.rb-hit.rb-hitlux .rb-hitbar .rb-pl.is-minus{color:#FFB3BA}
+.rb-item.rb-free .rb-pl small{font-size:9px;font-weight:700;opacity:.85}
+'''
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

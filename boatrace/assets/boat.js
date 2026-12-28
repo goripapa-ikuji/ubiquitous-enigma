@@ -905,6 +905,7 @@
         if (j && typeof j === 'object' && j.venues && typeof j.venues === 'object') {
           RESULTS = j;
           pgReconcile();
+          pgFreeReconcile();
           vrLogReconcile();
           applyResults();
           applyValueResults();
@@ -1770,8 +1771,34 @@
     showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 3000);
   }
 
+  // フリープレイ確定後の完了通知（通常ベットとは別トースト・PGcoin残高に触れないことを明示）
+  function showFreeBetDoneToast(venue, rno, nPts, total) {
+    var el = document.getElementById('sim-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sim-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.className = 'sim-toast is-bet is-free';
+    el.innerHTML = '<span class="bt-ic" aria-hidden="true">' + ic('check') + '</span>' +
+      '<span class="bt-tx"><span class="bt-top"><span class="bt-k">' + PG_EMOJI_COIN + ' FREE PLAY ·</span> <span class="bt-hn">HAVE A NICE RACE.</span></span>' +
+      '<span class="bt-dv" aria-hidden="true"></span>' +
+      '<span class="bt-main">' + esc(venue || '') + ' ' + rno + 'R · ' + nPts + '点 × 10,000（マンバリ）＝ ' + fmtInt(total) + ' PGcoin</span>' +
+      '<span class="bt-free">' + PG_EMOJI_COIN + ' フリープレイで受付 ・ コイン消費なし・ランキング対象外</span></span>';
+    el.classList.add('is-on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('is-on'); }, 3200);
+  }
+
   // ---------------------------------------------------------------- VIP PEGASUS CARD / PGcoin バーチャルベット
   var PG_KEY = 'pegasus_pgx_wallet_v1';
+  // 🪙 フリープレイ（PGcoin消費なし・成績反映なし）: 通常ウォレット（pg）とは完全に別キーで保存し、
+  //   残高・weeklyNet・累計資産・ランキング送信（rankWalletProof）・収支成績・通常ベット履歴へ一切干渉させない。
+  var PG_FREE_KEY = 'pegasus_pgx_free_v1';
+  var PG_FREE_AMT = 10000; // フリープレイの掛け金は1点 10,000 PGcoin（マンバリ）固定・最大12点=120,000相当
+  var pgFree = null;
   var PG_START = 1000000, PG_REVIVE = 100000, PG_MIN_BET = 100;
   // 1点あたりの上限は撤廃（100 PGcoin単位・最小100・上限は保有残高まで無制限＝オールイン可）。
   // 異常な桁の入力だけは残高の上限に丸める。
@@ -1836,6 +1863,30 @@
   function pgSave() {
     try { localStorage.setItem(PG_KEY, JSON.stringify(pg)); } catch (e) {}
   }
+  // ---------------------------------------------------------------- 🪙 フリープレイ用ウォレット（完全分離）
+  //   通常ウォレット（PG_KEY）には一切触れない。専用キー PG_FREE_KEY に freeTickets を保存する。
+  function pgFreeLoad() {
+    var base = null;
+    try {
+      var raw = localStorage.getItem(PG_FREE_KEY);
+      if (raw) base = JSON.parse(raw);
+    } catch (e) { base = null; }
+    if (!base || typeof base !== 'object') base = { v: 1, seq: 0, tickets: [] };
+    if (!Array.isArray(base.tickets)) base.tickets = [];
+    if (typeof base.seq !== 'number') base.seq = 0;
+    pgFree = base;
+    return pgFree;
+  }
+  function pgFreeSave() {
+    if (!pgFree) pgFreeLoad();
+    try { localStorage.setItem(PG_FREE_KEY, JSON.stringify(pgFree)); } catch (e) {}
+  }
+  function pgFreeTicketList() {
+    if (!pgFree) pgFreeLoad();
+    return (pgFree && pgFree.tickets) || [];
+  }
+  // 🪙 フリープレイの点数上限: 1レース12点まで（VIPルーム投稿の VR_MAX_COMBOS=12 と同じ条件・12点超は警告＋実行不可）
+  var PG_FREE_MAX_PTS = 12;
   // 週替わり（月曜0:00 JST）: 前週までの確定純収支（残高 − 100万）を累計資産へ繰り越し、利用可能額は100万へ公平リセット
   function pgRolloverWeek(w) {
     if (!w) return false;
@@ -2219,8 +2270,13 @@
     if (n > cap) n = cap;
     return n;
   }
+  // 通常ベット＋フリープレイの両方を新しい順で返す（レースカード下の控え表示用）
   function pgRaceTickets(jcd, rno) {
-    return (pg.tickets || []).filter(function (t) { return String(t.jcd) === String(jcd) && Number(t.rno) === Number(rno); });
+    var out = [];
+    (pg.tickets || []).forEach(function (t) { if (String(t.jcd) === String(jcd) && Number(t.rno) === Number(rno)) out.push(t); });
+    pgFreeTicketList().forEach(function (t) { if (String(t.jcd) === String(jcd) && Number(t.rno) === Number(rno)) out.push(t); });
+    out.sort(function (a, b) { return (Number(a.at) || 0) - (Number(b.at) || 0); });
+    return out;
   }
   function pgReceiptHtml(t) {
     var betChips = '';
@@ -2235,26 +2291,28 @@
         return '<span class="ab-rc-bet">' + p.map(function (x) { return '<span class="tb b' + x + '">' + x + '</span>'; }).join('<span class="t-dash">-</span>') + '<em>' + fmtInt(b.amt) + '</em></span>';
       }).join('');
     }
+    var fr = !!t.free;
     var status;
     if (t.status === 'open') {
-      status = '発券済み ・ 結果待ち';
+      status = (fr ? 'フリープレイ ・ 結果待ち' : '発券済み ・ 結果待ち');
     } else if (t.refunded) {
-      status = (t.refundReason || '中止') + '・返還 ／ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を全額返還しました';
+      status = (t.refundReason || '中止') + '・返還 ／ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を' + (fr ? '参考返還（残高は変わりません）' : '全額返還しました');
     } else if (t.hit) {
       var extra = t.bonus > 0 ? ' ＋ 万舟祝儀 +' + fmtInt(t.bonus) : '';
       status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ 払戻 ' + ((t.result && t.result.p != null) ? fmtInt(t.result.p) + '円' : '—') +
-        ' → 的中！ +' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + extra;
+        ' → 的中！ +' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + (fr ? '（参考）' : '') + extra;
     } else {
       status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ はずれ';
     }
     var per = t.bets.length ? t.bets[0].amt : 0;
-    return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + (t.refunded ? ' is-refund' : '') + '" data-tid="' + esc(t.id) + '">' +
-      '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' バーチャルベット控え</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
-      '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + (t.kind === 'quick' ? '厳選5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : 'フォーメーション')) + ' ・ ' + t.bets.length + '点</div>' +
+    var kindLbl = t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : 'フォーメーション'));
+    return '<div class="ab-rcpt' + (t.hit ? ' is-hit' : '') + (t.refunded ? ' is-refund' : '') + (fr ? ' is-free' : '') + '" data-tid="' + esc(t.id) + '">' +
+      '<div class="ab-rc-head"><span class="ab-rc-tag">' + ic('ticket') + ' ' + (fr ? PG_EMOJI_COIN + ' フリープレイ控え' : 'バーチャルベット控え') + '</span><span class="ab-rc-no">No.' + esc(t.id) + '</span></div>' +
+      '<div class="ab-rc-race">' + esc(t.venue || '') + ' ' + t.rno + 'R ・ ' + kindLbl + ' ・ ' + t.bets.length + '点</div>' +
       '<div class="ab-rc-bets">' + betChips + '</div>' +
-      '<div class="ab-rc-sum">合計 <b>' + fmtInt(t.stake) + '</b> PGcoin（1点 ' + fmtInt(per) + ' × ' + t.bets.length + '点）</div>' +
+      '<div class="ab-rc-sum">合計 <b>' + fmtInt(t.stake) + '</b> PGcoin' + (fr ? '（参考・1点 10,000 マンバリ）' : '') + '（1点 ' + fmtInt(per) + ' × ' + t.bets.length + '点）</div>' +
       '<div class="ab-rc-status">' + esc(status) + '</div>' +
-      '<p class="ab-rc-note">※無料シミュレーション（PGcoin）・実際のお金・公営投票とは無関係です。</p>' +
+      '<p class="ab-rc-note">' + (fr ? '※' + PG_EMOJI_COIN + ' フリープレイ（1点 10,000 PGcoin マンバリ・コイン消費なし・ランキング対象外）・実際のお金・公営投票とは無関係です。' : '※無料シミュレーション（PGcoin）・実際のお金・公営投票とは無関係です。') + '</p>' +
       '</div>';
   }
   function airbetPanelHtml(d, rno, race, feat) {
@@ -2296,8 +2354,10 @@
         }).join('') + '</div>' +
         '<div class="ab-qsum">5点 × 各 <b data-q-amt>' + fmtInt(st.quick) + '</b> ＝ 合計 <b data-q-total>' + fmtInt(qTotal) + '</b> <small>PGcoin</small></div>' +
         '<div class="rt-odds" data-rt-odds="quick" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
-        '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' 厳選5点をバーチャルベットする</button>' +
+        '<button type="button" class="ab-go ab-go-quick" data-pg-act="quick"' + (locked || qTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' PGcoinでバーチャルベット</button>' +
         '<p class="ab-warn"' + (qTotal > bal && !locked ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, qTotal - bal)) + ' PGcoin）</p>' +
+        '<button type="button" class="ab-free ab-free-quick" data-pg-free="quick"' + (locked ? ' disabled' : '') + '>' + PG_EMOJI_COIN + ' フリープレイでバーチャルベット</button>' +
+        '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>' +
         '</div>';
     }
     var fmode = st.mode === 'box' ? 'box' : 'form';
@@ -2359,15 +2419,19 @@
       '</div></div>';
     var combos = pgCombos(st);
     var formTotal = combos.length * st.amt;
+    var freeOver = combos.length > PG_FREE_MAX_PTS;
     h += '<div class="ab-calc">' +
       '<span class="ab-c1">有効 <b data-f-count>' + combos.length + '</b> 点</span>' +
       '<label class="ab-c2"><span>1点あたり</span><input type="number" class="ab-amt-in" inputmode="numeric" min="100" step="100" value="' + st.amt + '" aria-label="1点あたりの掛け金（100 PGcoin〜残高の範囲で上限なし）"' + (locked ? ' disabled' : '') + '></label>' +
       '<span class="ab-c3">合計 <b data-f-total>' + fmtInt(formTotal) + '</b> <small>PGcoin</small></span>' +
       '</div>' +
       '<div class="rt-odds" data-rt-odds="form" data-jcd="' + esc(d.jcd) + '" data-rno="' + rno + '"></div>' +
-      '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' バーチャルベットする</button>' +
+      '<button type="button" class="ab-go ab-go-form" data-pg-act="form"' + (locked || !combos.length || formTotal > bal ? ' disabled' : '') + '>' + ic('ticket') + ' PGcoinでバーチャルベット</button>' +
       '<p class="ab-warn"' + (!combos.length && !locked ? '' : ' hidden') + '>' + ic('warn') + ' ' + (fmode === 'box' ? '艇番をタップして選んでください（3艇以上で有効）' : '1着・2着・3着の艇番をタップして選んでください') + '</p>' +
       (formTotal > bal && !locked ? '<p class="ab-warn">' + ic('warn') + ' 残高不足（あと ' + fmtInt(formTotal - bal) + ' PGcoin）</p>' : '') +
+      '<button type="button" class="ab-free ab-free-form" data-pg-free="form"' + (locked || !combos.length || freeOver ? ' disabled' : '') + '>' + PG_EMOJI_COIN + ' フリープレイでバーチャルベット</button>' +
+      '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>' +
+      '<p class="ab-free-warn"' + (freeOver && !locked ? '' : ' hidden') + '>' + ic('warn') + ' フリープレイは1レース12点までです（現在 ' + combos.length + '点）</p>' +
       '</div>';
     var rlist = pgRaceTickets(d.jcd, rno).slice(-3).reverse();
     if (rlist.length) h += '<div class="ab-rcpts">' + rlist.map(pgReceiptHtml).join('') + '</div>';
@@ -2452,6 +2516,14 @@
     var locked = panel.classList.contains('is-locked');
     var go = panel.querySelector('.ab-go-form');
     if (go) go.disabled = locked || !combos.length || total > pg.balance || st.amt < PG_MIN_BET;
+    var fg = panel.querySelector('.ab-free-form');
+    var freeOver = combos.length > PG_FREE_MAX_PTS;
+    if (fg) fg.disabled = locked || !combos.length || freeOver;
+    var fw = panel.querySelector('.ab-free-warn');
+    if (fw) {
+      if (freeOver && !locked) { fw.removeAttribute('hidden'); fw.innerHTML = ic('warn') + ' フリープレイは1レース12点までです（現在 ' + combos.length + '点）'; }
+      else fw.setAttribute('hidden', '');
+    }
     var w = panel.querySelector('.ab-form .ab-warn');
     if (w) {
       if (!combos.length && !locked) {
@@ -2634,6 +2706,8 @@
     var id = pgChalDone[key];
     if (!id || !pg) return null;
     for (var i = pg.tickets.length - 1; i >= 0; i--) { if (pg.tickets[i].id === id) return pg.tickets[i]; }
+    var ft = pgFreeTicketList();
+    for (var j = ft.length - 1; j >= 0; j--) { if (ft[j].id === id) return ft[j]; }
     return null;
   }
   function pgChalHtml(d, rno, race, feat) {
@@ -2662,13 +2736,15 @@
       return '<button type="button" class="ch-btn' + (on ? ' is-active' : '') + '" data-chal-amt="' + ch[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + ch[1] + (ch[2] ? '<em>' + ch[2] + '</em>' : '') + '</button>';
     }).join('') + '</div>';
     h += '<div class="ch-sum">5点 × 各 <b data-chal-per>' + fmtInt(Math.max(0, c.per)) + '</b> ＝ 合計 <b data-chal-total>' + fmtInt(Math.max(0, c.total)) + '</b> <small>PGcoin</small><em class="ch-all"' + (c.sel === 'all' ? '' : ' hidden') + '>全ツッパ</em></div>';
-    h += '<button type="button" class="ch-go" data-pg-chal="go"' + (locked || !c.ok ? ' disabled' : '') + '>' + ic('ticket') + ' この5点で無料バーチャルベット！</button>';
+    h += '<button type="button" class="ch-go" data-pg-chal="go"' + (locked || !c.ok ? ' disabled' : '') + '>' + ic('ticket') + ' PGcoinでバーチャルベット</button>';
     h += '<p class="ch-warn"' + (!locked && !c.ok ? '' : ' hidden') + '>' + ic('warn') + ' 残高不足（あと ' + fmtInt(Math.max(0, c.short)) + ' PGcoin）</p>';
+    h += '<button type="button" class="ch-free" data-pg-chal-free="1"' + (locked ? ' disabled' : '') + '>' + PG_EMOJI_COIN + ' フリープレイでバーチャルベット</button>';
+    h += '<p class="ab-free-note">1点10,000（マンバリ）・コイン消費なし・ランキング対象外</p>';
     if (doneTk) {
       h += '<div class="ch-done" role="status">' +
         '<div class="ch-done-msg">' + ic('check') + ' 発券しました！<b>ベット履歴</b>で見れます</div>' +
         pgReceiptHtml(doneTk) +
-        '<button type="button" class="ch-done-go" data-goto-tickets="1">ベット履歴を見る →</button>' +
+        '<button type="button" class="ch-done-go" data-goto-tickets="1"' + (doneTk.free ? ' data-goto-free="1"' : '') + '>ベット履歴を見る →</button>' +
         '</div>';
     }
     h += '<button type="button" class="air-cta ch-more" data-goto-tab="air">自分で1〜6号艇を組みたい方は → フォーメーションへ</button>';
@@ -2763,6 +2839,108 @@
     pgRenderAll();
     showBetDoneToast(d.name, rno, tk.bets.length, tk.stake);
   }
+  // ---------------------------------------------------------------- 🪙 フリープレイ（PGcoin消費なし・成績反映なし）
+  //   通常ウォレット（pg）には一切書き込まず、専用キー pgFree にだけ控えを保存する。
+  function pgFreeIssue(d, rno, race, kind, bets, form, stake) {
+    if (!pgFree) pgFreeLoad();
+    pgFree.seq = (pgFree.seq || 0) + 1;
+    var id = 'PGF-' + String(d.date || pgToday()).replace(/-/g, '') + '-' + d.jcd + String(rno).padStart(2, '0') + '-' + String(pgFree.seq).padStart(4, '0');
+    var tk = {
+      id: id, date: d.date || pgToday(), betDate: pgToday(), at: Date.now(),
+      jcd: String(d.jcd), venue: d.name || '', rno: rno, close: race.t || '',
+      kind: kind, bets: bets, stake: stake, form: form,
+      status: 'open', hit: false, payout: 0, bonus: 0, manbari: false, free: true
+    };
+    pgFree.tickets.push(tk);
+    pgFreeSave();
+    return tk;
+  }
+  // フリープレイ発券後の更新（通常残高・ランキング・収支には一切触れない）
+  function pgFreeAfterBet() {
+    pgRefreshCards();
+    rankRenderBets();
+  }
+  function cfFreeBodyHtml(d, rno, mode, combos, amt, total) {
+    var race = d.races[rno - 1] || {};
+    var modeLabel = mode === 'quick' ? '厳選5点' : (mode === 'chal' ? 'チャレンジ5点' : (mode === 'box' ? '3連単ボックス' : 'フォーメーション'));
+    var h = '<div class="cf-race"><b>' + esc(d.name || '') + ' ' + rno + 'R</b><span>' + esc(race.t || '') + ' 締切 ・ ' + modeLabel + '</span></div>';
+    h += '<div class="cf-free-badge">' + PG_EMOJI_COIN + ' フリープレイ ・ 掛け金は1点 10,000 PGcoin（マンバリ）固定 ・ コイン消費なし・ランキング対象外（フリー履歴に記録）</div>';
+    h += '<div class="cf-sec cf-sec-cmb"><div class="cf-k">買い目<span>有効 ' + combos.length + '点</span></div>' + cfCmbsHtml(combos, 24) + '</div>';
+    h += '<div class="cf-sec"><div class="cf-k">投資（参考・マンバリ）</div><div class="cf-invest"><span>1点 <b>' + fmtInt(amt) + '</b> PGcoin</span><span class="cf-mul" aria-hidden="true">×</span><span><b>' + combos.length + '</b>点</span><span class="cf-eq" aria-hidden="true">＝</span><span class="cf-total">合計 <b>' + fmtInt(total) + '</b> PGcoin</span></div>' +
+      '<div class="cf-bal cf-free-bal">PGcoin消費なし ・ 残高 ' + fmtInt(pg ? pg.balance : 0) + ' PGcoin のまま（成績・ランキング・通常ベット履歴には反映されません）</div></div>';
+    h += cfOddsHtml(d, rno, combos, amt, false);
+    return h;
+  }
+  function pgFreeConfirm(d, rno, mode, combos, amt, total, returnEl, onOk) {
+    rtOddsFetch(d, rno, false);
+    cfOpen({
+      kind: 'free', okLabel: 'フリープレイで投票', busyLabel: '受付中…',
+      title: PG_EMOJI_COIN + ' フリープレイで投票しますか？',
+      bodyHtml: cfFreeBodyHtml(d, rno, mode, combos, amt, total),
+      oddsSpec: { jcd: d.jcd, rno: rno, combos: combos, amt: amt, isRef: false },
+      returnEl: returnEl || document.activeElement,
+      onOk: onOk
+    });
+  }
+  // フリープレイ実行（エアベットパネル：厳選5点 / フォーメーション・ボックス、chbar：無料予想5点）
+  function pgFreePlace(go) {
+    if (!go || go.disabled) return;
+    var chalBtn = !!(go.classList && go.classList.contains('ch-free'));
+    var panel = go.closest ? (chalBtn ? go.closest('.chbar') : go.closest('.airbet')) : null;
+    if (!panel || panel.classList.contains('is-locked')) return;
+    var jcd = panel.getAttribute('data-jcd');
+    var rno = parseInt(panel.getAttribute('data-rno'), 10) || 0;
+    var d = cache[jcd];
+    if (!d) return;
+    var race = d.races[rno - 1];
+    if (!race) return;
+    if (pgRaceState(d, rno, race) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+    var key = jcd + '-' + rno;
+    var st = pgFormState(key);
+    var feat = (d.feat && d.feat.r === rno) ? d.feat : null;
+    var mode, combos;
+    if (chalBtn) {
+      if (!feat) return;
+      combos = (feat.tickets || []).concat(feat.ana || []).map(String);
+      if (!combos.length) return;
+      mode = 'chal';
+    } else {
+      var act = go.getAttribute('data-pg-free');
+      if (act === 'quick') {
+        if (!feat) return;
+        combos = (feat.tickets || []).concat(feat.ana || []).map(String);
+        if (!combos.length) return;
+        mode = 'quick';
+      } else {
+        combos = pgCombos(st);
+        if (!combos.length) { showToast(st.mode === 'box' ? 'ボックスにする艇番を選んでください（3艇以上）' : '1着・2着・3着を選んでください'); return; }
+        mode = st.mode === 'box' ? 'box' : 'form';
+      }
+    }
+    // 掛け金は常に1点 10,000 PGcoin（マンバリ）固定（入力額は使わない）
+    var amt = PG_FREE_AMT;
+    var total = combos.length * amt;
+    if (combos.length > PG_FREE_MAX_PTS) { showToast('フリープレイは1レース12点までです（現在 ' + combos.length + '点）'); return; }
+    var formSnap = null;
+    if (mode === 'box') formSnap = { mode: 'box', box: st.box.slice(), first: [], second: [], third: [] };
+    else if (mode === 'form') formSnap = { mode: 'form', first: st.first.slice(), second: st.second.slice(), third: st.third.slice() };
+    var spec = { jcd: jcd, rno: rno, mode: mode, kind: mode, combos: combos, amt: amt, total: total, form: formSnap };
+    pgFreeConfirm(d, rno, mode, combos, amt, total, go, function () { pgFreePlaceExec(spec); });
+  }
+  function pgFreePlaceExec(spec) {
+    if (!spec || !spec.combos || spec.combos.length > PG_FREE_MAX_PTS) { showToast('フリープレイは1レース12点までです'); return; }
+    var jcd = spec.jcd, rno = spec.rno;
+    var d = cache[jcd];
+    if (!d) return;
+    var race = d.races[rno - 1];
+    if (!race) return;
+    if (pgRaceState(d, rno, race) !== 'open') { showToast('このレースは締切済みです'); pgRefreshCards(); return; }
+    var bets = spec.combos.map(function (c) { return { t: c, amt: spec.amt }; });
+    var tk = pgFreeIssue(d, rno, race, spec.kind, bets, spec.form, spec.total);
+    if (spec.mode === 'chal') pgChalDone[jcd + '-' + rno] = tk.id;
+    pgFreeAfterBet();
+    showFreeBetDoneToast(d.name, rno, tk.bets.length, tk.stake);
+  }
   function pgRevive() {
     var today = pgToday();
     if (!(pg.balance < 1000) || pg.bonusDate === today) { showToast('復活ボーナスは残高1,000 PGcoin未満で1日1回です'); return; }
@@ -2838,6 +3016,45 @@
       changed++;
     });
     if (changed > 0) pgSave();
+    return changed;
+  }
+  // 🪙 フリープレイの精算（結果確定・中止返還）。残高・ランキング・収支には一切反映しない（払戻は参考値）。
+  function pgFreeReconcile() {
+    if (!pgFree) pgFreeLoad();
+    if (!pgFree || !RESULTS || !RESULTS.venues) return 0;
+    var changed = 0;
+    pgFree.tickets.forEach(function (t) {
+      if (t.status !== 'open') return;
+      if (RESULTS.date && t.date && String(RESULTS.date) !== String(t.date)) return;
+      var v = RESULTS.venues[String(t.jcd)];
+      var r = v && v[String(t.rno)];
+      if (r && (r.status === 'canceled' || r.status === 'void')) {
+        if (t.refunded) return;
+        var rStake = Number(t.stake) || 0;
+        var rReason = (r.status === 'void' || r.reason === '不成立') ? '不成立' : '中止';
+        t.status = 'settled'; t.hit = false; t.manbari = false;
+        t.payout = rStake; t.bonus = 0; t.bonusSeen = true;
+        t.refunded = true; t.refundReason = rReason; t.refundedAt = Date.now();
+        t.result = { status: r.status, reason: rReason, o: null, p: null };
+        t.settledAt = Date.now();
+        changed++;
+        return;
+      }
+      if (!r || !r.o || r.o.length < 3) return;
+      var o = r.o.slice(0, 3);
+      var ord = o.join('-');
+      var p = Number(r.p);
+      var hasP = r.p !== null && r.p !== undefined && r.p !== '' && isFinite(p) && p > 0;
+      var hitAmt = 0;
+      (t.bets || []).forEach(function (b) { if (String(b.t) === ord) hitAmt += Number(b.amt) || 0; });
+      var hit = hitAmt > 0;
+      var payout = (hit && hasP) ? Math.round((hitAmt / 100) * p) : 0;
+      t.status = 'settled'; t.hit = hit; t.manbari = false; t.payout = payout; t.bonus = 0; t.bonusSeen = true;
+      t.result = { o: o, p: hasP ? p : null };
+      t.settledAt = Date.now();
+      changed++;
+    });
+    if (changed > 0) pgFreeSave();
     return changed;
   }
   function pgUpdateClosings() {
@@ -3233,7 +3450,7 @@
     var t = cfEl('cf-title'); if (t) t.textContent = opts.title || 'この内容でベットしますか？';
     var b = cfEl('cf-body'); if (b) b.innerHTML = opts.bodyHtml || '';
     cfSyncChips();
-    var kick = cfEl('cf-kicker'); if (kick) kick.textContent = (CF.kind === 'vr') ? 'VIP ROOM FINAL CONFIRM' : 'BET FINAL CONFIRM';
+    var kick = cfEl('cf-kicker'); if (kick) kick.textContent = (CF.kind === 'vr') ? 'VIP ROOM FINAL CONFIRM' : (CF.kind === 'free' ? 'FREE PLAY CONFIRM' : 'BET FINAL CONFIRM');
     cfSetBusy(false);
     var mask = cfEl('cf-mask');
     pop.removeAttribute('hidden');
@@ -3352,7 +3569,7 @@
     cum: [], cumMe: null, cumTotal: 0, board: 'week',
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
     view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
-    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false, meOpt: false
+    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false, meOpt: false, betSrc: 'normal'
   };
   var rankSyncTimer = null;
 
@@ -4830,12 +5047,36 @@
   function rbJumpBtn(t) {
     return '<button type="button" class="rb-jump" data-goto-venue="' + esc(t.jcd) + '" data-goto-rno="' + (parseInt(t.rno, 10) || 0) + '" data-goto-tab="air" aria-label="' + esc((t.venue || '') + ' ' + t.rno + 'R へ飛ぶ') + '">そのレースへ飛ぶ →</button>';
   }
+  function rbKindLabel(t, isFree) {
+    if (!isFree) return t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
+    return t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : 'フォーメーション'));
+  }
+  function rbFreeTagHtml(isFree) {
+    return isFree ? '<em class="rb-freetag">' + PG_EMOJI_COIN + ' フリープレイ</em>' : '';
+  }
   function rankRenderBets() {
     if (!pg) return;
     var openList = document.getElementById('rb-open-list');
     var setList = document.getElementById('rb-settled-list');
     if (!openList || !setList) return;
-    var tickets = (pg.tickets || []).slice().reverse();
+    var isFree = RANK.betSrc === 'free';
+    var normAll = (pg.tickets || []);
+    var freeAll = pgFreeTicketList();
+    // 通常ベット｜🪙 フリープレイ の切替ピル＋件数バッジ
+    Array.prototype.forEach.call(document.querySelectorAll('.rb-src-btn[data-rb-src]'), function (b) {
+      var on = (b.getAttribute('data-rb-src') === 'free') === isFree;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var nn = document.getElementById('rb-src-n-normal'); if (nn) nn.textContent = String(normAll.length);
+    var fn = document.getElementById('rb-src-n-free'); if (fn) fn.textContent = String(freeAll.length);
+    var fnote = document.getElementById('rb-free-note'); if (fnote) { if (isFree) fnote.removeAttribute('hidden'); else fnote.setAttribute('hidden', ''); }
+    var kO = document.getElementById('rb-open-k'); if (kO) kO.textContent = isFree ? '結果待ち' : '結果待ち（発券中）';
+    var kS = document.getElementById('rb-settled-k'); if (kS) kS.textContent = isFree ? '精算済み' : '精算済み（確定）';
+    var kT = document.getElementById('rb-stake-k'); if (kT) kT.textContent = isFree ? '購入合計（参考）' : '投票合計';
+    openList.setAttribute('aria-label', isFree ? '結果待ちのフリープレイ' : '結果待ちの投票');
+    setList.setAttribute('aria-label', isFree ? '精算済みのフリープレイ' : '精算済みの投票');
+    var tickets = (isFree ? freeAll : normAll).slice().reverse();
     var open = tickets.filter(function (t) { return t.status === 'open'; });
     var settled = tickets.filter(function (t) { return t.status === 'settled'; });
     var totalStake = 0;
@@ -4846,25 +5087,25 @@
     var oe = document.getElementById('rb-open-empty'); if (oe) { if (open.length) oe.setAttribute('hidden', ''); else oe.removeAttribute('hidden'); }
     var se = document.getElementById('rb-settled-empty'); if (se) { if (settled.length) se.setAttribute('hidden', ''); else se.removeAttribute('hidden'); }
     openList.innerHTML = open.map(function (t) {
-      var kind = t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
-      return '<li class="rb-item rb-open" data-tid="' + esc(t.id) + '">' +
-        '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
-        '<span class="rb-stake">合計 ' + fmtInt(t.stake) + '<small>PGcoin</small></span></div>' +
+      var kind = rbKindLabel(t, isFree);
+      return '<li class="rb-item rb-open' + (isFree ? ' rb-free' : '') + '" data-tid="' + esc(t.id) + '">' +
+        '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em>' + rbFreeTagHtml(isFree) + '</span>' +
+        '<span class="rb-stake">合計 ' + fmtInt(t.stake) + '<small>PGcoin' + (isFree ? '（マンバリ・参考）' : '') + '</small></span></div>' +
         '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
         '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + (t.close ? ' ・ 締切 ' + esc(t.close) : '') + ' ・ 結果待ち</span>' + rbJumpBtn(t) + '</div></li>';
     }).join('');
     setList.innerHTML = settled.map(function (t) {
-      var kind = t.kind === 'quick' ? '厳選5点' : 'フォーメーション';
+      var kind = rbKindLabel(t, isFree);
       if (t.refunded) {
-        // 中止・不成立（返還）: 掛け金を全額残高に戻し、収支±0で「中止・返還」と表示
+        // 中止・不成立（返還）: 通常は掛け金を全額残高に戻す。フリープレイは参考表示のみで残高は動かさない。
         var rStake = Number(t.stake) || 0;
         var rLab = t.refundReason || '中止';
-        return '<li class="rb-item rb-refund" data-tid="' + esc(t.id) + '" data-refund="1" data-net="0">' +
-          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
+        return '<li class="rb-item rb-refund' + (isFree ? ' rb-free' : '') + '" data-tid="' + esc(t.id) + '" data-refund="1" data-net="0">' +
+          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em>' + rbFreeTagHtml(isFree) + '</span>' +
           '<span class="rb-pl is-zero">±0 PGcoin</span></div>' +
           '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
-          '<div class="rb-fin"><span class="rb-fin-tx">投資 ' + fmtInt(rStake) + ' → 返還 ' + fmtInt(rStake) + ' PGcoin</span><span class="rb-tag is-refund">' + esc(rLab) + '・返還</span></div>' +
-          '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + esc(rLab) + '（掛け金全額を残高に自動返還）</span>' + rbJumpBtn(t) + '</div></li>';
+          '<div class="rb-fin"><span class="rb-fin-tx">投資 ' + fmtInt(rStake) + ' → 返還 ' + fmtInt(rStake) + ' PGcoin' + (isFree ? '（参考）' : '') + '</span><span class="rb-tag is-refund">' + esc(rLab) + '・返還</span></div>' +
+          '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + ' ・ ' + esc(rLab) + (isFree ? '（参考・残高は変わりません）' : '（掛け金全額を残高に自動返還）') + '</span>' + rbJumpBtn(t) + '</div></li>';
       }
       var ordArr = (t.result && t.result.o) ? t.result.o.slice(0, 3) : null;
       var ord = ordArr ? ordArr.join('-') : '—';
@@ -4874,7 +5115,7 @@
       // 純収支＝払戻＋万舟祝儀−掛け金。的中でも払戻＜投資のトリガミはマイナス（赤）で表示する。
       var net = payout + bonus - stake;
       var trigami = !!(t.hit && net < 0);
-      var fin = '投資 ' + fmtInt(stake) + ' → 払戻 ' + fmtInt(payout) + ' PGcoin' + (bonus ? ' ＋ 万舟祝儀 +' + fmtInt(bonus) : '');
+      var fin = '投資 ' + fmtInt(stake) + (isFree ? '（マンバリ）' : '') + ' → 払戻 ' + fmtInt(payout) + ' PGcoin' + (isFree ? '（参考）' : '') + (bonus ? ' ＋ 万舟祝儀 +' + fmtInt(bonus) : '');
       var tag = t.hit ? (trigami ? '的中・トリガミ' : '的中！') : 'はずれ';
       var tagCls = t.hit ? (trigami ? 'is-trigami' : 'is-hit') : 'is-miss';
       // 確定結果（公式ボートカラー艇番チップ）＋確定オッズ（払戻金÷100＝倍率 / 公式払戻金）を強調ボックスで表示
@@ -4891,24 +5132,24 @@
       if (t.hit) {
         // 的中カード: VIPルームの的中カード（is-hit）と同じ漆黒×金のリッチデザイン。
         // 上部に 的中！ バッジ＋純収支の金箔リボン、下部は確定結果ボックス（日付は出さない）。
-        return '<li class="rb-item rb-hit rb-hitlux' + (trigami ? ' rb-trigami' : '') + '" data-tid="' + esc(t.id) + '" data-hit="1" data-net="' + net + '">' +
+        return '<li class="rb-item rb-hit rb-hitlux' + (trigami ? ' rb-trigami' : '') + (isFree ? ' rb-free' : '') + '" data-tid="' + esc(t.id) + '" data-hit="1" data-net="' + net + '">' +
           '<div class="rb-hitbar">' +
           '<span class="rb-tag ' + tagCls + '">' + ic(trigami ? 'warn' : 'crown') + ' ' + tag + '</span>' +
-          '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin</span>' +
+          '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin' + (isFree ? '<small>（参考）</small>' : '') + '</span>' +
           '</div>' +
-          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span></div>' +
+          '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em>' + rbFreeTagHtml(isFree) + '</span></div>' +
           '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
           resBox +
           '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span></div>' +
           '<div class="rb-foot rb-foot-hit">' + rbJumpBtn(t) + '</div></li>';
       }
-      return '<li class="rb-item rb-miss" data-tid="' + esc(t.id) + '" data-hit="0" data-net="' + net + '">' +
-        '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em></span>' +
-        '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin</span></div>' +
+      return '<li class="rb-item rb-miss' + (isFree ? ' rb-free' : '') + '" data-tid="' + esc(t.id) + '" data-hit="0" data-net="' + net + '">' +
+        '<div class="rb-head"><span class="rb-race"><b>' + esc(t.venue || '') + ' ' + t.rno + 'R</b><em>' + kind + ' ・ ' + (t.bets ? t.bets.length : 0) + '点</em>' + rbFreeTagHtml(isFree) + '</span>' +
+        '<span class="rb-pl ' + (net > 0 ? 'is-plus' : (net < 0 ? 'is-minus' : 'is-zero')) + '">' + pgSigned(net) + ' PGcoin' + (isFree ? '<small>（参考）</small>' : '') + '</span></div>' +
         '<div class="rb-bets">' + rbBetChipsHtml(t) + '</div>' +
         resBox +
         '<div class="rb-fin"><span class="rb-fin-tx">' + fin + '</span><span class="rb-tag ' + tagCls + '">' + tag + '</span></div>' +
-        '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + '</span>' + rbJumpBtn(t) + '</div></li>';
+        '<div class="rb-foot"><span class="rb-date">' + esc(t.date || '') + (isFree ? ' ・ フリープレイ（残高・成績に反映されません）' : '') + '</span>' + rbJumpBtn(t) + '</div></li>';
     }).join('');
   }
 
@@ -9272,13 +9513,21 @@
     if (abQ) { pgPickQuick(abQ); return; }
     var abGo = e.target.closest ? e.target.closest('.ab-go[data-pg-act]') : null;
     if (abGo) { pgPlace(abGo); return; }
+    // ---- 🪙 フリープレイ（PGcoin消費なし・成績反映なし）
+    var abFree = e.target.closest ? e.target.closest('.ab-free[data-pg-free]') : null;
+    if (abFree) { pgFreePlace(abFree); return; }
     // ---- 無料予想でチャレンジ！（buy ペインの1タップ発券バー）
     var chBtn = e.target.closest ? e.target.closest('.ch-btn[data-chal-amt]') : null;
     if (chBtn) { pgChalPick(chBtn); return; }
     var chGo = e.target.closest ? e.target.closest('.ch-go[data-pg-chal]') : null;
     if (chGo) { pgChalPlace(chGo); return; }
+    var chFree = e.target.closest ? e.target.closest('.ch-free[data-pg-chal-free]') : null;
+    if (chFree) { pgFreePlace(chFree); return; }
+    // ---- ベット履歴: 通常ベット｜🪙 フリープレイ 切替
+    var rbSrc = e.target.closest ? e.target.closest('.rb-src-btn[data-rb-src]') : null;
+    if (rbSrc) { RANK.betSrc = rbSrc.getAttribute('data-rb-src') === 'free' ? 'free' : 'normal'; rankRenderBets(); return; }
     var goTk = e.target.closest ? e.target.closest('[data-goto-tickets]') : null;
-    if (goTk) { rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
+    if (goTk) { RANK.betSrc = goTk.getAttribute('data-goto-free') ? 'free' : 'normal'; rankRenderBets(); rankSetSub('tickets'); activateMain('rank', { scroll: true }); return; }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
@@ -9541,6 +9790,7 @@
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
   rankInit();
   pgLoad();
+  pgFreeLoad();
   pgRenderAll();
   // 前回の縮小状態を復元（インライン初期化が走らない場合の保険）
   (function () {
