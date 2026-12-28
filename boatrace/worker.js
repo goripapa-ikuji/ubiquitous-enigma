@@ -2445,6 +2445,48 @@ function softNotFoundFix(res, path) {
   return /\.json$/i.test(path) ? notFoundJsonResponse() : notFoundPlainResponse();
 }
 
+
+// TEMP-CLEANUP-1228
+async function handleCleanupPrevTest(env) {
+  const kv = env && env.RANKING_KV;
+  if (!kv) return jsonResponse({ ok: false, error: 'kv_not_bound' }, 503);
+  const WEEK = '2026-12-21';
+  const TARGETS = ['\uD83D\uDCA9', 'てんてん'];
+  const out = { ok: true, week: WEEK, removed: [], kept: [] };
+  const idxKey = weekIdxKey(WEEK);
+  let ids = await readIdx(kv, idxKey);
+  if (!ids) return jsonResponse({ ok: false, error: 'idx_missing' }, 500);
+  const remain = [];
+  for (const cid of ids) {
+    const e = parseEntry(await kv.get(entryKeyOf(WEEK, cid)));
+    const nm = e ? String(e.nickname || '').trim() : '';
+    if (e && TARGETS.indexOf(nm) >= 0) {
+      await kv.delete(entryKeyOf(WEEK, cid));
+      const cn = await kv.get('cnick:' + cid);
+      if (typeof cn === 'string' && cn.toLowerCase() === nm.toLowerCase()) await kv.delete('cnick:' + cid);
+      const nk = 'nick:' + nm.toLowerCase();
+      const owner = await kv.get(nk);
+      if (owner === cid) await kv.delete(nk);
+      const cum = parseCum(await kv.get(cumKeyOf(cid)), cid);
+      if (cum && String(cum.nickname || '').trim() === nm) {
+        await kv.delete(cumKeyOf(cid));
+        const cidx = await readIdx(kv, CUM_IDX_KEY);
+        if (cidx && cidx.indexOf(cid) >= 0) await writeIdx(kv, CUM_IDX_KEY, cidx.filter((x) => x !== cid));
+      }
+      out.removed.push({ nickname: nm, idHead: cid.slice(0, 4), weeklyNet: e.weeklyNet });
+    } else {
+      remain.push(cid);
+      out.kept.push(nm);
+    }
+  }
+  if (out.removed.length) {
+    await writeIdx(kv, idxKey, remain);
+    try { await kv.delete(finalKeyOf(WEEK)); } catch (e) { /* ignore */ }
+    try { clearRankSnapshot('', { weekKey: weekKeyAt(Date.now()), prevWeekKey: WEEK }); } catch (e) { /* ignore */ }
+  }
+  return jsonResponse(out);
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const at = new Date((event && event.scheduledTime) || Date.now());
@@ -2469,6 +2511,11 @@ export default {
 async function handleRequest(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
+
+  // TEMP-CLEANUP-1228: 先週確定(2026-12-21)の旧テスト名「💩」「てんてん」だけを削除する使い捨てエンドポイント（使用後に撤去）
+  if (path === '/api/_cleanup_prev_test_1228' && request.method === 'POST') {
+    return handleCleanupPrevTest(env || {});
+  }
 
   // 内部ファイル（Worker ソース・設定・ビルドスクリプト等）への直接アクセスは 404 で隠す（env.ASSETS に渡さない）
   if (isInternalPath(path)) return legacyNotFoundResponse();
