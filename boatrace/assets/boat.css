@@ -6492,3 +6492,78 @@ html.is-archive .vip-notes .vip-note + .vip-beta-note{color:#FFE2A4}
 .topbar-nick.is-unset b{color:#FFE9A8;font-weight:800;font-size:12.5px}
 .topbar-nick.is-unset:active{transform:scale(.97)}
 .topbar-nick.is-vip::after,.topbar-nick.is-gold::after,.topbar-nick.is-platinum::after,.topbar-nick.is-diamond::after{content:"";flex:0 0 auto;width:10px;height:10px;margin-left:2px;opacity:.85;background:currentColor;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.4-10.4a2.1 2.1 0 0 0-3-3L5.2 16 4 20z"/><path d="M14.5 6.5l3 3"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.4-10.4a2.1 2.1 0 0 0-3-3L5.2 16 4 20z"/><path d="M14.5 6.5l3 3"/></svg>') center/contain no-repeat}
+
+/* ===== 60) 2026-12-29: スリムヒーロー豪華純金ブラッシュアップ（黒×純金フレーム＋金箔ペガサス紋章＋ラグジュアリーカード） ===== */
+/* --- ヒーロー外枠: 黒シルク×純金の光沢・放射グロー・微細斜線・金箔ダブルフレーム --- */
+.hero.hero-slim,html.is-archive .hero.hero-slim{padding:8px 0 9px;min-height:0;border-bottom:1px solid rgba(247,226,160,.62);box-shadow:inset 0 -1px 0 rgba(90,62,8,.85),inset 0 -18px 26px -20px rgba(212,175,55,.42),0 5px 16px rgba(0,0,0,.55)}
+.hero.hero-slim::before,html.is-archive .hero.hero-slim::before{height:2px;background:linear-gradient(90deg,rgba(249,231,173,0) 0%,rgba(249,231,173,.62) 12%,#FFF3C4 32%,#F7D77A 50%,#FFF3C4 68%,rgba(249,231,173,.62) 88%,rgba(249,231,173,0) 100%);box-shadow:0 0 12px rgba(245,200,90,.6)}
+.hero.hero-slim::after,html.is-archive .hero.hero-slim::after{background:
+  radial-gradient(64% 44% at 42% 27%,rgba(4,5,9,.58) 0%,rgba(4,5,9,.24) 58%,transparent 82%),
+  radial-gradient(50% 80% at 100% -24%,rgba(255,222,120,.30) 0%,rgba(212,175,55,.10) 42%,transparent 68%),
+  radial-gradient(48% 80% at 0% 112%,rgba(212,175,55,.18) 0%,transparent 62%),
+  linear-gradient(112deg,transparent 0%,rgba(255,236,170,.04) 30%,rgba(255,244,205,.13) 43%,rgba(255,232,160,.04) 52%,transparent 66%),
+  repeating-linear-gradient(114deg,rgba(247,226,160,.065) 0 1px,transparent 1px 7px)}
+.hero.hero-slim .hero-bg::after{background:linear-gradient(90deg,rgba(7,8,12,.94) 0%,rgba(8,10,15,.82) 44%,rgba(9,11,16,.40) 74%,rgba(9,11,16,.50) 100%),linear-gradient(180deg,rgba(6,7,11,.42) 0%,rgba(7,8,12,0) 34%,rgba(7,8,12,.66) 100%)}
+html.is-archive .hero.hero-slim .hero-bg::after{background:linear-gradient(90deg,rgba(7,13,24,.95) 0%,rgba(8,16,30,.84) 44%,rgba(9,18,34,.42) 74%,rgba(9,18,34,.52) 100%),linear-gradient(180deg,rgba(7,13,24,.46) 0%,rgba(7,13,24,0) 34%,rgba(7,13,24,.70) 100%)}
+.hero.hero-slim .hero-in,html.is-archive .hero.hero-slim .hero-in{z-index:3}
+.hero-lux-frame{position:absolute;inset:5px 6px 4px;z-index:2;pointer-events:none;border-radius:7px}
+.hero-lux-frame::before{content:"";position:absolute;inset:0;border-radius:7px;padding:1px;
+  background:linear-gradient(135deg,rgba(255,246,214,.9) 0%,rgba(212,175,55,.55) 15%,rgba(120,88,20,.28) 33%,rgba(247,214,122,.78) 50%,rgba(120,88,20,.28) 67%,rgba(212,175,55,.6) 84%,rgba(255,246,214,.86) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  filter:drop-shadow(0 0 2px rgba(245,200,90,.4))}
+.hero-lux-frame::after{content:"";position:absolute;inset:3px;border-radius:4px;border:.6px solid rgba(247,230,174,.32);box-shadow:inset 0 0 14px rgba(212,175,55,.10)}
+.hero-lux-frame .hlc{position:absolute;display:block;width:15px;height:15px;filter:drop-shadow(0 0 3px rgba(245,200,90,.8))}
+.hero-lux-frame .hlc::before{content:"";position:absolute;inset:0;border:0 solid #FFE9A8}
+.hero-lux-frame .hlc::after{content:"";position:absolute;width:4px;height:4px;background:linear-gradient(135deg,#FFF8DC,#D4AF37);transform:rotate(45deg);box-shadow:0 0 4px rgba(255,230,150,.9)}
+.hero-lux-frame .hlc-tl{left:-2px;top:-2px}.hero-lux-frame .hlc-tl::before{border-left-width:2px;border-top-width:2px;border-top-left-radius:5px}.hero-lux-frame .hlc-tl::after{left:-3px;top:-3px}
+.hero-lux-frame .hlc-tr{right:-2px;top:-2px}.hero-lux-frame .hlc-tr::before{border-right-width:2px;border-top-width:2px;border-top-right-radius:5px}.hero-lux-frame .hlc-tr::after{right:-3px;top:-3px}
+.hero-lux-frame .hlc-bl{left:-2px;bottom:-2px}.hero-lux-frame .hlc-bl::before{border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:5px}.hero-lux-frame .hlc-bl::after{left:-3px;bottom:-3px}
+.hero-lux-frame .hlc-br{right:-2px;bottom:-2px}.hero-lux-frame .hlc-br::before{border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:5px}.hero-lux-frame .hlc-br::after{right:-3px;bottom:-3px}
+/* --- 見出し: 純金グラデ文字＋立体シャドウ＋右横に金箔ペガサス紋章メダル --- */
+.hero.hero-slim .hero-title-row,html.is-archive .hero.hero-slim .hero-title-row{gap:6px}
+.hero.hero-slim .hero-title-row h1,html.is-archive .hero.hero-slim .hero-title-row h1{font-size:clamp(17.5px,5.6vw,24px)}
+.hero.hero-slim .hero-title-row h1 .h1-seg{background:linear-gradient(180deg,#FFFDF2 0%,#FFF6D0 18%,#F9E08A 40%,#D9A93C 58%,#A9761B 70%,#F2D375 84%,#8C6210 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(92,62,10,.95)) drop-shadow(0 2px 0 rgba(46,30,4,.9)) drop-shadow(0 0 1px rgba(20,12,0,.95)) drop-shadow(0 4px 7px rgba(0,0,0,.85)) drop-shadow(0 0 12px rgba(245,200,90,.35))}
+.hero-lux-crest{flex:0 0 auto;display:block;position:relative;width:34px;height:34px;margin-top:5px;border-radius:50%;border:1.5px solid transparent;overflow:hidden;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 42%,#2c2412 0%,#151008 56%,#070604 100%) padding-box,conic-gradient(from 210deg,#FFF6D2 0%,#D4AF37 18%,#7a5a12 36%,#F7E3A1 52%,#B8860B 70%,#FFF3C4 86%,#D4AF37 100%) border-box;
+  box-shadow:0 2px 7px rgba(0,0,0,.65),0 0 10px rgba(245,200,90,.42),inset 0 1px 1px rgba(255,240,190,.3)}
+.hero-lux-crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.12) contrast(1.08) brightness(1.08)}
+/* --- バーチャルベットカード: 漆黒ラッカー×純金ダブルライン×光沢のラグジュアリー仕様 --- */
+.hero.hero-slim .hero-vbet,html.is-archive .hero.hero-slim .hero-vbet{margin-top:7px;padding:6px 9px 7px;border-radius:13px;border:1.5px solid transparent;
+  background:
+    linear-gradient(180deg,rgba(255,238,180,.14) 0%,rgba(255,238,180,0) 18%) padding-box,
+    radial-gradient(120% 160% at 100% 0%,rgba(255,214,110,.20) 0%,rgba(212,175,55,.06) 36%,transparent 62%) padding-box,
+    radial-gradient(90% 120% at 0% 100%,rgba(212,175,55,.16) 0%,transparent 58%) padding-box,
+    repeating-linear-gradient(115deg,rgba(247,226,160,.055) 0 1px,transparent 1px 8px) padding-box,
+    linear-gradient(135deg,#1b1509 0%,#0e0b07 40%,#161109 56%,#090807 100%) padding-box,
+    linear-gradient(135deg,#FFF8DC 0%,#D4AF37 14%,#6e5312 32%,#F7E3A1 50%,#B8860B 68%,#6e5312 84%,#FFF3C4 100%) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,246,214,.32),inset 0 0 0 1px rgba(255,240,190,.10),inset 0 -16px 22px -16px rgba(212,175,55,.3),0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(212,175,55,.16)}
+.hero.hero-slim .hero-vbet::before{left:18%;right:18%;top:0;height:1.5px;background:linear-gradient(90deg,transparent,#FFF3C4 30%,#FFFDF4 50%,#FFF3C4 70%,transparent);opacity:.9}
+.hero.hero-slim .hero-vbet::after{content:"";position:absolute;inset:4px;border-radius:9px;pointer-events:none;opacity:.6;
+  background:
+    linear-gradient(#F7E3A1,#F7E3A1) left top/11px 1px no-repeat,linear-gradient(#F7E3A1,#F7E3A1) left top/1px 11px no-repeat,
+    linear-gradient(#F7E3A1,#F7E3A1) right top/11px 1px no-repeat,linear-gradient(#F7E3A1,#F7E3A1) right top/1px 11px no-repeat,
+    linear-gradient(#F7E3A1,#F7E3A1) left bottom/11px 1px no-repeat,linear-gradient(#F7E3A1,#F7E3A1) left bottom/1px 11px no-repeat,
+    linear-gradient(#F7E3A1,#F7E3A1) right bottom/11px 1px no-repeat,linear-gradient(#F7E3A1,#F7E3A1) right bottom/1px 11px no-repeat}
+.hv-head{align-items:center;gap:5px}
+.hv-head::after{content:"";flex:1 1 auto;height:1px;margin-left:5px;background:linear-gradient(90deg,rgba(247,227,161,.7),rgba(247,227,161,0))}
+.hv-coin{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;
+  background:radial-gradient(circle at 38% 30%,#FFF6D2 0%,#F5D77F 42%,#B8860B 100%);border:1px solid #FFF3BE;box-shadow:0 0 0 1px rgba(90,62,8,.9),0 2px 5px rgba(0,0,0,.5),0 0 8px rgba(245,200,90,.55),inset 0 1px 1px rgba(255,255,255,.85)}
+.hv-title{font-size:13.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;background:linear-gradient(180deg,#FFFCEB 0%,#FFEFA8 32%,#E7BC52 62%,#C18E26 80%,#F7E3A0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(245,200,90,.25))}
+.hv-ts{background:linear-gradient(180deg,#FFFFFF 0%,#FFF8E1 45%,#F1D88E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hv-mission{margin:2px 0 0;font-size:11px;line-height:1.38;letter-spacing:.01em;color:#E6DCC2}
+.hv-mission .hv-m1{display:block;color:#FFE9A8;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.hv-mission .hv-m2{display:block;color:#E6DCC2}
+.hv-info{gap:5px}
+.hv-dot{color:#C9A64A;font-size:9px;line-height:1;opacity:.9}
+.hv-bal b{font-family:var(--num);font-size:12.5px;font-weight:800;letter-spacing:.01em;background:linear-gradient(180deg,#FFF8E1 0%,#F7DF95 45%,#D9AE45 78%,#F3DD97 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.hv-go{height:31px;margin-top:4px;border-radius:9px;border:1.5px solid #FFF8DC;color:#1E1303;text-shadow:0 1px 0 rgba(255,246,214,.55);
+  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.10) 42%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#FFF2C2 0%,#F8DB82 28%,#DDAF42 60%,#B9871A 82%,#E9C765 100%);
+  box-shadow:0 0 0 1px rgba(90,62,8,.9),0 4px 14px rgba(212,175,55,.45),0 0 14px rgba(255,220,120,.28),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 4px rgba(110,72,8,.45)}
+.hv-sub{height:28px;margin-top:4px;border-radius:9px;border:1px solid transparent;color:#FFE9A8;
+  background:linear-gradient(180deg,rgba(58,46,18,.96) 0%,rgba(26,20,9,.97) 52%,rgba(12,10,7,.98) 100%) padding-box,linear-gradient(135deg,#FFF3C4 0%,#D4AF37 22%,#5c450e 46%,#F7E3A1 68%,#B8860B 86%,#FFF3C4 100%) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.35),0 2px 8px rgba(0,0,0,.4),0 0 10px rgba(212,175,55,.12)}
+@media (max-width:359.98px){.hv-coin{width:20px;height:20px;font-size:12px}.hv-title{font-size:12px}.hv-mission{font-size:10.2px}.hv-go{font-size:11.5px}.hv-sub{font-size:10.5px}.hv-note{font-size:9px}.hero-lux-crest{width:28px;height:28px;margin-top:4px}.hero-lux-frame{inset:4px 5px 3px}}
+@media (min-width:560px){.hero.hero-slim .hero-title-row,html.is-archive .hero.hero-slim .hero-title-row{justify-content:flex-start;gap:14px}}
+html.is-archive .hero-lux-frame,html.is-archive .hero-lux-crest{filter:hue-rotate(178deg) saturate(.6)}
