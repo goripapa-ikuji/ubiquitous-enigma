@@ -36,6 +36,8 @@ results.json 形式:
   o = 3連単の着順 [1着, 2着, 3着]（艇番）, p = 3連単払戻金(円),
   k = 決まり手（逃げ・差し・まくり・まくり差し・抜き・恵まれ 等。raceresult の「決まり手」表から取得できたレースのみ付与）
   hit = 厳選10Rの5点買い目に的中（feat がある場の対象Rのみ付与）
+  rf = 返還艇の艇番リスト（3連単「返還」表。フライング等で返還艇があったレースのみ付与。例: [1,2,3]）
+       返還艇を含む買い目は返還（掛け金戻し）。全5点が返還なら成績集計からは除外（history.json は daily_update.update_history が集計）
   status = "canceled"（レース中止・開催中止・順延 → 返還）/ "void"（不成立 → 返還）
     （reason に公式表記。確定したRはこれまでどおり o / p のみ）
   canceled = 会場単位の中止サマリ（BOAT RACE公式「本日のレース」の表記。例: 9R以降中止 / 中止 / 中止順延）
@@ -176,6 +178,27 @@ def parse_kimarite(page):
             if txt:
                 return txt
     return None
+
+
+def parse_refund_boats(page):
+    """raceresult ページの「返還」表（<th>返還</th>）から返還艇の艇番を抽出する（2026-12-28）。
+
+    例: 福岡12R 1・2・3号F → [1, 2, 3]。返還艇の無いレース・中止ページ・未確定ページは []。
+    返還艇を含む買い目は返還（掛け金戻し）になるため、results.json の rf に記録する。
+    """
+    if not page:
+        return []
+    for tbl in re.finditer(r'<table[^>]*>(.*?)</table>', page, re.S):
+        body = tbl.group(1)
+        if not re.search(r'<th[^>]*>\s*返還\s*</th>', body):
+            continue
+        nums = []
+        for nm in re.finditer(r'numberSet1_number[^>]*>\s*(\d)\s*<', body):
+            n = int(nm.group(1))
+            if 1 <= n <= 6 and n not in nums:
+                nums.append(n)
+        return sorted(nums)
+    return []
 
 
 def parse_venue_cancellations(page):
@@ -429,12 +452,16 @@ def main(argv=None):
                 kimarite = parse_kimarite(page)
                 if kimarite:
                     entry['k'] = kimarite
+                refund_boats = parse_refund_boats(page)
+                if refund_boats:
+                    entry['rf'] = refund_boats
                 if feat_r == rno:
                     entry['hit'] = ('-'.join(str(x) for x in parsed['o']) in tickets)
                 vres[key] = entry
                 changed = True
                 log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
                     (f" [{kimarite}]" if kimarite else '') +
+                    (f" 返還艇{refund_boats}" if refund_boats else '') +
                     (' HIT' if entry.get('hit') else ''))
                 continue
             # 確定していない → レース中止 or 不成立（返還）かを確認

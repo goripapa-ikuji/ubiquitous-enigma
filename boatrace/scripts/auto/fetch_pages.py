@@ -171,7 +171,10 @@ def main():
             except Exception:
                 continue
             cls = re.sub(r'\s*\d{3,4}m$', '', m['class']).strip()
-            if 'ドリーム' in cls or cls == '一般' or m['top'] > 0.78:
+            # 2026-12-28: ドリーム戦は略称表記（ＤＲ・サンライズＤ 等）も除外（build_featured.is_dream_class と同じ判定）
+            _c = cls.replace(' ', '').replace('　', '')
+            _dream = ('ドリーム' in _c) or ('ＤＲ' in _c) or ('DR' in _c.upper()) or _c.endswith('Ｄ') or _c.endswith('D')
+            if _dream or cls == '一般' or m['top'] > 0.78:
                 continue
             cands.append((m['strength'] + m['top'], j))
         cands.sort(reverse=True)

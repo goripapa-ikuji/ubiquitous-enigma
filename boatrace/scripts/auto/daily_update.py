@@ -107,8 +107,23 @@ def already_built(target, official_jcds):
     return set(have) == set(official_jcds)
 
 
+def _refund_label(rf):
+    """返還艇の番号リストを短い表記にする（例: [1,2,3] -> '1〜3号F' / [1,3] -> '1・3号F'）。"""
+    nums = sorted({int(x) for x in (rf or []) if str(x).isdigit()})
+    if not nums:
+        return '返還'
+    if len(nums) >= 2 and nums == list(range(nums[0], nums[-1] + 1)):
+        return f'{nums[0]}〜{nums[-1]}号F'
+    return '・'.join(f'{n}号F' for n in nums)
+
+
 def update_history():
-    """data/archive/*/ の確定結果（無料予想 厳選10R）から data/history.json を再集計する。"""
+    """data/archive/*/ の確定結果（無料予想 厳選10R）から data/history.json を再集計する。
+
+    2026-12-28: 返還艇（results.json の rf。フライング等）があるレースは、返還艇を含む買い目が
+    返還（掛け金戻し）になる。全5点が返還なら中止・不成立と同じく成績集計から除外（races・stake に
+    含めず canceled に記録）。一部の買い目だけが返還の場合は、残りの買い目分だけを投資・的中判定に使う。
+    """
     days = []
     for ad in sorted(glob.glob(os.path.join(HUB, 'data', 'archive', '*', ''))):
         date = os.path.basename(ad.rstrip('/'))
@@ -134,6 +149,21 @@ def update_history():
             rr = (res.get('venues') or {}).get(j, {}).get('12') or {}
             o = rr.get('o')
             if isinstance(o, list) and len(o) >= 3:
+                tickets = [str(t) for t in (fr.get('tickets') or [])]
+                rf = [int(x) for x in (rr.get('rf') or []) if str(x).isdigit()]
+                if rf and tickets:
+                    # 返還艇を含む買い目は返還（掛け金戻し）
+                    live_tickets = [t for t in tickets if not any(int(x) in rf for x in t.split('-') if x.strip().isdigit())]
+                    if not live_tickets:
+                        canceled.append(f"{j} {fr.get('venue') or ''} 12R {_refund_label(rf)} 全点返還（返還）")
+                        continue
+                    races += 1
+                    stake += 100 * len(live_tickets)
+                    win_key = '-'.join(str(x) for x in o[:3])
+                    if rr.get('hit') and win_key in live_tickets:
+                        hits += 1
+                        payout += int(rr.get('p') or 0)
+                    continue
                 races += 1
                 stake += 500  # 厳選5点 × 100 PGcoin
                 if rr.get('hit'):

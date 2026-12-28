@@ -7612,9 +7612,19 @@
       if (!e || typeof e !== 'object') return;
       if (e.status === 'canceled' || e.status === 'void') { out.canceled += 1; return; }
       if (!e.o || e.o.length < 3) return;
+      var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
+      // 2026-12-28: 返還艇（results.json の rf。フライング等）を含む買い目は返還（掛け金戻し）。
+      //            全5点が返還なら中止・不成立と同じく集計から除外（races・stake に含めない）。
+      if (e.rf && e.rf.length && tickets.length) {
+        var rfN = e.rf.map(Number);
+        var liveTk = tickets.filter(function (t) { return !t.split('-').some(function (x) { return rfN.indexOf(Number(x)) >= 0; }); });
+        if (!liveTk.length) { out.canceled += 1; return; }
+        out.races += 1; out.stake += 100 * liveTk.length;
+        if (e.hit === true && liveTk.indexOf(e.o.slice(0, 3).join('-')) >= 0) { out.hits += 1; out.payout += Number(e.p) || 0; }
+        return;
+      }
       out.races += 1; out.stake += 500;
       var key = e.o.slice(0, 3).join('-');
-      var tickets = (p.getAttribute('data-tickets') || '').split(',').filter(Boolean);
       var hit = e.hit === true || tickets.indexOf(key) >= 0;
       if (hit) { out.hits += 1; out.payout += Number(e.p) || 0; }
     });

@@ -45,6 +45,21 @@ def clean_class(s):
     return re.sub(r'\s*\d{3,4}m$', '', s).strip()
 
 
+def is_dream_class(cname):
+    """ドリーム戦（除外対象）か。2026-12-28: 初日の略称表記『ＤＲ』『サンライズＤ』等も除外する。
+    例: ドリーム戦 / ドリーム / 静岡新聞社ＤＲ / 三重選抜ＤＲ戦 / サンライズＤ / サンライズドリーム
+    """
+    s = str(cname or '').strip()
+    c = s.replace(' ', '').replace('　', '')
+    if 'ドリーム' in c:
+        return True
+    if 'ＤＲ' in c or 'DR' in c.upper():
+        return True
+    if c.endswith('Ｄ') or c.endswith('D') or c.endswith('dr') or c.endswith('Dr'):
+        return True
+    return False
+
+
 def parse_venues():
     idx = open(f'{PAGES}/index_{HD}.html', encoding='utf-8').read()
     venues = {}
@@ -165,7 +180,7 @@ def main():
             print('  skip', j, 'model error', repr(e))
             continue
         cname = clean_class(m['class'])
-        if 'ドリーム' in cname:
+        if is_dream_class(cname):
             continue
         if cname == '一般':
             continue
