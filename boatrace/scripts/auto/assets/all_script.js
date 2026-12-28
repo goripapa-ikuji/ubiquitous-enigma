@@ -3526,23 +3526,30 @@
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
   function rankLiveTop() {
     var me = RANK.me;
-    if (me && me.rank) {
-      return { rank: me.rank, weeklyNet: (me.weeklyNet != null ? Number(me.weeklyNet) : pgWeeklyNet()), tier: rankTierOfRank(me.rank) };
+    var mr = me ? Number(me.rank) : NaN;
+    if (me && isFinite(mr) && mr >= 1) {
+      return { rank: mr, weeklyNet: (me.weeklyNet != null ? Number(me.weeklyNet) : pgWeeklyNet()), tier: rankTierOfRank(mr) };
     }
     return null;
   }
   function rankFinalTop() {
     var cid = rankCid();
-    if (RANK.prevMeFinal && RANK.prevMeFinal.rank && RANK.prevMeFinal.rank <= 10) {
-      return { rank: RANK.prevMeFinal.rank, weeklyNet: Number(RANK.prevMeFinal.weeklyNet) || 0, tier: rankTierOfRank(RANK.prevMeFinal.rank) };
+    var pfr = RANK.prevMeFinal ? Number(RANK.prevMeFinal.rank) : NaN;
+    if (RANK.prevMeFinal && isFinite(pfr) && pfr >= 1 && pfr <= 10) {
+      return { rank: pfr, weeklyNet: Number(RANK.prevMeFinal.weeklyNet) || 0, tier: rankTierOfRank(pfr) };
     }
     if (RANK.prevTop10 && RANK.prevTop10.length) {
       var hit = null;
-      RANK.prevTop10.forEach(function (e) { if (!hit && e && e.isMe && e.rank <= 10) hit = e; });
-      return hit ? { rank: hit.rank, weeklyNet: Number(hit.weeklyNet) || 0, tier: rankTierOfRank(hit.rank) } : null;
+      RANK.prevTop10.forEach(function (e) {
+        var er = e ? Number(e.rank) : NaN;
+        if (!hit && e && e.isMe && isFinite(er) && er >= 1 && er <= 10) hit = e;
+      });
+      var hr = hit ? Number(hit.rank) : NaN;
+      return hit ? { rank: hr, weeklyNet: Number(hit.weeklyNet) || 0, tier: rankTierOfRank(hr) } : null;
     }
     var pm = RANK.prevMe;
-    if (pm && pm.rank && pm.rank <= 10) return { rank: pm.rank, weeklyNet: Number(pm.weeklyNet) || 0, tier: rankTierOfRank(pm.rank) };
+    var pmr = pm ? Number(pm.rank) : NaN;
+    if (pm && isFinite(pmr) && pmr >= 1 && pmr <= 10) return { rank: pmr, weeklyNet: Number(pm.weeklyNet) || 0, tier: rankTierOfRank(pmr) };
     return null;
   }
   // VIPカードのランク状態（4段階: diamond=週間1位 / platinum=2〜5位 / gold=6〜10位 / vip=11位〜・未参加）
@@ -4631,23 +4638,29 @@
     if (RANK.board === 'cum') {
       var cm = RANK.cumMe;
       if (!cm) return 'バーチャルベットをすると累計資産ランキングに参加できます';
-      if (cm.rank <= 10) return '累計資産 第' + cm.rank + '位（全' + (RANK.cumTotal || 0) + '人中）！ この調子で積み上げよう';
-      return '累計資産 ' + cm.rank + '位（全' + (RANK.cumTotal || 0) + '人中）';
+      var cmr = Number(cm.rank);
+      if (!isFinite(cmr) || cmr < 1) return '累計順位を集計中です。少し待ってから再読み込みしてください';
+      if (cmr <= 10) return '累計資産 第' + cmr + '位（全' + (RANK.cumTotal || 0) + '人中）！ この調子で積み上げよう';
+      return '累計資産 ' + cmr + '位（全' + (RANK.cumTotal || 0) + '人中）';
     }
     if (RANK.view === 'prev') {
       var pm = RANK.prevMe;
       if (!pm) return '先週はランキング参加なし';
-      if (pm.rank === 1) return '先週DIAMOND VIP（週間確定 FINAL #1）！ ダイヤモンドカード保持中';
-      if (pm.rank <= 5) return '先週PLATINUM VIP入賞（週間確定 FINAL #' + pm.rank + '）！ プラチナカード保持中';
-      return pm.rank <= 10 ? '先週GOLD VIP入賞（週間確定 FINAL #' + pm.rank + '）！ ゴールドカード保持中' : '先週は ' + pm.rank + ' 位でした';
+      var pmr = Number(pm.rank);
+      if (!isFinite(pmr) || pmr < 1) return '先週の順位を集計中です。少し待ってから再読み込みしてください';
+      if (pmr === 1) return '先週DIAMOND VIP（週間確定 FINAL #1）！ ダイヤモンドカード保持中';
+      if (pmr <= 5) return '先週PLATINUM VIP入賞（週間確定 FINAL #' + pmr + '）！ プラチナカード保持中';
+      return pmr <= 10 ? '先週GOLD VIP入賞（週間確定 FINAL #' + pmr + '）！ ゴールドカード保持中' : '先週は ' + pmr + ' 位でした';
     }
     var me = RANK.me;
     if (!me) return '名前の登録・バーチャルベットでランキング参加できます';
-    if (me.rank === 1) return 'DIAMOND VIP（LIVE #1）！ ダイヤモンドカード解放中';
-    if (me.rank <= 5) return 'PLATINUM VIP（LIVE #' + me.rank + '）！ プラチナカード解放中';
-    if (me.rank <= 10) return 'GOLD VIP（LIVE #' + me.rank + '）！ ゴールドカード解放中';
-    if (me.rank <= 100) return 'GOLD VIPまであと ' + (me.rank - 10) + ' 位';
-    return 'TOP100圏外（あと ' + (me.rank - 100) + ' 位上）';
+    var mr = Number(me.rank);
+    if (!isFinite(mr) || mr < 1) return '順位を集計中です。少し待ってから再読み込みしてください';
+    if (mr === 1) return 'DIAMOND VIP（LIVE #1）！ ダイヤモンドカード解放中';
+    if (mr <= 5) return 'PLATINUM VIP（LIVE #' + mr + '）！ プラチナカード解放中';
+    if (mr <= 10) return 'GOLD VIP（LIVE #' + mr + '）！ ゴールドカード解放中';
+    if (mr <= 100) return 'GOLD VIPまであと ' + (mr - 10) + ' 位';
+    return 'TOP100圏外（あと ' + (mr - 100) + ' 位上）';
   }
 
   function rankListHtml() {
@@ -4655,8 +4668,9 @@
     var isCum = RANK.board === 'cum';
     var arr = isCum ? RANK.cum : (RANK.view === 'prev' ? RANK.prev : RANK.current);
     if (!arr || !arr.length) return '';
-    return arr.slice(0, 100).map(function (e) {
-      var r = e.rank;
+    return arr.slice(0, 100).map(function (e, idx) {
+      var r = Number(e && e.rank);
+      if (!isFinite(r) || r < 1) r = idx + 1;
       var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r === 1 ? ' rk-diam' : (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : ''))) + (e.isMe ? ' is-me' : '');
       var badge = r <= 3
         ? '<span class="rk-medal rk-medal-' + r + '" aria-label="' + r + '位">' + ic('medal') + '</span>'
@@ -4688,12 +4702,15 @@
     var isPrev = RANK.view === 'prev';
     var isCum = RANK.board === 'cum';
     var mv = isCum ? RANK.cumMe : (isPrev ? RANK.prevMe : RANK.me);
-    var totN = isCum ? (RANK.cumTotal || 0) : (RANK.total || 0);
+    // 2026-12-28: 先週ビューは先週の母数（prevMe.total / prev.length）を分母に使う（今週の人数と混在させない）
+    var totN = isCum ? (RANK.cumTotal || 0) : (isPrev ? ((RANK.prevMe && Number(RANK.prevMe.total)) || (RANK.prev ? RANK.prev.length : 0)) : (RANK.total || 0));
     var posK = document.getElementById('rk-me-pos-k');
     if (posK) posK.textContent = isCum ? '累計順位' : '現在の順位';
     var posEl = document.getElementById('rank-me-pos');
     if (posEl) {
-      if (mv) posEl.innerHTML = '#' + mv.rank + '<small>/' + totN + '人中</small>';
+      // 2026-12-28: rank が未定義・非数値のときは #undefined / NaN を出さず「—」表示にする
+      var mvRank = mv ? Number(mv.rank) : NaN;
+      if (mv && isFinite(mvRank) && mvRank >= 1) posEl.innerHTML = '#' + mvRank + '<small>/' + totN + '人中</small>';
       else posEl.innerHTML = '<span class="rk-me-none">—</span>';
     }
     var netK = document.getElementById('rk-me-net-k');
@@ -5148,6 +5165,41 @@
   }
 
   // API 保存（POST /api/ranking）
+  // 2026-12-28: 偽装対策として wallet 証明（今週のベット控え・復活ボーナス・VIP的中ボーナス）を同梱する。
+  //  worker.js 側で再計算し、公式 results と照合できた値だけを保存する。
+  function rankWalletProof(wk) {
+    if (!pg) return null;
+    wk = wk || rankCurWeekKey();
+    var out = {
+      v: 1,
+      balance: Math.round(Number(pg.balance) || 0),
+      cumulative: Math.round(Number(pg.cumulative) || 0),
+      tickets: [], revives: [], vrBonus: []
+    };
+    (pg.tickets || []).forEach(function (t) {
+      if (!t || rankWeekKey(t.date) !== wk) return;
+      if (out.tickets.length >= 300) return;
+      var bets = (t.bets || []).slice(0, 120).map(function (b) {
+        return [String(b && b.t != null ? b.t : ''), Math.round(Number(b && b.amt) || 0)];
+      });
+      out.tickets.push({
+        d: String(t.date || ''), j: String(t.jcd || ''), r: parseInt(t.rno, 10) || 0,
+        st: Math.round(Number(t.stake) || 0),
+        stt: t.status === 'settled' ? 'settled' : 'open',
+        pay: Math.round(Number(t.payout) || 0), bn: Math.round(Number(t.bonus) || 0),
+        hit: !!t.hit, rf: !!t.refunded, bets: bets
+      });
+    });
+    (pg.revives || []).forEach(function (r) {
+      if (r && rankWeekKey(r.date) === wk) out.revives.push({ d: String(r.date), amt: Math.round(Number(r.amt) || 0) });
+    });
+    Object.keys(pg.vrBonus || {}).forEach(function (k) {
+      var b = pg.vrBonus[k];
+      if (b && rankWeekKey(b.date) === wk) out.vrBonus.push({ d: String(b.date), amt: Math.round(Number(b.amt) || 0) });
+    });
+    return out;
+  }
+
   function rankPost(force) {
     if (!RANK.available || !RANK.ready) return Promise.resolve(null);
     var cid = rankCid();
@@ -5158,7 +5210,7 @@
     var sig = [wk, cid, nick, net, Math.round(pg.balance), cum].join('|');
     if (!force && sig === RANK.lastSig) return Promise.resolve(null);
     RANK.lastSig = sig;
-    var body = { clientId: cid, nickname: nick, weekKey: wk, weeklyNet: net, balance: Math.max(0, Math.round(pg.balance)), cumulativeAssets: cum };
+    var body = { clientId: cid, nickname: nick, weekKey: wk, weeklyNet: net, balance: Math.max(0, Math.round(pg.balance)), cumulativeAssets: cum, wallet: rankWalletProof(wk) };
     return fetch(RK_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
         return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
@@ -5173,21 +5225,34 @@
             RANK.nickNgWarned = true;
             showToast('現在のカード名義は使用できない名前のため保存できません。収支・順位タブで名義を変更してください');
           }
+          if ((j.error === 'invalid_score' || j.error === 'invalid_proof' || j.error === 'proof_required' || j.error === 'invalid_cumulative' || j.error === 'invalid_field') && !RANK.proofWarned) {
+            RANK.proofWarned = true;
+            showToast(j.message || 'スコアの検証に失敗したため保存できませんでした。画面を再読み込みしてお試しください');
+          }
           return { ok: false, error: j.error || ('http_' + res.status), message: j.message || '' };
         }
         RANK.ready = true;
         RANK.source = 'api';
         RANK.savedNick = nick;
         if (j.weekKey) RANK.weekKey = j.weekKey;
+        // 2026-12-28: rank が数値でない応答（欠損・null 等）は楽観代入せず GET で取り直す（#undefined / NaN を出さない）
+        var jRank = Number(j.rank);
+        if (j.rank === null || j.rank === undefined || !isFinite(jRank) || jRank < 1) {
+          RANK.meOpt = false;
+          RANK.lastSig = '';
+          rankFetch(true);
+          return { ok: true, j: j, pending: true };
+        }
         RANK.me = {
-          rank: j.rank, weeklyNet: j.weeklyNet != null ? j.weeklyNet : net,
+          rank: jRank, weeklyNet: j.weeklyNet != null ? j.weeklyNet : net,
           nickname: j.nickname != null ? j.nickname : nick,
           displayNickname: j.displayNickname || rankDisplayNick(nick),
           total: j.total, inTop100: j.inTop100, top10: j.top10,
-          tier: j.tier || rankTierOfRank(j.rank)
+          tier: j.tier || rankTierOfRank(jRank)
         };
         RANK.meOpt = true;
-        RANK.total = Number(j.total) || RANK.total;
+        var jTot = Number(j.total);
+        if (isFinite(jTot) && jTot >= 0) RANK.total = jTot;
         rankRenderAll();
         rankFetch(true);
         return { ok: true, j: j };
@@ -5480,7 +5545,7 @@
     if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
   }
   // 24場グリッドの時刻表示を「タップで開くレース（直近締切）」に合わせて更新
-  //＋締切までの残り分数に応じた2段階強調（9〜15分前=dl-warn / 0〜8分前=dl-urgent）
+  //＋締切までの残り分数に応じた2段階強調（2026-12-28: 10〜15分前=赤枠 dl-warn / 0〜9分前=赤発光点滅 dl-urgent）
   function remainMinutes(date, hhmm, now) {
     now = now || jstNow();
     if (date && now.date) {
@@ -5493,8 +5558,8 @@
   }
   function dlClass(rem) {
     if (rem === null || rem === undefined) return '';
-    if (rem >= 0 && rem <= 8) return 'dl-urgent';
-    if (rem >= 9 && rem <= 15) return 'dl-warn';
+    if (rem >= 0 && rem <= 9) return 'dl-urgent';
+    if (rem >= 10 && rem <= 15) return 'dl-warn';
     return '';
   }
   function dlText(rem) {

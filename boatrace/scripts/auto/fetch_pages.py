@@ -93,7 +93,7 @@ def main():
         jobs.append((f'{BASE}race/raceindex?jcd={j}&hd={HD}', f'{PAGES}/raceindex_{j}.html', 10000, FORCE))
         for rno in range(1, 13):
             jobs.append((f'{BASE}race/racelist?rno={rno}&jcd={j}&hd={HD}', f'{PAGES}/racelist_{j}_{rno}.html', 10000, FORCE))
-    ok = run_jobs(jobs, workers=6, label='racelist')
+    ok = run_jobs(jobs, workers=8, label='racelist')
 
     # 3) stadium（会場データ・毎日取り直し）
     jobs = [(f'{BASE}data/stadium?jcd={j}', f'{PAGES}/stadium_{j}.html', 10000, True) for j in jcds]
@@ -117,10 +117,13 @@ def main():
                 if e.get('toban'):
                     tobans.add(e['toban'])
     print('racelist pages', len(jcds) * 12, 'missing', missing_race, 'unique racers', len(tobans), flush=True)
+    # 2026-12-28: 期別成績（racer_season）は日々ほぼ変わらないので、朝の refresh（PEGASUS_FORCE=1）でも
+    #  取り直さず、GitHub Actions キャッシュで復元した既存ファイル（無ければ不足分だけ）を使う。
+    #  （15分タイムアウトの主因だった 673ページ再取得をなくす）
     jobs = []
     for tb in sorted(tobans):
         out = f'{PAGES}/racer_season_{tb}.html'
-        if FORCE or not (os.path.exists(out) and os.path.getsize(out) > 5000):
+        if not (os.path.exists(out) and os.path.getsize(out) > 5000):
             jobs.append((f'{BASE}data/racersearch/season?toban={tb}', out, 5000, False))
     run_jobs(jobs, workers=8, label='racer_season')
 
@@ -158,7 +161,9 @@ def main():
         except Exception:
             pass
     for tb in sorted(course_tb):
-        jobs.append((f'{BASE}data/racersearch/course?toban={tb}', f'{PAGES}/racer_course_{tb}.html', 2000, False))
+        out = f'{PAGES}/racer_course_{tb}.html'
+        if not (os.path.exists(out) and os.path.getsize(out) > 2000):
+            jobs.append((f'{BASE}data/racersearch/course?toban={tb}', out, 2000, False))
     run_jobs(jobs, workers=8, label=f'racer_course (feat {len(feat_jcds)})')
     print('done', flush=True)
 

@@ -45,8 +45,8 @@
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
-const MAX_WEEKLY_NET = 1e9;      // 異常値上限（±10億PGcoin）
-const MAX_BALANCE = 1e12;        // 異常値上限（1兆PGcoin）
+const MAX_WEEKLY_NET = 2e9;      // 異常値上限（±20億PGcoin）※2026-12-28: 1回のPOSTで1位になれる自己申告を防ぐため wallet 証明必須＋上限を実態に合わせた
+const MAX_BALANCE = 2.1e9;        // 異常値上限（21億PGcoin）
 const MAX_ENTRIES = 1000;        // KV list の上限
 const ENTRY_TTL = 60 * 24 * 60 * 60; // 60日
 const FINAL_TTL = 180 * 24 * 60 * 60; // 180日（週間確定スナップショット）
@@ -62,7 +62,7 @@ function tierOfRank(rank) {
   return 'vip';
 }
 const CUM_TTL = 3650 * 24 * 60 * 60; // 累計資産（通算）の保存期間（長期）
-const MAX_CUM = 1e12;         // 累計資産の異常値上限
+const MAX_CUM = 5e9;         // 累計資産の異常値上限（50億PGcoin）
 const NICK_MAX = 10;
 const DEFAULT_NICK = '名無しのVIP';
 const RESERVED_NICKS = ['名無しのvip'];
@@ -151,6 +151,213 @@ function rateLimitedResponse() {
 const PG_START_AMOUNT = 1000000;
 const SCORE_DRIFT_TOL = 10000;          // 端数・旧データの小さなズレだけ許容
 const SCORE_ABSURD_DIFF = 50000000;     // 残高と純増の食い違いがこれを超えたら明らかな不正値として弾く（5,000万）
+
+// ================================================================ 2026-12-28: ランキングPOSTの偽装対策（wallet 証明の再計算・公式結果照合）
+//  これまでは weeklyNet / balance / cumulativeAssets がクライアント申告のままだったため、
+//  1回の curl POST で週間1位・累計1位を名乗れた。今後は POST に同梱される wallet 証明
+//  （今週分のベット控え・復活ボーナス・VIP的中ボーナス・残高・過去週累計）をサーバーで再計算し、
+//  公式 results（当日 data/results.json / 過去日 data/archive/{date}/results.json）と突き合わせる。
+//  ・残高と純増が一致しない / 払戻が公式配当と合わない / 控えに無い当たり は 400 invalid_score・invalid_proof。
+//  ・まったくの新規 clientId（今週 entry も累計 cum も無い）は初回 ±500万まで。
+const PG_MANBARI_P_PROOF = 10000;    // 万舟祝儀の対象（3連単払戻 10,000円以上）
+const PG_MANBARI_BONUS_PROOF = 100000;
+const PG_REVIVE_AMT_PROOF = 100000;
+const VR_HIT_BONUS_PROOF = 50000;
+const MAX_FIRST_SCORE = 5000000;     // 新規 clientId の初回申告上限（±500万PGcoin）
+const PROOF_TOL = 10;                // 証明の再計算と申告値の許容誤差（丸め誤差のみ）
+const PROOF_MAX_TICKETS = 300;       // 証明に載せられる1週間のチケット数上限
+const PROOF_MAX_BETS = 120;          // 1チケットの買い目上限（3連単フォーメーション最大120点）
+const PROOF_MAX_REVIVES = 10;
+const PROOF_MAX_VRBONUS = 200;
+const POST_ALLOWED_FIELDS = ['clientId', 'nickname', 'weekKey', 'weeklyNet', 'balance', 'cumulativeAssets', 'wallet'];
+const PROOF_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const PROOF_JCD_RE = /^\d{2}$/;
+
+/** YYYY-MM-DD → その日が属する週の月曜日（JST基準・クライアントの rankWeekKey と同一）。 */
+export function proofWeekKeyOf(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!m) return '';
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (!isFinite(t)) return '';
+  const dow = new Date(t).getUTCDay();
+  const diff = (dow + 6) % 7;
+  return new Date(t - diff * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** 公式 results（当日 or アーカイブ）を取得（1リクエスト内で日付ごとにメモ）。無い日は null。 */
+async function proofLoadResults(env, date, memo) {
+  if (Object.prototype.hasOwnProperty.call(memo, date)) return memo[date];
+  let out = null;
+  try {
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function' && PROOF_DATE_RE.test(date)) {
+      const base = 'https://boat-pegasus.pages.dev';
+      const urls = ['data/archive/' + date + '/results.json', 'data/results.json'];
+      for (const u of urls) {
+        const r = await env.ASSETS.fetch(new Request(base + '/' + u));
+        if (r && r.ok) {
+          const j = await r.json().catch(() => null);
+          if (j && String(j.date) === date && j.venues && typeof j.venues === 'object') { out = j; break; }
+        }
+      }
+    }
+  } catch (e) { out = null; }
+  memo[date] = out;
+  return out;
+}
+
+/**
+ * wallet 証明の検証。
+ * 戻り値: { ok:true, net, cumulative } または { ok:false, error, message }
+ *  - net: 控えから再計算した今週の純増（weeklyNet と ±PROOF_TOL で一致必須）
+ *  - cumulative: 残高 − 100万 + 過去週累計（cumulativeAssets と ±PROOF_TOL で一致必須）
+ */
+async function verifyWalletProof(env, body, base) {
+  const w = body.wallet;
+  if (!w || typeof w !== 'object' || Array.isArray(w)) {
+    return { ok: false, error: 'proof_required', message: 'スコアの検証データがありません。画面を再読み込みしてお試しください' };
+  }
+  const wBal = Number(w.balance);
+  if (!Number.isFinite(wBal) || wBal < 0 || wBal > MAX_BALANCE) {
+    return { ok: false, error: 'invalid_proof', message: '残高の検証に失敗しました（値が範囲外）' };
+  }
+  if (Math.abs(Math.round(wBal) - body.balance) > 1) {
+    return { ok: false, error: 'invalid_proof', message: '残高の検証に失敗しました（残高の不一致）' };
+  }
+  const wCum = Number(w.cumulative);
+  if (!Number.isFinite(wCum) || Math.abs(wCum) > MAX_CUM) {
+    return { ok: false, error: 'invalid_cumulative', message: '累計資産の検証に失敗しました' };
+  }
+  const tickets = Array.isArray(w.tickets) ? w.tickets : null;
+  const revives = Array.isArray(w.revives) ? w.revives : [];
+  const vrBonus = Array.isArray(w.vrBonus) ? w.vrBonus : [];
+  if (!tickets) return { ok: false, error: 'invalid_proof', message: 'ベット控えの検証データが不足しています' };
+  if (tickets.length > PROOF_MAX_TICKETS) return { ok: false, error: 'invalid_proof', message: 'ベット控えが多すぎるため検証できません' };
+  if (revives.length > PROOF_MAX_REVIVES) return { ok: false, error: 'invalid_proof', message: '復活ボーナスの控えが不正です' };
+  if (vrBonus.length > PROOF_MAX_VRBONUS) return { ok: false, error: 'invalid_proof', message: 'VIP的中ボーナスの控えが不正です' };
+
+  // ---- チケット（今週分のみ）の形式チェックと純増の再計算 ----
+  const memo = {};
+  let ticketsNet = 0, totalStake = 0, totalReturn = 0;
+  const manbariKeys = {};
+  const checks = [];
+  for (let i = 0; i < tickets.length; i++) {
+    const t = tickets[i];
+    if (!t || typeof t !== 'object' || Array.isArray(t)) return { ok: false, error: 'invalid_proof', message: 'ベット控えの形式が不正です' };
+    const d = String(t.d == null ? '' : t.d);
+    if (!PROOF_DATE_RE.test(d)) return { ok: false, error: 'invalid_proof', message: 'ベット控えの日付が不正です' };
+    if (proofWeekKeyOf(d) !== base.weekKey) continue;   // 今週以外は計算に含めない（クライアントは今週分だけ送る）
+    const j = String(t.j == null ? '' : t.j);
+    const r = Number(t.r);
+    if (!PROOF_JCD_RE.test(j) || !(r >= 1 && r <= 12 && r === Math.floor(r))) return { ok: false, error: 'invalid_proof', message: 'ベット控えのレース指定が不正です' };
+    const st = Number(t.st), pay = Number(t.pay), bn = Number(t.bn);
+    if (!Number.isFinite(st) || st < 100 || st % 100 !== 0 || st > MAX_BALANCE) return { ok: false, error: 'invalid_proof', message: 'ベット控えの掛け金が不正です' };
+    if (!Number.isFinite(pay) || pay < 0 || pay > MAX_BALANCE) return { ok: false, error: 'invalid_proof', message: 'ベット控えの払戻が不正です' };
+    if (!Number.isFinite(bn) || bn < 0 || bn > PG_MANBARI_BONUS_PROOF) return { ok: false, error: 'invalid_proof', message: 'ベット控えの祝儀が不正です' };
+    const settled = t.stt === 'settled';
+    const hit = !!t.hit, rf = !!t.rf;
+    if (!settled) {
+      if (pay !== 0 || bn !== 0 || hit || rf) return { ok: false, error: 'invalid_proof', message: 'ベット控えの状態が不正です' };
+    } else {
+      if (rf) {
+        if (pay !== st || bn !== 0 || hit) return { ok: false, error: 'invalid_proof', message: '返還の控えが不正です' };
+      } else if (hit) {
+        if (!(pay > 0)) return { ok: false, error: 'invalid_proof', message: '的中の払戻が不正です' };
+      } else if (pay !== 0 || bn !== 0) {
+        return { ok: false, error: 'invalid_proof', message: '不的中の控えが不正です' };
+      }
+      if (bn !== 0 && bn !== PG_MANBARI_BONUS_PROOF) return { ok: false, error: 'invalid_proof', message: '万舟祝儀の控えが不正です' };
+    }
+    // 買い目（[combo, amt] または {t, amt}）
+    const rawBets = Array.isArray(t.bets) ? t.bets : [];
+    if (rawBets.length > PROOF_MAX_BETS) return { ok: false, error: 'invalid_proof', message: '買い目が多すぎます' };
+    const bets = [];
+    let betSum = 0;
+    for (let b = 0; b < rawBets.length; b++) {
+      const rb = rawBets[b];
+      let combo = '', amt = NaN;
+      if (Array.isArray(rb)) { combo = String(rb[0] == null ? '' : rb[0]); amt = Number(rb[1]); }
+      else if (rb && typeof rb === 'object') { combo = String(rb.t == null ? '' : rb.t); amt = Number(rb.amt); }
+      if (!/^[1-6]-[1-6]-[1-6]$/.test(combo) || !Number.isFinite(amt) || amt < 100 || amt % 100 !== 0 || amt > MAX_BALANCE) {
+        return { ok: false, error: 'invalid_proof', message: '買い目の内容が不正です' };
+      }
+      bets.push([combo, amt]);
+      betSum += amt;
+    }
+    if (betSum !== st) return { ok: false, error: 'invalid_proof', message: '掛け金と買い目の合計が一致しません' };
+    ticketsNet += -st + (settled ? pay + bn : 0);
+    totalStake += st;
+    totalReturn += settled ? pay + bn : 0;
+    if (bn === PG_MANBARI_BONUS_PROOF) {
+      const mk = d + ':' + j + '-' + r;
+      if (manbariKeys[mk]) return { ok: false, error: 'invalid_proof', message: '万舟祝儀が重複しています' };
+      manbariKeys[mk] = true;
+    }
+    if (settled && !rf) checks.push({ d, j, r, st, pay, bn, hit, bets });
+  }
+
+  // ---- 復活ボーナス・VIP的中ボーナス ----
+  let bonusNet = 0;
+  const reviveDays = {};
+  for (const rv of revives) {
+    if (!rv || typeof rv !== 'object') return { ok: false, error: 'invalid_proof', message: '復活ボーナスの控えが不正です' };
+    const d = String(rv.d == null ? '' : rv.d);
+    const amt = Number(rv.amt);
+    if (!PROOF_DATE_RE.test(d) || amt !== PG_REVIVE_AMT_PROOF) return { ok: false, error: 'invalid_proof', message: '復活ボーナスの控えが不正です' };
+    if (proofWeekKeyOf(d) !== base.weekKey) continue;
+    if (reviveDays[d]) return { ok: false, error: 'invalid_proof', message: '復活ボーナスが重複しています' };
+    reviveDays[d] = true;
+    bonusNet += amt;
+  }
+  for (const vb of vrBonus) {
+    if (!vb || typeof vb !== 'object') return { ok: false, error: 'invalid_proof', message: 'VIP的中ボーナスの控えが不正です' };
+    const d = String(vb.d == null ? '' : vb.d);
+    const amt = Number(vb.amt);
+    if (!PROOF_DATE_RE.test(d) || amt !== VR_HIT_BONUS_PROOF) return { ok: false, error: 'invalid_proof', message: 'VIP的中ボーナスの控えが不正です' };
+    if (proofWeekKeyOf(d) !== base.weekKey) continue;
+    bonusNet += amt;
+  }
+
+  const net = Math.round(ticketsNet + bonusNet);
+  if (Math.abs(net - body.weeklyNet) > PROOF_TOL) {
+    return { ok: false, error: 'invalid_score', message: 'スコアの検証に失敗しました（控えと申告値が一致しません）' };
+  }
+  // 掛け金の裏付け: 1週間の総掛け金は 開始額 + 払戻・祝儀等 を超えられない（残高以上は賭けられない）
+  if (totalStake > PG_START_AMOUNT + totalReturn + bonusNet + PROOF_TOL) {
+    return { ok: false, error: 'invalid_proof', message: '掛け金の裏付けが確認できませんでした' };
+  }
+  // 累計資産 = 過去週累計 + (残高 − 開始額)
+  const cumulative = Math.round(wCum + (body.balance - PG_START_AMOUNT));
+  if (Math.abs(cumulative - body.cumulativeAssets) > PROOF_TOL) {
+    return { ok: false, error: 'invalid_cumulative', message: '累計資産の検証に失敗しました（控えと申告値が一致しません）' };
+  }
+
+  // ---- 公式 results との照合（結果が取得できる日のみ。古いアーカイブが無い日は形式チェックのみ） ----
+  for (const c of checks) {
+    const rj = await proofLoadResults(env, c.d, memo);
+    if (!rj) continue;
+    const vv = rj.venues[String(c.j)];
+    const rr = vv && vv[String(c.r)];
+    if (!rr) continue;
+    if (rr.status === 'canceled' || rr.status === 'void') {
+      // 中止・不成立は返還（控えでは rf=true になっているはず。ここは hit でない settled のまま来た場合の保険）
+      return { ok: false, error: 'invalid_proof', message: '中止・不成立レースの控えが不正です' };
+    }
+    if (!Array.isArray(rr.o) || rr.o.length < 3) continue;
+    const ord = rr.o.slice(0, 3).join('-');
+    let hitAmt = 0;
+    for (const b of c.bets) if (b[0] === ord) hitAmt += b[1];
+    const expHit = hitAmt > 0;
+    if (c.hit !== expHit) return { ok: false, error: 'invalid_proof', message: '的中判定が公式結果と一致しません' };
+    const p = Number(rr.p);
+    if (expHit && Number.isFinite(p) && p > 0) {
+      const expPay = Math.round((hitAmt / 100) * p);
+      if (c.pay !== expPay) return { ok: false, error: 'invalid_proof', message: '払戻が公式配当と一致しません' };
+      if (c.bn > 0 && p < PG_MANBARI_P_PROOF) return { ok: false, error: 'invalid_proof', message: '万舟祝儀の対象ではないレースです' };
+    }
+    if (!expHit && (c.pay !== 0 || c.bn !== 0)) return { ok: false, error: 'invalid_proof', message: '不的中の控えが公式結果と一致しません' };
+  }
+  return { ok: true, net, cumulative };
+}
 
 /** 現在時刻(ms)が属する週の月曜日（JST基準）を YYYY-MM-DD で返す。週は月曜 0:00 JST リセット。 */
 export function weekKeyAt(ms) {
@@ -634,6 +841,12 @@ export async function handlePost(request, env, now) {
   if (!CLIENT_ID_RE.test(clientId)) {
     return jsonResponse({ ok: false, error: 'invalid_client_id', message: 'クライアントIDが不正です' }, 400);
   }
+  // 2026-12-28: 送信項目は許可リストのみ（total / rank / week / bets / vipPosts 等の余分な項目による上書きを拒否）
+  for (const k of Object.keys(body)) {
+    if (POST_ALLOWED_FIELDS.indexOf(k) < 0) {
+      return jsonResponse({ ok: false, error: 'invalid_field', message: '送信内容に不正な項目が含まれています' }, 400);
+    }
+  }
   // 連打対策（同一IP 30回/分・同一clientId 15回/分 を超えたら 429）
   if (await rateLimitExceeded(kv, 'rank_ip', clientIpOf(request), 30, 60)) return rateLimitedResponse();
   if (await rateLimitExceeded(kv, 'rank_cid', clientId, 15, 60)) return rateLimitedResponse();
@@ -645,10 +858,11 @@ export async function handlePost(request, env, now) {
   if (typeof body.weeklyNet !== 'number' || !Number.isFinite(body.weeklyNet)) {
     return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアが不正です' }, 400);
   }
-  const weeklyNet = Math.round(body.weeklyNet);
-  if (Math.abs(weeklyNet) > MAX_WEEKLY_NET) {
+  const weeklyNet0 = Math.round(body.weeklyNet);
+  if (Math.abs(weeklyNet0) > MAX_WEEKLY_NET) {
     return jsonResponse({ ok: false, error: 'invalid_score', message: 'スコアが上限を超えています' }, 400);
   }
+  let weeklyNet = weeklyNet0;
   // balance（数値・0以上・異常値上限チェック）
   if (typeof body.balance !== 'number' || !Number.isFinite(body.balance) || body.balance < 0 || body.balance > MAX_BALANCE) {
     return jsonResponse({ ok: false, error: 'invalid_balance', message: '残高が不正です' }, 400);
@@ -670,9 +884,25 @@ export async function handlePost(request, env, now) {
     cumulativeAssets = Math.round(body.cumulativeAssets);
   }
 
+  // 2026-12-28: wallet 証明（ベット控え・祝儀・復活ボーナス・残高・過去週累計）を再計算して公式結果と照合し、
+  //  サーバー側で検証できた値だけを保存する（自己申告の weeklyNet / cumulativeAssets を信用しない）。
+  const proof = await verifyWalletProof(env, body, base);
+  if (!proof.ok) {
+    return jsonResponse({ ok: false, error: proof.error, message: proof.message }, 400);
+  }
+  weeklyNet = proof.net;
+  cumulativeAssets = proof.cumulative;
   // 現在の保存済みエントリ（今週）
   const eKey = entryKeyOf(base.weekKey, clientId);
   const existing = parseEntry(await kv.get(eKey));
+  // 2026-12-28: まったくの新規 clientId（今週 entry も累計 cum も無い）の初回申告は ±500万まで（一発で1位を名乗る偽装を防ぐ）
+  if (!existing) {
+    let hasCum = false;
+    try { hasCum = !!(await kv.get(cumKeyOf(clientId))); } catch (e) { hasCum = false; }
+    if (!hasCum && (Math.abs(weeklyNet) > MAX_FIRST_SCORE || Math.abs(cumulativeAssets) > MAX_FIRST_SCORE)) {
+      return jsonResponse({ ok: false, error: 'invalid_score', message: '初回登録できるスコアの上限（±500万PGcoin）を超えています' }, 400);
+    }
+  }
   // 明らかな不正値ガード: 累計資産 − 今週の純増（= 過去週の確定分）は同じ週の間ずっと一定。
   //  ここが極端に動く申告（累計資産だけを差し替える等、±5,000万超）は 400 で弾く。
   if (existing && cumulativeAssets !== null) {
@@ -1201,6 +1431,8 @@ function vipJstParts(ms) {
 async function vipCloseCheck(env, date, jcd, rno, now) {
   const jp = vipJstParts(now);
   if (date < jp.date) return { open: false, error: 'race_closed', message: '締切済み・受付終了' };
+  // 2026-12-28: 未来日のVIP投稿を拒否（未来日は締切判定が効かず後出し投稿の抜け道になっていた）
+  if (date > jp.date) return { open: false, error: 'race_not_open', message: '開催日当日になるまで投稿できません' };
   let closeMin = null;
   try {
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
@@ -1437,6 +1669,14 @@ const VISIT_SNAP_TTL = 30;   // 共有スナップショットの TTL（秒）
 const VISIT_ABACUS = 'https://abacus.jasoncameron.dev/get/';
 // KV put が上限等で失敗した時だけ使う isolate ローカルの未保存値（{ day, today, total, sources }）
 let __visitPending = null;
+// 2026-12-28: 同一IPの短時間連打・リロードによる KV put 浪費を抑えるための isolate メモリ重複抑止。
+//  ・同一IPから 5分以内の /api/visits は KV に書かず、直近に返した値をそのまま返す（カウントしない）。
+//  ・これは「同一人物の連打・連続リロードで KV 無料枠 1,000put/日 を食いつぶさない」ためのもので、
+//    別の人の来場は従来どおり 1回=1put で確実に +1 する。
+//  ・cf-connecting-ip が無いリクエスト（ローカル検証等）は従来どおり毎回 +1（重複抑止しない）。
+const VISIT_DEDUPE_SEC = 300;
+const VISIT_DEDUPE_MAX = 5000;
+const __visitSeen = new Map();
 
 /** 流入元の区分名を正規化（未知の値は other、空は direct）。 */
 export function visitNormalizeSrc(v) {
@@ -1545,6 +1785,16 @@ export async function handleVisit(url, env, now, request) {
   let src = 'direct';
   try { src = visitNormalizeSrc(url && url.searchParams ? url.searchParams.get('src') : ''); } catch (e) { src = 'direct'; }
 
+  // 0) 同一IP・短時間（5分）の重複抑止: KV には書かず、直近に保存/返却した値を返す
+  let vIp = '';
+  try { vIp = clientIpOf(request); } catch (e) { vIp = ''; }
+  if (vIp) {
+    const seen = __visitSeen.get(vIp);
+    if (seen && seen.day === day && (now - seen.at) < VISIT_DEDUPE_SEC * 1000) {
+      return jsonResponse({ ok: true, ready: true, date: day, today: seen.today, total: seen.total, pending: 0 });
+    }
+  }
+
   // 1) 基準値: この isolate の未保存値（前回の put が 429 だった時）→ KV の順で読む
   if (__visitPending && __visitPending.day !== day) __visitPending = null;
   let base = __visitPending ? __visitPending : null;
@@ -1577,6 +1827,16 @@ export async function handleVisit(url, env, now, request) {
     if (cache) { try { await visitSnapPut(cache, origin, next); } catch (e) { /* ignore */ } }
   } else {
     __visitPending = next;
+  }
+  if (vIp) {
+    try {
+      if (__visitSeen.size >= VISIT_DEDUPE_MAX) {
+        // 古い順に間引く（Map は挿入順）
+        let drop = Math.ceil(VISIT_DEDUPE_MAX / 4);
+        for (const k of __visitSeen.keys()) { __visitSeen.delete(k); if (--drop <= 0) break; }
+      }
+      __visitSeen.set(vIp, { at: now, day: day, today: next.today, total: next.total });
+    } catch (e) { /* ignore */ }
   }
   return jsonResponse({
     ok: true, ready: true, date: day,
@@ -1622,6 +1882,11 @@ export async function handleVisitSources(url, env, request, now) {
 //   - caches.default に 60秒 TTL でキャッシュ（date/jcd/rno で正規化したキー）。
 const ODDS_TTL_SEC = 60;
 const ODDS_STALE_TTL_SEC = 600;        // 古い値でも即返す用の長期キャッシュ（10分）
+const ODDS_IDLE_TTL_SEC = 300;         // unavailable / presale（未掲載・発売前）は長めにキャッシュ（5分）
+const ODDS_PAST_DAYS_MAX = 7;          // 過去日は直近7日まで許可（過去日アーカイブ用）
+const ODDS_FUTURE_DAYS_MAX = 1;        // 未来日は翌日まで許可（発売前表示用）
+const ODDS_RL_MAX = 60;                // 同一IPあたり1分間の /api/odds 上流取得上限（isolateメモリ・KV書き込みなし）
+const __oddsRl = new Map();
 const ODDS_UPSTREAM_TIMEOUT_MS = 12000; // 公式 odds3t 取得のタイムアウト
 const ODDS_DATE_RE = /^\d{8}$/;
 const ODDS_REQ_HEADERS = {
@@ -1749,6 +2014,32 @@ function oddsCacheApi() {
   return null;
 }
 
+function oddsYmdDayNum(ymd) {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(ymd || ''));
+  if (!m) return NaN;
+  return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / DAY_MS);
+}
+function oddsDateAllowed(date, now) {
+  const d0 = oddsYmdDayNum(date);
+  const today = oddsYmdDayNum(oddsJstYmd(now));
+  if (!Number.isFinite(d0) || !Number.isFinite(today)) return false;
+  return d0 >= today - ODDS_PAST_DAYS_MAX && d0 <= today + ODDS_FUTURE_DAYS_MAX;
+}
+function oddsRateExceeded(ip, now) {
+  if (!ip) return false;
+  const slot = Math.floor(now / 60000);
+  const cur = __oddsRl.get(ip);
+  if (!cur || cur.slot !== slot) {
+    if (__oddsRl.size > 5000) __oddsRl.clear();
+    __oddsRl.set(ip, { slot: slot, n: 1 });
+    return false;
+  }
+  cur.n += 1;
+  if (cur.n > ODDS_RL_MAX) return true;
+  __oddsRl.set(ip, cur);
+  return false;
+}
+
 export async function handleOdds(url, env, opts) {
   opts = opts || {};
   const now = typeof opts.now === 'number' ? opts.now : Date.now();
@@ -1756,6 +2047,13 @@ export async function handleOdds(url, env, opts) {
   const jcdRaw = String(url.searchParams.get('jcd') || '').trim();
   const rnoRaw = String(url.searchParams.get('rno') || '').trim();
   if (!ODDS_DATE_RE.test(date)) return jsonResponse({ ok: false, error: 'invalid_date', message: 'date は YYYYMMDD で指定してください' }, 400);
+  // 2026-12-28: 任意の8桁日付（例: 20200101）で上流へ外部フェッチできてしまう抜け道を塞ぐ（当日〜直近開催日のみ）
+  if (!oddsDateAllowed(date, now)) {
+    return jsonResponse({ ok: false, error: 'invalid_date', message: 'date は当日〜過去' + ODDS_PAST_DAYS_MAX + '日・翌日まで指定できます' }, 400);
+  }
+  if (oddsRateExceeded(String(opts.ip || ''), now)) {
+    return jsonResponse({ ok: false, error: 'rate_limited', message: '短時間にリクエストが集中しています。少し時間をおいてお試しください' }, 429);
+  }
   const jcdN = /^\d{1,2}$/.test(jcdRaw) ? parseInt(jcdRaw, 10) : 0;
   if (!(jcdN >= 1 && jcdN <= 24)) return jsonResponse({ ok: false, error: 'invalid_jcd', message: 'jcd は 01〜24 で指定してください' }, 400);
   const rnoN = /^\d{1,2}$/.test(rnoRaw) ? parseInt(rnoRaw, 10) : 0;
@@ -1806,12 +2104,14 @@ export async function handleOdds(url, env, opts) {
   const fresh = await oddsFetchUpstream(date, jcd, rno, now);
   if (!fresh.ok) return fresh.response;
   const body = fresh.body;
+  // unavailable / presale（未掲載・発売前）は長め（5分）にキャッシュする
+  const ttl = (body.status === 'unavailable' || body.status === 'presale') ? ODDS_IDLE_TTL_SEC : ODDS_TTL_SEC;
   if (cache && typeof cache.put === 'function') {
     const putBoth = (async () => {
       try {
         await cache.put(keyReq, new Response(JSON.stringify(body), {
           status: 200,
-          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ODDS_TTL_SEC }
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + ttl }
         }));
         await cache.put(staleReq, new Response(JSON.stringify(body), {
           status: 200,
@@ -1822,7 +2122,7 @@ export async function handleOdds(url, env, opts) {
     if (typeof opts.waitUntil === 'function') opts.waitUntil(putBoth);
     else await putBoth;
   }
-  return oddsJson(body, 200, ODDS_TTL_SEC, 'MISS');
+  return oddsJson(body, 200, ttl, 'MISS');
 }
 
 /** 上流 odds3t を1回だけ取得してパースする（タイムアウト 12秒）。 */
@@ -2184,7 +2484,7 @@ async function handleRequest(request, env, ctx) {
   if (path === '/api/odds' || path === '/api/odds/') {
     if (request.method === 'GET') {
       const waitUntil = (ctx && typeof ctx.waitUntil === 'function') ? (p) => ctx.waitUntil(p) : undefined;
-      return handleOdds(url, env || {}, { origin: url.origin, waitUntil: waitUntil });
+      return handleOdds(url, env || {}, { origin: url.origin, waitUntil: waitUntil, ip: clientIpOf(request) });
     }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: { allow: 'GET, OPTIONS' } });

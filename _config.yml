@@ -1,0 +1,17 @@
+# GitHub Pages（goripapa-ikuji.github.io/ubiquitous-enigma/）の公開設定
+#
+# このリポジトリは GitHub Pages（legacy Jekyll ビルド）と Cloudflare Pages Workers の両方から読まれます。
+# 競艇データバンク ペガサス（boatrace/）の本番 URL は Cloudflare Pages（https://boat-pegasus.pages.dev/）のみとし、
+# GitHub Pages 側には公開しない（旧 github.io URL での二重公開・Worker ソース/設定/スクリプトの露出・
+# サンプルランキング表示を防ぐ）。
+#
+# ゲームセンターゴリラ系（/、/gorilla/、/kids-*/、/tenchan-quest/、/arcade/）と競馬・競輪の公開ページは従来どおり
+# GitHub Pages で配信し、内部ファイル（worker ソース・wrangler 設定・ビルドスクリプト・README）だけ除外する。
+exclude:
+  - boatrace
+  - keiba/scripts
+  - keiba/wrangler.jsonc
+  - keiba/README.md
+  - keiba/.assetsignore
+  - keirin/scripts
+  - keirin/README.md

@@ -1006,7 +1006,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
       <button type="button" class="vip-plat-share" id="vip-plat-share"><span class="vip-xg" aria-hidden="true">𝕏</span> プラチナカードを画像付きでシェア</button>
     </div>
     <ul class="vip-points" id="vip-points" aria-label="VIP PEGASUS CARD の特長">
-      <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>完全無料バーチャルベット（仮想馬券）実装</span></li>
+      <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>無料バーチャルベット（仮想馬券）実装</span></li>
       <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>初期100万ペガコイン(PGcoin)でノーリスク体験</span></li>
       <li><span class="vp-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" opacity=".4"/><path d="m7.6 12.4 3 3 5.8-6.2"/></svg></span><span>残高不足でも<em class="vp-em">1日1回</em>復活ボーナス配布</span></li>
     </ul>
@@ -2315,7 +2315,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
 
   // ---- プラチナ称号の状態（途中経過 LIVE / 週間確定 FINAL）
   var RK_PLAT_TAGS = '#競馬 #競馬予想 #競馬ペガサス';
-  var RK_PLAT_LEAD = '完全無料の仮想馬券バトル参戦中👇';
+  var RK_PLAT_LEAD = '無料の仮想馬券バトル参戦中👇';
   var RK_PLAT_CROWN = String.fromCodePoint(0x1F451);
   function rankLiveTop() {
     var me = RANK.me;
@@ -2433,7 +2433,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
   function kShareText() {
     var bets = getBets(); var settled = 0, hits = 0, cost = 0, pay = 0;
     bets.forEach(function (b) { cost += Number(b.cost) || 0; if (b.status === 'settled') { settled++; pay += Number(b.payout) || 0; if ((b.hits || 0) > 0) hits++; } });
-    return '【競馬ペガサス 🏆 バーチャルベット戦績】\nPGcoin残高：' + fmt(getBal()) + ' PGcoin\n通算収支：' + kSigned(pay - cost) + ' PGcoin\n的中：' + hits + '/' + settled + '件\n\n完全無料の仮想馬券バトル参戦中👇\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
+    return '【競馬ペガサス 🏆 バーチャルベット戦績】\nPGcoin残高：' + fmt(getBal()) + ' PGcoin\n通算収支：' + kSigned(pay - cost) + ' PGcoin\n的中：' + hits + '/' + settled + '件\n\n無料の仮想馬券バトル参戦中👇\n' + RK_SITE + '\n' + RK_PLAT_TAGS;
   }
 
   // ---------------------------------------------------------------- プラチナVIPカード画像（Canvas PNG）＋𝕏シェア
@@ -2643,7 +2643,7 @@ html.nk-lock,html.nk-lock body{overflow:hidden}
     ctx.fillText(subStr, 74, rankTop + 52);
     ctx.font = '700 19px ' + PLAT_FONT_SANS;
     ctx.fillStyle = '#55606f';
-    ctx.fillText('完全無料の仮想馬券バトル「競馬ペガサス」週間PGcoinランキング', 74, rankTop + 98);
+    ctx.fillText('無料の仮想馬券バトル「競馬ペガサス」週間PGcoinランキング', 74, rankTop + 98);
 
     // 8) 右インフォパネル（カード名義・獲得・残高）
     var px = 760, py = 232, pw2 = 380, ph = 356;

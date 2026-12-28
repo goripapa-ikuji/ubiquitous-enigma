@@ -2168,7 +2168,9 @@ html.vr-lock,html.vr-lock body{overflow:hidden}
 .rcsb-r{font-family:var(--num);font-size:14px;font-weight:800;color:#FFE08A;line-height:1.2;flex-shrink:0}
 .rcsb-time{font-family:var(--num);font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.2;flex-shrink:0}
 .rcsb-dl{font-size:12px;font-weight:800;color:#FFC46B;line-height:1.2;flex-shrink:0}
-.rc-stickybar.dl-warn .rcsb-dl{color:#FFD27A}
+.rc-stickybar.dl-warn{border-color:#EF4444}
+.rc-stickybar.dl-warn .rcsb-dl{color:#FF9AA4}
+.rc-stickybar.dl-urgent{border-color:#FF4D5E}
 .rc-stickybar.dl-urgent .rcsb-dl{color:#FF8E7E}
 .rcsb-go{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:4px 7px;border-radius:9px;border:1px solid #FFD75E;background:linear-gradient(135deg,rgba(245,215,127,.24),rgba(212,175,55,.08));color:#FFE9A8;font-size:12px;font-weight:800;letter-spacing:.01em;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .rcsb-go .ic{width:13px;height:13px;flex-shrink:0;color:#FFD766}
@@ -2276,31 +2278,49 @@ assert anchor in t
 t = t.replace(anchor, hero_css + css + res_css + icon_css + vip_css + smart_css + nozoom_css + air_css + rank_css + nk_css + plat_css + free_css + vr_css + anchor)
 
 mobile = '''
-/* ---------- deadline countdown highlight: 15分前=オレンジ(dl-warn) / 8分前=レッド(dl-urgent) ---------- */
+/* ---------- deadline countdown highlight: 2026-12-28 確定仕様 15〜10分前=赤枠(dl-warn)＋あと何分表記が緩やかに点滅 / 9〜0分前=赤枠がじわっと発光点滅(dl-urgent)＋表記も点滅 ---------- */
 .vt-time .vt-dl{display:block;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.01em;line-height:1.3;margin-top:1px;color:var(--muted)}
 .vt-time .vt-dl:empty{display:none}
-.vtile.dl-warn{border-color:#F0932B;box-shadow:inset 0 0 0 1px rgba(240,147,43,.5),0 4px 14px rgba(240,147,43,.22)}
-.vtile.has-race.dl-warn{border-left-color:#F0932B}
-.vtile.dl-warn .vt-time,.vtile.dl-warn .vt-time b,.vtile.dl-warn .vt-r{color:#FFB454}
-.vtile.dl-warn .vt-time .vt-dl{color:#FFC069}
-.vtile.dl-urgent{border-color:#FF4D5E;box-shadow:inset 0 0 0 1.5px rgba(255,77,94,.85),0 4px 18px rgba(255,77,94,.4)}
+@keyframes dlTextPulse{0%,100%{opacity:1}50%{opacity:.38}}
+@keyframes dlRedPulse{0%,100%{border-color:#FF4D5E;box-shadow:inset 0 0 0 1.5px rgba(255,77,94,.82),0 0 4px 0 rgba(239,68,68,.28)}
+  50%{border-color:#FF7A86;box-shadow:inset 0 0 0 1.5px rgba(255,122,134,.95),0 0 18px 4px rgba(239,68,68,.72),0 4px 20px rgba(255,77,94,.55)}}
+@keyframes dlRedPulseSoft{0%,100%{border-color:#EF4444;box-shadow:inset 0 0 0 1.5px rgba(239,68,68,.7),0 0 2px 0 rgba(239,68,68,.2)}
+  50%{border-color:#FF8A93;box-shadow:inset 0 0 0 1.5px rgba(255,118,128,.95),0 0 12px 2px rgba(239,68,68,.5)}}
+/* 残り15〜10分（dl-warn）: くっきりした赤枠（静止）＋あと何分表記が緩やかに点滅 */
+.vtile.dl-warn{border-color:#EF4444;box-shadow:inset 0 0 0 1.5px rgba(239,68,68,.78),0 4px 14px rgba(239,68,68,.28)}
+.vtile.has-race.dl-warn{border-left-color:#EF4444}
+.vtile.dl-warn .vt-time,.vtile.dl-warn .vt-time b,.vtile.dl-warn .vt-r{color:#FFB3B8}
+.vtile.dl-warn .vt-time .vt-dl{color:#FF9AA4;animation:dlTextPulse 1.5s ease-in-out infinite}
+/* 残り9〜0分（dl-urgent）: 赤い枠がじわっと光って点滅＋あと何分表記も緩やかに点滅 */
+.vtile.dl-urgent{border-color:#FF4D5E;box-shadow:inset 0 0 0 1.5px rgba(255,77,94,.85),0 4px 18px rgba(255,77,94,.4);animation:dlRedPulse 1.15s ease-in-out infinite}
 .vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
 .vtile.dl-urgent .vt-time,.vtile.dl-urgent .vt-time b,.vtile.dl-urgent .vt-r{color:#FF6B7A}
-.vtile.dl-urgent .vt-time .vt-dl{color:#FF8A96}
+.vtile.dl-urgent .vt-time .vt-dl{color:#FFC2C8;animation:dlTextPulse 1.15s ease-in-out infinite}
 .rc-close{border-radius:9px;border:1px solid transparent;padding:2px 5px;transition:border-color .2s,background .2s}
 .rc-close .rc-dl{display:none;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1.3;margin-top:1px;white-space:nowrap}
-.rc-close.dl-warn{border-color:#F0932B;background:rgba(240,147,43,.12);box-shadow:0 0 0 1px rgba(240,147,43,.25) inset}
-.rc-close.dl-warn small{color:#FFB454}
-.rc-close.dl-warn b,.rc-close.dl-warn .rc-dl{color:#FFB454}
-.rc-close.dl-urgent{border-color:#FF4D5E;background:rgba(255,77,94,.14);box-shadow:0 0 0 1.5px rgba(255,77,94,.75) inset,0 0 14px rgba(255,77,94,.35)}
+.rc-close.dl-warn{border-color:#EF4444;background:rgba(239,68,68,.14);box-shadow:0 0 0 1px rgba(239,68,68,.5) inset}
+.rc-close.dl-warn small{color:#FFB3B8}
+.rc-close.dl-warn b,.rc-close.dl-warn .rc-dl{color:#FFB3B8}
+.rc-close.dl-warn .rc-dl{animation:dlTextPulse 1.5s ease-in-out infinite}
+.rc-close.dl-urgent{border-color:#FF4D5E;background:rgba(255,77,94,.16);box-shadow:0 0 0 1.5px rgba(255,77,94,.75) inset,0 0 14px rgba(255,77,94,.35);animation:dlRedPulseSoft 1.15s ease-in-out infinite}
 .rc-close.dl-urgent small{color:#FF8A96}
 .rc-close.dl-urgent b,.rc-close.dl-urgent .rc-dl{color:#FF6B7A}
+.rc-close.dl-urgent .rc-dl{animation:dlTextPulse 1.15s ease-in-out infinite}
 .rc-close.dl-warn .rc-dl,.rc-close.dl-urgent .rc-dl{display:block}
+.rc-stickybar.dl-warn{border-color:#EF4444;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(239,68,68,.55)}
+.rc-stickybar.dl-urgent{border-color:#FF4D5E;animation:dlRedPulse 1.15s ease-in-out infinite}
+.rc-stickybar.dl-warn .rcsb-dl{color:#FF9AA4;animation:dlTextPulse 1.5s ease-in-out infinite}
+.rc-stickybar.dl-urgent .rcsb-dl{color:#FFB3B8;animation:dlTextPulse 1.15s ease-in-out infinite}
 @media (max-width:639.98px){
   .vt-time .vt-dl{font-size:9.5px}
   .rc-close .rc-dl{font-size:11px}
 }
-@media (prefers-reduced-motion:reduce){.vtile.dl-urgent,.rc-close.dl-urgent{animation:none}}
+/* 全R終了・中止・過去日アーカイブでは締切強調（発光・点滅）を止める */
+.vtile.is-done.dl-warn,.vtile.is-done.dl-urgent,.vtile.is-canceled.dl-warn,.vtile.is-canceled.dl-urgent{animation:none}
+.vtile.is-done .vt-time .vt-dl,.vtile.is-canceled .vt-time .vt-dl{animation:none}
+html.is-archive .vtile.dl-warn,html.is-archive .vtile.dl-urgent{animation:none}
+html.is-archive .vt-time .vt-dl{animation:none}
+@media (prefers-reduced-motion:reduce){.vtile.dl-urgent,.rc-close.dl-urgent,.rc-stickybar.dl-urgent,.vt-time .vt-dl,.rc-close .rc-dl,.rcsb-dl{animation:none}}
 
 /* ---------- 4-tab bar + all-race browser mobile boost (最大級の読みやすさ) ---------- */
 @media (max-width:639.98px){
@@ -2527,7 +2547,7 @@ mobile = '''
 .vt-time b{flex:0 1 auto;min-width:0;font-family:var(--num);font-weight:700;font-size:14.5px;line-height:1.15;letter-spacing:-.01em;color:#FFF7E2;text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap;font-variant-numeric:tabular-nums}
 .vt-time .vt-dl{position:absolute;left:4px;bottom:4px;right:18px;margin-top:0;font-size:9.5px;font-weight:700;line-height:1.3;letter-spacing:-.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .vt-crown{position:absolute;right:4px;bottom:4px;margin:0;font-size:10.5px;line-height:1;vertical-align:0}
-.vtile.dl-warn .vt-time .vt-r{color:#1a1405;background:linear-gradient(135deg,#FFE8C4 0%,#FFC069 40%,#F0932B 100%);box-shadow:0 1px 6px rgba(240,147,43,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.vtile.dl-warn .vt-time .vt-r{color:#fff;background:linear-gradient(135deg,#FF9AA5 0%,#FF5E6E 42%,#D92B3E 100%);box-shadow:0 1px 6px rgba(239,68,68,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 .vtile.dl-urgent .vt-time .vt-r{color:#fff;background:linear-gradient(135deg,#FF9AA5 0%,#FF5E6E 42%,#D92B3E 100%);box-shadow:0 1px 6px rgba(255,77,94,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 @media (max-width:389.98px){
   .vt-time b{font-size:14px}
@@ -5756,6 +5776,41 @@ button.evr-hon-i.is-disabled,button.evr-hon-i[disabled],button.evr-tkt-miyo.is-d
 .evr-betmain-s{font-size:10.5px;font-weight:700;color:#4A3508;letter-spacing:.01em}
 .evr-btns .evr-gobtn{min-height:42px}
 @media (min-width:640px){.evr-btns .evr-betmain{grid-column:1 / -1}}
+
+/* ===== 54) 2026-12-28: ヘッダー「β版」バッジが利用可能額ピルに重なって欠ける問題の修正（390/360/320px） =====
+   390px: brand-name 27px→22px・β版 11px→9.5px・ロゴ 44→42px・残高ピルを少し縮小
+   360px以下: さらに縮小、340px以下は上段「競艇データバンク」を隠して1行分確保 */
+@media (max-width:430px){
+  .topbar-in{gap:6px}
+  .topbar .brand{gap:5px}
+  .topbar .brand-mark.brand-logo-wrap{width:42px;height:42px}
+  .topbar .brand-top{font-size:10.5px;letter-spacing:.04em}
+  .topbar .brand-bot{gap:4px;flex-wrap:nowrap}
+  .topbar .brand-bot .brand-name{font-size:22px;letter-spacing:.02em}
+  .topbar .brand-beta{height:15px;font-size:9.5px;padding:0 3px;border-radius:5px}
+  .topbar-bal{padding:0 8px;gap:3px;height:34px}
+  .topbar-bal .tb-k{font-size:8px}
+  .topbar-bal b{font-size:12.5px}
+  .topbar-bal small{font-size:7.5px}
+  .topbar-rt{max-width:calc(100vw - 156px)}
+}
+@media (max-width:374.98px){
+  .topbar .brand-mark.brand-logo-wrap{width:38px;height:38px}
+  .topbar .brand-top{font-size:9.5px;letter-spacing:.03em}
+  .topbar .brand-bot .brand-name{font-size:19.5px}
+  .topbar .brand-beta{height:14px;font-size:9px;padding:0 2.5px}
+  .topbar-bal{padding:0 6px;gap:2px;height:32px}
+  .topbar-bal .tb-k{font-size:7.5px}
+  .topbar-bal b{font-size:11.5px}
+  .topbar-bal small{font-size:7px}
+  .topbar-rt{max-width:calc(100vw - 142px)}
+}
+@media (max-width:339.98px){
+  .topbar .brand-top{display:none}
+  .topbar .brand-mark.brand-logo-wrap{width:36px;height:36px}
+  .topbar .brand-bot .brand-name{font-size:19px}
+  .topbar-rt{max-width:calc(100vw - 126px)}
+}
 """
 
 _style_end = t.rfind('</style>')
@@ -5974,7 +6029,7 @@ BAND_CSS = r'''
 .vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight){border-left-color:var(--tb);isolation:isolate}
 .vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,var(--tb-tint) 0%,transparent 54%),radial-gradient(120% 85% at 0% 100%,var(--tb-tint) 0%,transparent 62%)}
 /* 締切直前の警告色・中止色は左ラインを優先（右上バッジ色は残るので時間帯は判別できる） */
-.vtile.has-race.dl-warn{border-left-color:#F0932B}
+.vtile.has-race.dl-warn{border-left-color:#EF4444}
 .vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
 .vtile.has-race.is-canceled{border-left-color:#C56B78}
 /* 右上の丸バッジ（アイコンのみ・文字なし） */
@@ -5995,7 +6050,7 @@ html.is-archive .vtile.tb-nighter{--tb:#B8A4FF;--tb-hi:#E4DCFF;--tb-lo:#8B5CF6;-
 html.is-archive .vtile.tb-midnight{--tb:#A78BFA;--tb-hi:#DCD2FF;--tb-lo:#7C3AED;--tb-ink:#1E0A52;--tb-glow:rgba(139,92,246,.50);--tb-tint:rgba(124,58,237,.24)}
 /* 過去日アーカイブは全タイル is-done のため、シルバーブルーの border-color に負けないよう左ラインを明示（警告・中止色を優先） */
 html.is-archive .vtile.has-race:is(.tb-morning,.tb-day,.tb-nighter,.tb-midnight){border-left-color:var(--tb)}
-html.is-archive .vtile.has-race.dl-warn{border-left-color:#F0932B}
+html.is-archive .vtile.has-race.dl-warn{border-left-color:#EF4444}
 html.is-archive .vtile.has-race.dl-urgent{border-left-color:#FF4D5E}
 html.is-archive .vtile.has-race.is-canceled{border-left-color:#C56B78}
 '''
