@@ -6697,8 +6697,28 @@ html.is-archive .rk-search-l,html.is-archive .rk-search-msg{color:#dce9fb}
 html.is-archive .foot-op{color:#dce9fb}
 html.is-archive .foot-op a,html.is-archive .foot-op b{color:#eaf3ff}
 """
+PC_POLISH_CSS = r"""
+/* ===== 62) 2026-12-29: PC幅（640px〜）レイアウト総点検 ===== */
+/* --- 62-a) バーチャルベット（.airbet）: PCでは中央寄せの1カラム（内寸560px）に整え、
+       金ボタン（.ab-go）・フリープレイボタン（.ab-free）・注記（.ab-free-note）・警告を完全に同じ幅・中央揃えに揃える --- */
+@media (min-width:640px){
+  .airbet{max-width:586px;margin-left:auto;margin-right:auto}
+  .ab-form .ab-calc,.ab-form .ab-go-form,.ab-form .ab-free,.ab-form .ab-free-note,.ab-form .ab-free-warn,.ab-form .ab-warn,
+  .ab-quick .ab-go,.ab-quick .ab-free,.ab-quick .ab-free-note,.ab-quick .ab-warn{max-width:560px;margin-left:auto;margin-right:auto}
+}
+/* --- 62-b) 緊急3タブ（妙味R／前付R／チルトR）のカード内ボタン: PCでの「片方だけ横伸び」「最終行に1個だけ半分で残る」を解消 --- */
+@media (min-width:640px){
+  .evr-btns > :only-child{grid-column:1 / -1}
+  .evr-btns > .evr-betmain + .evr-gobtn{grid-column:1 / -1}
+  .evr-btns > .tilt-betbtn{grid-column:1 / -1}
+  /* チルトRの「直前情報 ↗」（<a>）だけ枠が無く裸のテキストに見えていたのを、他の副ボタンと同じ枠付きに（PCのみ） */
+  #panel-tilt .evr-btn.tilt-infobtn{border:1px solid rgba(110,231,183,.45);background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,46,32,.10));color:#D1FAE5}
+}
+/* --- 62-c) ピックアップ「並び替え」下の絞り込み（すべて／鉄板／波乱）: 4列グリッドのまま3ボタンで右端に1列分の余白を残していたのを3等分に --- */
+.rr-filt{grid-template-columns:repeat(3,1fr)}
+"""
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + t[_sb_end:]
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)
