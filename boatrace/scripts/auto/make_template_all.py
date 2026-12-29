@@ -402,6 +402,14 @@ RANK_SEC = '''  <!-- ================= TAB: RANK ================= -->
       </div>
       <span class="rk-updated" id="rank-updated"></span>
     </div>
+    <div class="rk-search" role="search" aria-label="プレイヤー名でランキングを検索">
+      <label class="rk-search-l" for="rank-search-input"><span class="rk-search-ic" aria-hidden="true">🔍</span>プレイヤー名で検索</label>
+      <div class="rk-search-row">
+        <input type="text" role="searchbox" class="rk-search-in" id="rank-search-input" name="rank-search" placeholder="例：ペガサス（全角・半角／ひらがな・カタカナOK）" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-controls="rank-list" aria-describedby="rank-search-msg">
+        <button type="button" class="rk-search-clear" id="rank-search-clear" aria-label="検索をクリア" hidden>×</button>
+      </div>
+      <p class="rk-search-msg" id="rank-search-msg" role="status" aria-live="polite" hidden></p>
+    </div>
     <p class="rk-notice" id="rank-notice" role="status" hidden></p>
     <ol class="rk-list" id="rank-list" aria-label="週間PGcoinランキング TOP100"></ol>
     <p class="rk-empty" id="rank-empty" hidden></p>
@@ -513,7 +521,7 @@ VIP_SEC = '''  <!-- ================= TAB: VIP ROOM ================= -->
       <span class="vr-lead-b">VIPルーム（みんなの予想投稿・試作版）</span>
       <span class="vr-lead-s">本日のピックアップ6R（鉄板ランキングTOP3＋波乱ランキングTOP3）だけの予想ルーム。各レース先頭に管理人ペガサスの公式予想（本線3点＋穴2点）を📌固定表示。買い目・定型タグ・リアクションのみで、自由文はありません。</span>
     </div>
-    <div class="vr-rulebar" role="note">@@IC_CROWN@@<span><b>的中ボーナス +50,000 PGcoin</b>：自分の予想が的中で自動加算（1レース1回）。投稿できるのは<b>締切前のみ</b>（締切後・確定後・中止は受付終了）— 後出し投稿はできません。管理人ペガサス公式予想は見本として固定表示（PGcoinランキング・収支には反映されません）。</span></div>
+    <div class="vr-rulebar" role="note">@@IC_CROWN@@<span><b>的中ボーナス +50,000 PGcoin</b>：自分の予想が的中で自動加算（1レース1回）。<b>投稿は1レースにつき1人1投稿まで</b>（同じレースへの再投稿・上書きは不可／<b>投稿後の変更・削除はできません</b>）。投稿できるのは<b>締切前のみ</b>（締切後・確定後・中止は受付終了）— 後出し投稿はできません。管理人ペガサス公式予想は見本として固定表示（PGcoinランキング・収支には反映されません）。</span></div>
     <div class="vr-rooms" id="vr-rooms" role="tablist" aria-label="VIPルームのレース切替（ピックアップ6レース）"></div>
     <div class="vr-room-head" id="vr-room-head"></div>
     <div class="vr-actions">
@@ -2725,7 +2733,7 @@ VR_POP_HTML = '''
     <p class="vr-pop-msg" id="vr-pop-msg" role="status" aria-live="polite"></p>
   </div>
   <div class="vr-pop-foot">
-    <p class="vr-pop-note">自由文なし・1人1レース1投稿まで・投稿時の週間ランキング順位が肩書きバッジになります。</p>
+    <p class="vr-pop-note">自由文なし・1レースにつき1人1投稿まで（投稿後の変更・削除はできません）・投稿時の週間ランキング順位が肩書きバッジになります。</p>
     <button type="button" class="vr-submit" id="vr-submit" disabled>この予想を投稿する</button>
   </div>
 </div>
@@ -2984,6 +2992,15 @@ m_disc1 = re.search(r'<p class="foot-disc">.*?</p>', t, re.S)
 assert m_disc1, 'foot-disc not found (non-affiliation)'
 if NON_AFFIL not in t:
     t = t.replace(m_disc1.group(0), m_disc1.group(0) + '\n    <p class="foot-disc foot-nonaffil">' + NON_AFFIL + '</p>', 1)
+
+# 9.0b) 2026-12-29: 運営者と公式X（問い合わせ先）をフッターに明記（免責注記と並べる）
+FOOT_OP_HTML = ('    <p class="foot-op">運営：<b>競艇データバンク ペガサス</b><span class="foot-op-sep" aria-hidden="true">｜</span>'
+                '公式X：<a class="foot-op-x" href="https://x.com/pegasus_boat" target="_blank" rel="noopener noreferrer" aria-label="公式X @pegasus_boat（新しいタブで開く）">@pegasus_boat</a>'
+                '（https://x.com/pegasus_boat）</p>')
+_m_footcopy = re.search(r'<p class="foot-copy">.*?</p>', t, re.S)
+assert _m_footcopy, 'foot-copy not found'
+if 'class="foot-op"' not in t:
+    t = t.replace(_m_footcopy.group(0), FOOT_OP_HTML + '\n    ' + _m_footcopy.group(0), 1)
 
 
 # 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）
@@ -6639,8 +6656,49 @@ VIP_ADMIN_CSS = r"""
 .vr-card.is-admin .vr-reactrow{margin-top:1px}
 @media (max-width:359.98px){.vr-nick-admin{font-size:12.5px}.vr-admin-sub{font-size:10.5px}}
 """
+RELIABILITY_CSS = r"""
+/* ===== 61) 2026-12-29: 信頼性向上5点改善（鮮度の相対時間・期待度の根拠・検索・運営表記・入れ子ボタン解消） ===== */
+/* --- 緊急3タブ: 最終チェック時刻の横の「（◯分前に確認）」 --- */
+.evr-ago{color:#FFE9A8;font-weight:700;letter-spacing:.01em}
+html.is-archive .evr-ago{color:#dce9fb}
+/* --- 期待度の根拠の一言注記（ピックアップパネル／レースカード） --- */
+.pk-basis{margin:7px 0 0;padding:6px 9px;border-radius:9px;border:1px solid rgba(245,215,127,.3);background:rgba(20,16,10,.72);font-size:12px;line-height:1.65;color:#E6DCC2}
+.pk-basis .ic{width:1.05em;height:1.05em;color:var(--gold-hi);vertical-align:-.14em}
+.pk-basis b{color:var(--gold-pale)}
+.rc-basis{margin:5px 0 0;padding:5px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.26);background:rgba(20,16,10,.6);font-size:12px;line-height:1.6;color:#E6DCC2}
+.rc-basis .ic{width:1.05em;height:1.05em;margin-right:2px;color:var(--gold-hi);vertical-align:-.14em}
+.rc-basis b{color:var(--gold-pale)}
+html.is-archive .pk-basis,html.is-archive .rc-basis{border-color:rgba(160,200,240,.3);background:rgba(9,18,34,.6);color:#dce9fb}
+html.is-archive .pk-basis b,html.is-archive .rc-basis b{color:#eaf3ff}
+/* --- ピックアップ行: 入れ子ボタン解消（行全体は透明ボタン .pk-go を重ね、VIPボタンはその上に載せる） --- */
+.pk-item{position:relative}
+.pk-go{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk-go:focus-visible{outline:2px solid #F5D77F;outline-offset:-2px}
+.pk-item .pk-vipgo{position:relative;z-index:2}
+/* --- ランキング: プレイヤー名で検索 --- */
+.rk-search{margin:0 0 7px;padding:7px 8px 6px;border-radius:11px;border:1px solid rgba(245,215,127,.34);background:linear-gradient(180deg,rgba(26,22,12,.86),rgba(10,11,16,.94))}
+.rk-search-l{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.4;margin-bottom:4px}
+.rk-search-ic{font-size:14px;line-height:1}
+.rk-search-row{display:flex;gap:5px;align-items:stretch}
+.rk-search-in{flex:1 1 auto;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line-2);background:rgba(9,11,16,.85);color:var(--ink);padding:0 10px;font-size:16px;line-height:1.2;letter-spacing:.02em}
+.rk-search-in::placeholder{color:var(--muted-2);font-size:12.5px}
+.rk-search-in:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(245,215,127,.25)}
+.rk-search-clear{flex:0 0 auto;min-width:44px;height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--gold-pale);font-size:18px;font-weight:700;line-height:1;cursor:pointer}
+.rk-search-clear:active{transform:scale(.97)}
+.rk-search-msg{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--gold-pale);font-weight:600}
+.rk-search-msg.is-none{color:#FFB3BD}
+html.is-archive .rk-search{border-color:rgba(160,200,240,.34);background:linear-gradient(180deg,rgba(16,29,48,.86),rgba(8,15,26,.94))}
+html.is-archive .rk-search-l,html.is-archive .rk-search-msg{color:#dce9fb}
+/* --- フッター: 運営・公式X（問い合わせ先） --- */
+.foot-op{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--gold-pale);letter-spacing:.02em;overflow-wrap:anywhere}
+.foot-op b{color:var(--gold-hi);font-weight:700}
+.foot-op-sep{margin:0 2px;opacity:.8}
+.foot-op a{color:var(--gold-hi);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+html.is-archive .foot-op{color:#dce9fb}
+html.is-archive .foot-op a,html.is-archive .foot-op b{color:#eaf3ff}
+"""
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + t[_sb_end:]
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

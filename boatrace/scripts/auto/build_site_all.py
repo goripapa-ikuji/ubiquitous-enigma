@@ -651,8 +651,9 @@ def _pk_item(it, rank, haran):
     cls = 'pk-haran' if haran else 'pk-katai'
     val = sc['h'] if haran else sc['s']
     aria = f"{it['name']} {it['r']}R {it['t']} 波乱度{sc['lv']} {'波乱期待度' if haran else 'イン逃げ期待度'}{val}% このレースへジャンプ"
-    return (f'<div class="pk-item {cls} pk-{sc["cls"]}" role="button" tabindex="0" data-pick-jcd="{it["j"]}" data-pick-rno="{it["r"]}" '
-            f'data-level="{esc(sc["lv"])}" data-score="{val}" aria-label="{esc(aria)}">\n'
+    return (f'<div class="pk-item {cls} pk-{sc["cls"]}" data-pick-jcd="{it["j"]}" data-pick-rno="{it["r"]}" '
+            f'data-level="{esc(sc["lv"])}" data-score="{val}">\n'
+            f'  <button type="button" class="pk-go" data-pick-jump="1" aria-label="{esc(aria)}"></button>\n'
             f'  <span class="pk-rank" aria-hidden="true">{rank}</span>\n'
             f'  <span class="pk-main"><b class="pk-ven">{esc(it["name"])}</b><span class="pk-r">{it["r"]}R</span><span class="pk-t">{esc(it["t"])}</span></span>\n'
             f'  <span class="rbg-lv">{esc(sc["lv"])}</span>\n'
@@ -689,7 +690,7 @@ def _rank_row(it, rank, mode):
 def build_value_panel(day):
     """🚨 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）の外枠。
 
-    中身は JS（all_script.js の renderValueRaces）が 10分おき更新の ./data/value_races.json を読んで描画する。
+    中身は JS（all_script.js の renderValueRaces）が約10分おき更新の ./data/value_races.json を読んで描画する。
     - 発売前（evaluated==0）は「本日のオッズ発売待ち」だけを表示（捏造・仮数値なし）
     - 前日アーカイブ（isCurrent=false）は hidden で静かに非表示（JSもそのまま非表示を維持）
     """
@@ -706,10 +707,10 @@ def build_value_panel(day):
     <span class="evr-live" id="evr-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="evr-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、10分おき自動更新で妙味期待度の高い妙味レースを自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="evr-foot"></p>
-  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア」から5段階の「妙味期待度（★3〜★5）」を表示しています。「妙味」は予想確率10%以上・公式オッズ30倍以上・期待値スコア200%超の買い目（1点だけのときは2・3着折り返しを実測オッズで2点目に補充）、「王道」は独自モデル確率の上位3点、「穴・波乱」は残り2点（本命5点）を表示します。予想であり的中を保証するものではありません。オッズは10分おきに公式から自動更新（変動します）。</p>
+  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア」から5段階の「妙味期待度（★3〜★5）」を表示しています。「妙味」は予想確率10%以上・公式オッズ30倍以上・期待値スコア200%超の買い目（1点だけのときは2・3着折り返しを実測オッズで2点目に補充）、「王道」は独自モデル確率の上位3点、「穴・波乱」は残り2点（本命5点）を表示します。予想であり的中を保証するものではありません。オッズは約10分おきに公式から自動更新（変動します）。</p>
 </section>
 '''
 
@@ -717,7 +718,7 @@ def build_value_panel(day):
 def build_maezuke_panel(day):
     """🔥 緊急・前付R（展示進入が枠なりからズレたレース）の外枠。
 
-    中身は JS（all_script.js の renderMaeRaces）が10分おき更新の ./data/maezuke_races.json を読んで描画する。
+    中身は JS（all_script.js の renderMaeRaces）が約10分おき更新の ./data/maezuke_races.json を読んで描画する。
     """
     flame = IC.get('flame', '')
     hour = IC.get('hourglass', '')
@@ -727,15 +728,15 @@ def build_maezuke_panel(day):
     <span class="evr-siren mae-siren" aria-hidden="true">{flame}</span>
     <div class="evr-ht">
       <h3 class="evr-title">緊急・前付レース</h3>
-      <span class="evr-kicker">スタート展示の進入が枠なり（123456）から1艇でもズレたレースを10分おきに自動検知</span>
+      <span class="evr-kicker">スタート展示の進入が枠なり（123456）から1艇でもズレたレースを約10分おきに自動検知</span>
     </div>
     <span class="evr-live mae-live" id="mae-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="mae-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日の前付レースをチェック中</b>（スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日の前付レースをチェック中</b>（スタート展示の進入が枠なりからズレたレースを約10分おきに自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="mae-foot"></p>
-  <p class="evr-note">※ボートレース公式「直前情報」のスタート展示（コース・並び）から、進入が枠なり（1・2・3・4・5・6）と1艇でも異なるレースを自動検知しています。展示と本番で進入が変わることもあります。予想であり的中を保証するものではありません。10分おきに自動更新。</p>
+  <p class="evr-note">※ボートレース公式「直前情報」のスタート展示（コース・並び）から、進入が枠なり（1・2・3・4・5・6）と1艇でも異なるレースを自動検知しています。展示と本番で進入が変わることもあります。予想であり的中を保証するものではありません。約10分おきに自動更新。</p>
 </section>
 '''
 
@@ -743,7 +744,7 @@ def build_maezuke_panel(day):
 def build_tilt_panel(day):
     """🟢 緊急・チルトR（展示チルト +1.5以上の跳ね上げ）の外枠。
 
-    中身は JS（all_script.js の renderTiltRaces）が15分おき更新の ./data/tilt_races.json を読んで描画する。
+    中身は JS（all_script.js の renderTiltRaces）が約10分おき更新の ./data/tilt_races.json を読んで描画する。
     """
     patrol = IC.get('patrol', '')
     hour = IC.get('hourglass', '')
@@ -753,15 +754,15 @@ def build_tilt_panel(day):
     <span class="evr-siren tilt-siren" aria-hidden="true">{patrol}</span>
     <div class="evr-ht">
       <h3 class="evr-title">緊急・チルトR</h3>
-      <span class="evr-kicker">直前情報のチルト +1.5以上の跳ね上げ艇を15分おきに自動検知（+2.0以上は激アツ大跳ね🔥）</span>
+      <span class="evr-kicker">直前情報のチルト +1.5以上の跳ね上げ艇を約10分おきに自動検知（+2.0以上は激アツ大跳ね🔥）</span>
     </div>
     <span class="evr-live tilt-live" id="tilt-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="tilt-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>現在チルト+1.5以上の跳ね上げは未検知です</b>（展示後の直前情報で15分おきに自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>現在チルト+1.5以上の跳ね上げは未検知です</b>（展示後の直前情報で約10分おきに自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="tilt-foot"></p>
-  <p class="evr-note">※ボートレース公式「直前情報」の展示タイム・チルト表から、チルトを +1.5 以上（+1.5 / +2.0 / +2.5 / +3.0 等）へ跳ね上げている艇があるレースを自動検知しています。チルトは展示時点のセッティングで、展示後に調整される場合があります。予想であり的中を保証するものではありません。15分おきに自動更新。</p>
+  <p class="evr-note">※ボートレース公式「直前情報」の展示タイム・チルト表から、チルトを +1.5 以上（+1.5 / +2.0 / +2.5 / +3.0 等）へ跳ね上げている艇があるレースを自動検知しています。チルトは展示時点のセッティングで、展示後に調整される場合があります。予想であり的中を保証するものではありません。約10分おきに自動更新。</p>
 </section>
 '''
 
@@ -783,6 +784,7 @@ def build_pick_panel(day):
   <div class="pk-vipcta">
     <button type="button" class="pk-vipbtn" data-goto-vip="1">{IC["gem"]} <span>VIPルームへ行く（予想を投稿する）</span><em>ピックアップ6R限定 ・ 3連単12点以内</em></button>
   </div>
+  <p class="pk-basis" role="note">※{IC["help"]} <b>期待度の根拠</b>：「イン逃げ期待度」「波乱期待度」の数値は、<b>1号艇の1着率（1C1着率）</b>・<b>平均ST</b>・<b>モーター2連対率</b>・<b>当地成績（当地勝率）</b>・全国勝率・今節成績などを<b>独自モデルで数値化</b>した目安です（的中を保証するものではありません）。</p>
   <div class="pk-cols">
     <div class="pk-col pk-col-katai">
       <div class="pk-col-h"><span class="pk-h-lv">鉄板3選</span><span class="pk-h-s">{glbtn("イン逃げ期待度")}上位3R</span></div>

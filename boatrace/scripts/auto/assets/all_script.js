@@ -1039,7 +1039,7 @@
   }
 
   // ---------------------------------------------------------------- 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）
-  //  GitHub Actions が10分おきに ./data/value_races.json を更新（fetch_value.py）。
+  //  GitHub Actions（Worker cron 10分おき dispatch ＋ GitHub schedule 15分保険）が約10分おきに ./data/value_races.json を更新（fetch_value.py）。
   //  中身: {date, updated, threshold, checked, evaluated, races:[{jcd,name,rno,time,ticket,o,p,ev,picks,at,closed}]}
   //  ・オッズ発売前（evaluated==0 やファイル未生成）は「本日のオッズ発売待ち」だけを出す（捏造しない）
   //  ・確定後は results.json と照合して 的中/不的中・決まり目・3連単配当（万舟は金強調）を自動表示
@@ -1053,6 +1053,40 @@
   function evrHm(s) {
     var m = /(\d{1,2}:\d{2})/.exec(String(s || ''));
     return m ? m[1] : '';
+  }
+  // 2026-12-29: 最終チェック時刻の横に「（◯分前に確認）」の相対時間を出す（データの鮮度が一目で分かる）。
+  //   updated は JST の "YYYY-MM-DD HH:MM:SS"（タイムゾーン表記なし）なので UTC に +9h して解釈する。
+  var EVR_WAIT_FOOT = '発売開始待ち（最初の自動チェック後に最終チェック時刻を表示します）';
+  function evrAgoText(updated) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(updated || '').trim());
+    if (!m) return '';
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +(m[6] || 0));
+    if (!isFinite(t)) return '';
+    var mins = Math.floor((Date.now() - t) / 60000);
+    if (mins < 0) mins = 0;
+    if (mins < 1) return 'たった今確認';
+    if (mins < 60) return mins + '分前に確認';
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + '時間前に確認';
+    return Math.floor(hrs / 24) + '日前に確認';
+  }
+  function evrFootHtml(bits, updated) {
+    var h = '';
+    bits.forEach(function (s, i) {
+      if (i) h += ' ・ ';
+      h += esc(String(s));
+      if (i === 0) {
+        var ago = evrAgoText(updated);
+        if (ago) h += '<span class="evr-ago" data-evr-upd="' + esc(String(updated || '')) + '">（' + esc(ago) + '）</span>';
+      }
+    });
+    return h;
+  }
+  function evrAgoRefresh() {
+    Array.prototype.forEach.call(document.querySelectorAll('.evr-ago[data-evr-upd]'), function (el) {
+      var ago = evrAgoText(el.getAttribute('data-evr-upd'));
+      el.textContent = ago ? '（' + ago + '）' : '';
+    });
   }
   function evrNum(v, d) {
     var n = num(v);
@@ -1260,8 +1294,8 @@
     var dstr = String(DAY.date || '');
     var v = (VALUE && VALUE.date && (!dstr || String(VALUE.date) === dstr)) ? VALUE : null;
     if (!v) {
-      body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、10分おき自動更新で妙味期待度の高い妙味レースを自動検知します');
-      if (foot) foot.textContent = '';
+      body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します');
+      if (foot) foot.textContent = EVR_WAIT_FOOT;
       if (live) live.setAttribute('hidden', '');
       updateEvrAlert();
       return;
@@ -1270,9 +1304,9 @@
     var upd = evrHm(v.updated);
     if (!races.length) {
       if (!(Number(v.evaluated) > 0)) {
-        body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、10分おき自動更新で妙味期待度の高い妙味レースを自動検知します');
+        body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します');
       } else {
-        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、妙味期待度3つ星以上の妙味レースは検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
+        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、妙味期待度3つ星以上の妙味レースは検知されていません。<br>約10分おきに自動で再チェックします。</span></p>';
       }
       if (live) live.setAttribute('hidden', '');
     } else {
@@ -1285,7 +1319,7 @@
       if (openList.length) {
         h += '<div class="evr-grp evr-grp-open"><div class="evr-grp-h"><span class="evr-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list">' + openList.map(evrCardHtml).join('') + '</ol></div>';
       } else {
-        h += '<p class="evr-none">' + ic('siren') + '<span>現在、進行中（締切前）の妙味Rはありません。<br>10分おきに自動で再チェックします。</span></p>';
+        h += '<p class="evr-none">' + ic('siren') + '<span>現在、進行中（締切前）の妙味Rはありません。<br>約10分おきに自動で再チェックします。</span></p>';
       }
       if (histList.length) {
         // 2026-12-27: 確定済み（終了済み）のレースは折りたたみ（📂 本日の履歴・確定結果（○件）▾）にまとめる。初期は閉じた状態。
@@ -1331,7 +1365,7 @@
         if (openCnt > 0) bits.push('発生中 ' + openCnt + '件');
         bits.push('しきい値 妙味期待度3つ星以上');
       }
-      foot.textContent = bits.join(' ・ ');
+      foot.innerHTML = evrFootHtml(bits, v.updated);
     }
     updateEvrAlert();
   }
@@ -1388,7 +1422,7 @@
   }
 
   // ---------------------------------------------------------------- 🔥 緊急・前付R（展示進入が枠なりからズレたレースを自動検知）
-  //  GitHub Actions が10分おきに ./data/maezuke_races.json を更新（fetch_maezuke.py）。
+  //  GitHub Actions（Worker cron 10分おき dispatch ＋ GitHub schedule 15分保険）が約10分おきに ./data/maezuke_races.json を更新（fetch_maezuke.py）。
   //  中身: {date, updated, window, checked, races:[{jcd,name,rno,time,order,orderText,shifted,boats:[{no,course}],at,closed}]}
   //  ・締切前の前付レースがある間だけ、青点滅タブ＋件数バッジ＋青テロップ（#mae-banner）を表示
   //  ・カードから「枠別データで見る」（進入コースを前付の並びにセットして枠別データへ）／「バーチャルベット」へ1タップ
@@ -1455,15 +1489,15 @@
     var dstr = String(DAY.date || '');
     var v = (MAE && MAE.date && (!dstr || String(MAE.date) === dstr)) ? MAE : null;
     if (!v) {
-      body.innerHTML = evrWaitHtml('本日の前付レースをチェック中', 'スタート展示の進入が枠なりからズレたレースを10分おきに自動検知します');
-      if (foot) foot.textContent = '';
+      body.innerHTML = evrWaitHtml('本日の前付レースをチェック中', 'スタート展示の進入が枠なりからズレたレースを約10分おきに自動検知します');
+      if (foot) foot.textContent = EVR_WAIT_FOOT;
       updateEvrAlert();
       return;
     }
     var races = Array.isArray(v.races) ? v.races : [];
     var upd = evrHm(v.updated);
     if (!races.length) {
-      body.innerHTML = '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付レース（展示進入が枠なりからズレたレース）は検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
+      body.innerHTML = '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付レース（展示進入が枠なりからズレたレース）は検知されていません。<br>約10分おきに自動で再チェックします。</span></p>';
     } else {
       var openList = races.filter(maeIsOpen);
       openList.sort(evrTimeAsc);
@@ -1473,7 +1507,7 @@
       if (openList.length) {
         h += '<div class="evr-grp evr-grp-open mae-grp-open"><div class="evr-grp-h"><span class="evr-dot mae-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list mae-list">' + openList.map(maeCardHtml).join('') + '</ol></div>';
       } else {
-        h += '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付レースは検知されていません。<br>10分おきに自動で再チェックします。</span></p>';
+        h += '<p class="evr-none mae-none">' + ic('flame') + '<span>現在、締切前の前付レースは検知されていません。<br>約10分おきに自動で再チェックします。</span></p>';
       }
       if (histList.length) {
         // 2026-12-27 深夜: 前付Rも妙味Rと同じく確定済み（締切済み）は折りたたみ（📂 本日の履歴・確定結果（○件）▾）にまとめる。初期は閉じた状態。
@@ -1510,7 +1544,7 @@
         if (v.checked !== undefined && v.checked !== null) bits.push('チェック ' + v.checked + 'R');
         bits.push('締切' + (v.window || 45) + '分以内を監視');
       }
-      foot.textContent = bits.join(' ・ ');
+      foot.innerHTML = evrFootHtml(bits, v.updated);
     }
     updateEvrCountdowns();
     updateEvrAlert();
@@ -1590,7 +1624,7 @@
   }
 
   // ---------------------------------------------------------------- 🟢 緊急・チルトR（展示チルト +1.5以上の跳ね上げを自動検知）
-  //  GitHub Actions が10分おきに ./data/tilt_races.json を更新（fetch_tilt.py）。
+  //  GitHub Actions（Worker cron 10分おき dispatch ＋ GitHub schedule 15分保険）が約10分おきに ./data/tilt_races.json を更新（fetch_tilt.py）。
   //  中身: {date, updated, window, checked, threshold, hot, races:[{jcd,name,rno,time,maxTilt,tiltText,hot,boats:[{no,name,gr,tilt,tiltText,ex}],at,closed}]}
   //  ・締切前のチルトRがある間だけ、緑点滅タブ＋件数バッジ＋緑テロップ（#tilt-banner）を表示
   //  ・カードから「直前情報 ↗」（公式）／「枠別データで見る」／「バーチャルベット」へ1タップ
@@ -1701,8 +1735,8 @@
     var dstr = String(DAY.date || '');
     var v = (TILT && TILT.date && (!dstr || String(TILT.date) === dstr)) ? TILT : null;
     if (!v) {
-      body.innerHTML = evrWaitHtml('現在チルト+1.5以上の跳ね上げは未検知です', '展示後の直前情報で15分おきに自動検知します');
-      if (foot) foot.textContent = '';
+      body.innerHTML = evrWaitHtml('現在チルト+1.5以上の跳ね上げは未検知です', '展示後の直前情報で約10分おきに自動検知します');
+      if (foot) foot.textContent = EVR_WAIT_FOOT;
       if (live) live.setAttribute('hidden', '');
       updateEvrAlert();
       return;
@@ -1710,7 +1744,7 @@
     var races = Array.isArray(v.races) ? v.races : [];
     var upd = evrHm(v.updated);
     if (!races.length) {
-      body.innerHTML = '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で15分おきに自動検知します）。</span></p>';
+      body.innerHTML = '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で約10分おきに自動検知します）。</span></p>';
       if (live) live.setAttribute('hidden', '');
     } else {
       var openList = races.filter(tiltIsOpen);
@@ -1721,7 +1755,7 @@
       if (openList.length) {
         h += '<div class="evr-grp evr-grp-open tilt-grp-open"><div class="evr-grp-h"><span class="evr-dot tilt-dot" aria-hidden="true"></span>発生中（締切前）<b>' + openList.length + '</b>件</div><ol class="evr-list tilt-list">' + openList.map(tiltCardHtml).join('') + '</ol></div>';
       } else {
-        h += '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で15分おきに自動検知します）。</span></p>';
+        h += '<p class="evr-none tilt-none">' + ic('patrol') + '<span>現在チルト+1.5以上の跳ね上げは未検知です（展示後の直前情報で約10分おきに自動検知します）。</span></p>';
       }
       if (histList.length) {
         h += '<div class="evr-grp evr-grp-hist">' +
@@ -1759,7 +1793,7 @@
         if (v.checked !== undefined && v.checked !== null) bits.push('チェック ' + v.checked + 'R');
         bits.push('＋' + (v.threshold || 1.5) + '以上を監視');
       }
-      foot.textContent = bits.join(' ・ ');
+      foot.innerHTML = evrFootHtml(bits, v.updated);
     }
     updateEvrCountdowns();
     updateEvrAlert();
@@ -4193,7 +4227,7 @@
     cum: [], cumMe: null, cumTotal: 0, board: 'week',
     prevTop10: null, prevMeFinal: null, prevFinal: null, platMode: '',
     view: 'cur', sub: 'rank', loading: false, lastFetch: 0, lastSig: '', savedNick: '',
-    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false, meOpt: false, betSrc: 'normal'
+    notice: 'ランキング準備中', updatedAt: '', noticeMsg: '', err: false, meOpt: false, betSrc: 'normal', q: ''
   };
   var rankSyncTimer = null;
 
@@ -5505,12 +5539,32 @@
     return 'TOP100圏外（あと ' + (mr - 100) + ' 位上）';
   }
 
+  // 2026-12-29: ランキングのプレイヤー名検索 — 全角/半角・大文字小文字・ひらがな/カタカナを吸収して比較する。
+  function rankSearchNorm(s) {
+    var v = String(s == null ? '' : s);
+    try { if (v.normalize) v = v.normalize('NFKC'); } catch (e) {}
+    v = v.toLowerCase();
+    // カタカナ → ひらがな（同じ読みのカタカナ/ひらがな表記を吸収）
+    v = v.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    return v.replace(/[\s\u3000]+/g, ' ').replace(/^ +| +$/g, '');
+  }
+  function rankSearchTokens(q) {
+    var n = rankSearchNorm(q);
+    return n ? n.split(' ').filter(function (t) { return t.length > 0; }) : [];
+  }
+  function rankSearchHit(e, tokens) {
+    if (!tokens || !tokens.length) return true;
+    var raw = (e && e.nickname != null && e.nickname !== '') ? e.nickname : (e && e.displayNickname);
+    var nm = rankSearchNorm(rankNickLabel(raw));
+    for (var i = 0; i < tokens.length; i++) { if (nm.indexOf(tokens[i]) < 0) return false; }
+    return true;
+  }
   function rankListHtml() {
     var cid = rankCid();
     var isCum = RANK.board === 'cum';
     var arr = isCum ? RANK.cum : (RANK.view === 'prev' ? RANK.prev : RANK.current);
     if (!arr || !arr.length) return '';
-    return arr.slice(0, 100).map(function (e, idx) {
+    function rowHtml(e, idx) {
       var r = Number(e && e.rank);
       if (!isFinite(r) || r < 1) r = idx + 1;
       var cls = 'rk-row' + (r <= 3 ? ' rk-p' + r : (r <= 10 ? ' rk-vip10' : '')) + (r === 1 ? ' rk-diam' : (r <= 5 ? ' rk-plat' : (r <= 10 ? ' rk-gold' : ''))) + (e.isMe ? ' is-me' : '');
@@ -5529,7 +5583,20 @@
         '<span class="rk-name"><b>' + nm + '</b></span>' +
         (e.isMe ? '<em class="rk-you">あなた</em>' : '') +
         '<span class="rk-net' + netCls + '">' + pgSigned(net) + '<small>PGcoin</small></span></li>';
-    }).join('');
+    }
+    var tokens = rankSearchTokens(RANK.q || '');
+    if (!tokens.length) return arr.slice(0, 100).map(rowHtml).join('');
+    var hits = [];
+    arr.slice(0, 100).forEach(function (e, idx) { if (rankSearchHit(e, tokens)) hits.push(rowHtml(e, idx)); });
+    // TOP100圏外の自分自身が名前で一致したときは、一番下に「あなた」の行を出して順位を追えるようにする
+    var meIn = hits.join('').indexOf('rk-you') >= 0;
+    if (!meIn) {
+      var meE = isCum ? RANK.cumMe : (RANK.view === 'prev' ? RANK.prevMe : RANK.me);
+      if (meE && Number(meE.rank) > 100 && rankSearchHit(meE, tokens)) {
+        hits.push(rowHtml({ nickname: meE.nickname, displayNickname: meE.displayNickname, rank: meE.rank, isMe: true, weeklyNet: meE.weeklyNet, cumulativeAssets: meE.cumulativeAssets }, Number(meE.rank) - 1));
+      }
+    }
+    return hits.join('');
   }
 
   function rankRenderAll() {
@@ -5600,6 +5667,23 @@
       else {
         em.removeAttribute('hidden');
         em.textContent = isCum ? '累計資産ランキングはまだありません。バーチャルベットで資産を積み上げよう！' : (RANK.view === 'prev' ? '先週のランキングはまだありません' : 'まだ参加者がいません。バーチャルベットで1位を狙おう！');
+      }
+    }
+    // 2026-12-29: プレイヤー名検索（入力欄・クリアボタン・ヒット件数/該当なしの同期）
+    var sInp = document.getElementById('rank-search-input');
+    if (sInp && document.activeElement !== sInp) sInp.value = RANK.q || '';
+    var sClr = document.getElementById('rank-search-clear');
+    if (sClr) { if (String(RANK.q || '').length) sClr.removeAttribute('hidden'); else sClr.setAttribute('hidden', ''); }
+    var sMsg = document.getElementById('rank-search-msg');
+    if (sMsg) {
+      var sToks = rankSearchTokens(RANK.q || '');
+      var sArr = isCum ? RANK.cum : (isPrev ? RANK.prev : RANK.current);
+      if (!sToks.length || !sArr || !sArr.length) { sMsg.setAttribute('hidden', ''); sMsg.textContent = ''; sMsg.classList.remove('is-none'); }
+      else {
+        var sHits = document.querySelectorAll('#rank-list .rk-row').length;
+        sMsg.removeAttribute('hidden');
+        if (sHits > 0) { sMsg.classList.remove('is-none'); sMsg.textContent = '「' + RANK.q + '」の検索結果：' + sHits + '件'; }
+        else { sMsg.classList.add('is-none'); sMsg.textContent = '該当なし：「' + RANK.q + '」に一致するプレイヤーが見つかりませんでした'; }
       }
     }
     var up = document.getElementById('rank-updated');
@@ -7825,6 +7909,7 @@
       resultBarHtml(d, rno) +
       raceBadgeHtml(d, rno) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
+      '<p class="rc-basis" role="note">' + ic('help') + ' <b>期待度の根拠</b>：イン逃げ期待度・「期待度」（星5段階）は、<b>1号艇の1着率（1C1着率）</b>・<b>平均ST</b>・<b>モーター2連対率</b>・<b>当地成績（当地勝率）</b>などを独自モデルで数値化した目安です（的中を保証するものではありません）。</p>' +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
@@ -10160,6 +10245,14 @@
     }
     var rkSubBtn = e.target.closest ? e.target.closest('.rk-subtab[data-rk-view]') : null;
     if (rkSubBtn) { rankSetSub(rkSubBtn.getAttribute('data-rk-view')); return; }
+    // 2026-12-29: ランキング検索のクリアボタン
+    if (e.target.closest && e.target.closest('#rank-search-clear')) {
+      RANK.q = '';
+      var rsInp = document.getElementById('rank-search-input');
+      if (rsInp) { rsInp.value = ''; try { rsInp.focus(); } catch (ers) {} }
+      rankRenderAll();
+      return;
+    }
     if (e.target.closest && (e.target.closest('#vip-go-bets') || e.target.closest('#vip-mini-rank'))) {
       rankSetSub('rank');
       activateMain('rank', { scroll: true });
@@ -10483,6 +10576,22 @@
     }
   });
 
+  // 2026-12-29: ランキング プレイヤー名検索（1文字入力ごとにリアルタイム絞り込み）
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || t.id !== 'rank-search-input') return;
+    RANK.q = String(t.value || '');
+    rankRenderAll();
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && t.id === 'rank-search-input' && (e.key === 'Escape' || e.key === 'Esc')) {
+      RANK.q = '';
+      t.value = '';
+      rankRenderAll();
+    }
+  });
+
   // 予算の自由入力（入力中は数字だけ反映し、確定（change）で100円単位に丸める）
   document.addEventListener('input', function (e) {
     var t = e.target;
@@ -10794,6 +10903,8 @@
   // 24場グリッドの時刻表示を現在のJST時刻に合わせる（30秒ごと＋タブ復帰時）
   refreshTileTimes();
   setInterval(refreshTileTimes, 30000);
+  evrAgoRefresh();
+  setInterval(evrAgoRefresh, 30000);
   setInterval(updateEvrCountdowns, 1000);
   // 週間ランキング: リセットまでのカウントダウン更新（30秒）＋月曜 0:00 JST の週替わり検知
   setInterval(rankTick, 30000);
@@ -10820,7 +10931,7 @@
   setInterval(loadValueRaces, 300000);
   setInterval(loadMaezuke, 300000);
   setInterval(loadTiltRaces, 300000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); loadResults(); loadValueRaces(); loadMaezuke(); loadTiltRaces(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshTileTimes(); evrAgoRefresh(); loadResults(); loadValueRaces(); loadMaezuke(); loadTiltRaces(); } });
   // 0:00 JST 跨ぎ（固定ヘッダーの時計が日付変化を検知）で日付ラベルを即再判定
   document.addEventListener('pg-date-change', function () { updateDateLabels(); });
   // 開催日切替（前日⇄本日）の裏先読み: 初回描画が落ち着いてから別開催日のページを取得してHTTPキャッシュへ。

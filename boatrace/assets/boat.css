@@ -6602,3 +6602,43 @@ html.is-archive .hero-lux-frame,html.is-archive .hero-lux-crest{filter:hue-rotat
 .vr-card.is-admin .vr-cmb{border-color:rgba(245,215,127,.32);background:rgba(0,0,0,.3)}
 .vr-card.is-admin .vr-reactrow{margin-top:1px}
 @media (max-width:359.98px){.vr-nick-admin{font-size:12.5px}.vr-admin-sub{font-size:10.5px}}
+
+/* ===== 61) 2026-12-29: 信頼性向上5点改善（鮮度の相対時間・期待度の根拠・検索・運営表記・入れ子ボタン解消） ===== */
+/* --- 緊急3タブ: 最終チェック時刻の横の「（◯分前に確認）」 --- */
+.evr-ago{color:#FFE9A8;font-weight:700;letter-spacing:.01em}
+html.is-archive .evr-ago{color:#dce9fb}
+/* --- 期待度の根拠の一言注記（ピックアップパネル／レースカード） --- */
+.pk-basis{margin:7px 0 0;padding:6px 9px;border-radius:9px;border:1px solid rgba(245,215,127,.3);background:rgba(20,16,10,.72);font-size:12px;line-height:1.65;color:#E6DCC2}
+.pk-basis .ic{width:1.05em;height:1.05em;color:var(--gold-hi);vertical-align:-.14em}
+.pk-basis b{color:var(--gold-pale)}
+.rc-basis{margin:5px 0 0;padding:5px 8px;border-radius:8px;border:1px solid rgba(245,215,127,.26);background:rgba(20,16,10,.6);font-size:12px;line-height:1.6;color:#E6DCC2}
+.rc-basis .ic{width:1.05em;height:1.05em;margin-right:2px;color:var(--gold-hi);vertical-align:-.14em}
+.rc-basis b{color:var(--gold-pale)}
+html.is-archive .pk-basis,html.is-archive .rc-basis{border-color:rgba(160,200,240,.3);background:rgba(9,18,34,.6);color:#dce9fb}
+html.is-archive .pk-basis b,html.is-archive .rc-basis b{color:#eaf3ff}
+/* --- ピックアップ行: 入れ子ボタン解消（行全体は透明ボタン .pk-go を重ね、VIPボタンはその上に載せる） --- */
+.pk-item{position:relative}
+.pk-go{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk-go:focus-visible{outline:2px solid #F5D77F;outline-offset:-2px}
+.pk-item .pk-vipgo{position:relative;z-index:2}
+/* --- ランキング: プレイヤー名で検索 --- */
+.rk-search{margin:0 0 7px;padding:7px 8px 6px;border-radius:11px;border:1px solid rgba(245,215,127,.34);background:linear-gradient(180deg,rgba(26,22,12,.86),rgba(10,11,16,.94))}
+.rk-search-l{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--gold-pale);line-height:1.4;margin-bottom:4px}
+.rk-search-ic{font-size:14px;line-height:1}
+.rk-search-row{display:flex;gap:5px;align-items:stretch}
+.rk-search-in{flex:1 1 auto;min-width:0;height:40px;border-radius:9px;border:1px solid var(--line-2);background:rgba(9,11,16,.85);color:var(--ink);padding:0 10px;font-size:16px;line-height:1.2;letter-spacing:.02em}
+.rk-search-in::placeholder{color:var(--muted-2);font-size:12.5px}
+.rk-search-in:focus{outline:none;border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(245,215,127,.25)}
+.rk-search-clear{flex:0 0 auto;min-width:44px;height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--gold-pale);font-size:18px;font-weight:700;line-height:1;cursor:pointer}
+.rk-search-clear:active{transform:scale(.97)}
+.rk-search-msg{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--gold-pale);font-weight:600}
+.rk-search-msg.is-none{color:#FFB3BD}
+html.is-archive .rk-search{border-color:rgba(160,200,240,.34);background:linear-gradient(180deg,rgba(16,29,48,.86),rgba(8,15,26,.94))}
+html.is-archive .rk-search-l,html.is-archive .rk-search-msg{color:#dce9fb}
+/* --- フッター: 運営・公式X（問い合わせ先） --- */
+.foot-op{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--gold-pale);letter-spacing:.02em;overflow-wrap:anywhere}
+.foot-op b{color:var(--gold-hi);font-weight:700}
+.foot-op-sep{margin:0 2px;opacity:.8}
+.foot-op a{color:var(--gold-hi);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+html.is-archive .foot-op{color:#dce9fb}
+html.is-archive .foot-op a,html.is-archive .foot-op b{color:#eaf3ff}
