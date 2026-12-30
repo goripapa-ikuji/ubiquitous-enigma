@@ -34,6 +34,7 @@ results.json 形式:
     }
   }
   o = 3連単の着順 [1着, 2着, 3着]（艇番）, p = 3連単払戻金(円),
+  pop = 3連単の人気順位（raceresult の3連単払戻表 人気順位列の整数。例: 1 / 28 / 110。取得できた確定レースのみ付与）
   k = 決まり手（逃げ・差し・まくり・まくり差し・抜き・恵まれ 等。raceresult の「決まり手」表から取得できたレースのみ付与）
   hit = 厳選10Rの5点買い目に的中（feat がある場の対象Rのみ付与）
   rf = 返還艇の艇番リスト（3連単「返還」表。フライング等で返還艇があったレースのみ付与。例: [1,2,3]）
@@ -107,9 +108,10 @@ def clean_text(s):
 
 
 def parse_result(page):
-    """raceresult ページのHTMLから 3連単着順と払戻金を抽出する。
+    """raceresult ページのHTMLから 3連単着順・払戻金・人気順位を抽出する。
 
-    戻り値: {'o': [1着, 2着, 3着], 'p': 3連単払戻金(円 or None)} / 見つからなければ None
+    戻り値: {'o': [1着, 2着, 3着], 'p': 3連単払戻金(円 or None), 'pop': 人気順位(int or None)}
+            / 見つからなければ None
     """
     if not page:
         return None
@@ -155,7 +157,36 @@ def parse_result(page):
             # 組番が着順と食い違うケース（取り違え防止）は着順を優先する
             if sorted(combo) != sorted(order):
                 pass
-    return {'o': order, 'p': payout}
+    # ---- 3連単の人気順位（2026-12-30）: 払戻表の各行は 組番 / 払戻金 / 人気順位 の3セル。
+    #      1行目の末尾セルが数字なら人気順位（例: 1 / 28 / 110）。不成立・欠損は None。
+    pop = parse_pop(page)
+    return {'o': order, 'p': payout, 'pop': pop}
+
+
+def parse_pop(page):
+    """raceresult ページの3連単払戻テーブルから人気順位（整数）を抽出する。
+
+    1行目のセルは「組番（numberSet1_number入り）」「払戻金」「人気順位」の順。
+    同着などで2行目以降がある場合は、最初に数字が取れた行を採用する。
+    不成立（&nbsp;）・中止・未確定・ページなしは None。
+    """
+    if not page:
+        return None
+    m = re.search(r'<td[^>]*>\s*3連単\s*</td>(.*?)</tbody>', page, re.S)
+    if not m:
+        return None
+    for row in re.split(r'</tr>', m.group(1)):
+        if 'numberSet1_number' not in row:
+            continue
+        tds = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+        if not tds:
+            continue
+        txt = clean_text(tds[-1]).translate(FW)
+        if txt.isdigit():
+            n = int(txt)
+            if 1 <= n <= 9999:
+                return n
+    return None
 
 
 def parse_kimarite(page):
@@ -345,7 +376,7 @@ def main(argv=None):
     ap.add_argument('--now', default=None, help='現在JST時刻の上書き（テスト用 ISO8601）')
     ap.add_argument('--sleep', type=float, default=0.8, help='取得間隔（秒）')
     ap.add_argument('--max-fetch', type=int, default=0, help='1回の最大取得件数（0=無制限）')
-    ap.add_argument('--max-backfill', type=int, default=20, help='決まり手(k)が未取得の終了済みレースを遡って取り直す最大件数/回')
+    ap.add_argument('--max-backfill', type=int, default=20, help='決まり手(k)・人気順位(pop)が未取得の終了済みレースを遡って取り直す最大件数/回')
     ap.add_argument('--no-odds', action='store_true', help='厳選10Rオッズ(odds.json)の更新をスキップ')
     ap.add_argument('--skip-daily-hook', action='store_true', help='（内部用）夜間ビルド/朝更新フックを実行しない')
     ap.add_argument('--no-git-push', action='store_true', help='（内部用）コミット・push をスクリプト内で行わない')
@@ -449,6 +480,8 @@ def main(argv=None):
             parsed = parse_result(page)
             if parsed and parsed.get('o'):
                 entry = {'o': parsed['o'], 'p': parsed['p']}
+                if parsed.get('pop') is not None:
+                    entry['pop'] = parsed['pop']
                 kimarite = parse_kimarite(page)
                 if kimarite:
                     entry['k'] = kimarite
@@ -460,6 +493,7 @@ def main(argv=None):
                 vres[key] = entry
                 changed = True
                 log(f"  {jcd} {rno}R -> {'-'.join(str(x) for x in entry['o'])} / {entry['p']}" +
+                    (f" / {entry['pop']}番人気" if entry.get('pop') is not None else '') +
                     (f" [{kimarite}]" if kimarite else '') +
                     (f" 返還艇{refund_boats}" if refund_boats else '') +
                     (' HIT' if entry.get('hit') else ''))
@@ -472,16 +506,16 @@ def main(argv=None):
                 log(f"  {jcd} {rno}R -> {st['status'].upper()} ({st['reason']})")
             # それ以外はまだ確定していない（データなし）→ 次回の実行で再確認
 
-    # --- 決まり手(k)の補完: 終了済み（o が3艇以上）なのに k が無いレースを遡って取り直す
-    #     以前のバージョンで k を付けずに保存したレースや、取得時に決まり手表を読めなかったレースの穴埋め。
-    #     終了済みの全レースに公式の決まり手（逃げ・差し・まくり等）が入るようにする（1回あたり最大 --max-backfill 件）。
+    # --- 決まり手(k)・人気順位(pop)の補完: 終了済み（o が3艇以上）なのに k や pop が無いレースを遡って取り直す
+    #     以前のバージョンで k / pop を付けずに保存したレースや、取得時に読めなかったレースの穴埋め。
+    #     終了済みの全レースに公式の決まり手・人気順位が入るようにする（1回あたり最大 --max-backfill 件）。
     if args.now is None:
         bf_todo = []
         for jcd in sorted(results['venues']):
             v = results['venues'].get(jcd) or {}
             for rk in sorted(v, key=lambda x: int(x) if str(x).isdigit() else 99):
                 e = v.get(rk)
-                if isinstance(e, dict) and len(e.get('o') or []) >= 3 and not e.get('k'):
+                if isinstance(e, dict) and len(e.get('o') or []) >= 3 and (not e.get('k') or e.get('pop') is None):
                     try:
                         bf_todo.append((jcd, int(rk), e))
                     except Exception:  # noqa: BLE001
@@ -497,13 +531,20 @@ def main(argv=None):
                 time.sleep(args.sleep)
             if not page:
                 continue
-            km = parse_kimarite(page)
-            if km:
-                e['k'] = km
-                changed = True
-                log(f"  {jcd} {rno}R backfill kimarite -> [{km}]")
+            if not e.get('k'):
+                km = parse_kimarite(page)
+                if km:
+                    e['k'] = km
+                    changed = True
+                    log(f"  {jcd} {rno}R backfill kimarite -> [{km}]")
+            if e.get('pop') is None:
+                pp = parse_pop(page)
+                if pp is not None:
+                    e['pop'] = pp
+                    changed = True
+                    log(f"  {jcd} {rno}R backfill pop -> {pp}番人気")
         if bf_todo:
-            log(f'  kimarite backfill: {min(n_bf, len(bf_todo))}/{len(bf_todo)} tried')
+            log(f'  kimarite/pop backfill: {min(n_bf, len(bf_todo))}/{len(bf_todo)} tried')
 
     if not results['venues']:
         results['venues'] = {}
