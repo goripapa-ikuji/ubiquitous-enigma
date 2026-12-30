@@ -533,6 +533,33 @@
     }
     return false;
   }
+  // 2026-12-30: 3連単の人気順位（results.json の pop）。未取得・古いデータは null（表示は何も出さない）
+  function resPop(res) {
+    if (!res) return null;
+    var v = res.pop;
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    if (!isFinite(n) || n < 1) return null;
+    return Math.round(n);
+  }
+  function popTxt(res) {
+    var p = resPop(res);
+    return p === null ? '' : (p + '番人気');
+  }
+  function popNumTxt(p) {
+    return (p === null || p === undefined) ? '' : (p + '番人気');
+  }
+  // 保存済みチケット/ログの result から人気順位を引く（result に無ければ当日 RESULTS から補完。無ければ null）
+  function resPopFor(result, date, jcd, rno) {
+    var p = resPop(result);
+    if (p !== null) return p;
+    if (RESULTS && RESULTS.venues && (!date || !RESULTS.date || String(RESULTS.date) === String(date))) {
+      var v = RESULTS.venues[String(jcd)];
+      var e = v && v[String(rno)];
+      return resPop(e);
+    }
+    return null;
+  }
   // レースカード内の1行コンパクト結果バー（確定したR・中止/不成立のRのみ。未終了Rは空文字＝UIゼロ邪魔）
   function resultBarHtml(d, rno) {
     var res = resFor(d, rno);
@@ -552,14 +579,15 @@
     var hasPay = res.p !== null && res.p !== undefined && res.p !== '';
     var pay = hasPay ? fmtInt(res.p) + '<small>円</small>' : '—';
     var kimari = (typeof res.k === 'string' && res.k) ? res.k : '';
-    var aria = '確定 ' + o.join('-') + ' ／ 3連単 ' + (hasPay ? fmtInt(res.p) + '円' : '—') + (kimari ? ' ／ 決まり手 ' + kimari : '') + (hit ? ' 的中' : '');
+    var pop = popTxt(res);
+    var aria = '確定 ' + o.join('-') + (pop ? '（' + pop + '）' : '') + ' ／ 3連単 ' + (hasPay ? fmtInt(res.p) + '円' : '—') + (kimari ? ' ／ 決まり手 ' + kimari : '') + (hit ? ' 的中' : '');
     return '<div class="rc-result' + (hit ? ' is-hit' : '') + '" role="status" aria-label="' + esc(aria) + '">' +
       '<span class="rr-kon">確定</span>' +
       '<span class="rr-order">' + order + '</span>' +
       (kimari ? '<span class="rr-kimari" title="決まり手">' + esc(kimari) + '</span>' : '') +
-      '<span class="rr-slash">／</span>' +
-      '<span class="rr-g">3連単</span>' +
-      '<span class="rr-pay">' + pay + '</span>' +
+      (pop
+        ? '<span class="rr-paycol"><span class="rr-gt"><span class="rr-g">3連単</span><span class="rr-pop">' + pop + '</span></span><span class="rr-pay">' + pay + '</span></span>'
+        : '<span class="rr-slash">／</span><span class="rr-g">3連単</span><span class="rr-pay">' + pay + '</span>') +
       (hit ? '<span class="rr-hit hit-badge">' + ic('crown') + ' 的中！</span>' : '') +
       '</div>';
   }
@@ -905,6 +933,8 @@
       html += '<span class="rr-ord" aria-label="確定 ' + esc(o.join('-')) + '">' +
         o.map(function (b) { return '<span class="tb b' + esc(b) + '">' + esc(b) + '</span>'; }).join('<span class="rr-dash" aria-hidden="true">-</span>') +
         '</span>';
+      var pop = popTxt(e);
+      if (pop) html += '<span class="pop-pill rr-pop">' + pop + '</span>';
       if (pay !== null && isFinite(pay)) html += '<span class="rr-pay">' + fmtInt(pay) + '円</span>';
       slot.innerHTML = html;
     });
@@ -1277,6 +1307,8 @@
       h += '</span>';
       if (manbari && anyHit) h += '<span class="evr-res-mb">万舟</span>';
       h += '<span class="evr-res-ord">決まり目 ' + evrTkHtml(oStr) + '</span>';
+      var pop = popTxt(e);
+      if (pop) h += '<span class="pop-pill evr-res-pop">' + pop + '</span>';
       if (pay !== null && isFinite(pay)) h += '<span class="evr-res-pay">3連単 <b>' + fmtInt(pay) + '</b><small>円</small></span>';
       slot.innerHTML = h;
       card.classList.add('is-closed');
@@ -1689,7 +1721,8 @@
       return '<span class="' + (pos >= 0 && pos < 3 ? 'is-hit' : 'is-miss') + '">' + no + '号艇 ' + rank + '</span>';
     }).join(' / ');
     var pay = (e.p !== null && e.p !== undefined && e.p !== '') ? ' ・ ' + fmtInt(Number(e.p)) + '円' : '';
-    return '<div class="tilt-res"><span>結果</span>' + ord + (e.k ? '<span>' + esc(e.k) + '</span>' : '') + '<span>' + bits + '</span><span>' + pay + '</span></div>';
+    var pop = popTxt(e);
+    return '<div class="tilt-res"><span>結果</span>' + ord + (e.k ? '<span>' + esc(e.k) + '</span>' : '') + '<span>' + bits + '</span>' + (pop ? '<span class="tilt-res-pop">' + pop + '</span>' : '') + '<span>' + pay + '</span></div>';
   }
   function tiltCardHtml(r, i) {
     var jcd = String(r.jcd || '');
@@ -2461,8 +2494,10 @@
     var pay = payout + bonus;
     var net = pay - stake;
     var head = t.manbari ? '【競艇データバンク ペガサス ' + PG_EMOJI_TARGET + ' バーチャルベット万舟的中！】' : '【競艇データバンク ペガサス ' + PG_EMOJI_TARGET + ' バーチャルベット的中】';
-    var raceLine = (t.venue || '') + ' ' + t.rno + 'R 3連単 ' + ord +
-      (t.result && t.result.p != null ? '（払戻 ' + fmtInt(t.result.p) + '円）' : '') + 'を的中！';
+    var popS = popTxt(t.result);
+    var payS = (t.result && t.result.p != null) ? ('払戻 ' + fmtInt(t.result.p) + '円') : '';
+    var metaS = (popS && payS) ? ('（' + popS + '・' + payS + '）') : (popS ? ('（' + popS + '）') : (payS ? ('（' + payS + '）') : ''));
+    var raceLine = (t.venue || '') + ' ' + t.rno + 'R 3連単 ' + ord + metaS + 'を的中！';
     // 2026-12-26: トリガミ・マイナス（net <= 0）のときは「純収支」「トリガミ」を出さず、払戻額だけをポジティブに表記
     var payLine = net > 0
       ? '純収支：+' + fmtInt(net) + ' ' + PG_EMOJI_COIN + 'PGcoin（払戻 ' + fmtInt(pay) + ' ' + PG_EMOJI_COIN + 'PGcoin' +
@@ -2592,7 +2627,7 @@
       if (lb) {
         bn.removeAttribute('hidden');
         var sub = document.getElementById('pg-banner-sub');
-        if (sub) sub.textContent = (lb.venue || '') + ' ' + lb.rno + 'R 3連単 ' + ((lb.result && lb.result.o) ? lb.result.o.join('-') : '') + (lb.result && lb.result.p != null ? ' ・ 払戻 ' + fmtInt(lb.result.p) + '円 的中！' : ' 的中！');
+        if (sub) sub.textContent = (lb.venue || '') + ' ' + lb.rno + 'R 3連単 ' + ((lb.result && lb.result.o) ? lb.result.o.join('-') : '') + (popTxt(lb.result) ? '（' + popTxt(lb.result) + '）' : '') + (lb.result && lb.result.p != null ? ' ・ 払戻 ' + fmtInt(lb.result.p) + '円 的中！' : ' 的中！');
         bn.setAttribute('data-tid', lb.id);
       } else {
         bn.setAttribute('hidden', '');
@@ -2663,11 +2698,12 @@
           '<small>' + esc(t.date || '') + ' ・ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を全額返還（±0）</small></span></li>';
       }
       var ord = (t.result && t.result.o) ? t.result.o.join('-') : '—';
+      var tpop = popNumTxt(resPopFor(t.result, t.date, t.jcd, t.rno));
       var pay = t.hit
         ? '+' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + (t.bonus ? '（万舟祝儀 +' + fmtInt(t.bonus) + '）' : '')
         : 'はずれ −' + fmtInt(t.stake) + ' PGcoin';
       return '<li class="vip-hist-item' + (t.hit ? ' is-hit' : '') + '" data-tid="' + esc(t.id) + '">' +
-        '<span class="vip-hist-txt"><b>' + (t.hit ? ic('star') + ' ' : '') + esc(t.venue || '') + ' ' + t.rno + 'R ・ 3連単 ' + esc(ord) + (t.manbari ? ' ・ 万舟' : '') + (t.hit ? ' 的中' : ' はずれ') + '</b>' +
+        '<span class="vip-hist-txt"><b>' + (t.hit ? ic('star') + ' ' : '') + esc(t.venue || '') + ' ' + t.rno + 'R ・ 3連単 ' + esc(ord) + (tpop ? '（' + esc(tpop) + '）' : '') + (t.manbari ? ' ・ 万舟' : '') + (t.hit ? ' 的中' : ' はずれ') + '</b>' +
         '<small>' + esc(t.date || '') + ' ・ ' + esc(pay) + '</small></span>' +
         (t.hit ? '<a class="vip-hist-x" href="' + esc(pgHitShareUrl(t)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc((t.venue || '') + ' ' + t.rno + 'R の的中をXでシェア') + '">𝕏</a>' : '') +
         '</li>';
@@ -2899,10 +2935,12 @@
       status = (t.refundReason || '中止') + '・返還 ／ 掛け金 ' + fmtInt(t.stake) + ' PGcoin を' + (fr ? '参考返還（残高は変わりません）' : '全額返還しました');
     } else if (t.hit) {
       var extra = t.bonus > 0 ? ' ＋ 万舟祝儀 +' + fmtInt(t.bonus) : '';
-      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ 払戻 ' + ((t.result && t.result.p != null) ? fmtInt(t.result.p) + '円' : '—') +
+      var tkPop = popNumTxt(resPopFor(t.result, t.date, t.jcd, t.rno));
+      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + (tkPop ? '（' + tkPop + '）' : '') + ' ／ 払戻 ' + ((t.result && t.result.p != null) ? fmtInt(t.result.p) + '円' : '—') +
         ' → 的中！ +' + fmtInt((t.payout || 0) + (t.bonus || 0)) + ' PGcoin' + (fr ? '（参考）' : '') + extra;
     } else {
-      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + ' ／ はずれ';
+      var tkPop2 = popNumTxt(resPopFor(t.result, t.date, t.jcd, t.rno));
+      status = '確定 3連単 ' + ((t.result && t.result.o) ? t.result.o.join('-') : '—') + (tkPop2 ? '（' + tkPop2 + '）' : '') + ' ／ はずれ';
     }
     var per = t.bets.length ? t.bets[0].amt : 0;
     var kindLbl = t.kind === 'quick' ? '厳選5点' : (t.kind === 'chal' ? 'チャレンジ5点' : ((t.form && t.form.mode === 'box') ? 'ボックス' : (((t.form && t.form.mode === 'single') || t.kind === 'single') ? 'シングル' : 'フォーメーション')));
@@ -2933,7 +2971,7 @@
       var msg = cxlMsg
         ? cxlMsg
         : (res
-          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
+          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (popTxt(res) ? '（' + popTxt(res) + '）' : '') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
           : '締切済み（投票受付終了）');
       h += '<p class="ab-lock' + (cxlMsg ? ' is-canceled' : '') + '" role="status">' + ic(cxlMsg ? 'warn' : 'lock') + ' ' + esc(msg) + '</p>';
     }
@@ -3359,7 +3397,7 @@
       var msg = cxlMsg2
         ? cxlMsg2
         : (res
-          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
+          ? ('結果確定済み ・ 3連単 ' + res.o.slice(0, 3).join('-') + (popTxt(res) ? '（' + popTxt(res) + '）' : '') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : ''))
           : '締切済み（投票受付終了）');
       h += '<p class="ch-lock' + (cxlMsg2 ? ' is-canceled' : '') + '" role="status">' + ic(cxlMsg2 ? 'warn' : 'lock') + ' ' + esc(msg) + '</p>';
     }
@@ -3646,7 +3684,7 @@
       t.payout = payout;
       t.bonus = bonus;
       t.bonusSeen = !(bonus > 0);
-      t.result = { o: o, p: hasP ? p : null };
+      t.result = { o: o, p: hasP ? p : null, pop: resPop(r) };
       t.settledAt = Date.now();
       pg.balance += payout + bonus;
       changed++;
@@ -3687,7 +3725,7 @@
       var payout = (hit && hasP) ? Math.round((hitAmt / 100) * p) : 0;
       t.status = 'settled'; t.hit = hit; t.manbari = false; t.payout = payout; t.bonus = 0; t.bonusSeen = true;
       if (hit) hitUnreadAdd('free', t.id);
-      t.result = { o: o, p: hasP ? p : null };
+      t.result = { o: o, p: hasP ? p : null, pop: resPop(r) };
       t.settledAt = Date.now();
       changed++;
     });
@@ -5836,8 +5874,9 @@
       var hasP = pNum !== null && isFinite(pNum) && pNum > 0;
       var pTxt = hasP ? (fmtOdds(pNum / 100) + '倍 / ' + fmtInt(pNum) + '円') : '';
       var oChips = ordArr ? ordArr.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i class="t-dash">-</i>') : '<span class="rb-res-none">—</span>';
-      var resBox = '<div class="rb-resbox' + (t.hit ? (trigami ? ' is-trigami' : ' is-hitres') : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (hasP ? ' 確定オッズ ' + esc(pTxt) : '') + '">' +
-        '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span></div>' +
+      var tpop = popNumTxt(resPopFor(t.result, t.date, t.jcd, t.rno));
+      var resBox = '<div class="rb-resbox' + (t.hit ? (trigami ? ' is-trigami' : ' is-hitres') : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (tpop ? ' ' + esc(tpop) : '') + (hasP ? ' 確定オッズ ' + esc(pTxt) : '') + '">' +
+        '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span>' + (tpop ? '<span class="pop-pill rb-res-pop">' + esc(tpop) + '</span>' : '') + '</div>' +
         (hasP
           ? '<div class="rb-res-r"><span class="rb-res-k">確定オッズ</span><span class="rb-res-ov"><b>' + esc(fmtOdds(pNum / 100)) + '</b><small>倍</small></span><span class="rb-res-sl" aria-hidden="true">/</span><span class="rb-res-ov rb-res-yen"><b>' + fmtInt(pNum) + '</b><small>円</small></span></div>'
           : '') +
@@ -7764,7 +7803,7 @@
         } else {
           badge = '<span class="r12-t">' + esc(r.t) + '</span>';
         }
-        var resAria = res ? (isF ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (' 結果確定 ' + res.o.slice(0, 3).join('-'))) : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : (pst === 'closed' ? ' 締切済' : ''));
+        var resAria = res ? (isF ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (' 結果確定 ' + res.o.slice(0, 3).join('-') + (popTxt(res) ? ' ' + popTxt(res) : ''))) : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : (pst === 'closed' ? ' 締切済' : ''));
         return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + resAria) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
           '<span class="r12-no">' + i + 'R</span>' + badge + '</button>';
@@ -8516,7 +8555,8 @@
       '<button type="button" class="vr-see" id="vr-see-race">' + ic('flag') + ' レースデータを見る（出走表・オッズ）</button>' +
       '</div>';
     if (res) {
-      h += '<div class="vr-head-res" aria-label="確定 3連単 ' + res.o.slice(0, 3).join('-') + '">' + ic('flag') + '<span>確定</span>' + order + (res.p != null ? '<b>' + fmtInt(res.p) + '円</b>' : '') + '</div>';
+      var rpop = popTxt(res);
+      h += '<div class="vr-head-res" aria-label="確定 3連単 ' + res.o.slice(0, 3).join('-') + (rpop ? ' ' + rpop : '') + '">' + ic('flag') + '<span>確定</span>' + order + (rpop ? '<span class="vr-head-pop">' + rpop + '</span>' : '') + (res.p != null ? '<b>' + fmtInt(res.p) + '円</b>' : '') + '</div>';
     }
     el.innerHTML = h;
   }
@@ -8596,7 +8636,7 @@
     var myRide = !!(p.mine && p.mine.ride);
     var h = '<article class="vr-card' + (isAdmin ? ' is-admin' : '') + (hit ? ' is-hit' : '') + (p.isMine ? ' is-mine' : '') + '" data-vr-post="' + esc(p.id) + '" aria-label="' + esc((isAdmin ? '管理人ペガサス公式予想' : (p.nickname || '名無しのVIP') + 'の予想') + (hit ? ' 的中' : '')) + '">';
     if (hit) {
-      h += '<div class="vr-hit" role="status">' + ic('crown') + '<b>' + (isAdmin ? '管理人公式 的中！' : '的中！') + '</b><span>3連単 ' + esc(res.o.slice(0, 3).join('-')) + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : '') + '</span>' +
+      h += '<div class="vr-hit" role="status">' + ic('crown') + '<b>' + (isAdmin ? '管理人公式 的中！' : '的中！') + '</b><span>3連単 ' + esc(res.o.slice(0, 3).join('-')) + (popTxt(res) ? '（' + esc(popTxt(res)) + '）' : '') + (res.p != null ? ' ／ ' + fmtInt(res.p) + '円' : '') + '</span>' +
         (isAdmin ? '' : '<span class="vr-hit-bonus">' + ic('coin') + ' 的中ボーナス +50,000 PGcoin</span>') + '</div>';
     }
     if (isAdmin) {
@@ -8632,7 +8672,7 @@
         (combos ? '<div class="vr-cmbs" aria-label="買い目 ' + (p.combos || []).length + '点">' + combos + '</div>' : '') +
         (tags ? '<div class="vr-tagrow">' + tags + '</div>' : '');
     }
-    h += (res && !hit ? '<p class="vr-miss">結果 3連単 ' + esc(res.o.slice(0, 3).join('-')) + ' ／ はずれ' + (isAdmin ? '（管理人公式予想）' : '') + '</p>' : '') +
+    h += (res && !hit ? '<p class="vr-miss">結果 3連単 ' + esc(res.o.slice(0, 3).join('-')) + (popTxt(res) ? '（' + esc(popTxt(res)) + '）' : '') + ' ／ はずれ' + (isAdmin ? '（管理人公式予想）' : '') + '</p>' : '') +
       '<div class="vr-reactrow">' +
       '<button type="button" class="vr-react vr-react-hot" data-vr-react="hot" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myHot ? 'true' : 'false') + '" aria-label="激アツ ' + hotN + '件">' + ic('flame') + '<span>激アツ</span><b>' + hotN + '</b></button>' +
       '<button type="button" class="vr-react vr-react-ride" data-vr-react="ride" data-vr-post="' + esc(p.id) + '" aria-pressed="' + (myRide ? 'true' : 'false') + '" aria-label="乗ります ' + rideN + '件">' + ic('ride') + '<span>乗ります</span><b>' + rideN + '</b></button>' +
@@ -8877,7 +8917,7 @@
       var p = Number(r.p);
       var hasP = r.p !== null && r.p !== undefined && r.p !== '' && isFinite(p) && p > 0;
       e.status = 'settled'; e.hit = hit; e.canceled = false;
-      e.result = { o: o, p: hasP ? p : null };
+      e.result = { o: o, p: hasP ? p : null, pop: resPop(r) };
       e.settledAt = e.settledAt || Date.now();
       if (hit) {
         if (!bonusRec) {
@@ -8923,7 +8963,7 @@
     var em = String.fromCodePoint(0x1F48E);
     var ord = (e && e.result && e.result.o && e.result.o.length >= 3) ? e.result.o.slice(0, 3).join('-') : ((e && e.combos && e.combos.length === 1) ? e.combos[0] : '');
     var head = '【競艇データバンク ペガサス ' + em + ' VIPルーム的中！】';
-    var raceLine = (e.venue || '') + ' ' + e.rno + 'R' + (ord ? ' 3連単 ' + ord : '') + ' を的中！';
+    var raceLine = (e.venue || '') + ' ' + e.rno + 'R' + (ord ? ' 3連単 ' + ord + (popTxt(e && e.result) ? '（' + popTxt(e.result) + '）' : '') : '') + ' を的中！';
     var payLine = '的中ボーナス：+' + fmtInt((e && e.bonus) || VR_HIT_BONUS) + ' ' + PG_EMOJI_COIN + 'PGcoin';
     var txt = head + '\n' + raceLine + '\n' + payLine + '\n\n' + PG_LEAD + '\n' + PG_SITE + '\n' + pgTagsWithRace(e.venue, e.rno);
     return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt);
@@ -8957,8 +8997,9 @@
     var pNum = (r.p != null && r.p !== '') ? Number(r.p) : null;
     var hasP = pNum !== null && isFinite(pNum) && pNum > 0;
     var oChips = oArr.map(function (x) { return '<span class="tb b' + esc(x) + '">' + esc(x) + '</span>'; }).join('<i class="t-dash">-</i>');
-    return '<div class="rb-resbox' + (e.hit ? ' is-hitres' : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (hasP ? ' 確定オッズ ' + esc(fmtOdds(pNum / 100)) + '倍' : '') + '">' +
-      '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span></div>' +
+    var vpop = popTxt(r);
+    return '<div class="rb-resbox' + (e.hit ? ' is-hitres' : ' is-missres') + '" aria-label="確定結果 3連単 ' + esc(ord) + (vpop ? ' ' + esc(vpop) : '') + (hasP ? ' 確定オッズ ' + esc(fmtOdds(pNum / 100)) + '倍' : '') + '">' +
+      '<div class="rb-res-l"><span class="rb-res-k">確定結果<span class="rb-res-sub">3連単</span></span><span class="rb-res-ord">' + oChips + '</span>' + (vpop ? '<span class="pop-pill rb-res-pop">' + esc(vpop) + '</span>' : '') + '</div>' +
       (hasP ? '<div class="rb-res-r"><span class="rb-res-k">確定オッズ</span><span class="rb-res-ov"><b>' + esc(fmtOdds(pNum / 100)) + '</b><small>倍</small></span><span class="rb-res-sl" aria-hidden="true">/</span><span class="rb-res-ov rb-res-yen"><b>' + fmtInt(pNum) + '</b><small>円</small></span></div>' : '') +
       '</div>';
   }

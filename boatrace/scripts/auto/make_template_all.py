@@ -6717,8 +6717,33 @@ PC_POLISH_CSS = r"""
 /* --- 62-c) ピックアップ「並び替え」下の絞り込み（すべて／鉄板／波乱）: 4列グリッドのまま3ボタンで右端に1列分の余白を残していたのを3等分に --- */
 .rr-filt{grid-template-columns:repeat(3,1fr)}
 """
+POP_CSS = r"""
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + t[_sb_end:]
+/* ===== 63) 2026-12-30: 3連単「◯番人気」表示（的中結果・確定結果） ===== */
+/* 人気順位は results.json の pop（公式 raceresult の3連単払戻表 人気順位列）。未取得のデータでは要素自体を出さない */
+.pop-pill{display:inline-flex;align-items:center;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.5;padding:0 6px;border-radius:999px;color:#FFE9BE;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.48);white-space:nowrap;vertical-align:middle}
+.rr-res .pop-pill{font-size:11.5px;padding:1px 6px;line-height:1.45}
+.evr-res.is-ana .pop-pill{color:#C9F5D8;background:rgba(52,208,122,.14);border-color:rgba(125,240,170,.42)}
+.evr-res.is-manbari .pop-pill,.evr-res.is-oudou .pop-pill,.evr-res.is-hit.is-manbari .pop-pill{color:#1B1204;background:linear-gradient(115deg,#FFF1BE,#F5D77F 45%,#D4AF37);border-color:#fff3c4}
+.rb-resbox .pop-pill{font-size:11px;padding:1px 7px;line-height:1.45}
+/* レースカードの1行確定結果バー: 「3連単 ◯番人気」を上段・払戻金額を下段に重ねて横幅を増やさない（390pxでも1行に収める） */
+.rc-result .rr-paycol{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;flex-shrink:0;line-height:1.05;min-width:0;gap:1px}
+.rc-result .rr-gt{display:inline-flex;align-items:center;gap:3px;line-height:1.15;min-width:0}
+.rc-result .rr-paycol .rr-g{font-size:8.5px;line-height:1.15;color:var(--gold-lo);letter-spacing:0}
+.rc-result .rr-pop{font-family:var(--sans);font-size:8.5px;font-weight:700;letter-spacing:.01em;line-height:1.35;color:#FFE9BE;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.45);border-radius:999px;padding:0 4px;white-space:nowrap}
+.rc-result .rr-paycol .rr-pay{line-height:1.05}
+@media (min-width:640px){
+  .rc-result .rr-paycol .rr-g,.rc-result .rr-pop{font-size:10px}
+  .rc-result .rr-gt{gap:4px}
+}
+/* チルトR結果行・VIPルームの確定結果ヘッダ */
+.tilt-res-pop{color:#FFE9BE;font-weight:700;white-space:nowrap}
+.vr-head-pop{font-family:var(--sans);font-size:11.5px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;color:#FFE9BE;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.45);white-space:nowrap;margin-left:3px}
+/* 過去日アーカイブ（シルバーブルー基調）では人気ピルも銀青へ */
+html.is-archive .pop-pill,html.is-archive .rc-result .rr-pop,html.is-archive .vr-head-pop{color:#E6F2FF;background:rgba(120,170,230,.16);border-color:rgba(160,200,240,.5)}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + POP_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)

@@ -377,6 +377,7 @@ def main(argv=None):
     ap.add_argument('--sleep', type=float, default=0.8, help='取得間隔（秒）')
     ap.add_argument('--max-fetch', type=int, default=0, help='1回の最大取得件数（0=無制限）')
     ap.add_argument('--max-backfill', type=int, default=20, help='決まり手(k)・人気順位(pop)が未取得の終了済みレースを遡って取り直す最大件数/回')
+    ap.add_argument('--max-archive-backfill', type=int, default=8, help='過去アーカイブ(results.json)の未取得 pop を遡って取り直す最大件数/回（0=無効）')
     ap.add_argument('--no-odds', action='store_true', help='厳選10Rオッズ(odds.json)の更新をスキップ')
     ap.add_argument('--skip-daily-hook', action='store_true', help='（内部用）夜間ビルド/朝更新フックを実行しない')
     ap.add_argument('--no-git-push', action='store_true', help='（内部用）コミット・push をスクリプト内で行わない')
@@ -384,8 +385,10 @@ def main(argv=None):
 
     now = safe_now(args.now)
     # --- 毎日自動ビルドのフック（GitHub Actions 本番のみ・--now テスト実行では動かない）
+    auto_slot = None
     if os.environ.get('GITHUB_ACTIONS') == 'true' and args.now is None and not args.skip_daily_hook:
         _slot = daily_auto_slot(now)
+        auto_slot = _slot
         if _slot:
             try:
                 _auto_dir = os.path.join(SCRIPT_DIR, 'auto')
@@ -546,6 +549,63 @@ def main(argv=None):
         if bf_todo:
             log(f'  kimarite/pop backfill: {min(n_bf, len(bf_todo))}/{len(bf_todo)} tried')
 
+    # --- 過去アーカイブ（data/archive/{date}/results.json）の pop 補完（2026-12-30）
+    #     人気順位(pop)を保存する前に確定した過去日のレースへ、公式 raceresult から pop を遡って付ける。
+    #     1回の実行で最大 --max-archive-backfill 件ずつ、新しい日付のアーカイブから順に埋める。
+    #     夜間ビルド等の自動フック実行日（auto_slot）は実行時間が伸びるためスキップする。
+    if args.now is None and args.max_archive_backfill and not auto_slot:
+        arch_dir = os.path.join(args.data_dir, 'archive')
+        n_ab = 0
+        if os.path.isdir(arch_dir):
+            for dname in sorted(os.listdir(arch_dir), reverse=True):
+                if n_ab >= args.max_archive_backfill:
+                    break
+                rp = os.path.join(arch_dir, dname, 'results.json')
+                if not os.path.exists(rp):
+                    continue
+                try:
+                    ad = json.load(open(rp, encoding='utf-8'))
+                except Exception:  # noqa: BLE001
+                    continue
+                if not isinstance(ad, dict) or not isinstance(ad.get('venues'), dict):
+                    continue
+                adate = str(ad.get('date') or dname)
+                ahd = adate.replace('-', '')
+                achanged = False
+                for jcd in sorted(ad['venues']):
+                    if n_ab >= args.max_archive_backfill:
+                        break
+                    v = ad['venues'].get(jcd) or {}
+                    for rk in sorted(v, key=lambda x: int(x) if str(x).isdigit() else 99):
+                        if n_ab >= args.max_archive_backfill:
+                            break
+                        e = v.get(rk)
+                        if not (isinstance(e, dict) and len(e.get('o') or []) >= 3 and e.get('pop') is None):
+                            continue
+                        try:
+                            rno = int(rk)
+                        except Exception:  # noqa: BLE001
+                            continue
+                        page = fetch_page(BASE_URL.format(rno=rno, jcd=jcd, hd=ahd))
+                        n_ab += 1
+                        if args.sleep:
+                            time.sleep(args.sleep)
+                        if not page:
+                            continue
+                        pp = parse_pop(page)
+                        if pp is not None:
+                            e['pop'] = pp
+                            achanged = True
+                            log(f"  archive {adate} {jcd} {rno}R backfill pop -> {pp}番人気")
+                    if n_ab >= args.max_archive_backfill:
+                        break
+                if achanged:
+                    with open(rp, 'w', encoding='utf-8') as f:
+                        json.dump(ad, f, ensure_ascii=False, separators=(',', ':'))
+                        f.write('\n')
+        if n_ab:
+            log(f'  archive pop backfill: {n_ab} tried')
+
     if not results['venues']:
         results['venues'] = {}
     # 空の場は省く（軽量に保つ）
@@ -632,7 +692,7 @@ def git_commit_push_with_retry(args, max_attempts=4):
     for attempt in range(1, max_attempts + 1):
         add_paths = [p for p in (os.path.join(date_rel, 'results.json'), os.path.join(date_rel, 'odds.json'),
                                   os.path.join(date_rel, 'value_races.json'), os.path.join(date_rel, 'maezuke_races.json'),
-                                  os.path.join(date_rel, 'tilt_races.json'))
+                                  os.path.join(date_rel, 'tilt_races.json'), os.path.join(date_rel, 'archive'))
                      if os.path.exists(os.path.join(root, p))]
         if add_paths:
             _git(['add', '-A', '--'] + add_paths, root)
@@ -669,7 +729,7 @@ def git_commit_push_with_retry(args, max_attempts=4):
                                 % (os.path.join(SCRIPT_DIR, 'auto'), slot)], cwd=root)
             sub = [sys.executable, os.path.abspath(__file__), '--skip-daily-hook', '--no-git-push',
                    '--data-dir', args.data_dir, '--out', args.out, '--sleep', str(args.sleep),
-                   '--max-backfill', str(args.max_backfill)]
+                   '--max-backfill', str(args.max_backfill), '--max-archive-backfill', str(args.max_archive_backfill)]
             if args.no_odds:
                 sub.append('--no-odds')
             subprocess.run(sub, cwd=root)
