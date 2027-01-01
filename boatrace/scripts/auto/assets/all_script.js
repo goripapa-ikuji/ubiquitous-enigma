@@ -500,7 +500,19 @@
   function resRefund(d, rno) {
     var r = resEntry(d, rno);
     if (r && (r.status === 'canceled' || r.status === 'void')) return r;
+    // 2027-01-01: results.json が未取得でも、個別場JSON（data/{jcd}.json）側の cxl フラグがあれば中止として扱う
+    if (!RESULTS || !RESULTS.venues) {
+      var rr = d && d.races ? d.races[rno - 1] : null;
+      if (rr && rr.cxl) return { status: 'canceled', reason: String(rr.cxl) };
+    }
     return null;
+  }
+  // 2027-01-01: 中止の理由（中止順延／中止／不成立）を results.json の reason から返す
+  function cxlReasonText(r) {
+    if (!r) return '中止';
+    if (r.status === 'void' || r.reason === '不成立') return '不成立';
+    var why = r.reason ? String(r.reason) : '';
+    return why || '中止';
   }
   function refundLabel(r) {
     return (r && r.status === 'void') ? '不成立' : '中止';
@@ -566,9 +578,11 @@
       var rfd = resRefund(d, rno);
       if (!rfd) return '';
       var isVoid = rfd.status === 'void';
-      var cxlLabel = isVoid ? 'このレースは不成立（返還）となりました' : 'このレースは中止（返還）となりました';
-      return '<div class="rc-result is-canceled' + (isVoid ? ' is-void' : '') + '" role="status" aria-label="' + esc(cxlLabel) + '">' +
-        '<span class="rr-kon">' + (isVoid ? '不成立' : '中止') + '</span>' +
+      var cxlWhy = cxlReasonText(rfd);
+      // 2027-01-01: 390px幅で省略されないよう、中止順延は「中止順延（返還）となりました」の短い文言にする
+      var cxlLabel = isVoid ? 'このレースは不成立（返還）となりました' : (cxlWhy === '中止順延' ? '中止順延（返還）となりました' : ('このレースは' + cxlWhy + '（返還）となりました'));
+      return '<div class="rc-result is-canceled' + (isVoid ? ' is-void' : '') + (cxlWhy === '中止順延' ? ' is-postponed' : '') + '" role="status" aria-label="' + esc(cxlLabel) + '">' +
+        '<span class="rr-kon">' + esc(cxlWhy) + '</span>' +
         '<span class="rr-cxl-tx">' + esc(cxlLabel) + '</span>' +
         '</div>';
     }
@@ -608,8 +622,9 @@
         var v = dateOk ? RESULTS.venues[jcd] : null;
         var res = v && v[String(fr)];
         if (res && (res.status === 'canceled' || res.status === 'void')) {
-          b.className = 'rp-res is-cxl' + (res.status === 'void' ? ' is-void' : '');
-          b.textContent = res.status === 'void' ? '不成立' : '中止';
+          var rpWhy = cxlReasonText(res);
+          b.className = 'rp-res is-cxl' + (res.status === 'void' ? ' is-void' : '') + (rpWhy === '中止順延' ? ' is-postponed' : '');
+          b.textContent = rpWhy;
           b.setAttribute('aria-hidden', 'false');
           ready = true;
         } else if (res && res.o && res.o.length >= 3) {
@@ -663,7 +678,8 @@
         var dEl = t.querySelector('.vt-dl');
         if (dEl) dEl.textContent = '';
         var cxlTag = t.querySelector('.vt-cxl');
-        if (cxlTag) cxlTag.textContent = '中止';
+        // 2027-01-01: タイルも「中止順延」「4R以降中止順延」など実際の理由を出す（全R中止の場だけ紫タイルではなく中止表示）
+        if (cxlTag) cxlTag.textContent = (vc && vc.label) ? String(vc.label) : '中止';
         var al0 = t.getAttribute('aria-label') || '';
         if (al0.indexOf('中止') < 0) t.setAttribute('aria-label', al0 + ' ' + ((vc && vc.label) ? vc.label : '中止（返還）'));
       } else if (done) {
@@ -916,7 +932,7 @@
       }
       if (!e || typeof e !== 'object') { slot.innerHTML = ''; return; }
       if (e.status === 'canceled' || e.status === 'void') {
-        slot.innerHTML = '<span class="rr-cxl">' + (e.status === 'void' ? '不成立' : '中止') + '</span>';
+        slot.innerHTML = '<span class="rr-cxl">' + esc(cxlReasonText(e)) + '</span>';
         return;
       }
       if (!e.o || e.o.length < 3) { slot.innerHTML = ''; return; }
@@ -953,6 +969,7 @@
           pgFreeReconcile();
           vrLogReconcile();
           applyResults();
+          applyDayCounts();
           applyValueResults();
           pgRenderAll();
           renderStats();
@@ -964,6 +981,155 @@
         }
       })
       .catch(function () { /* 無ければ通常表示のまま */ });
+  }
+
+  // ---------------------------------------------------------------- 2027-01-01: 中止・順延の件数連動
+  //   results.json の canceled から「実際の開催場数・レース数・中止順延場」を算出し、
+  //   タイトル・meta・ヒーロー・フッター・全場データのaria・中止バナー・水面データ節へ反映する。
+  function dayCountInfo() {
+    var tv = 0, tr = 0, cr = 0, fv = 0, cv = 0, items = [];
+    tiles.forEach(function (t) {
+      if (t.classList.contains('is-off')) return;
+      var jcd = t.getAttribute('data-jcd');
+      if (!jcd) return;
+      var times = tileTimes(t) || [];
+      var n = times.length || 12;
+      tv += 1; tr += n;
+      var date = t.getAttribute('data-date') || '';
+      if (!RESULTS || !RESULTS.venues) return;
+      if (date && RESULTS.date && String(RESULTS.date) !== String(date)) return;
+      var v = RESULTS.venues[String(jcd)] || {};
+      var cxl = {};
+      for (var k in v) {
+        if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+        var e = v[k]; var rn = Number(k);
+        if (e && typeof e === 'object' && e.status === 'canceled' && rn >= 1 && rn <= n) cxl[rn] = e.reason || '中止';
+      }
+      var vc = venueCanceled(jcd, date);
+      if (vc && vc.from) {
+        for (var r = Number(vc.from); r <= n; r++) if (!cxl[r]) cxl[r] = (String(vc.label || '').indexOf('順延') >= 0 ? '中止順延' : '中止');
+      }
+      var ks = Object.keys(cxl).map(Number).sort(function (a, b) { return a - b; });
+      if (!ks.length) return;
+      cr += ks.length; cv += 1;
+      var isFull = ks.length >= n;
+      if (isFull) fv += 1;
+      var label = (vc && vc.label) ? String(vc.label) : '';
+      if (!label) label = ks[0] > 1 ? (ks[0] + 'R以降' + cxl[ks[0]]) : cxl[ks[0]];
+      var nmEl = t.querySelector('.vt-name');
+      items.push({ jcd: String(jcd), name: nmEl ? nmEl.textContent : String(jcd), label: label, full: isFull, count: ks.length });
+    });
+    items.sort(function (a, b) { return (b.full ? 1 : 0) - (a.full ? 1 : 0) || a.jcd.localeCompare(b.jcd); });
+    return { tv: tv, tr: tr, hv: tv - fv, hr: tr - cr, fv: fv, cv: cv, cr: cr, any: cr > 0, items: items };
+  }
+
+  function cxlNoteText(c) {
+    return '中止・順延' + c.cr + 'R' + (c.fv ? '・全R中止' + c.fv + '場' : '');
+  }
+  function cxlShortText(c) {
+    return c.fv ? ('中止・順延' + c.fv + '場') : ('中止・順延' + c.cr + 'R');
+  }
+
+  function applyWaterCounts(c) {
+    var panel = document.querySelector('.m-panel[data-panel="water"]');
+    if (!panel) return;
+    var cards = Array.prototype.slice.call(panel.querySelectorAll('.wg-card'));
+    if (!cards.length) return;
+    var fullMap = {}, fullNames = {};
+    (c.items || []).forEach(function (it) { if (it.full) { fullMap[it.jcd] = 1; fullNames[it.name] = 1; } });
+    var shown = [];
+    cards.forEach(function (card) {
+      var j = String(card.id || '').replace(/^wg-/, '');
+      var off = !!fullMap[j];
+      card.style.display = off ? 'none' : '';
+      if (!off) {
+        var strong = card.querySelector('.wg-in strong');
+        var v = strong ? parseFloat(String(strong.textContent).replace(/[^\d.]/g, '')) : NaN;
+        shown.push({ card: card, in1: isFinite(v) ? v : -1 });
+      }
+    });
+    var n = shown.length;
+    shown.forEach(function (x) {
+      var rank = 1 + shown.filter(function (y) { return y.in1 > x.in1; }).length;
+      var foot = x.card.querySelector('.wg-in-foot span');
+      if (foot) foot.textContent = String(foot.textContent).replace(/^\d+場中\s*\d+位/, n + '場中 ' + rank + '位');
+    });
+    panel.setAttribute('aria-label', n + '場 水面データ');
+    var h2 = panel.querySelector('h2.blk-title');
+    if (h2) h2.innerHTML = h2.innerHTML.replace(/\d+場\s*水面データ/, n + '場 水面データ');
+    Array.prototype.slice.call(panel.querySelectorAll('.wg-panel-head span')).forEach(function (sp) {
+      if (/場比較/.test(sp.textContent)) sp.textContent = sp.textContent.replace(/\d+場比較/, n + '場比較');
+    });
+    var k = 0;
+    Array.prototype.slice.call(panel.querySelectorAll('.wg-rank-list .wg-rank-row')).forEach(function (li) {
+      var nmEl = li.querySelector('.wg-rank-name');
+      var nm = nmEl ? String(nmEl.textContent).trim() : '';
+      if (fullNames[nm]) { li.style.display = 'none'; return; }
+      k += 1;
+      var no = li.querySelector('.wg-rank-no'); if (no) no.textContent = String(k);
+      li.classList.remove('is-top3'); if (k <= 3) li.classList.add('is-top3');
+    });
+  }
+
+  function applyDayCounts() {
+    var c = dayCountInfo();
+    if (!c || !c.tv) return;
+    var fullCnt = '全' + c.tv + '場' + c.tr + 'レース';
+    var heldCnt = '開催' + c.hv + '場' + c.hr + 'レース';
+    var note = cxlNoteText(c), short = cxlShortText(c);
+    var titleRe = /(?:全|開催)\d+場\d+レース出走表(?:（中止・順延\d+(?:場|R)）)?/;
+    var titleNew = c.any ? (heldCnt + '出走表（' + short + '）') : (fullCnt + '出走表');
+    try { document.title = String(document.title || '').replace(titleRe, titleNew); } catch (e) { /* ignore */ }
+    function setAttr(sel, attr, fn) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var v = el.getAttribute(attr) || '';
+      var nv = fn(v);
+      if (nv !== v) el.setAttribute(attr, nv);
+    }
+    setAttr('meta[name="description"]', 'content', function (v) {
+      return v.replace(/全\d+場(?:中\d+場)?・1R〜12R（(?:全)?\d+レース(?:\／[^）]*)?）/, c.any ? ('全' + c.tv + '場中' + c.hv + '場・1R〜12R（' + c.hr + 'レース／' + note + '）') : ('全' + c.tv + '場・1R〜12R（全' + c.tr + 'レース）'));
+    });
+    setAttr('meta[property="og:title"]', 'content', function (v) { return v.replace(titleRe, titleNew); });
+    ['meta[property="og:description"]', 'meta[name="twitter:description"]'].forEach(function (sel) {
+      setAttr(sel, 'content', function (v) {
+        return v.replace(/全\d+場(?:中\d+場)?\d+R(?:（中止・順延\d+(?:場|R)）)?の公式出走表/, c.any ? ('全' + c.tv + '場中' + c.hv + '場' + c.hr + 'R（' + short + '）の公式出走表') : ('全' + c.tv + '場' + c.tr + 'Rの公式出走表'));
+      });
+    });
+    var hvEl = document.querySelector('#hc-venues b'); if (hvEl) hvEl.textContent = String(c.hv);
+    var hrEl = document.querySelector('#hc-races b'); if (hrEl) hrEl.textContent = String(c.hr);
+    var hcCxl = document.getElementById('hc-cxl');
+    if (c.any) {
+      if (!hcCxl) {
+        var hrLi = document.getElementById('hc-races');
+        if (hrLi && hrLi.parentNode) {
+          hcCxl = document.createElement('li'); hcCxl.id = 'hc-cxl'; hcCxl.className = 'hc-cxl';
+          hrLi.parentNode.insertBefore(hcCxl, hrLi.nextSibling);
+        }
+      }
+      if (hcCxl) { hcCxl.innerHTML = c.fv ? ('<b>' + c.fv + '</b>場中止・順延') : ('<b>' + c.cr + '</b>R中止・順延'); hcCxl.hidden = false; }
+    } else if (hcCxl && hcCxl.parentNode) {
+      hcCxl.parentNode.removeChild(hcCxl);
+    }
+    var allPanel = document.querySelector('.m-panel[data-panel="all"]');
+    if (allPanel) allPanel.setAttribute('aria-label', '全場データ ' + (c.any ? (heldCnt + '（' + short + '）') : fullCnt));
+    var noteEl = document.getElementById('cxl-note');
+    if (noteEl) {
+      if (c.any) {
+        var parts = c.items.map(function (it) { return it.name + '（' + it.label + '）'; });
+        noteEl.innerHTML = '<b>中止・順延</b><span class="cxl-total">' + c.cv + '場（うち全R中止' + c.fv + '場）・' + c.cr + 'R：' + esc(parts.join(' ／ ')) + '。開催は' + c.hv + '場' + c.hr + 'レースです。</span>';
+        noteEl.hidden = false;
+      } else {
+        noteEl.hidden = true; noteEl.innerHTML = '';
+      }
+    }
+    var fsEl = document.querySelector('.foot-src');
+    if (fsEl) {
+      var ft = fsEl.innerHTML;
+      var f2 = ft.replace(/(?:全|開催)\d+場・1R〜12R＝\d+レース(?:\／[^、<]*)?/, c.any ? ('開催' + c.hv + '場・1R〜12R＝' + c.hr + 'レース／' + note) : ('全' + c.tv + '場・1R〜12R＝' + c.tr + 'レース'));
+      if (f2 !== ft) fsEl.innerHTML = f2;
+    }
+    applyWaterCounts(c);
   }
 
   // ---------------------------------------------------------------- 厳選10Rオッズ（10分おき自動反映）
@@ -1707,7 +1873,7 @@
     var e = evrResultFor(r.jcd, r.rno);
     if (!e) return '';
     if (e.status === 'canceled' || e.status === 'void') {
-      return '<div class="tilt-res"><span class="is-miss">' + (e.status === 'void' ? '不成立（返還）' : '中止（返還）') + '</span></div>';
+      return '<div class="tilt-res"><span class="is-miss">' + esc(cxlReasonText(e)) + '（返還）</span></div>';
     }
     if (!e.o || e.o.length < 3) return '';
     var o = e.o.slice(0, 3);
@@ -2752,7 +2918,7 @@
   function pgLockCancelMsg(d, rno) {
     var rfd = resRefund(d, rno);
     if (!rfd) return '';
-    return rfd.status === 'void' ? 'このレースは不成立（返還）となりました' : 'このレースは中止（返還）となりました';
+    return rfd.status === 'void' ? 'このレースは不成立（返還）となりました' : ('このレースは' + cxlReasonText(rfd) + '（返還）となりました');
   }
   function pgRaceState(d, rno, race) {
     return pgPanelState(d.jcd, rno, d.date || '', race ? race.t : '');
@@ -7796,13 +7962,14 @@
             ? '<span class="r12-res ' + (hit ? 'is-hit' : 'is-miss') + '" aria-hidden="true">' + (hit ? '的中' : '不的中') + '</span>'
             : '<span class="r12-res is-closednote" aria-hidden="true">締切済</span>';
         } else if (rfd) {
-          badge = '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + '" aria-hidden="true">' + (rfd.status === 'void' ? '不成立' : '中止') + '</span>';
+          var rfdWhy = cxlReasonText(rfd);
+          badge = '<span class="r12-res is-cxl' + (rfd.status === 'void' ? ' is-void' : '') + (rfdWhy === '中止順延' ? ' is-postponed' : '') + '" aria-hidden="true">' + esc(rfdWhy === '中止順延' ? '順延' : rfdWhy) + '</span>';
         } else if (pst === 'closed') {
           badge = '<span class="r12-res is-closednote" aria-hidden="true">締切済</span>';
         } else {
           badge = '<span class="r12-t">' + esc(r.t) + '</span>';
         }
-        var resAria = res ? (isF ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (' 結果確定 ' + res.o.slice(0, 3).join('-') + (popTxt(res) ? ' ' + popTxt(res) : ''))) : (rfd ? (rfd.status === 'void' ? ' 不成立（返還）' : ' 中止（返還）') : (pst === 'closed' ? ' 締切済' : ''));
+        var resAria = res ? (isF ? (hit ? ' 結果確定 的中' : ' 結果確定 不的中') : (' 結果確定 ' + res.o.slice(0, 3).join('-') + (popTxt(res) ? ' ' + popTxt(res) : ''))) : (rfd ? (' ' + cxlReasonText(rfd) + '（返還）') : (pst === 'closed' ? ' 締切済' : ''));
         return '<button type="button" class="r12b' + (isF ? ' is-feat' : '') + (res ? ' has-res' : '') + (rfd ? ' is-canceled' : '') + (i === rno ? ' is-active' : '') + '" data-r="' + i + '" aria-pressed="' + (i === rno ? 'true' : 'false') + '" aria-label="' + esc(d.name + ' ' + i + 'R ' + r.t + (isF ? ' 無料予想対象' : '') + resAria) + '">' +
           (isF ? '<span class="r12-crown" aria-hidden="true">' + ic('crown') + '</span>' : '') +
           '<span class="r12-no">' + i + 'R</span>' + badge + '</button>';
@@ -7892,9 +8059,12 @@
     var meetTitle = d.title || '';
     // 中止・不成立（返還）のレースはカウントダウンを止め（data-close を付けない）、ヘッダーも中止表示に
     var cxlHead = resRefund(d, rno);
+    // 2027-01-01: 中止・順延（返還）のレースカードは期待度・鉄板タグ・根拠注記・リプレイ導線を出さない
+    var cxlHeadWhy = cxlHead ? cxlReasonText(cxlHead) : '';
+    if (cxlHead) starsHtml = '';
     var closedHead = !cxlHead && pgPanelState(jcd, rno, d.date || '', race.t) !== 'open';
     var closeHtml = cxlHead
-      ? '<span class="rc-close is-canceled"><small>' + (cxlHead.status === 'void' ? '不成立（返還）' : '中止（返還）') + '</small><b>' + esc(race.t) + '</b></span>'
+      ? '<span class="rc-close is-canceled' + (cxlHeadWhy === '中止順延' ? ' is-postponed' : '') + '"><small>' + esc(cxlHeadWhy) + '（返還）</small><b>' + esc(race.t) + '</b></span>'
       : (closedHead
         ? '<span class="rc-close is-closed"><small>締切済</small><b>' + esc(race.t) + '</b></span>'
         : '<span class="rc-close" data-close="' + esc(race.t) + '" data-date="' + esc(d.date || '') + '"><small>締切予定</small><b>' + esc(race.t) + '</b><span class="rc-dl"></span></span>');
@@ -7913,8 +8083,10 @@
     var liveAria = liveReplay
       ? d.name + ' ' + rno + 'R のリプレイ映像をBOATCASTで見る（新しいタブで開く）'
       : d.name + ' ' + rno + 'R のライブ配信をBOATCASTで見る（新しいタブで開く）';
-    var extBarHtml = '<div class="rc-extbar" aria-label="公式のライブ・展示直前情報リンク">' +
-      '<a class="rc-xlink rc-xlive' + (liveReplay ? ' is-replay' : '') + '" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(liveAria) + '" data-boatcast-jo="' + esc(jcd2) + '">' + ic('tv') + '<span>' + liveLabel + '</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
+    // 2027-01-01: 中止・順延のレースはリプレイ導線（BOATCAST）を出さない
+    var liveLinkHtml = cxlHead ? '' : ('<a class="rc-xlink rc-xlive' + (liveReplay ? ' is-replay' : '') + '" href="' + liveUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(liveAria) + '" data-boatcast-jo="' + esc(jcd2) + '">' + ic('tv') + '<span>' + liveLabel + '</span><b class="rc-extar" aria-hidden="true">↗</b></a>');
+    var extBarHtml = '<div class="rc-extbar' + (cxlHead ? ' is-cxl' : '') + '" aria-label="' + (cxlHead ? '公式の展示直前情報リンク' : '公式のライブ・展示直前情報リンク') + '">' +
+      liveLinkHtml +
       '<a class="rc-xlink rc-xinfo" href="' + infoUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(d.name + ' ' + rno + 'R の展示・直前情報をボートレース公式で開く（新しいタブで開く）') + '">' + ic('list') + '<span>展示・直前情報</span><b class="rc-extar" aria-hidden="true">↗</b></a>' +
       '</div>';
     // スリム固定バー（全場データ: レース名＋締切＋バーチャルベット）。.rcard 先頭に置き、スクロール中も mtab-bar の直下に sticky 固定
@@ -7946,13 +8118,13 @@
       '</div>' +
       extBarHtml +
       resultBarHtml(d, rno) +
-      raceBadgeHtml(d, rno) +
+      (cxlHead ? '' : raceBadgeHtml(d, rno)) +
       '<div class="rc-meta2"><span>' + esc(d.day || '') + ' ・ ' + esc(d.kind || '') + ' ／ ' + (feat ? '厳選10R' : '全12レース対応') + '</span>' + starsHtml + '</div>' +
-      '<p class="rc-basis" role="note">' + ic('help') + ' <b>期待度の根拠</b>：イン逃げ期待度・「期待度」（星5段階）は、<b>1号艇の1着率（1C1着率）</b>・<b>平均ST</b>・<b>モーター2連対率</b>・<b>当地成績（当地勝率）</b>などを独自モデルで数値化した目安です（的中を保証するものではありません）。</p>' +
+      (cxlHead ? '' : ('<p class="rc-basis" role="note">' + ic('help') + ' <b>期待度の根拠</b>：イン逃げ期待度・「期待度」（星5段階）は、<b>1号艇の1着率（1C1着率）</b>・<b>平均ST</b>・<b>モーター2連対率</b>・<b>当地成績（当地勝率）</b>などを独自モデルで数値化した目安です（的中を保証するものではありません）。</p>')) +
       '<div class="sgrid" role="tablist" aria-label="レース情報の切替">' + tabBtns + '</div>' +
       gotoAll +
       panes +
-      '<div class="rc-foot"><span class="rc-foot-note">※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からボートレース公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。</span></div>' +
+      '<div class="rc-foot"><span class="rc-foot-note">' + (cxlHead ? ('※このレースは' + esc(cxlHeadWhy) + '（返還）のため、結果・オッズはありません。') : ('※オッズ・展示／直前情報は上の「公式オッズ」「展示・直前情報」からボートレース公式（' + rno + 'R）、ライブ・リプレイ映像は「ライブを見る／リプレイを見る（BOATCAST）」から確認できます。')) + '</span></div>' +
       '</article>';
     view.card.innerHTML = html;
     rcFitBars(view.card);
@@ -8575,7 +8747,7 @@
       var v = RESULTS.venues[String(r.jcd)];
       var e = v && v[String(r.rno)];
       if (e && (e.status === 'canceled' || e.status === 'void')) {
-        return { state: 'canceled', label: (e.status === 'void' ? '不成立' : '中止') + '・受付終了', open: false };
+        return { state: 'canceled', label: cxlReasonText(e) + '・受付終了', open: false };
       }
     }
     var now = jstNow();

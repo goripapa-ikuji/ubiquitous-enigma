@@ -88,6 +88,46 @@ def course_of_boat(fc, no):
     return max(range(1, 7), key=lambda i: arr[i - 1] if arr[i - 1] is not None else -1)
 
 
+def load_day_cxl(date):
+    """当日 results.json の中止・順延を {jcd: {'label','from','races':{rno: reason}}} で返す（2027-01-01）。
+
+    個別場 JSON（data/{jcd}.json）にも中止フラグを持たせて、出走表データ単体でも
+    「その場・そのレースが中止／中止順延」と分かるようにする（results.json と整合）。
+    ビルド時点（朝07:30）の状態。日中に増えた中止は results.json 側をフロントが読んで反映する。
+    """
+    try:
+        res = json.load(open(f'{OUT_DIR}/results.json', encoding='utf-8'))
+    except Exception:
+        return {}
+    if str(res.get('date') or '') != str(date):
+        return {}
+    rv = res.get('venues') or {}
+    summ = res.get('canceled') or {}
+    out = {}
+    for j, v in rv.items():
+        if not isinstance(v, dict):
+            continue
+        races = {}
+        for k, e in v.items():
+            if str(k).isdigit() and isinstance(e, dict) and e.get('status') == 'canceled':
+                races[int(k)] = str(e.get('reason') or '中止')
+        sm = summ.get(j) if isinstance(summ.get(j), dict) else {}
+        try:
+            fr = int(sm.get('from') or 0)
+        except Exception:
+            fr = 0
+        if fr:
+            for r in range(fr, 13):
+                if r not in races:
+                    races[r] = '中止順延' if '順延' in str(sm.get('label') or '') else '中止'
+        if races:
+            label = str(sm.get('label') or '')
+            if not label:
+                label = '中止順延' if '中止順延' in set(races.values()) else '中止'
+            out[str(j)] = {'label': label, 'from': min(races), 'races': races}
+    return out
+
+
 def main():
     # 新しい日付で data/{jcd}.json を上書きする前に、まだ前日のデータが残っていれば data/archive/{前日}/ へ退避（2日切替用）
     try:
@@ -121,6 +161,7 @@ def main():
 
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(WORK_OUT, exist_ok=True)
+    day_cxl = load_day_cxl(DATE)
 
     total_races = 0
     report = []
@@ -188,9 +229,12 @@ def main():
             races.append(racedef)
 
         # 取得時刻：この場の出走表12ページの最新更新時刻（ページ取得時刻）
+        # 2027-01-01: GitHub Actions の runner は UTC なので、fromtimestamp のローカルTZ依存だと
+        #   実際の取得（朝07:31 JST）が「前日22:31」と9時間ズレて表示されていた。JSTを明示する。
         import datetime
         mt = max(os.path.getmtime(f'{PAGES}/racelist_{jcd}_{r}.html') for r in range(1, 13))
-        fetched_short = datetime.datetime.fromtimestamp(mt).strftime('%Y/%m/%d %H:%M')
+        _JST = datetime.timezone(datetime.timedelta(hours=9))
+        fetched_short = datetime.datetime.fromtimestamp(mt, _JST).strftime('%Y/%m/%d %H:%M')
 
         grade = v.get('grade') or grade_for_venue(jcd, idx_html)
         out = {
@@ -199,6 +243,13 @@ def main():
             'fetched': fetched_short,
             'races': races,
         }
+        cxi = day_cxl.get(jcd)
+        if cxi:
+            out['cxl'] = {'label': cxi['label'], 'from': cxi['from'], 'count': len(cxi['races'])}
+            for rd in races:
+                rr = cxi['races'].get(rd.get('r'))
+                if rr:
+                    rd['cxl'] = rr
         if feat:
             # ユーザー決定：厳選5点（👑王道本線3点＋⚡穴・波乱2点）。バックテストで回収率97.2%だったモデル採点上位5点を採用。
             top5 = list(feat['tickets'])[:5]

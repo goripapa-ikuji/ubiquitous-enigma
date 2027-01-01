@@ -169,7 +169,9 @@ def main():
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     y, mo, d = [int(x) for x in DATE.split('-')]
     date_label = f'{y}年{mo}月{d}日（{WD[datetime.date(y, mo, d).weekday()]}）'
-    fetched_at = f'{y}年{mo}月{d}日 {now:%H:%M}時点'
+    # 2027-01-01: 取得時刻は「対象日」ではなく実際の取得日（JST）で出す。
+    #   前夜ビルド（例: 12/31 23:12に1/1分を生成）で「2027年1月1日 23:12時点」と未来表示になっていたバグの修正。
+    fetched_at = f'{now.year}年{now.month}月{now.day}日 {now:%H:%M}時点'
 
     venues = parse_venues()
     cands = []

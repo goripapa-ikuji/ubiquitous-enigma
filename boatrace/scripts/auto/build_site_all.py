@@ -534,11 +534,12 @@ def build_attack_list(va, key, scale=None):
     return '\n'.join(rows)
 
 
-def build_water_cards(va, day):
+def build_water_cards(va, day, wn=None):
     '''水面データタブの会場カード。
     2026-12-27: 統計値（in1/コース別/攻略）は固定の水面データ（water_base.json）だが、
     「本日/当日の開催情報」（ミーティング名・日目・開催種別・12R締切時刻）は当日の会場データから差し替える。
     本日開催なしの会場は「本日開催なし」と表示し、出走表ボタン（data-goto-venue）は出さない。'''
+    wn = wn or len(va)
     featured = {r['jcd']: r for r in day['races']}
     day_venues = day.get('venues') or {}
     alldata = day.get('alldata') or {}
@@ -601,7 +602,7 @@ def build_water_cards(va, day):
   <div class="wg-in">
     <div class="wg-in-head"><span>イン逃げ力（1コース1着率）</span><strong>{c1:.1f}<small>%</small></strong></div>
     <div class="wg-prog gd"><i style="width:{w_in:.1f}%"></i></div>
-    <div class="wg-in-foot"><span>15場中 {x["rank"]}位 ・ {foot_today}</span><span>冬季 {winter}</span></div>
+    <div class="wg-in-foot"><span>{wn}場中 {x["rank"]}位 ・ {foot_today}</span><span>冬季 {winter}</span></div>
   </div>
   <div class="wg-tech">
     {tech}
@@ -996,6 +997,143 @@ def load_water():
     return {'venues': D['venues'], 'venueStats': D.get('venueStats', {})}
 
 
+def fetched_label_of(raw):
+    """「2027/01/01 07:35」形式（JST）から「2027年1月1日 07:35時点」を作る。"""
+    m = re.search(r'(\d{4})/(\d{1,2})/(\d{1,2})\s*(\d{1,2}:\d{2})', str(raw or ''))
+    if not m:
+        return ''
+    return f'{m.group(1)}年{int(m.group(2))}月{int(m.group(3))}日 {m.group(4)}時点'
+
+
+def load_results_json():
+    """当日の data/results.json（中止・順延・結果）。無ければ {}。"""
+    try:
+        r = json.load(open(f'{HUB}/data/results.json', encoding='utf-8'))
+        return r if isinstance(r, dict) else {}
+    except Exception:
+        return {}
+
+
+def load_archive_results(day):
+    """アーカイブ日の results.json（data/archive/{date}/results.json）。"""
+    if day.get('isCurrent'):
+        return load_results_json()
+    db = str(day.get('dataBase') or '')
+    if not db:
+        return {}
+    p = os.path.normpath(os.path.join(HUB, db.replace('./', '', 1).rstrip('/'), 'results.json'))
+    try:
+        r = json.load(open(p, encoding='utf-8'))
+        return r if isinstance(r, dict) else {}
+    except Exception:
+        return {}
+
+
+def cancel_info(day, res=None):
+    """中止・順延（results.json の canceled）から、実際の開催場数・レース数・中止順延場を集計する。
+
+    total_v / total_r … 出走表の予定場数・レース数（例 15 / 180）
+    held_v / held_r   … 中止・順延を除いた開催場数・レース数
+    full_v            … 全レース中止・順延の場数 / cxl_v … 中止・順延のある場数（一部のみを含む）
+    cxl_r             … 中止・順延レース数 / items … 場ごとの内訳
+    """
+    venues = day.get('venues') or {}
+    alldata = day.get('alldata') or {}
+    date = str(day.get('date') or '')
+    res = res if isinstance(res, dict) else {}
+    if str(res.get('date') or '') != date:
+        res = {}
+    rv = res.get('venues') or {}
+    summ = res.get('canceled') or {}
+    total_v = len(venues)
+    total_r = cxl_r = full_v = cxl_v = 0
+    items = []
+    for j, v in venues.items():
+        races = (alldata.get(j) or {}).get('races') or []
+        n = len(races) or 12
+        total_r += n
+        vr = rv.get(j) or {}
+        cxl = [int(k) for k, e in vr.items()
+               if str(k).isdigit() and isinstance(e, dict) and e.get('status') == 'canceled' and 1 <= int(k) <= n]
+        sm = summ.get(j) if isinstance(summ.get(j), dict) else {}
+        try:
+            fr = int(sm.get('from') or 0)
+        except Exception:
+            fr = 0
+        if fr:
+            cxl = sorted(set(cxl) | set(range(fr, n + 1)))
+        cnt = len(cxl)
+        if not cnt:
+            continue
+        cxl_r += cnt
+        cxl_v += 1
+        is_full = cnt >= n
+        if is_full:
+            full_v += 1
+        label = str(sm.get('label') or '').strip()
+        if not label:
+            first = min(cxl)
+            reason = str((vr.get(str(first)) or {}).get('reason') or '中止')
+            label = f'{first}R以降{reason}' if first > 1 else reason
+        items.append({'jcd': j, 'name': (v.get('name') if isinstance(v, dict) else '') or '',
+                      'label': label, 'from': min(cxl), 'count': cnt, 'full': is_full})
+    items.sort(key=lambda x: x['jcd'])
+    return {'total_v': total_v, 'total_r': total_r, 'held_v': total_v - full_v, 'held_r': total_r - cxl_r,
+            'full_v': full_v, 'cxl_v': cxl_v, 'cxl_r': cxl_r, 'any': cxl_r > 0, 'items': items}
+
+
+def cancel_note(ci):
+    """「中止・順延36R・全R中止2場」のような件数メモ。"""
+    s = f'中止・順延{ci["cxl_r"]}R'
+    if ci['full_v']:
+        s += f'・全R中止{ci["full_v"]}場'
+    return s
+
+
+def cancel_short(ci):
+    """タイトル等の短い注記。「中止・順延2場」（全R中止が無い日は「中止・順延12R」）。"""
+    return f'中止・順延{ci["full_v"]}場' if ci['full_v'] else f'中止・順延{ci["cxl_r"]}R'
+
+
+def cancel_banner_text(ci, is_current=True):
+    """全場データ上部に出す可視の中止・順延バナー文言（見出しの「中止・順延」バッジの続き）。"""
+    parts = [f'{it["name"]}（{it["label"]}）' for it in ci['items']]
+    return (f'{ci["cxl_v"]}場（うち全R中止{ci["full_v"]}場）・{ci["cxl_r"]}R：' + ' ／ '.join(parts)
+            + f'。開催は{ci["held_v"]}場{ci["held_r"]}レースです。')
+
+
+def apply_cancel_counts(out, day, ci):
+    """中止・順延の件数連動（title・meta・og・aria・フッター・ヒーロー）を反映する。2027-01-01。"""
+    nv, nr = ci['total_v'], ci['total_r']
+    if not ci.get('any'):
+        return out
+    hv, hr, cr = ci['held_v'], ci['held_r'], ci['cxl_r']
+    note = cancel_note(ci)
+    short = cancel_short(ci)
+    # title / og:title（「... 全15場180レース出走表＋...」）
+    out = out.replace(f'全{nv}場{nr}レース出走表', f'開催{hv}場{hr}レース出走表（{short}）')
+    # twitter:title 等の「全15場180レース（DBペガサス）」形
+    out = out.replace(f'全{nv}場{nr}レース', f'開催{hv}場{hr}レース（{short}）')
+    # og:description / twitter:description（「... 全15場180Rの公式出走表 ...」）
+    out = out.replace(f'全{nv}場{nr}R', f'全{nv}場中{hv}場{hr}R（{short}）')
+    # フッターの出典（「全15場・1R〜12R＝180レース、...取得」）
+    out = out.replace(f'全{nv}場・1R〜12R＝{nr}レース', f'開催{hv}場・1R〜12R＝{hr}レース／{note}')
+    # meta description（「全15場・1R〜12R（全180レース）の公式出走表」）
+    out = out.replace(f'全{nv}場・1R〜12R（全{nr}レース）', f'全{nv}場中{hv}場・1R〜12R（{hr}レース／{note}）')
+    # ヒーローチップ（数字は JS が data 属性ではなく #hc-venues / #hc-races を見て再計算する）
+    out = out.replace(f'<b>{nv}</b>場開催</li>', f'<b>{hv}</b>場開催</li>')
+    out = out.replace(f'<b>{nr}</b>レース</li>', f'<b>{hr}</b>レース</li>')
+    _cxl_chip = (f'<li id="hc-cxl" class="hc-cxl"><b>{ci["full_v"]}</b>場中止・順延</li>' if ci['full_v']
+                 else f'<li id="hc-cxl" class="hc-cxl"><b>{ci["cxl_r"]}</b>R中止・順延</li>')
+    out = out.replace(f'<li id="hc-races"><b>{hr}</b>レース</li>',
+                      f'<li id="hc-races"><b>{hr}</b>レース</li>\n      {_cxl_chip}', 1)
+    # 全場データ上部の可視バナー
+    banner = esc(cancel_banner_text(ci, bool(day.get('isCurrent'))))
+    out = out.replace('<p class="cxl-note" id="cxl-note" role="status" hidden></p>',
+                      f'<p class="cxl-note" id="cxl-note" role="status"><b>中止・順延</b><span>{banner}</span></p>', 1)
+    return out
+
+
 def load_current_day():
     D = json.load(open(f'{WORK}/data_plus.json', encoding='utf-8'))
     date = D['date']
@@ -1006,6 +1144,9 @@ def load_current_day():
     fs = sorted(str(x.get('fetched') or '') for x in alldata.values() if x.get('fetched'))
     if fs:
         raw = fs[0] if fs[0] == fs[-1] else f'{fs[0]}〜{fs[-1][11:]}'
+        # 2027-01-01: 取得時刻は各会場の出走表ページを実際に取得した時刻（JST）の最新を使う。
+        #   data_plus の fetchedAt はビルド時刻なので、取得時刻としてより正確な fs[-1] を優先する。
+        fetched = fetched_label_of(fs[-1]) or fetched
     else:
         raw = ''
     return {
@@ -1053,6 +1194,17 @@ def render_page(day, days, water_va, today):
 
     nv = len(day['venues'])
     nr = nv * 12
+    # 2027-01-01: 中止・順延（results.json の canceled）と連動する件数
+    ci = cancel_info(day, load_archive_results(day))
+    # 水面データ節も、全R中止・順延の場を除いた場数に合わせて並べ直す（順位は再計算）
+    wva = water_va
+    if ci['any']:
+        full_j = set(it['jcd'] for it in ci['items'] if it['full'])
+        wva = {k: dict(v) for k, v in water_va.items() if k not in full_j}
+        valid = [x for x in wva.values() if x.get('in1') is not None]
+        for x in valid:
+            x['rank'] = 1 + sum(1 for y in valid if y['in1'] > x['in1'])
+    wn = len(wva)
     today_iso = today
     n_yusho = sum(1 for r in day['races'] if r.get('cat') == 'yusho')
     n_semi = sum(1 for d in alldata.values() for r in d.get('races', []) if '準優勝戦' in str(r.get('c') or ''))
@@ -1077,10 +1229,10 @@ def render_page(day, days, water_va, today):
     out = out.replace('{{SCORE_JSON}}', json.dumps(scores, ensure_ascii=False, separators=(',', ':')))
     out = out.replace('{{RACE_PILLS}}', build_race_pills(day))
     out = out.replace('{{STATS_BOX}}', build_stats_box(day))
-    out = out.replace('{{WATER_RANK}}', build_water_rank(water_va))
-    out = out.replace('{{WATER_MAKURI}}', build_attack_list(water_va, 'mak'))
-    out = out.replace('{{WATER_SASHI}}', build_attack_list(water_va, 'sashi'))
-    out = out.replace('{{WATER_GUIDE}}', build_water_cards(water_va, day))
+    out = out.replace('{{WATER_RANK}}', build_water_rank(wva))
+    out = out.replace('{{WATER_MAKURI}}', build_attack_list(wva, 'mak'))
+    out = out.replace('{{WATER_SASHI}}', build_attack_list(wva, 'sashi'))
+    out = out.replace('{{WATER_GUIDE}}', build_water_cards(wva, day, wn))
     out = out.replace('{{N_YUSHO}}', str(n_yusho))
     out = out.replace('{{N_SEMI}}', str(n_semi))
     out = out.replace('{{N_VENUES}}', str(nv))
@@ -1101,6 +1253,16 @@ def render_page(day, days, water_va, today):
     out = out.replace('{{DAY_JSON}}', day_json)
     out = out.replace('{{FETCHED_RAW}}', day.get('fetchedRaw', ''))
     out = out.replace('{{FETCHED}}', day.get('fetched', ''))
+    # 2027-01-01: 取得時刻の日付（例:「2026年12月25日 07:44時点」）が下の固定日付リテラル置換に
+    #   巻き込まれて「2026年12月25日（金） 07:44時点」にならないよう、一時退避する。
+    _F_SENT = '\x00PEGASUS_FETCHED\x00'
+    _fv0 = str(day.get('fetched') or '')
+    if _fv0:
+        out = out.replace(_fv0, _F_SENT)
+    _FR_SENT = '\x00PEGASUS_FETCHED_RAW\x00'
+    _fvr0 = str(day.get('fetchedRaw') or '')
+    if _fvr0:
+        out = out.replace(_fvr0, _FR_SENT)
 
     # テンプレート内の固定表記（15場180レース・日付）を、その日の実際の値に置き換える
     #  ※ 既に {{DATE_LABEL}} 等から入った「2026年12月25日（金）」に再適用して曜日が二重（（金）（金））になる
@@ -1109,12 +1271,13 @@ def render_page(day, days, water_va, today):
     out = out.replace(day['dateLabel'], _DL_SENT)
     out = out.replace('2026年12月25日', day['dateLabel'])
     out = out.replace(_DL_SENT, day['dateLabel'])
+    out = out.replace(_F_SENT, _fv0).replace(_FR_SENT, _fvr0)
     out = out.replace('全15場180レース', f'全{nv}場{nr}レース')
     out = out.replace('全15場180R', f'全{nv}場{nr}R')
     out = out.replace('全15場・1R〜12R＝180レース', f'全{nv}場・1R〜12R＝{nr}レース')
     out = out.replace('全15場・1R〜12R（全180レース）', f'全{nv}場・1R〜12R（全{nr}レース）')
-    out = out.replace('<li><b>15</b>場開催</li>', f'<li><b>{nv}</b>場開催</li>')
-    out = out.replace('<li><b>180</b>レース</li>', f'<li><b>{nr}</b>レース</li>')
+    out = out.replace('<li><b>15</b>場開催</li>', f'<li id="hc-venues"><b>{nv}</b>場開催</li>')
+    out = out.replace('<li><b>180</b>レース</li>', f'<li id="hc-races"><b>{nr}</b>レース</li>')
     # ヒーロー先頭の見出しラベル: 当日は「本日開催」／前日夜の翌日分ビルドは「明日開催」／過去日アーカイブは「確定結果」
     #  （表示時は all_script.js の updateDateLabels() が JST 今日と比較して再判定する＝0:00跨ぎ対策）
     _hc = '確定結果'
@@ -1145,6 +1308,11 @@ def render_page(day, days, water_va, today):
                      out, count=1)
     out = out.replace('<meta property="og:url" content="https://boat-pegasus.pages.dev/">',
                       f'<meta property="og:url" content="{_canon}">\n<link rel="canonical" href="{_canon}">', 1)
+    # 2027-01-01: 中止・順延（results.json）と連動した開催場数・レース数・中止順延場の表記
+    #   （title / meta / og・twitter / aria / フッター / ヒーロー / 水面データ節）
+    out = out.replace('15場 水面データ', f'{wn}場 水面データ')
+    out = out.replace('15場比較', f'{wn}場比較')
+    out = apply_cancel_counts(out, day, ci)
     out = externalize_assets(out)
     return out
 

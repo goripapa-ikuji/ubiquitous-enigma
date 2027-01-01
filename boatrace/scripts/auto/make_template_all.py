@@ -257,6 +257,7 @@ ALL_SEC = '''  <!-- ================= TAB: ALL ================= -->
     <div class="vgrid" role="group" aria-label="開催場選択（全24場）">
 {{VENUE_TILES}}
     </div>
+    <p class="cxl-note" id="cxl-note" role="status" hidden></p>
 
     <div class="race-area" data-view="all" id="all-area">
       <p class="ended-note" id="all-ended" role="status" hidden><b>本日の開催は終了しました</b><span>確定結果を表示しています（明日の開催は夜に更新）</span></p>
@@ -3030,7 +3031,7 @@ SNS_IC = {
 }
 SNS_LINKS = [
     ('x', 'X', 'https://x.com/pegasus_boat', 'X（旧Twitter）公式アカウント @pegasus_boat'),
-    ('note', 'note', 'https://note.com/pegasus_boat', 'note公式アカウント「競艇ペガサス」'),
+    ('note', 'note', 'https://note.com/pegasus_boat', 'note公式アカウント「競艇データバンク ペガサス」'),
     ('yt', 'YouTube', 'https://www.youtube.com/@pegasus_boat', 'YouTube公式チャンネル @pegasus_boat'),
     ('ig', 'Instagram', 'https://www.instagram.com/pegasus_boat/', 'Instagram公式アカウント @pegasus_boat'),
     ('tt', 'TikTok', 'https://www.tiktok.com/@databankpegasus', 'TikTok公式アカウント @databankpegasus'),
@@ -6743,7 +6744,22 @@ POP_CSS = r"""
 html.is-archive .pop-pill,html.is-archive .rc-result .rr-pop,html.is-archive .vr-head-pop{color:#E6F2FF;background:rgba(120,170,230,.16);border-color:rgba(160,200,240,.5)}
 """
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + POP_CSS + t[_sb_end:]
+FIX0101_CSS = r"""
+
+/* ===== 64) 2027-01-01: 中止・順延の可視バナー（全場データ上部）・「中止順延」表示 ===== */
+.cxl-note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 2px;padding:8px 10px;border-radius:10px;border:1px solid rgba(240,168,176,.45);background:linear-gradient(180deg,rgba(56,26,32,.92) 0%,rgba(20,12,15,.96) 100%);color:#FFE3E6;font-size:11.5px;line-height:1.6;letter-spacing:.02em}
+.cxl-note[hidden]{display:none}
+.cxl-note b{flex-shrink:0;font-size:11px;font-weight:800;letter-spacing:.06em;padding:1px 8px;border-radius:999px;color:#2a0d12;background:linear-gradient(135deg,#F5CDD2,#C56B78)}
+.cxl-note span{min-width:0;overflow-wrap:anywhere}
+.cxl-note .cxl-total{display:block;width:100%;color:#FFD9DC;font-weight:700}
+/* 中止・順延カードはリプレイ導線（BOATCAST）を外すので、残る「展示・直前情報」を1列で広げる */
+.rc-extbar.is-cxl{grid-template-columns:1fr}
+/* 会場タイルの中止ラベル: 「4R以降中止順延」のような長い理由も 390px 幅でタイルからはみ出さないよう調整 */
+.vtile .vt-cxl{font-size:10px;letter-spacing:0}
+@media (min-width:640px){.vtile .vt-cxl{font-size:11.5px}}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + POP_CSS + FIX0101_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)
