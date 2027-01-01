@@ -27,6 +27,9 @@ HIST_PATHS = [
     f'{WORK}/history.json',
 ]
 WEEKDAY_EN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+# 2027-01-02: 固定のサイト情報ページ（sitemap.xml に収録。ページを改定したら lastmod を更新する）
+STATIC_PAGES = ['about.html', 'terms.html', 'privacy.html', 'contact.html']
+STATIC_PAGES_LASTMOD = '2027-01-02'
 
 ALL_VENUES = [
     ('01', '桐生'), ('02', '戸田'), ('03', '江戸川'), ('04', '平和島'), ('05', '多摩川'), ('06', '浜名湖'),
@@ -1580,15 +1583,18 @@ def main():
         print('wrote', adest, len(out_arc), 'bytes', '| archive date', a['date'], '| venues', len(a['venues']), '| scores', len(a['scores']))
         print('unreplaced placeholders (archive):', re.findall(r'\{\{[A-Z_]+\}\}', out_arc))
 
-    # 2.5) sitemap.xml（トップ＋全アーカイブ日）
+    # 2.5) sitemap.xml（トップ＋全アーカイブ日＋固定のサイト情報4ページ）
     try:
         sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
         sm.append(f'  <url><loc>https://boat-pegasus.pages.dev/</loc><lastmod>{cur["date"]}</lastmod></url>')
         for a in sorted(archs, key=lambda x: x['date'], reverse=True):
             sm.append(f'  <url><loc>https://boat-pegasus.pages.dev/{a["date"]}</loc><lastmod>{a["date"]}</lastmod></url>')
+        # 2027-01-02: AdSense審査用の固定ページ（運営者情報／利用規約・免責事項／プライバシーポリシー／お問い合わせ）
+        for _pg in STATIC_PAGES:
+            sm.append(f'  <url><loc>https://boat-pegasus.pages.dev/{_pg}</loc><lastmod>{STATIC_PAGES_LASTMOD}</lastmod></url>')
         sm.append('</urlset>')
         open(f'{HUB}/sitemap.xml', 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
-        print('wrote', f'{HUB}/sitemap.xml', 'urls', 1 + len(archs))
+        print('wrote', f'{HUB}/sitemap.xml', 'urls', 1 + len(archs) + len(STATIC_PAGES))
     except Exception as e:
         print('sitemap write failed', repr(e))
 

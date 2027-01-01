@@ -3003,6 +3003,15 @@ assert _m_footcopy, 'foot-copy not found'
 if 'class="foot-op"' not in t:
     t = t.replace(_m_footcopy.group(0), FOOT_OP_HTML + '\n    ' + _m_footcopy.group(0), 1)
 
+# 9.0c) 2027-01-02: サイト情報4ページ（運営者情報／利用規約・免責事項／プライバシーポリシー／お問い合わせ）へのフッター導線（AdSense審査準備）
+FOOT_PAGES_HTML = ('    <nav class="foot-pages" aria-label="サイト情報">'
+                   '<a href="./about.html">運営者情報</a>'
+                   '<a href="./terms.html">利用規約・免責事項</a>'
+                   '<a href="./privacy.html">プライバシーポリシー</a>'
+                   '<a href="./contact.html">お問い合わせ</a></nav>')
+if 'class="foot-pages"' not in t:
+    t = t.replace(_m_footcopy.group(0), FOOT_PAGES_HTML + '\n    ' + _m_footcopy.group(0), 1)
+
 
 # 9.5) β版リセット注記（VIPカード下部注釈 + ランキングルール折りたたみ内）
 BETA_NOTE = '※現在β版のため、正式版リリース時にランキング・累計資産等はリセットされる場合があります。'
@@ -6758,8 +6767,17 @@ FIX0101_CSS = r"""
 .vtile .vt-cxl{font-size:10px;letter-spacing:0}
 @media (min-width:640px){.vtile .vt-cxl{font-size:11.5px}}
 """
+FOOT_PAGES_CSS = r"""
 
-t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + POP_CSS + FIX0101_CSS + t[_sb_end:]
+/* ===== 65) 2027-01-02: フッターにサイト情報4ページ（運営者情報／利用規約・免責事項／プライバシーポリシー／お問い合わせ）への導線 ===== */
+.foot-pages{margin:10px 0 2px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.foot-pages a{display:inline-flex;align-items:center;min-height:30px;padding:3px 11px;border-radius:999px;border:1px solid rgba(212,175,55,.32);background:rgba(212,175,55,.06);color:var(--gold-pale);font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1.4;text-decoration:none;white-space:nowrap}
+.foot-pages a:hover,.foot-pages a:focus-visible{color:#1a1405;background:linear-gradient(135deg,#F7E3A0,#D4A93C 55%,#A97C1E);border-color:#F5D77F}
+html.is-archive .foot-pages a{border-color:rgba(160,200,240,.36);background:rgba(120,170,230,.08);color:#dce9fb}
+@media (min-width:640px){.foot-pages a{font-size:12px;padding:4px 16px}}
+"""
+
+t = t[:_sb_end] + '\n/* ===== 52) 2026-12-28: 過去日アーカイブ（html.is-archive）全体をシルバーブルー基調に統一（金→銀青の自動リカラー） ===== */\n' + _arch_auto + '\n' + _arch_manual + hero_fix_css + chip_fit_css + BAND_CSS + FREE_CSS + VIPFINAL_CSS + HIT_NEON_CSS + SINGLE_TABFIX_CSS + TILT_HERO_CSS + HERO_LUX_CSS + VIP_ADMIN_CSS + RELIABILITY_CSS + PC_POLISH_CSS + POP_CSS + FIX0101_CSS + FOOT_PAGES_CSS + t[_sb_end:]
 
 
 open(DST, 'w', encoding='utf-8').write(t)
