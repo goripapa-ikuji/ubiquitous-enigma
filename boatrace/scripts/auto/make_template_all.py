@@ -3005,10 +3005,10 @@ if 'class="foot-op"' not in t:
 
 # 9.0c) 2027-01-02: サイト情報4ページ（運営者情報／利用規約・免責事項／プライバシーポリシー／お問い合わせ）へのフッター導線（AdSense審査準備）
 FOOT_PAGES_HTML = ('    <nav class="foot-pages" aria-label="サイト情報">'
-                   '<a href="./about.html">運営者情報</a>'
-                   '<a href="./terms.html">利用規約・免責事項</a>'
-                   '<a href="./privacy.html">プライバシーポリシー</a>'
-                   '<a href="./contact.html">お問い合わせ</a></nav>')
+                   '<a href="./about">運営者情報</a>'
+                   '<a href="./terms">利用規約・免責事項</a>'
+                   '<a href="./privacy">プライバシーポリシー</a>'
+                   '<a href="./contact">お問い合わせ</a></nav>')
 if 'class="foot-pages"' not in t:
     t = t.replace(_m_footcopy.group(0), FOOT_PAGES_HTML + '\n    ' + _m_footcopy.group(0), 1)
 

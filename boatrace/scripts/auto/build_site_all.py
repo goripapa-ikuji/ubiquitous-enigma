@@ -28,7 +28,7 @@ HIST_PATHS = [
 ]
 WEEKDAY_EN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 # 2027-01-02: 固定のサイト情報ページ（sitemap.xml に収録。ページを改定したら lastmod を更新する）
-STATIC_PAGES = ['about.html', 'terms.html', 'privacy.html', 'contact.html']
+STATIC_PAGES = ['about', 'terms', 'privacy', 'contact']
 STATIC_PAGES_LASTMOD = '2027-01-02'
 
 ALL_VENUES = [
