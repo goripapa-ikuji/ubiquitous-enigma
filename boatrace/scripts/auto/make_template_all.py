@@ -79,9 +79,12 @@ _LD_FAQ = {
          "acceptedAnswer": {"@type": "Answer", "text": "出走表データから独自モデルで算出した確率と公式の3連単オッズから、公式オッズ30倍以上で期待値の高い買い目を検知して「妙味（2点）」「王道（3点）」「穴・波乱（2点）」の7点で表示する機能です。予想であり的中を保証するものではありません。"}},
     ],
 }
+# 2027-01-02: Google AdSense 確認用コード（publisher ID: pub-4036052249480953）。<head>内に1回だけ入れる。
+#   広告ユニット（<ins class="adsbygoogle">）は審査通過後に別途追加する（今は確認用スクリプトのみ）。
+ADSENSE_HEAD = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4036052249480953" crossorigin="anonymous"></script>\n'
 _LD_SCRIPTS = ('<script type="application/ld+json">' + _json.dumps(_LD_WEBSITE, ensure_ascii=False, separators=(',', ':')) + '</script>\n'
                + '<script type="application/ld+json">' + _json.dumps(_LD_FAQ, ensure_ascii=False, separators=(',', ':')) + '</script>\n')
-t = t.replace('</head>', _LD_SCRIPTS + '</head>', 1)
+t = t.replace('</head>', _LD_SCRIPTS + ADSENSE_HEAD + '</head>', 1)
 
 # 0.55) viewport: iPhone Safari のピンチズーム・自動ズームを禁止
 vp_old = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'

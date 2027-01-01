@@ -30,6 +30,8 @@ WEEKDAY_EN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 # 2027-01-02: 固定のサイト情報ページ（sitemap.xml に収録。ページを改定したら lastmod を更新する）
 STATIC_PAGES = ['about', 'terms', 'privacy', 'contact']
 STATIC_PAGES_LASTMOD = '2027-01-02'
+# 2027-01-02: Google AdSense 確認用コード（publisher ID: pub-4036052249480953）。全公開HTMLの <head> 内に1回。
+ADSENSE_SNIPPET = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4036052249480953" crossorigin="anonymous"></script>'
 
 ALL_VENUES = [
     ('01', '桐生'), ('02', '戸田'), ('03', '江戸川'), ('04', '平和島'), ('05', '多摩川'), ('06', '浜名湖'),
@@ -1317,6 +1319,10 @@ def render_page(day, days, water_va, today):
     out = out.replace('15場比較', f'{wn}場比較')
     out = apply_cancel_counts(out, day, ci)
     out = externalize_assets(out)
+    # 2027-01-02: AdSense 確認用コード（make_template_all.py でも挿入済みだが、旧テンプレートでビルドされても欠けないよう保証）
+    if ADSENSE_SNIPPET not in out:
+        assert out.count('</head>') == 1, 'head end must be unique'
+        out = out.replace('</head>', ADSENSE_SNIPPET + '\n</head>', 1)
     return out
 
 
