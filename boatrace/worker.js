@@ -1036,93 +1036,6 @@ export async function handlePost(request, env, now) {
   });
 }
 
-
-// ================================================================ 2027-01-01 一時メンテナンス: ランキングKVのテストアカウント削除
-//   検証で登録されたテストアカウント（RANK_PURGE_TEST_ALLOW に完全一致するニックネームのみ）を KV から削除する。
-//   ・POST /api/ranking/purge-test  body: { key: '<合言葉>', dryRun?: true }
-//   ・合言葉そのものはコードに置かず、SHA-256 ハッシュだけを保持（比較は crypto.subtle）。
-//   ・許可リスト以外は絶対に消さない。nick:{名前} が指す clientId のものだけを対象にする。
-//   ★ 削除作業の完了後、このルーティング・ハンドラ・定数はリポジトリから削除する。
-const RANK_PURGE_TEST_ALLOW = ['テスト太郎', 'ペガサス太郎'];
-const RANK_PURGE_TEST_SHA256 = 'c7a2867a8ae0c04d1bed9637af7a99b3c3343bb7846581e148df916abaffe31c';
-
-async function rankPurgeSha256Hex(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
-  return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
-}
-
-async function handleRankPurgeTest(request, env, url) {
-  if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405);
-  let body;
-  try { body = await request.json(); } catch (e) { return jsonResponse({ ok: false, error: 'invalid_json' }, 400); }
-  const keyHash = await rankPurgeSha256Hex(body && body.key ? body.key : '');
-  if (keyHash !== RANK_PURGE_TEST_SHA256) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
-  const kv = env && env.RANKING_KV;
-  if (!kv) return jsonResponse({ ok: false, error: 'kv_not_bound' }, 503);
-  const now = Date.now();
-  const base = baseInfo(now);
-  const dryRun = !!(body && body.dryRun);
-  const idxW = [];
-  try {
-    let cursor; let pages = 0;
-    do {
-      const res = await kv.list({ prefix: 'idx:w:', limit: 1000, cursor });
-      ((res && res.keys) || []).forEach((k) => idxW.push(k.name));
-      cursor = res && res.list_complete === false ? res.cursor : undefined;
-      pages++;
-    } while (cursor && pages < 4);
-  } catch (e) { /* ignore */ }
-  const report = [];
-  for (const rawNick of RANK_PURGE_TEST_ALLOW) {
-    const norm = normalizeNickname(rawNick).toLowerCase();
-    const cidRaw = await kv.get(nickKeyOf(norm));
-    if (!cidRaw) { report.push({ nickname: rawNick, found: false }); continue; }
-    const cid = String(cidRaw);
-    const cnick = await kv.get('cnick:' + cid);
-    if (cnick !== null && cnick !== norm) { report.push({ nickname: rawNick, found: true, skipped: 'cnick_mismatch' }); continue; }
-    const keys = new Set([nickKeyOf(norm), 'cnick:' + cid, cumKeyOf(cid), entryKeyOf(base.weekKey, cid), entryKeyOf(base.prevWeekKey, cid)]);
-    for (const ik of idxW) keys.add(entryKeyOf(ik.slice('idx:w:'.length), cid));
-    const found = [];
-    for (const k of Array.from(keys)) {
-      let v = null;
-      try { v = await kv.get(k); } catch (e) { v = null; }
-      if (v !== null && v !== undefined) found.push({ key: k, value: String(v).slice(0, 400) });
-    }
-    const finals = [];
-    if (!dryRun) {
-      for (const f of found) { try { await kv.delete(f.key); } catch (e) { /* ignore */ } }
-      for (const ik of idxW.concat([CUM_IDX_KEY])) {
-        try {
-          const arr = await readIdx(kv, ik);
-          if (arr && arr.indexOf(cid) >= 0) {
-            await writeIdx(kv, ik, arr.filter((x) => x !== cid));
-            finals.push('idx_updated:' + ik);
-          }
-        } catch (e) { /* ignore */ }
-      }
-      try {
-        const fk = finalKeyOf(base.prevWeekKey);
-        const fRaw = await kv.get(fk);
-        if (fRaw) {
-          const snap = JSON.parse(fRaw);
-          if (snap && Array.isArray(snap.top10)) {
-            const keep = snap.top10.filter((e) => e && e.clientId !== cid);
-            if (keep.length !== snap.top10.length) {
-              keep.forEach((e, i) => { e.rank = i + 1; });
-              snap.top10 = keep;
-              await kv.put(fk, JSON.stringify(snap), { expirationTtl: FINAL_TTL });
-              finals.push('final_snapshot_updated:' + fk);
-            }
-          }
-        }
-      } catch (e) { /* ignore */ }
-      clearRankSnapshot(url.origin, base);
-    }
-    report.push({ nickname: rawNick, found: true, clientId: cid.slice(0, 3) + '…' + cid.slice(-2), count: found.length, items: found, extra: finals });
-  }
-  return jsonResponse({ ok: true, dryRun: dryRun, weekKey: base.weekKey, prevWeekKey: base.prevWeekKey, report: report });
-}
-
 const MARKER = '<meta name="pegasus-rank-api" content="1">';
 
 // ================================================================ データ引き継ぎ（別ブラウザ・機種変更用）
@@ -2662,10 +2575,6 @@ async function handleRequest(request, env, ctx) {
       return new Response(null, { status: 204, headers: { allow: 'GET, POST, OPTIONS' } });
     }
     return jsonResponse({ ok: false, error: 'method_not_allowed', message: 'GET / POST のみ対応しています' }, 405);
-  }
-  // 2027-01-01 一時メンテナンス: ランキングKVのテストアカウント削除（作業完了後にこのブロックごと削除する）
-  if (path === '/api/ranking/purge-test' || path === '/api/ranking/purge-test/') {
-    return handleRankPurgeTest(request, env || {}, url);
   }
   if (path === '/api/odds' || path === '/api/odds/') {
     if (request.method === 'GET') {
