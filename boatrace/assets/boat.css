@@ -2916,6 +2916,7 @@ html.is-archive .vt-time .vt-dl{animation:none}
 .evr-foot:empty{display:none}
 .evr-note{margin:3px 0 0;font-size:11px;color:#9C8C86;line-height:1.6}
 /* ---------- 2026-12-27 夜: 妙味目（30倍以上）＋本命（5点）＋妙味期待度プレート（★3〜★5）＋確定履歴の折りたたみ ---------- */
+/* 2027-01-02: 妙味Rは「妙味2点のみ」（6R以降・予想確率12%以上の厳選レース）へ。本命5点（王道・穴・波乱）は廃止。 */
 .evr-routes{margin-top:7px;gap:6px}
 .evr .route{padding:7px 8px 8px;border-radius:11px}
 .evr .route-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}

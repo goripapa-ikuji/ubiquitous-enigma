@@ -708,15 +708,15 @@ def build_value_panel(day):
     <span class="evr-siren" aria-hidden="true">{siren}</span>
     <div class="evr-ht">
       <h3 class="evr-title">緊急・妙味レース</h3>
-      <span class="evr-kicker">人気と実力のギャップを自動検知 ・ 妙味期待度3つ星以上</span>
+      <span class="evr-kicker">6R以降・予想確率12%以上を厳選 ・ 妙味2点のみ（的中率は追わず2点ベットで期待値を狙う）</span>
     </div>
     <span class="evr-live" id="evr-live" hidden>LIVE</span>
   </div>
   <div class="evr-body" id="evr-body" aria-live="polite">
-    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します）</span></p>
+    <p class="evr-wait"><span class="evr-wait-ic" aria-hidden="true">{hour}</span><span><b>本日のオッズ発売待ち</b>（発売開始後、約10分おきの自動更新で6R以降・予想確率12%以上の妙味レースを自動検知します）</span></p>
   </div>
   <p class="evr-foot" id="evr-foot"></p>
-  <p class="evr-note">※独自モデル算出確率は出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出し、公式3連単オッズを掛けた「独自モデル期待値スコア」から5段階の「妙味期待度（★3〜★5）」を表示しています。「妙味」は予想確率10%以上・公式オッズ30倍以上・期待値スコア200%超の買い目（1点だけのときは2・3着折り返しを実測オッズで2点目に補充）、「王道」は独自モデル確率の上位3点、「穴・波乱」は残り2点（本命5点）を表示します。予想であり的中を保証するものではありません。オッズは約10分おきに公式から自動更新（変動します）。</p>
+  <p class="evr-note">※6R以降のレースを対象に、出走表データ（全国・当地勝率／モーター2連／平均STなど）から独自モデルで算出した予想確率が12%以上のレースだけを厳選しています。買い目は「妙味2点のみ」で、公式オッズ30倍以上・期待値スコア200%超の買い目（1点だけのときは2・3着折り返しを実測オッズで2点目に補充）を、期待値スコアに応じた5段階の「妙味期待度（★3〜★5）」とともに表示します。的中率は追わず、あくまで2点ベットで期待値を狙うコーナーです。予想であり的中を保証するものではありません。オッズは約10分おきに公式から自動更新（変動します）。</p>
 </section>
 '''
 

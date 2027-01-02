@@ -1237,9 +1237,12 @@
 
   // ---------------------------------------------------------------- 緊急・妙味レース（独自モデル期待値スコアの歪みを自動検知）
   //  GitHub Actions（Worker cron 10分おき dispatch ＋ GitHub schedule 15分保険）が約10分おきに ./data/value_races.json を更新（fetch_value.py）。
-  //  中身: {date, updated, threshold, checked, evaluated, races:[{jcd,name,rno,time,ticket,o,p,ev,picks,at,closed}]}
+  //  中身: {date, updated, threshold, window, min_rno, min_p, checked, evaluated, races:[{jcd,name,rno,time,ticket,o,p,ev,picks,at,closed}]}
+  //  ・2027-01-02 方針変更: 「的中率は追わず、あくまで2点ベットで妙味を狙う」→ 対象は6R以降（rno>=6）・予想確率12%以上、
+  //    買い目は妙味2点のみ（本命5点の王道3点＋穴・波乱2点は廃止）。過去アーカイブの main_picks は参照しない。
   //  ・オッズ発売前（evaluated==0 やファイル未生成）は「本日のオッズ発売待ち」だけを出す（捏造しない）
   //  ・確定後は results.json と照合して 的中/不的中・決まり目・3連単配当（万舟は金強調）を自動表示
+  //    的中判定は妙味2点（picks）のみ。本線5点が当たっても妙味Rの的中にはしない。
   //  ・前日アーカイブ（DAY.isCurrent=false）では静かに非表示
   var VALUE = null;
   var VALUE_RAW = '';
@@ -1322,29 +1325,14 @@
       '<span class="evr-st-on" aria-hidden="true">' + on + '</span>' +
       '<span class="evr-st-off" aria-hidden="true">' + off + '</span></span>';
   }
-  function evrMainPicksOf(r) {
-    var mp = (r && Array.isArray(r.main_picks)) ? r.main_picks : [];
-    var out = [];
-    mp.forEach(function (x) {
-      if (!x) return;
-      if (typeof x === 'string') { out.push({ t: x, p: null }); return; }
-      if (!x.t) return;
-      out.push({ t: String(x.t), p: num(x.p) });
-    });
-    return out.slice(0, 5);
-  }
   // 2026-12-27: 買い目は無料予想タブと同じチケットデザイン（.tkt）に統一。
-  //   妙味（2点）／王道（3点 = 本命上位3点）／穴・波乱（2点 = 残り2点）の3区分。
-  function evrTktInner(x, idx, kind) {
+  //   2027-01-02: 妙味Rの買い目は「妙味2点のみ」（本命5点の王道・穴・波乱は廃止）。
+  function evrTktInner(x, idx) {
     var nums = String(x.t || '').split('-').map(function (n) {
       return '<span class="tb b' + esc(n) + '">' + esc(n) + '</span>';
     }).join('<span class="t-dash" aria-hidden="true">–</span>');
     var right = '';
-    if (kind === 'miyo') {
-      if (num(x.o) !== null) right = '<span class="tkt-odds">' + (fmtOdds(x.o) || '—') + '<small>倍</small></span>';
-    } else if (x.p !== null && x.p !== undefined) {
-      right = '<span class="tkt-odds evr-tk-p">' + evrNum(x.p, 1) + '<small>%</small></span>';
-    }
+    if (num(x.o) !== null) right = '<span class="tkt-odds">' + (fmtOdds(x.o) || '—') + '<small>倍</small></span>';
     return '<span class="tkt-no" aria-hidden="true">' + (idx + 1) + '</span>' +
       '<span class="tkt-nums" aria-hidden="true">' + nums + '</span>' + right;
   }
@@ -1357,14 +1345,9 @@
     var label = '妙味 ' + (idx + 1) + '点目 ' + x.t;
     // 2026-12-27 深夜: 進行中は妙味の買い目もタップでバーチャルベットにセットできる（確定・締切後は静的表示）
     if (closed) return '<div class="tkt evr-tkt evr-tkt-miyo is-static" aria-label="' + esc(label) + '">' +
-      evrTktInner(x, idx, 'miyo') + meta + '</div>';
+      evrTktInner(x, idx) + meta + '</div>';
     return '<button type="button" class="tkt evr-tkt evr-tkt-miyo evr-miyo-i" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(x.t) + '" aria-label="' + esc(label + ' をバーチャルベットにセット') + '">' +
-      evrTktInner(x, idx, 'miyo') + '<span class="evr-betmini" aria-hidden="true">' + ic('ticket') + 'BET</span>' + meta + '</button>';
-  }
-  function evrHonTktHtml(x, idx, jcd, rno, closed, grp) {
-    var inner = evrTktInner(x, idx, 'hon');
-    if (closed) return '<div class="tkt evr-tkt evr-hon-i is-static" aria-label="' + esc(grp) + ' ' + esc(x.t) + '">' + inner + '</div>';
-    return '<button type="button" class="tkt evr-tkt evr-hon-i" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(x.t) + '" aria-label="' + esc(grp) + ' ' + esc(x.t) + ' をバーチャルベットにセット">' + inner + '<span class="evr-betmini" aria-hidden="true">' + ic('ticket') + 'BET</span></button>';
+      evrTktInner(x, idx) + '<span class="evr-betmini" aria-hidden="true">' + ic('ticket') + 'BET</span>' + meta + '</button>';
   }
   function evrCardHtml(r, i) {
     var jcd = String(r.jcd || '');
@@ -1374,14 +1357,8 @@
     if (!picks.length) picks = [{ t: ticket, o: r.o, p: r.p, ev: r.ev }];
     picks = picks.slice(0, 2);
     var p0 = picks[0];
-    var mainPicks = evrMainPicksOf(r);
-    var oudou = mainPicks.slice(0, 3);
-    var ana = mainPicks.slice(3, 5);
     var closed = !!r.closed || r.closed === 'true';
     var ticketsAttr = picks.map(function (x) { return x.t; }).join(',');
-    var mainAttr = mainPicks.map(function (x) { return x.t; }).join(',');
-    var oudouAttr = oudou.map(function (x) { return x.t; }).join(',');
-    var anaAttr = ana.map(function (x) { return x.t; }).join(',');
     var h = '<div class="evr-top">' +
         '<span class="evr-no" aria-hidden="true">' + (i + 1) + '</span>' +
         '<b class="evr-ven">' + esc(r.name || '') + '</b>' +
@@ -1391,29 +1368,19 @@
       '</div>' +
       '<div class="routes evr-routes">' +
         '<div class="route route-miyo">' +
-          '<div class="route-head"><span class="route-title">' + ic('flame') + ' 妙味</span>' +
+          '<div class="route-head"><span class="route-title">' + ic('flame') + ' 妙味2点のみ</span>' +
             '<span class="route-pts">' + picks.length + '点</span>' +
             '<span class="evr-route-ev"><em>妙味期待度</em>' + evrStarsHtml(p0.ev) + '</span></div>' +
-          '<p class="route-desc">公式30倍以上の妙味目（1点のときは2・3着折り返しで補充）</p>' +
+          '<p class="route-desc">6R以降・予想確率12%以上を厳選 ・ 公式30倍以上の妙味目（1点のときは2・3着折り返しで補充）</p>' +
           '<div class="tickets">' + picks.map(function (x, k) { return evrMiyoTktHtml(x, k, jcd, rno, closed); }).join('') + '</div>' +
         '</div>' +
-        (oudou.length ? '<div class="route route-hon">' +
-          '<div class="route-head"><span class="route-title">' + ic('crown') + ' 王道</span><span class="route-pts">' + oudou.length + '点</span></div>' +
-          '<p class="route-desc">独自モデル確率の上位3点（本命5点のうち上位）</p>' +
-          '<div class="tickets">' + oudou.map(function (x, k) { return evrHonTktHtml(x, k, jcd, rno, closed, '王道'); }).join('') + '</div>' +
-        '</div>' : '') +
-        (ana.length ? '<div class="route route-ana">' +
-          '<div class="route-head"><span class="route-title">' + ic('bolt') + ' 穴・波乱</span><span class="route-pts">' + ana.length + '点</span></div>' +
-          '<p class="route-desc">独自モデル確率の残り2点（本命5点のうち下位）</p>' +
-          '<div class="tickets">' + ana.map(function (x, k) { return evrHonTktHtml(x, k, jcd, rno, closed, '穴・波乱'); }).join('') + '</div>' +
-        '</div>' : '') +
       '</div>' +
       '<div class="evr-res" data-evr-res></div>' +
       '<div class="evr-btns">' +
         (closed ? '' : '<button type="button" class="evr-btn evr-betbtn evr-betmain" data-evr-bet="' + esc(jcd + '-' + rno) + '" data-ticket="' + esc(ticket) + '">' + ic('ticket') + '<span class="evr-betmain-tx"><span class="evr-betmain-l">この買い目でバーチャルベット</span><span class="evr-betmain-s">妙味 1点目 ' + esc(ticket) + ' をセット ・ 各買い目タップでも即BET</span></span></button>') +
         '<button type="button" class="evr-btn evr-gobtn" data-evr-go="' + esc(jcd + '-' + rno) + '">全場データで見る <span aria-hidden="true">→</span></button>' +
       '</div>';
-    return '<li class="evr-card' + (closed ? ' is-closed' : '') + '" data-evr-jcd="' + esc(jcd) + '" data-evr-rno="' + rno + '" data-evr-ticket="' + esc(ticket) + '" data-evr-tickets="' + esc(ticketsAttr) + '" data-evr-main="' + esc(mainAttr) + '" data-evr-oudou="' + esc(oudouAttr) + '" data-evr-ana="' + esc(anaAttr) + '">' + h + '</li>';
+    return '<li class="evr-card' + (closed ? ' is-closed' : '') + '" data-evr-jcd="' + esc(jcd) + '" data-evr-rno="' + rno + '" data-evr-ticket="' + esc(ticket) + '" data-evr-tickets="' + esc(ticketsAttr) + '">' + h + '</li>';
   }
   function evrResultFor(jcd, rno) {
     if (!RESULTS || !RESULTS.venues) return null;
@@ -1425,7 +1392,7 @@
   function evrLockBets(card) {
     var b = card.querySelector('.evr-betbtn');
     if (b && b.parentNode) b.parentNode.removeChild(b);
-    var hs = card.querySelectorAll('.evr-hon-i[data-evr-bet], .evr-miyo-i[data-evr-bet]');
+    var hs = card.querySelectorAll('.evr-miyo-i[data-evr-bet]');
     Array.prototype.forEach.call(hs, function (x) {
       x.removeAttribute('data-evr-bet');
       x.removeAttribute('data-ticket');
@@ -1443,8 +1410,6 @@
       var rno = parseInt(card.getAttribute('data-evr-rno'), 10) || 0;
       var ticket = card.getAttribute('data-evr-ticket') || '';
       var tickets = (card.getAttribute('data-evr-tickets') || ticket).split(',').filter(function (x) { return !!x; });
-      var oudou = (card.getAttribute('data-evr-oudou') || '').split(',').filter(function (x) { return !!x; });
-      var ana = (card.getAttribute('data-evr-ana') || '').split(',').filter(function (x) { return !!x; });
       var e = evrResultFor(jcd, rno);
       slot.className = 'evr-res';
       if (!e) { slot.innerHTML = ''; return; }
@@ -1458,20 +1423,16 @@
       if (!e.o || e.o.length < 3) { slot.innerHTML = ''; return; }
       var o = e.o.slice(0, 3);
       var oStr = o.join('-');
+      // 2027-01-02: 的中判定は妙味2点のみ基準（王道・穴・波乱＝旧本命5点は廃止）
       var miyoHit = tickets.indexOf(oStr) >= 0;
-      var oudouHit = !miyoHit && oudou.indexOf(oStr) >= 0;
-      var anaHit = !miyoHit && !oudouHit && ana.indexOf(oStr) >= 0;
-      var anyHit = miyoHit || oudouHit || anaHit;
       var pay = (e.p !== null && e.p !== undefined && e.p !== '') ? Number(e.p) : null;
       var manbari = !!(pay !== null && isFinite(pay) && pay >= 10000);
-      slot.className = 'evr-res ' + (miyoHit ? 'is-hit' : (oudouHit ? 'is-oudou' : (anaHit ? 'is-ana' : 'is-miss'))) + (manbari && anyHit ? ' is-manbari' : '');
+      slot.className = 'evr-res ' + (miyoHit ? 'is-hit' : 'is-miss') + (manbari && miyoHit ? ' is-manbari' : '');
       var h = '<span class="evr-res-badge">';
       if (miyoHit) h += ic('flame') + '<span>妙味的中！</span>';
-      else if (oudouHit) h += ic('crown') + '<span>王道的中！</span>';
-      else if (anaHit) h += ic('bolt') + '<span>穴・波乱的中！</span>';
       else h += '<span>不的中</span>';
       h += '</span>';
-      if (manbari && anyHit) h += '<span class="evr-res-mb">万舟</span>';
+      if (manbari && miyoHit) h += '<span class="evr-res-mb">万舟</span>';
       h += '<span class="evr-res-ord">決まり目 ' + evrTkHtml(oStr) + '</span>';
       var pop = popTxt(e);
       if (pop) h += '<span class="pop-pill evr-res-pop">' + pop + '</span>';
@@ -1493,7 +1454,7 @@
     var dstr = String(DAY.date || '');
     var v = (VALUE && VALUE.date && (!dstr || String(VALUE.date) === dstr)) ? VALUE : null;
     if (!v) {
-      body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します');
+      body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で6R以降・予想確率12%以上の妙味レースを自動検知します');
       if (foot) foot.textContent = EVR_WAIT_FOOT;
       if (live) live.setAttribute('hidden', '');
       updateEvrAlert();
@@ -1503,9 +1464,9 @@
     var upd = evrHm(v.updated);
     if (!races.length) {
       if (!(Number(v.evaluated) > 0)) {
-        body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で妙味期待度の高い妙味レースを自動検知します');
+        body.innerHTML = evrWaitHtml('本日のオッズ発売待ち', '発売開始後、約10分おきの自動更新で6R以降・予想確率12%以上の妙味レースを自動検知します');
       } else {
-        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、妙味期待度3つ星以上の妙味レースは検知されていません。<br>約10分おきに自動で再チェックします。</span></p>';
+        body.innerHTML = '<p class="evr-none">' + ic('siren') + '<span>現在、条件（6R以降・予想確率12%以上）に合う妙味レースは検知されていません。<br>約10分おきに自動で再チェックします。</span></p>';
       }
       if (live) live.setAttribute('hidden', '');
     } else {
@@ -1562,7 +1523,8 @@
         if (v.checked !== undefined && v.checked !== null) bits.push('監視 ' + v.checked + 'R');
         if (Number(v.evaluated) > 0) bits.push('オッズ取得 ' + v.evaluated + 'R');
         if (openCnt > 0) bits.push('発生中 ' + openCnt + '件');
-        bits.push('しきい値 妙味期待度3つ星以上');
+        bits.push('対象 6R以降・予想確率12%以上');
+        bits.push('買い目 妙味2点のみ');
       }
       foot.innerHTML = evrFootHtml(bits, v.updated);
     }
