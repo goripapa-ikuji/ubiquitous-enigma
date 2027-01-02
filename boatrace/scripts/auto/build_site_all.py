@@ -1634,6 +1634,7 @@ def main():
         if not (cur_val and cur_val.get('date') and target_date and str(cur_val.get('date')) > target_date):
             with open(val_path, 'w', encoding='utf-8') as f:
                 json.dump({'date': target_date, 'updated': '', 'threshold': 200, 'window': 30,
+                           'min_rno': 6, 'min_p': 12.0,
                            'checked': 0, 'evaluated': 0, 'races': []}, f, ensure_ascii=False, separators=(',', ':'))
                 f.write('\n')
             print('reset', val_path, 'for', target_date)
